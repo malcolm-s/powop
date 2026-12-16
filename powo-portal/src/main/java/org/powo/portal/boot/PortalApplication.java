@@ -18,7 +18,6 @@ import org.springframework.boot.autoconfigure.transaction.TransactionAutoConfigu
 import org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
-import org.springframework.context.annotation.ImportResource;
 
 @SpringBootApplication(exclude = {
 		BatchAutoConfiguration.class,
@@ -35,10 +34,6 @@ import org.springframework.context.annotation.ImportResource;
 		TransactionAutoConfiguration.class,
 		UserDetailsServiceAutoConfiguration.class,
 		WebMvcAutoConfiguration.class
-})
-@ImportResource({
-		"classpath:META-INF/spring/applicationContext.xml",
-		"classpath:META-INF/spring/webmvc-config.xml"
 })
 public class PortalApplication extends SpringBootServletInitializer {
 

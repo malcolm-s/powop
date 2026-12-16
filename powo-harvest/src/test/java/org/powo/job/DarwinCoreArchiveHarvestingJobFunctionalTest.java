@@ -5,6 +5,7 @@ import org.junit.runner.RunWith;
 import org.powo.model.constants.ResourceType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
+import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.powo.persistence.dao.OrganisationDao;
 import org.powo.persistence.dao.ResourceDao;
 import org.slf4j.Logger;
@@ -19,10 +20,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
  * These tests act as a convenient way to run jobs and debug how they work, starting from a fresh database.
  */
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({ 
-	"/META-INF/spring/applicationContext-batch-test.xml",
-	"/META-INF/spring/batch/jobs/darwinCoreArchiveHarvesting.xml" 
-})
+@ContextConfiguration(classes = HarvestBatchTestConfiguration.class)
 public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDatabaseTest {
 	private static final Logger log = LoggerFactory.getLogger(DarwinCoreArchiveHarvestingJobFunctionalTest.class);
 

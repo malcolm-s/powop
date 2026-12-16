@@ -28,6 +28,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobParameter;
@@ -47,8 +48,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({
-"/org/emonocot/job/palmweb/palmweb.xml" })
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 @Ignore
 public class PalmwebIntegrationTest {

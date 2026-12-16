@@ -39,6 +39,7 @@ import org.powo.model.registry.Resource;
 import org.powo.persistence.AbstractPersistenceTest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
@@ -49,7 +50,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({"/META-INF/spring/batch/jobs/darwinCoreArchiveHarvesting.xml"})
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 

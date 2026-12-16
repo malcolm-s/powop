@@ -23,6 +23,7 @@ import org.hibernate.Hibernate;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.test.context.ContextConfiguration;
 import org.powo.model.Description;
 import org.powo.model.Image;
 import org.powo.model.Reference;
@@ -31,6 +32,7 @@ import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
 import org.powo.model.registry.Organisation;
 
+@ContextConfiguration(classes = PersistenceTestConfiguration.class)
 public class FetchProfileIntegrationTest extends AbstractPersistenceTest {
 
 	@Before

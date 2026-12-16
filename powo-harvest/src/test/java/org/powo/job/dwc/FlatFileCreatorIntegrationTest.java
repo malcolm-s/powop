@@ -43,6 +43,7 @@ import org.junit.runner.RunWith;
 import org.powo.api.job.DarwinCorePropertyMap;
 import org.powo.model.Taxon;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecution;
@@ -58,11 +59,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @Ignore
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({
-	"/META-INF/spring/batch/jobs/flatFileCreator.xml",
-	"/META-INF/spring/applicationContext-integration.xml",
-	"/META-INF/spring/applicationContext-batch.xml",
-	"/META-INF/spring/applicationContext.xml" })
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class FlatFileCreatorIntegrationTest {
 

@@ -5,9 +5,12 @@ import org.junit.Before;
 import org.junit.Test;
 import org.powo.factories.JobConfigurationFactory;
 import org.powo.model.registry.Organisation;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.AbstractPersistenceTest;
+import org.springframework.test.context.ContextConfiguration;
 
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 public class JobConfigurationIntegrationTest extends AbstractPersistenceTest {
 
 	private Resource testResource;

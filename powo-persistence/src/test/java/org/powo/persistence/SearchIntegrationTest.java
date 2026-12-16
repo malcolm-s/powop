@@ -28,6 +28,7 @@ import org.apache.solr.client.solrj.response.SuggesterResponse;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.test.context.ContextConfiguration;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
@@ -37,6 +38,7 @@ import org.powo.persistence.solr.QueryBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@ContextConfiguration(classes = PersistenceTestConfiguration.class)
 public class SearchIntegrationTest extends AbstractPersistenceTest {
 
 	private static Logger logger = LoggerFactory.getLogger(SearchIntegrationTest.class);

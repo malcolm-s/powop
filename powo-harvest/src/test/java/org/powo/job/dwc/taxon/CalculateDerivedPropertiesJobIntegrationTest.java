@@ -28,6 +28,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobParameter;
@@ -53,10 +54,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
  */
 @Ignore
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({
-	"/META-INF/spring/batch/jobs/calculateDerived.xml",
-	"/META-INF/spring/applicationContext-integration.xml",
-"/META-INF/spring/applicationContext-test.xml" })
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class CalculateDerivedPropertiesJobIntegrationTest {
 

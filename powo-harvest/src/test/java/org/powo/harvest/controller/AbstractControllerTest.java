@@ -4,6 +4,8 @@ import java.io.IOException;
 
 import org.junit.Before;
 import org.junit.runner.RunWith;
+import org.powo.harvest.boot.HarvestWebMvcConfiguration;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.persistence.AbstractPersistenceTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
@@ -18,7 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @WebAppConfiguration
-@ContextConfiguration("classpath*:META-INF/spring/webmvc-config.xml")
+@ContextConfiguration(classes = { HarvestTestConfiguration.class, HarvestWebMvcConfiguration.class })
 public abstract class AbstractControllerTest extends AbstractPersistenceTest {
 
 	@Autowired

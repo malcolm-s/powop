@@ -50,6 +50,7 @@ import org.powo.model.Taxon;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecution;
@@ -65,10 +66,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({
-	"/META-INF/spring/batch/jobs/darwinCoreArchiveCreator.xml",
-	"/META-INF/spring/applicationContext-integration.xml",
-"/META-INF/spring/applicationContext-test.xml" })
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class DwcaCreationIntegrationTest {
 

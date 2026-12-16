@@ -55,7 +55,6 @@ import org.springframework.jdbc.support.DatabaseMetaDataCallback;
 import org.springframework.jdbc.support.JdbcUtils;
 import org.springframework.jdbc.support.MetaDataAccessException;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.transaction.TransactionStatus;
@@ -65,7 +64,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.google.common.collect.ImmutableSet;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({"classpath*:META-INF/spring/applicationContext*.xml" })
 public abstract class AbstractPersistenceTest extends DataManagementSupport {
 
 	private static Logger logger = LoggerFactory.getLogger(AbstractPersistenceTest.class);

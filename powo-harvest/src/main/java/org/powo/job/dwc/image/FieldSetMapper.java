@@ -44,7 +44,6 @@ import org.powo.model.constants.MediaType;
 import org.gbif.dwc.terms.AcTerm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
@@ -52,7 +51,6 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 
 	private String imageServer;
 
-	@Autowired
 	public void setImageServer(String imageServer){
 		this.imageServer = imageServer;
 	}

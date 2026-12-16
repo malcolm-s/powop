@@ -25,6 +25,7 @@ import org.powo.model.constants.JobListStatus;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.AbstractPersistenceTest;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
@@ -34,7 +35,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({"/META-INF/spring/batch/jobs/darwinCoreArchiveHarvesting.xml", "/META-INF/spring/batch/jobs/reindex.xml" })
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)
 public class JobListIntegrationTest extends AbstractPersistenceTest {
 

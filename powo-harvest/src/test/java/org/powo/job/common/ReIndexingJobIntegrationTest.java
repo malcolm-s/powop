@@ -31,6 +31,7 @@ import org.powo.model.JobConfiguration;
 import org.powo.model.constants.Location;
 import org.powo.model.registry.Organisation;
 import org.powo.persistence.AbstractPersistenceTest;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
@@ -38,7 +39,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration({"/META-INF/spring/batch/jobs/reindex.xml"})
+@ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class ReIndexingJobIntegrationTest extends AbstractPersistenceTest {
 
