@@ -17,6 +17,7 @@
     <context:exclude-filter type="assignable" expression="org.powo.api.JobListService" />
     <context:exclude-filter type="assignable" expression="org.powo.api.JobConfigurationService" />
     <context:exclude-filter type="assignable" expression="org.powo.model.validators.JobListValidator" />
+    <context:exclude-filter type="regex" expression="org\.powo\.portal\.boot\..*" />
   </context:component-scan>
 
   <tx:annotation-driven />

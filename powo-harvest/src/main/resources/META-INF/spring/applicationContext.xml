@@ -15,7 +15,9 @@
 
   <context:annotation-config />
 
-  <context:component-scan base-package="org.powo" />
+  <context:component-scan base-package="org.powo">
+    <context:exclude-filter type="regex" expression="org\.powo\.harvest\.boot\..*" />
+  </context:component-scan>
   <tx:annotation-driven />
   <task:annotation-driven />
 

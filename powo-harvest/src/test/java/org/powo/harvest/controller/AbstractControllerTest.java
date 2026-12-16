@@ -18,7 +18,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @WebAppConfiguration
-@ContextConfiguration("classpath*:webmvc-config.xml")
+@ContextConfiguration("classpath*:META-INF/spring/webmvc-config.xml")
 public abstract class AbstractControllerTest extends AbstractPersistenceTest {
 
 	@Autowired
