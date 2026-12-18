@@ -73,7 +73,7 @@
 						<id>assemble-static-assets</id>
 						<phase>prepare-package</phase>
 						<configuration>
-							<tasks>
+							<target>
 								<delete includeEmptyDirs="true" quiet="true">
 									<fileset dir="${project.build.directory}/static" includes="**/*" />
 								</delete>
@@ -107,7 +107,7 @@
 								</copy>
 								<copy file="${powo.dashboard.frontendDistDir}/index.html" todir="${project.build.directory}/admin/"/>
 
-							</tasks>
+							</target>
 						</configuration>
 						<goals>
 							<goal>run</goal>
