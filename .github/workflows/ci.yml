@@ -24,10 +24,10 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java 11 and Maven cache
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "11"
@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: "**/pom.xml"
 
       - name: Cache Yarn packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/yarn
           key: yarn-${{ runner.os }}-${{ hashFiles('powo-portal/src/main/frontend/yarn.lock', 'powo-dashboard/yarn.lock') }}
