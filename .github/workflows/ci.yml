@@ -49,4 +49,18 @@ jobs:
             fonts-liberation libfontconfig1 libfreetype6 libjpeg-turbo8
 
       - name: Run unit tests, build WARs and build Docker images
-        run: mvn -B package -Ddockerfile.push.skip=true
+        run: |
+          set -o pipefail
+          mvn -B package -Ddockerfile.push.skip=true 2>&1 | tee "${{ runner.temp }}/mvn-build.log"
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          LOG="${{ runner.temp }}/mvn-build.log"
+          if [ -f "$LOG" ]; then
+            grep -E '\[ERROR\]|^ERROR|error:|Error:|FAIL' "$LOG" | tail -30 | while IFS= read -r line; do
+              line="${line//%/%25}"
+              line="${line//$'\r'/}"
+              echo "::error title=Maven build::${line}"
+            done
+          fi
