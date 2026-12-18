@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>2.2.13.RELEASE</version>
+		<version>2.3.12.RELEASE</version>
 		<relativePath/>
 	</parent>
 	<groupId>org.powo</groupId>
@@ -54,6 +54,7 @@
 		<guava.version>23.5-jre</guava.version>
 		<handlebars.version>4.1.2</handlebars.version>
 		<java.version>11</java.version>
+		<joda-time.version>2.10.14</joda-time.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<skip.global.tests>false</skip.global.tests>
 		<node.version>v14.15.3</node.version>
@@ -158,6 +159,12 @@
 				<version>${project.version}</version>
 				<classifier>tests</classifier>
 				<scope>test</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>joda-time</groupId>
+				<artifactId>joda-time</artifactId>
+				<version>${joda-time.version}</version>
 			</dependency>
 
 			<!-- DB/ORM libraries -->
