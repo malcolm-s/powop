@@ -49,6 +49,9 @@ jobs:
             fonts-liberation libfontconfig1 libfreetype6 libjpeg-turbo8
 
       - name: Run unit tests, build WARs and build Docker images
+        env:
+          # PhantomJS uses an old OpenSSL that cannot read the system OpenSSL config.
+          OPENSSL_CONF: /dev/null
         run: |
           set -o pipefail
           mvn -B package -Ddockerfile.push.skip=true 2>&1 | tee "${{ runner.temp }}/mvn-build.log"
