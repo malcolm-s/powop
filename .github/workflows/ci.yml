@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - production
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep the Yarn cache in the repository folder so actions/cache can save it.
+  YARN_INSTALL_ARGS: "install --cache-folder ${{ github.workspace }}/.cache/yarn --pure-lockfile"
+
+jobs:
+  build_and_test:
+    name: Build, test and build Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 11 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+          cache: maven
+          cache-dependency-path: "**/pom.xml"
+
+      - name: Cache Yarn packages
+        uses: actions/cache@v4
+        with:
+          path: .cache/yarn
+          key: yarn-${{ runner.os }}-${{ hashFiles('powo-portal/src/main/frontend/yarn.lock', 'powo-dashboard/yarn.lock') }}
+          restore-keys: |
+            yarn-${{ runner.os }}-
+
+      - name: Install PhantomJS system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fonts-liberation libfontconfig1 libfreetype6 libjpeg-turbo8
+
+      - name: Run unit tests, build WARs and build Docker images
+        run: mvn -B package -Ddockerfile.push.skip=true
