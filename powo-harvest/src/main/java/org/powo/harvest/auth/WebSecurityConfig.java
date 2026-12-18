@@ -1,15 +1,19 @@
 package org.powo.harvest.auth;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.*;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+public class WebSecurityConfig {
 
 	@Value("${harvester.username}")
 	private String username;
@@ -23,26 +27,27 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 		this.entryPoint = entryPoint;
 	}
 
-
-	@Override
-	public void configure(AuthenticationManagerBuilder auth) throws Exception {
-		auth.inMemoryAuthentication()
-		.withUser(username)
-		.password("{noop}" + password)
-		.roles("USER", "PERMISSION_ADMINISTRATE");
-	}
-
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
 		.csrf().disable()
 		.exceptionHandling()
 		.authenticationEntryPoint(entryPoint)
-		.and().authorizeRequests()
-		.antMatchers(HttpMethod.POST, "/api/1/**").authenticated()
-		.antMatchers(HttpMethod.DELETE, "/api/1/**").authenticated()
-		.and().httpBasic()
+		.and().authorizeHttpRequests(authorize -> authorize
+			.antMatchers(HttpMethod.POST, "/api/1/**").authenticated()
+			.antMatchers(HttpMethod.DELETE, "/api/1/**").authenticated()
+			.anyRequest().permitAll())
+		.httpBasic()
 		.and().logout();
+		return http.build();
 	}
-	
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+		var user = User.withUsername(username)
+			.password("{noop}" + password)
+			.roles("USER", "PERMISSION_ADMINISTRATE")
+			.build();
+		return new InMemoryUserDetailsManager(user);
+	}
 }

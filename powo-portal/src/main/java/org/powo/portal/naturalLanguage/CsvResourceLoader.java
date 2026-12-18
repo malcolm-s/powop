@@ -3,6 +3,7 @@ package org.powo.portal.naturalLanguage;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 
@@ -19,9 +20,15 @@ public class CsvResourceLoader {
 	private List<String[]> csvImport(String fileName) {
 		ClassLoader classLoader = getClass().getClassLoader();
 		File file = new File(classLoader.getResource(fileName).getFile());
-		try (CSVReader csvReader = new CSVReader(new FileReader(file), ',', '\"', 1)) {
-			return csvReader.readAll();
-		} catch (IOException e) {
+		try (CSVReader csvReader = new CSVReader(new FileReader(file), ',', '\"')) {
+			csvReader.readNext();
+			List<String[]> rows = new ArrayList<>();
+			String[] row;
+			while ((row = csvReader.readNext()) != null) {
+				rows.add(row);
+			}
+			return rows;
+		} catch (Exception e) {
 			log.error(e.getMessage());
 		}
 		return null;
