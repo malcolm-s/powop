@@ -23,7 +23,6 @@ import org.powo.api.job.TermFactory;
 import org.powo.model.BaseData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
@@ -31,14 +30,10 @@ public class BaseDataFieldSetMapper<T extends BaseData> extends DarwinCoreFieldS
 
 	private Logger logger = LoggerFactory.getLogger(BaseDataFieldSetMapper.class);
 
-	protected ConversionService conversionService;
+	protected final ConversionService conversionService;
 
-	public BaseDataFieldSetMapper(Class<T> newType) {
+	public BaseDataFieldSetMapper(final Class<T> newType, final ConversionService conversionService) {
 		super(newType);
-	}
-
-	@Autowired
-	public final void setConversionService(ConversionService conversionService) {
 		this.conversionService = conversionService;
 	}
 

@@ -19,7 +19,6 @@ import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.repository.JobRepository;
-import org.springframework.batch.core.step.builder.SimpleStepBuilder;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
 import org.springframework.batch.item.ItemWriter;
@@ -68,7 +67,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Value("${download.rights}") String rights,
 			@Value("${download.subject}") String subject,
 			@Value("${download.title}") String title) {
-		ArchiveMetadataWriter writer = new ArchiveMetadataWriter();
+		var writer = new ArchiveMetadataWriter();
 		writer.setArchiveFile(archiveFile);
 		writer.setTaxonFields(taxonFields);
 		writer.setDescriptionFields(descriptionFields);
@@ -111,7 +110,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Value("#{jobParameters['download.image']}") String[] imageFields,
 			@Value("#{jobParameters['download.reference']}") String[] referenceFields,
 			@Value("#{jobParameters['download.typeAndSpecimen']}") String[] typeAndSpecimenFields) {
-		ArchivePackager packager = new ArchivePackager();
+		var packager = new ArchivePackager();
 		packager.setArchiveFile(archiveFile);
 		packager.setOutputDirectory(new FileSystemResource(outputDirectory));
 		packager.setDescriptionFields(descriptionFields);
@@ -132,7 +131,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Value("#{jobExecutionContext['download.type']}") Class<?> type,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
-		OneToManyWriter writer = new OneToManyWriter();
+		var writer = new OneToManyWriter();
 		writer.setResource(resource);
 		writer.setLineAggregator(lineAggregator);
 		writer.setType(type);
@@ -147,7 +146,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Value("#{jobExecutionContext['download.type']}") Class<?> type,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
-		ManyToManyWriter writer = new ManyToManyWriter();
+		var writer = new ManyToManyWriter();
 		writer.setResource(resource);
 		writer.setLineAggregator(lineAggregator);
 		writer.setType(type);
@@ -163,7 +162,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Value("#{jobParameters['download.query']}") String queryString,
 			@Value("#{jobParameters['download.sort']}") String sort,
 			@Value("#{jobParameters['download.selectedFacets']}") String[] selectedFacets) {
-		SolrItemReader<SearchableObject> reader = new SolrItemReader<>();
+		var reader = new SolrItemReader<SearchableObject>();
 		reader.setService(service);
 		reader.setPageSize(10);
 		reader.setMaxItemCount(maxItemCount);
@@ -174,17 +173,12 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	}
 
 	@Bean
-	public NullLicenseTaxonFilter nullLicenseTaxonFilter() {
-		return new NullLicenseTaxonFilter();
-	}
-
-	@Bean
 	@StepScope
 	public FlatFileItemWriter<Taxon> downloadFileWriter(
 			@Qualifier("downloadFile") Resource resource,
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
-		FlatFileItemWriter<Taxon> writer = new FlatFileItemWriter<>();
+		var writer = new FlatFileItemWriter<Taxon>();
 		writer.setResource(resource);
 		writer.setLineAggregator(lineAggregator);
 		writer.setHeaderCallback(headerCallback);
@@ -196,7 +190,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public DwcHeaderWriter dwcHeaderWriter(
 			@Value("#{jobExecutionContext['download.fields']}") String header,
 			@Value("#{jobParameters['download.fieldsTerminatedBy']}") String delimiter) {
-		DwcHeaderWriter headerWriter = new DwcHeaderWriter();
+		var headerWriter = new DwcHeaderWriter();
 		headerWriter.setHeader(header);
 		headerWriter.setDelimiter(delimiter);
 		return headerWriter;
@@ -213,7 +207,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public DelimitedLineAggregator lineAggregator(
 			@Value("#{jobParameters['download.fieldsTerminatedBy']}") String delimiter,
 			@Qualifier("dwcFieldExtractor") DwcFieldExtractor fieldExtractor) {
-		DelimitedLineAggregator lineAggregator = new DelimitedLineAggregator();
+		var lineAggregator = new DelimitedLineAggregator();
 		lineAggregator.setDelimiter(delimiter);
 		lineAggregator.setFieldExtractor(fieldExtractor);
 		return lineAggregator;
@@ -226,7 +220,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Value("#{jobExecutionContext['download.extension']}") String extension,
 			@Qualifier("conversionService") ConversionService conversionService,
 			@Value("#{jobParameters['download.fieldsEnclosedBy']}") Character quoteCharacter) {
-		DwcFieldExtractor fieldExtractor = new DwcFieldExtractor();
+		var fieldExtractor = new DwcFieldExtractor();
 		fieldExtractor.setNames(names);
 		fieldExtractor.setExtension(extension);
 		fieldExtractor.setConversionService(conversionService);
@@ -238,7 +232,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	@StepScope
 	public MultiResourceDeletingTasklet workingDirectoryResourceDeletingTasklet(
 			@Value("#{jobExecutionContext['working.directory']}") String workingDirectory) {
-		MultiResourceDeletingTasklet tasklet = new MultiResourceDeletingTasklet();
+		var tasklet = new MultiResourceDeletingTasklet();
 		tasklet.setResources(new Resource[] { new FileSystemResource(workingDirectory) });
 		return tasklet;
 	}
@@ -250,7 +244,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadFileWriter,
 			StepStatusListener stepStatusListener) {
-		SimpleStepBuilder<Object, Object> builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
+		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadFileWriter);
@@ -264,7 +258,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter,
 			StepStatusListener stepStatusListener) {
-		SimpleStepBuilder<Object, Object> builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
+		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.writer((ItemWriter) downloadOneToManyFileWriter);
 		builder.listener((Object) stepStatusListener);
@@ -277,7 +271,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter,
 			StepStatusListener stepStatusListener) {
-		SimpleStepBuilder<Object, Object> builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
+		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.writer((ItemWriter) downloadManyToManyFileWriter);
 		builder.listener((Object) stepStatusListener);

@@ -3,7 +3,6 @@ package org.powo.harvest.service;
 import org.hibernate.FlushMode;
 import org.hibernate.SessionFactory;
 import org.powo.model.Base;
-import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * A small helper service for improving the harvester performance.
@@ -20,13 +19,13 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 public class PersistedService<T extends Base> {
 
-  @Autowired
-  private SessionFactory sessionFactory;
+  private final SessionFactory sessionFactory;
 
-  private Class<T> type;
+  private final Class<T> type;
 
-  public PersistedService(final Class<T> type) {
+  public PersistedService(final Class<T> type, final SessionFactory sessionFactory) {
 		this.type = type;
+		this.sessionFactory = sessionFactory;
 	}
 
   public T find(final String identifier) {

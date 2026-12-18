@@ -16,18 +16,27 @@
  */
 package org.powo.job.dwc.image;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
+import javax.validation.Validator;
 import org.powo.api.ImageService;
+import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.Image;
 import org.powo.model.constants.RecordType;
 import org.springframework.batch.core.ItemWriteListener;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Component("imageProcessor")
+@StepScope
 public class Processor extends NonOwnedProcessor<Image, ImageService> implements ItemWriteListener<Image> {
 
-	@Autowired
-	public final void setImageService(ImageService imageService) {
-		super.service = imageService;
+	public Processor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService,
+			final TaxonPersistedService taxonPersistedService, final ImageService imageService) {
+		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, imageService);
 	}
 
 	@Override

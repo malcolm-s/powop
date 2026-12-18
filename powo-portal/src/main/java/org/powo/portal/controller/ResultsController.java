@@ -1,6 +1,7 @@
 package org.powo.portal.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.powo.site.Site;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,8 +11,13 @@ import org.springframework.web.bind.annotation.RequestMethod;
 @Controller
 @RequestMapping("/results")
 public class ResultsController extends LayoutController {
-	@Autowired
-	private MessageSource messages;
+
+	private final MessageSource messages;
+
+	public ResultsController(@Qualifier("currentSite") Site site, MessageSource messages) {
+		super(site);
+		this.messages = messages;
+	}
 
 	@RequestMapping(method = RequestMethod.GET, produces = "text/html")
 	public String results(Model model) {

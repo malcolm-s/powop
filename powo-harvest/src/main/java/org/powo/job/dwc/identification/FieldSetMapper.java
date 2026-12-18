@@ -8,6 +8,7 @@ import org.powo.job.dwc.read.OwnedEntityFieldSetMapper;
 import org.powo.model.Identification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends OwnedEntityFieldSetMapper<Identification> {
@@ -15,8 +16,8 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Identification> {
 	@SuppressWarnings("unused")
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
 
-	public FieldSetMapper() {
-		super(Identification.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Identification.class, conversionService);
 	}
 
 	@Override

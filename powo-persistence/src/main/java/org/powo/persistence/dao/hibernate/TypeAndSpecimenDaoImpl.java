@@ -19,6 +19,8 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.solr.client.solrj.SolrClient;
+import org.hibernate.SessionFactory;
 import org.hibernate.Criteria;
 import org.hibernate.criterion.Restrictions;
 import org.powo.model.TypeAndSpecimen;
@@ -36,8 +38,8 @@ TypeAndSpecimenDao {
 		FETCH_PROFILES = new HashMap<String, Fetch[]>();
 	}
 
-	public TypeAndSpecimenDaoImpl() {
-		super(TypeAndSpecimen.class);
+	public TypeAndSpecimenDaoImpl(SessionFactory sessionFactory, SolrClient solrClient) {
+		super(TypeAndSpecimen.class, sessionFactory, solrClient);
 	}
 
 	@Override

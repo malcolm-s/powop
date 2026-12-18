@@ -28,12 +28,13 @@ import org.powo.model.Reference;
 import org.powo.model.constants.ReferenceType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends  NonOwnedFieldSetMapper<Reference> {
 
-	public FieldSetMapper() {
-		super(Reference.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Reference.class, conversionService);
 	}
 
 	@SuppressWarnings("unused")

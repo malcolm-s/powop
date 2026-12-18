@@ -19,6 +19,7 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.hibernate.Fetch;
@@ -38,8 +39,8 @@ implements MeasurementOrFactDao {
 				new Fetch("annotations", FetchMode.SELECT)});
 	}
 
-	public MeasurementOrFactDaoImpl() {
-		super(MeasurementOrFact.class);
+	public MeasurementOrFactDaoImpl(SessionFactory sessionFactory) {
+		super(MeasurementOrFact.class, sessionFactory);
 	}
 
 	@Override

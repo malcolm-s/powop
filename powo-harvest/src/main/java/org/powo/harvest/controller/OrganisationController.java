@@ -25,7 +25,6 @@ import org.powo.model.exception.InvalidEntityException;
 import org.powo.model.registry.Organisation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -44,8 +43,11 @@ public class OrganisationController {
 
 	private static Logger logger = LoggerFactory.getLogger(OrganisationController.class);
 
-	@Autowired
-	private OrganisationService organisationService;
+	private final OrganisationService organisationService;
+
+	public OrganisationController(final OrganisationService organisationService) {
+		this.organisationService = organisationService;
+	}
 
 	@GetMapping
 	public ResponseEntity<List<Organisation>> list() {

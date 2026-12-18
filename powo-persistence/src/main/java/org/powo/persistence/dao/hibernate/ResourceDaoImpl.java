@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.solr.client.solrj.SolrClient;
+import org.hibernate.SessionFactory;
 import org.hibernate.Criteria;
 import org.hibernate.FetchMode;
 import org.hibernate.criterion.Projections;
@@ -47,8 +49,8 @@ public class ResourceDaoImpl extends SearchableDaoImpl<Resource> implements Reso
 		});
 	}
 
-	public ResourceDaoImpl() {
-		super(Resource.class);
+	public ResourceDaoImpl(SessionFactory sessionFactory, SolrClient solrClient) {
+		super(Resource.class, sessionFactory, solrClient);
 	}
 
 	/**

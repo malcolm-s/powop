@@ -12,29 +12,18 @@ import org.springframework.batch.repeat.RepeatStatus;
 
 public class SolrSuggesterIndexingTasklet implements Tasklet {
 
-	private SolrClient solrClient;
+	private final SolrClient solrClient;
 
-	private String suggester;
+	private final String suggester;
 
-	public String getSuggester() {
-		return suggester;
-	}
-
-	public void setSuggester(String suggester) {
-		this.suggester = suggester;
-	}
-
-	public SolrClient getSolrClient() {
-		return solrClient;
-	}
-
-	public void setSolrClient(SolrClient solrClient) {
+	public SolrSuggesterIndexingTasklet(final SolrClient solrClient, final String suggester) {
 		this.solrClient = solrClient;
+		this.suggester = suggester;
 	}
 
 	@Override
 	public RepeatStatus execute(StepContribution contribution, ChunkContext context){
-		SolrQuery query = new SolrQuery();
+		var query = new SolrQuery();
 		query.setRequestHandler("/suggest");
 		query.setParam("suggest.dictionary", suggester);
 		query.setParam("suggest.build", true);

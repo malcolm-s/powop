@@ -50,10 +50,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.StepExecutionListener;
+import org.springframework.stereotype.Component;
 import org.springframework.batch.item.ExecutionContext;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.xml.sax.SAXException;
 
+@Component("dwcArchiveMetadataReader")
 public class ArchiveMetadataReader implements StepExecutionListener {
 	private Logger logger = LoggerFactory.getLogger(ArchiveMetadataReader.class);
 
@@ -61,17 +62,12 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 
 	private String sourceName;
 
-	private OrganisationService organisationService;
+	private final OrganisationService organisationService;
 
-	private Validator validator;
+	private final Validator validator;
 
-	@Autowired
-	public final void setSourceService(final OrganisationService sourceService) {
-		this.organisationService = sourceService;
-	}
-
-	@Autowired
-	public final void setValidator(Validator validator) {
+	public ArchiveMetadataReader(final OrganisationService organisationService, final Validator validator) {
+		this.organisationService = organisationService;
 		this.validator = validator;
 	}
 
@@ -88,7 +84,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		this.sourceName = sourceName;
 		boolean failOnError = "false".equalsIgnoreCase(metaErrorsFail) ? false : true;
 		try {
-			File archiveDirectory = new File(archiveDirectoryName);
+			var archiveDirectory = new File(archiveDirectoryName);
 			File metaDir = getMetaDirectory(archiveDirectory);
 			if(metaDir == null) {
 				logger.error("Could not find metadata directory in " +  archiveDirectoryName);
@@ -309,8 +305,8 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		}
 
 		File file = archiveFile.getLocationFile();
-		FileInputStream fileInputStream = new FileInputStream(file);
-		LineNumberReader lineNumberReader = new LineNumberReader(new InputStreamReader(fileInputStream,Charset.forName(archiveFile.getEncoding())));
+		var fileInputStream = new FileInputStream(file);
+		var lineNumberReader = new LineNumberReader(new InputStreamReader(fileInputStream,Charset.forName(archiveFile.getEncoding())));
 
 		String firstDataLine = null;
 		String line = null;
@@ -366,7 +362,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 * @return a map of property names -> default values
 	 */
 	private Map<String, String> getDefaultValues(final List<ArchiveField> fields) {
-		Map<String, String> defaultValues = new HashMap<String, String>();
+		var defaultValues = new HashMap<String, String>();
 		for (ArchiveField field : fields) {
 			if (field.getDefaultValue() != null && field.getIndex() == null) {
 				defaultValues.put(field.getTerm().qualifiedName(),
@@ -387,7 +383,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 */
 	private String[] toFieldNames(final List<ArchiveField> fields, Integer totalColumns) {
 
-		List<String> names = new ArrayList<String>(totalColumns);
+		var names = new ArrayList<String>(totalColumns);
 		for(int i = 0; i < totalColumns; i++) {
 			names.add("");
 		}

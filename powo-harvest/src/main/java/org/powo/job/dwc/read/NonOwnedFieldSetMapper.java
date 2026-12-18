@@ -26,14 +26,15 @@ import org.powo.model.NonOwned;
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 public class NonOwnedFieldSetMapper<T extends BaseData> extends BaseDataFieldSetMapper<T> {
 
 	private Logger logger = LoggerFactory.getLogger(NonOwnedFieldSetMapper.class);
 
-	public NonOwnedFieldSetMapper(Class<T> newType) {
-		super(newType);
+	public NonOwnedFieldSetMapper(final Class<T> newType, final ConversionService conversionService) {
+		super(newType, conversionService);
 	}
 
 	@Override

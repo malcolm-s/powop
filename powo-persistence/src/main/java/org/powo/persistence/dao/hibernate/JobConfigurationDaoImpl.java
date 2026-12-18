@@ -2,6 +2,7 @@ package org.powo.persistence.dao.hibernate;
 
 import java.util.List;
 
+import org.hibernate.SessionFactory;
 import org.powo.model.JobConfiguration;
 import org.powo.model.hibernate.Fetch;
 import org.powo.persistence.dao.JobConfigurationDao;
@@ -10,8 +11,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class JobConfigurationDaoImpl extends DaoImpl<JobConfiguration> implements JobConfigurationDao {
 
-	public JobConfigurationDaoImpl() {
-		super(JobConfiguration.class);
+	public JobConfigurationDaoImpl(SessionFactory sessionFactory) {
+		super(JobConfiguration.class, sessionFactory);
 	}
 
 	public List<JobConfiguration> listByName(String jobName) {

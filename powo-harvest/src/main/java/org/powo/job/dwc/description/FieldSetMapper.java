@@ -29,13 +29,14 @@ import org.powo.model.Reference;
 import org.powo.model.constants.DescriptionType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
 
-	public FieldSetMapper() {
-		super(Description.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Description.class, conversionService);
 	}
 
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
@@ -94,7 +95,7 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
 	}
 
 	private void addReference(Description object, String value) {
-		Reference reference = new Reference();
+		var reference = new Reference();
 		reference.setIdentifier(value);
 		object.getReferences().add(reference);
 	}

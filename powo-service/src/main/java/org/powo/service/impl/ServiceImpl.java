@@ -37,7 +37,11 @@ import org.springframework.transaction.annotation.Transactional;
  */
 public abstract class ServiceImpl<T extends Base, DAO extends Dao<T>> implements Service<T> {
 
-	protected DAO dao;
+	protected final DAO dao;
+
+	protected ServiceImpl(DAO dao) {
+		this.dao = dao;
+	}
 
 	/**
 	 * @param identifier

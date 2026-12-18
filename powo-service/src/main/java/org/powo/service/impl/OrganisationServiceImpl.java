@@ -19,20 +19,15 @@ package org.powo.service.impl;
 import org.powo.api.OrganisationService;
 import org.powo.model.registry.Organisation;
 import org.powo.persistence.dao.OrganisationDao;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OrganisationServiceImpl extends SearchableServiceImpl<Organisation, OrganisationDao> implements OrganisationService {
 
-	/**
-	 *
-	 * @param sourceDao Set the source dao
-	 */
-	@Autowired
-	public final void setSourceDao(OrganisationDao sourceDao) {
-		super.dao = sourceDao;
+	public OrganisationServiceImpl(OrganisationDao sourceDao, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(sourceDao, solrIndexingInterceptor);
 	}
 
 	/**

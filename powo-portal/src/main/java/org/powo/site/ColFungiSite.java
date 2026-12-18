@@ -7,16 +7,20 @@ import java.util.Map;
 
 import com.google.common.collect.ImmutableMap;
 
+import org.powo.api.DescriptionService;
+import org.powo.api.ImageService;
 import org.powo.api.OrganisationService;
+import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
 import org.powo.model.registry.Organisation;
 import org.powo.model.solr.DefaultQueryOption;
 import org.powo.persistence.solr.SourceFilter;
 import org.powo.persistence.solr.ColombianSiteQuery;
 import org.powo.persistence.solr.ColombianSiteSuggesterFilter;
+import org.powo.portal.service.TaxonCountsService;
 import org.powo.portal.view.FeaturedTaxaSection;
 import org.powo.portal.view.FeaturedTaxon;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
 @Component("ColFungiSite")
@@ -26,8 +30,14 @@ public class ColFungiSite extends PowoSite {
 
 	private String organisationIdentifier = "CatalogodeHongosUtilesdeColombia";
 
-	@Autowired
-	public OrganisationService organisationService;
+	private final OrganisationService organisationService;
+
+	public ColFungiSite(ImageService imageService, DescriptionService descriptionService,
+			TaxonCountsService taxonCountsService, TaxonService taxonService, MessageSource messageSource,
+			OrganisationService organisationService) {
+		super(imageService, descriptionService, taxonCountsService, taxonService, messageSource);
+		this.organisationService = organisationService;
+	}
 
 	@Override
 	public Map<String, String> getFormattedTaxonCounts() {

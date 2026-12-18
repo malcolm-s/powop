@@ -23,7 +23,6 @@ import org.powo.portal.json.ResponseBuilder;
 import org.powo.site.Site;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,23 +41,25 @@ public class ApiController {
 	@SuppressWarnings("unused")
 	private static Logger logger = LoggerFactory.getLogger(ApiController.class);
 
-	@Autowired
-	@Qualifier("currentSite")
-	Site site;
+	private final Site site;
+	private final SearchableObjectService searchableObjectService;
+	private final TaxonService taxonService;
 
-	@Autowired
-	private SearchableObjectService searchableObjectService;
-
-	@Autowired
-	private TaxonService taxonService;
+	public ApiController(@Qualifier("currentSite") Site site,
+			SearchableObjectService searchableObjectService,
+			TaxonService taxonService) {
+		this.site = site;
+		this.searchableObjectService = searchableObjectService;
+		this.taxonService = taxonService;
+	}
 
 	@RequestMapping(value = {"/1/search", "/2/search"}, method = RequestMethod.GET, produces= {"application/json", "application/xml"})
 	public ResponseEntity<SearchResponse> search(@RequestParam Map<String,String> params) throws SolrServerException, IOException {
 		String p = params.containsKey("p") ? params.remove("p") : "0";
-		QueryBuilder queryBuilder = new QueryBuilder(site.defaultQuery(), params);
+		var queryBuilder = new QueryBuilder(site.defaultQuery(), params);
 		SolrQuery query = queryBuilder.build();
 		QueryResponse queryResponse = searchableObjectService.search(query);
-		SearchResponse searchResponse = new ResponseBuilder().buildJsonResponse(queryResponse);
+		var searchResponse = new ResponseBuilder().buildJsonResponse(queryResponse);
 		searchResponse.setMessage("If you would like to download and use the POWO data in a conciencious way, "
 				+ "please use our official library pykew [https://github.com/RBGKew/pykew].");
 
@@ -75,7 +76,7 @@ public class ApiController {
 			@RequestParam(value = "page.size", required = false, defaultValue = "5") Integer pageSize
 			) throws SolrServerException, IOException {
 
-		SolrQuery query = new AutoCompleteBuilder()
+		var query = new AutoCompleteBuilder()
 				.setSuggesters(checkSuggesters(site.getSuggesters()))
 				.pageSize(pageSize)
 				.setQuery(queryString)
@@ -97,10 +98,10 @@ public class ApiController {
 	 */
 	@SuppressWarnings("unchecked")
 	private List<String> checkSuggesters(List<String> suggesters){
-		ModifiableSolrParams params = new ModifiableSolrParams()
+		var params = new ModifiableSolrParams()
 				.add("key", "suggest")
 				.add("stats", "true");
-		SolrQuery query = new SolrQuery().setRequestHandler("/admin/mbeans");
+		var query = new SolrQuery().setRequestHandler("/admin/mbeans");
 		query.add(params);
 
 		SolrResponseBase response = searchableObjectService.search(query);

@@ -18,6 +18,8 @@ package org.powo.job.dwc;
 
 import java.util.List;
 
+import org.powo.api.AnnotationService;
+import org.powo.api.OrganisationService;
 import org.powo.harvest.common.AbstractRecordAnnotator;
 import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
@@ -31,7 +33,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.ItemProcessListener;
 import org.springframework.batch.core.ItemReadListener;
 import org.springframework.batch.core.ItemWriteListener;
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.item.file.FlatFileParseException;
+import org.springframework.stereotype.Component;
 import org.springframework.validation.BindException;
 
 /**
@@ -39,11 +43,18 @@ import org.springframework.validation.BindException;
  * @author ben
  *
  */
+@Component("processingExceptionProcessListener")
+@StepScope
 public class DwCProcessingExceptionProcessListener extends
 AbstractRecordAnnotator implements ItemProcessListener<Base, Base>,
 ItemReadListener<Base>, ItemWriteListener<Base> {
 
 	private Logger logger = LoggerFactory.getLogger(DwCProcessingExceptionProcessListener.class);
+
+	public DwCProcessingExceptionProcessListener(final OrganisationService organisationService,
+			final AnnotationService annotationService) {
+		super(organisationService, annotationService);
+	}
 
 	public void beforeProcess(final Base item) {
 
@@ -54,7 +65,7 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 	}
 
 	public final void onProcessError(final Base item, final Exception e) {
-		Annotation annotation = new Annotation();
+		var annotation = new Annotation();
 		try {
 			annotation.setRecordType(RecordType.valueOf(item.getClass().getSimpleName()));
 		} catch (Exception ex) {

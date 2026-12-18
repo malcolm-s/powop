@@ -24,16 +24,18 @@ import org.powo.model.JobConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-@Service
+@Service("jobStatusNotifier")
 public class JobStatusNotifierImpl implements JobStatusNotifier {
 
 	private static Logger logger = LoggerFactory.getLogger(JobStatusNotifierImpl.class);
 
-	@Autowired
-	private JobConfigurationService service;
+	private final JobConfigurationService service;
+
+	public JobStatusNotifierImpl(final JobConfigurationService service) {
+		this.service = service;
+	}
 
 	public final void notify(final JobExecutionInfo jobExecutionInfo) {
 		logger.debug("In notify: job {}, jobconfiguration id: {}", jobExecutionInfo.getId(), jobExecutionInfo.getJobConfigurationId());

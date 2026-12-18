@@ -16,20 +16,27 @@
  */
 package org.powo.job.dwc.measurementorfact;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
+import javax.validation.Validator;
 import org.powo.api.MeasurementOrFactService;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.OwnedEntityProcessor;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Component("measurementOrFactProcessor")
+@StepScope
 public class Processor extends OwnedEntityProcessor<MeasurementOrFact, MeasurementOrFactService> {
 
-	@Autowired
-	public void setMeasurementOrFactService(MeasurementOrFactService service) {
-		super.service = service;
+	public Processor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService, final MeasurementOrFactService service) {
+		super(organisationService, validator, taxonService, resourceService, service);
 	}
 
 	@SuppressWarnings("unused")

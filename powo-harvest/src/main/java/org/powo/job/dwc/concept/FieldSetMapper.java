@@ -26,6 +26,7 @@ import org.powo.model.Image;
 import org.powo.model.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 /**
@@ -39,8 +40,8 @@ NonOwnedFieldSetMapper<Concept> {
 	/**
 	 *
 	 */
-	public FieldSetMapper() {
-		super(Concept.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Concept.class, conversionService);
 	}
 
 	/**
@@ -93,13 +94,13 @@ NonOwnedFieldSetMapper<Concept> {
 	}
 
 	private void addReference(Concept object, String value) {
-		Reference reference = new Reference();
+		var reference = new Reference();
 		reference.setIdentifier(value);
 		object.setSource(reference);
 	}
 
 	private void addImage(Concept object, String value) {
-		Image image = new Image();
+		var image = new Image();
 		image.setIdentifier(value);
 		object.setPrefSymbol(image);
 	}

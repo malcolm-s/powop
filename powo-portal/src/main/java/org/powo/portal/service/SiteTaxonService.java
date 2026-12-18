@@ -7,7 +7,6 @@ import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
 import org.powo.model.exception.NotFoundException;
 import org.powo.site.Site;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -15,12 +14,13 @@ import org.springframework.stereotype.Service;
 @Service
 public class SiteTaxonService {
 
-  @Autowired
-  @Qualifier("currentSite")
-  Site site;
+  private final Site site;
+  private final TaxonService taxonService;
 
-  @Autowired
-  TaxonService taxonService;
+  public SiteTaxonService(@Qualifier("currentSite") Site site, TaxonService taxonService) {
+    this.site = site;
+    this.taxonService = taxonService;
+  }
 
   public Taxon load(String identifier) {
     var taxon = taxonService.load(identifier, "object-page");

@@ -17,15 +17,17 @@
 package org.powo.harvest.scheduling;
 
 import org.powo.api.JobListService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
 public class JobRunner {
 
-	@Autowired
-	private JobListService jobListService;
+	private final JobListService jobListService;
+
+	public JobRunner(final JobListService jobListService) {
+		this.jobListService = jobListService;
+	}
 
 	@Scheduled(fixedRate = 5000)
 	protected void run() {

@@ -28,7 +28,9 @@ import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.model.validators.JobListValidator;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -66,21 +68,19 @@ public class PortalConfiguration {
 
 	@Bean
 	public HibernateTransactionManager transactionManager(org.hibernate.SessionFactory sessionFactory) {
-		HibernateTransactionManager transactionManager = new HibernateTransactionManager();
+		var transactionManager = new HibernateTransactionManager();
 		transactionManager.setSessionFactory(sessionFactory);
 		return transactionManager;
 	}
 
 	@Bean
-	public SolrIndexingInterceptor solrIndexingInterceptor(SolrClient solrClient) {
-		SolrIndexingInterceptor interceptor = new SolrIndexingInterceptor();
-		interceptor.setSolrClient(solrClient);
-		return interceptor;
+	public SolrIndexingInterceptor solrIndexingInterceptor(SolrClient solrClient, ApplicationContext applicationContext) {
+		return new SolrIndexingInterceptor(solrClient, applicationContext);
 	}
 
 	@Bean
 	public ReloadableResourceBundleMessageSource messageSource() {
-		ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
+		var messageSource = new ReloadableResourceBundleMessageSource();
 		messageSource.setBasenames("WEB-INF/i18n/messages", "WEB-INF/i18n/application");
 		messageSource.setDefaultEncoding("UTF-8");
 		messageSource.setUseCodeAsDefaultMessage(true);
@@ -95,10 +95,10 @@ public class PortalConfiguration {
 			SolrIndexingInterceptor solrIndexingInterceptor,
 			@Value("${ehcache.config.location}") String ehcacheConfigLocation,
 			@Value("${liquibase.default.schema.name}") String defaultSchema) {
-		LocalSessionFactoryBean sessionFactory = new LocalSessionFactoryBean();
+		var sessionFactory = new LocalSessionFactoryBean();
 		sessionFactory.setDataSource(dataSource);
 
-		Properties hibernateProperties = new Properties();
+		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
 		hibernateProperties.setProperty("hibernate.validator.autoregister_listeners", "false");
 		hibernateProperties.setProperty("hibernate.cache.provider_configuration_file_resource_path", ehcacheConfigLocation);
@@ -140,8 +140,8 @@ public class PortalConfiguration {
 			@Value("${liquibase.changelog}") String changelog,
 			@Value("${liquibase.drop.database.first}") boolean dropFirst,
 			@Value("${liquibase.default.schema.name}") String defaultSchema,
-			@org.springframework.beans.factory.annotation.Qualifier("liquibaseDataSource") DataSource liquibaseDataSource) {
-		SpringLiquibase springLiquibase = new SpringLiquibase();
+			@Qualifier("liquibaseDataSource") DataSource liquibaseDataSource) {
+		var springLiquibase = new SpringLiquibase();
 		springLiquibase.setDataSource(liquibaseDataSource);
 		springLiquibase.setChangeLog("classpath:" + changelog);
 		springLiquibase.setDropFirst(dropFirst);
@@ -156,7 +156,7 @@ public class PortalConfiguration {
 			@Value("${jdbc.driver.url}") String url,
 			@Value("${jdbc.driver.username}") String username,
 			@Value("${jdbc.driver.password}") String password) {
-		BasicDataSource dataSource = new BasicDataSource();
+		var dataSource = new BasicDataSource();
 		dataSource.setDriverClassName(driverClassName);
 		dataSource.setUrl(url);
 		dataSource.setUsername(username);
@@ -171,7 +171,7 @@ public class PortalConfiguration {
 			@Value("${jdbc.driver.url}") String url,
 			@Value("${jdbc.driver.username}") String username,
 			@Value("${jdbc.driver.password}") String password) {
-		BasicDataSource dataSource = new BasicDataSource();
+		var dataSource = new BasicDataSource();
 		dataSource.setDriverClassName(driverClassName);
 		dataSource.setUrl(url);
 		dataSource.setUsername(username);

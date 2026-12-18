@@ -22,12 +22,13 @@ import org.powo.job.dwc.read.OwnedEntityFieldSetMapper;
 import org.powo.model.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends OwnedEntityFieldSetMapper<Identifier> {
 
-	public FieldSetMapper() {
-		super(Identifier.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Identifier.class, conversionService);
 	}
 
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);

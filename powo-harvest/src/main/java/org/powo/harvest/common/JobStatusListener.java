@@ -20,13 +20,15 @@ import org.powo.api.job.JobExecutionInfo;
 import org.powo.api.job.JobStatusNotifier;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.listener.JobExecutionListenerSupport;
+import org.springframework.stereotype.Component;
 
+@Component
 public class JobStatusListener extends JobExecutionListenerSupport {
 
-	private JobStatusNotifier jobStatusNotifier;
+	private final JobStatusNotifier jobStatusNotifier;
 
-	public void setJobStatusNotifier(JobStatusNotifier newJobStatusNotifier) {
-		this.jobStatusNotifier = newJobStatusNotifier;
+	public JobStatusListener(final JobStatusNotifier jobStatusNotifier) {
+		this.jobStatusNotifier = jobStatusNotifier;
 	}
 
 	@Override
@@ -41,7 +43,7 @@ public class JobStatusListener extends JobExecutionListenerSupport {
 
 	private void notify(JobExecution jobExecution) {
 		if (jobExecution.getJobParameters().getString("job.configuration.id") != null) {
-			JobExecutionInfo jobExecutionInfo = new JobExecutionInfo(jobExecution);
+			var jobExecutionInfo = new JobExecutionInfo(jobExecution);
 			jobStatusNotifier.notify(jobExecutionInfo);
 		}
 	}

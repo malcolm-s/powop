@@ -23,24 +23,27 @@ import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.listener.JobExecutionListenerSupport;
 import org.springframework.batch.core.repository.JobRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
+@Component
 public class NotifyingJobStatusListener extends JobExecutionListenerSupport {
 
 	private static Logger logger = LoggerFactory.getLogger(NotifyingJobStatusListener.class);
 
-	@Autowired
-	private JobRepository jobRepository;
+	private final JobRepository jobRepository;
 
-	@Autowired
-	private JobConfigurationService jobConfigurationService;
+	private final JobConfigurationService jobConfigurationService;
 
-	public NotifyingJobStatusListener() { }
+	public NotifyingJobStatusListener(final JobRepository jobRepository,
+			final JobConfigurationService jobConfigurationService) {
+		this.jobRepository = jobRepository;
+		this.jobConfigurationService = jobConfigurationService;
+	}
 
 	@Override
 	public void afterJob(JobExecution jobExecution) {
 
-		StringBuffer exitDescription = new StringBuffer();
+		var exitDescription = new StringBuffer();
 
 		if (jobExecution.getJobParameters().getString("job.configuration.id") != null) {
 			JobConfiguration jobConfiguration = jobConfigurationService.find(Long.parseLong(jobExecution.getJobParameters().getString("job.configuration.id")));

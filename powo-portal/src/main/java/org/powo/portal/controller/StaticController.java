@@ -1,7 +1,6 @@
 package org.powo.portal.controller;
 
 import org.powo.site.Site;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
@@ -14,12 +13,12 @@ import java.util.Date;
 @Controller
 public class StaticController extends LayoutController {
 
-	@Autowired
-	@Qualifier("currentSite")
-	Site site;
+	private final MessageSource messages;
 
-	@Autowired
-	private MessageSource messages;
+	public StaticController(@Qualifier("currentSite") Site site, MessageSource messages) {
+		super(site);
+		this.messages = messages;
+	}
 	
 	@RequestMapping(value = "/what-we-do", method = RequestMethod.GET, produces = {"text/html"})
   public String whatWeDo(Model model) {

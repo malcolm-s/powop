@@ -1,7 +1,6 @@
 package org.powo.harvest.jobconfig;
 
 import org.hibernate.SessionFactory;
-import org.powo.api.TaxonService;
 import org.powo.job.dwc.taxon.CalculateDerivedPropertiesProcessor;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.Job;
@@ -25,22 +24,15 @@ public class CalculateDerivedPropertiesJobConfiguration {
 	public HibernateCursorItemReader<Long> itemReader(
 			SessionFactory sessionFactory,
 			@Value("#{jobParameters['query.string']}") String queryString) {
-		HibernateCursorItemReader<Long> reader = new HibernateCursorItemReader<>();
+		var reader = new HibernateCursorItemReader<Long>();
 		reader.setSessionFactory(sessionFactory);
 		reader.setQueryString(queryString);
 		return reader;
 	}
 
 	@Bean
-	public CalculateDerivedPropertiesProcessor itemProcessor(TaxonService taxonService) {
-		CalculateDerivedPropertiesProcessor processor = new CalculateDerivedPropertiesProcessor();
-		processor.setTaxonService(taxonService);
-		return processor;
-	}
-
-	@Bean
 	public HibernateItemWriter<Taxon> itemWriter(SessionFactory sessionFactory) {
-		HibernateItemWriter<Taxon> writer = new HibernateItemWriter<>();
+		var writer = new HibernateItemWriter<Taxon>();
 		writer.setSessionFactory(sessionFactory);
 		return writer;
 	}

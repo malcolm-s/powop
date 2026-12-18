@@ -30,14 +30,15 @@ import org.powo.model.Reference;
 import org.powo.model.constants.Location;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends OwnedEntityFieldSetMapper<Distribution> {
 
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
 
-	public FieldSetMapper() {
-		super(Distribution.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Distribution.class, conversionService);
 	}
 
 	@Override
@@ -101,7 +102,7 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Distribution> {
 	}
 
 	private void addReference(Distribution object, String value) {
-		Reference reference = new Reference();
+		var reference = new Reference();
 		reference.setIdentifier(value);
 		object.getReferences().add(reference);
 	}

@@ -28,12 +28,14 @@ import java.util.zip.ZipFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.ExitStatus;
+import org.springframework.stereotype.Component;
 
 /**
  *
  * @author ben
  *
  */
+@Component("dwcArchiveUnpacker")
 public class ArchiveUnpacker {
 	/**
 	 *
@@ -57,21 +59,21 @@ public class ArchiveUnpacker {
 	public final ExitStatus unpackArchive(final String archiveName,
 			final String unpackDirectory) {
 		try {
-			File directory = new File(unpackDirectory);
+			var directory = new File(unpackDirectory);
 			if (!directory.exists()) {
 				directory.mkdir();
 			}
 			BufferedOutputStream bufferedOutputStream = null;
 			BufferedInputStream bufferedInputStream = null;
 			ZipEntry entry;
-			ZipFile zipfile = new ZipFile(archiveName);
+			var zipfile = new ZipFile(archiveName);
 			Enumeration entries = zipfile.entries();
 			while (entries.hasMoreElements()) {
 				entry = (ZipEntry) entries.nextElement();
 				if(entry.getName().indexOf("/") != -1) {
 					// entry is in a subdir
 					String subDirectoryName = entry.getName().substring(0, entry.getName().indexOf("/"));
-					File subDirectory = new File(directory,subDirectoryName);
+					var subDirectory = new File(directory,subDirectoryName);
 					if(!subDirectory.exists()) {
 						subDirectory.mkdirs();
 					}
@@ -81,7 +83,7 @@ public class ArchiveUnpacker {
 						zipfile.getInputStream(entry));
 				int count;
 				byte[] data = new byte[BUFFER];
-				FileOutputStream fileOutputStream = new FileOutputStream(
+				var fileOutputStream = new FileOutputStream(
 						new File(directory, entry.getName()));
 				bufferedOutputStream = new BufferedOutputStream(
 						fileOutputStream, BUFFER);

@@ -19,7 +19,6 @@ package org.powo.service.impl;
 import org.powo.api.PlaceService;
 import org.powo.model.Place;
 import org.powo.persistence.dao.PlaceDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -30,12 +29,7 @@ import org.springframework.stereotype.Service;
 public class PlaceServiceImpl extends ServiceImpl<Place, PlaceDao> implements
 PlaceService {
 
-	/**
-	 *
-	 * @param placeDao Set the reference dao
-	 */
-	@Autowired
-	public final void setPlaceDao(final PlaceDao placeDao) {
-		super.dao = placeDao;
+	public PlaceServiceImpl(PlaceDao placeDao) {
+		super(placeDao);
 	}
 }

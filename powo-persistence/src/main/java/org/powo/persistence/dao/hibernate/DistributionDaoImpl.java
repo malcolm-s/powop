@@ -19,6 +19,7 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.Distribution;
 import org.powo.model.hibernate.Fetch;
@@ -38,8 +39,8 @@ DistributionDao {
 				new Fetch("annotations", FetchMode.SELECT)});
 	}
 
-	public DistributionDaoImpl() {
-		super(Distribution.class);
+	public DistributionDaoImpl(SessionFactory sessionFactory) {
+		super(Distribution.class, sessionFactory);
 	}
 
 	@Override

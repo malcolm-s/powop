@@ -32,32 +32,25 @@ import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
 import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
 import org.springframework.batch.core.repository.JobRestartException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JobLauncherImpl implements JobLauncher {
 
-	private org.springframework.batch.core.launch.JobLauncher jobLauncher;
+	private final org.springframework.batch.core.launch.JobLauncher jobLauncher;
 
-	private JobLocator jobLocator;
+	private final JobLocator jobLocator;
 
-	private JobStatusNotifier jobStatusNotifier;
+	private final JobStatusNotifier jobStatusNotifier;
 
-	@Autowired
-	public void setJobLauncher(@Qualifier("asynchronousJobLauncher") org.springframework.batch.core.launch.JobLauncher jobLauncher) {
+	public JobLauncherImpl(
+			@Qualifier("asynchronousJobLauncher") final org.springframework.batch.core.launch.JobLauncher jobLauncher,
+			final JobStatusNotifier jobStatusNotifier,
+			final JobLocator jobLocator) {
 		this.jobLauncher = jobLauncher;
-	}
-
-	@Autowired
-	public void setJobStatusNotifier(JobStatusNotifier jobStatusNotifier) {
 		this.jobStatusNotifier = jobStatusNotifier;
-	}
-
-	@Autowired
-	public void setJobLocator(JobLocator newJobLocator) {
-		this.jobLocator = newJobLocator;
+		this.jobLocator = jobLocator;
 	}
 
 	@Override
@@ -65,12 +58,12 @@ public class JobLauncherImpl implements JobLauncher {
 		Job job;
 		try {
 			job = jobLocator.getJob(request.getJob());
-			Map<String, JobParameter> jobParameterMap = new HashMap<String, JobParameter>();
+			var jobParameterMap = new HashMap<String, JobParameter>();
 			for(String parameterName : request.getParameters().keySet()) {
 				jobParameterMap.put(parameterName, new JobParameter(request.getParameters().get(parameterName)));
 			}
 
-			JobParameters jobParameters = new JobParameters(jobParameterMap);
+			var jobParameters = new JobParameters(jobParameterMap);
 			jobLauncher.run(job, jobParameters);
 		} catch (NoSuchJobException 
 				| JobExecutionAlreadyRunningException

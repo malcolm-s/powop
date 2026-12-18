@@ -31,7 +31,6 @@ import org.hibernate.type.Type;
 import org.powo.model.Searchable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 public class SolrIndexingInterceptor extends EmptyInterceptor {
@@ -40,17 +39,17 @@ public class SolrIndexingInterceptor extends EmptyInterceptor {
 
 	private static final long serialVersionUID = 961123073889114601L;
 
-	private SolrClient solrClient;
+	private final SolrClient solrClient;
 
-	@Autowired
-	private ApplicationContext ctx;
+	private final ApplicationContext ctx;
 
-	public void setSolrClient(SolrClient solrClient) {
+	public SolrIndexingInterceptor(SolrClient solrClient, ApplicationContext ctx) {
 		this.solrClient = solrClient;
+		this.ctx = ctx;
 	}
 
 	public void indexObjects(Collection<? extends Searchable> searchableObjects) {
-		List<SolrInputDocument> documents = new ArrayList<SolrInputDocument>();
+		var documents = new ArrayList<SolrInputDocument>();
 		for (Searchable searchable : searchableObjects) {
 			documents.add(searchable.toSolrInputDocument(ctx));
 		}
@@ -76,7 +75,7 @@ public class SolrIndexingInterceptor extends EmptyInterceptor {
 	}
 
 	public void indexObject(Searchable searchableObject) {
-		List<Searchable> searchableObjects = new ArrayList<Searchable>();
+		var searchableObjects = new ArrayList<Searchable>();
 		searchableObjects.add(searchableObject);
 		indexObjects(searchableObjects);
 	}

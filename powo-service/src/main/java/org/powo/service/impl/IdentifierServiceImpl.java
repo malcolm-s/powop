@@ -19,15 +19,13 @@ package org.powo.service.impl;
 import org.powo.api.IdentifierService;
 import org.powo.model.Identifier;
 import org.powo.persistence.dao.IdentifierDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class IdentifierServiceImpl extends
 ServiceImpl<Identifier, IdentifierDao> implements IdentifierService {
 
-	@Autowired
-	public final void setIdentifierDao(final IdentifierDao newIdentifierDao) {
-		super.dao = newIdentifierDao;
+	public IdentifierServiceImpl(IdentifierDao newIdentifierDao) {
+		super(newIdentifierDao);
 	}
 }

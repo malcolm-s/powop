@@ -16,13 +16,19 @@
  */
 package org.powo.job.dwc.distribution;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import org.powo.api.DistributionService;
+import javax.validation.Validator;
 import org.powo.api.ReferenceService;
+import org.powo.api.DistributionService;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.OwnedEntityProcessor;
 import org.powo.model.Distribution;
@@ -33,21 +39,19 @@ import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.scope.context.ChunkContext;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Component("distributionProcessor")
+@StepScope
 public class Processor extends OwnedEntityProcessor<Distribution, DistributionService> {
 
 	private Map<String, Reference> boundReferences = new HashMap<String, Reference>();
 
-	private ReferenceService referenceService;
+	private final ReferenceService referenceService;
 
-	@Autowired
-	public void setDistributionService(DistributionService service) {
-		super.service = service;
-	}
-
-	@Autowired
-	public void setReferenceService(ReferenceService referenceService) {
+	public Processor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService,
+			final DistributionService distributionService, final ReferenceService referenceService) {
+		super(organisationService, validator, taxonService, resourceService, distributionService);
 		this.referenceService = referenceService;
 	}
 
@@ -82,7 +86,7 @@ public class Processor extends OwnedEntityProcessor<Distribution, DistributionSe
 
 	@Override
 	protected void doCreate(Distribution t) {
-		Set<Reference> references = new HashSet<Reference>();
+		var references = new HashSet<Reference>();
 		references.addAll(t.getReferences());
 		t.getReferences().clear();
 

@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.solr.client.solrj.SolrClient;
+import org.hibernate.SessionFactory;
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.response.QueryResponse;
@@ -33,18 +34,12 @@ import org.powo.pager.Page;
 import org.powo.persistence.dao.SearchableDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public abstract class SearchableDaoImpl<T extends Base> extends DaoImpl<T> implements SearchableDao<T> {
 
 	private final Logger logger = LoggerFactory.getLogger(SearchableDaoImpl.class);
 
-	private SolrClient solrClient = null;
-
-	@Autowired
-	public void setSolrClient(SolrClient solrClient) {
-		this.solrClient = solrClient;
-	}
+	private final SolrClient solrClient;
 
 	/**
 	 * Does this DAO search for SearchableObjects?
@@ -61,8 +56,9 @@ public abstract class SearchableDaoImpl<T extends Base> extends DaoImpl<T> imple
 	 * @param searchTypes
 	 *            Set the subclasses of T to be searched for
 	 */
-	public SearchableDaoImpl(final Class<T> newType) {
-		super(newType);
+	public SearchableDaoImpl(final Class<T> newType, final SessionFactory sessionFactory, final SolrClient solrClient) {
+		super(newType, sessionFactory);
+		this.solrClient = solrClient;
 	}
 
 
@@ -92,7 +88,7 @@ public abstract class SearchableDaoImpl<T extends Base> extends DaoImpl<T> imple
 			logger.error("Error querying solr server: ", e);
 			throw new SolrServerException(e);
 		}
-		List<T> results = new ArrayList<T>();
+		var results = new ArrayList<T>();
 		for(SolrDocument solrDocument : queryResponse.getResults()) {
 			T object = loadObjectForDocument(solrDocument);
 			enableProfilePostQuery(object, fetch);
@@ -102,7 +98,7 @@ public abstract class SearchableDaoImpl<T extends Base> extends DaoImpl<T> imple
 		Integer pageSize = solrQuery.getRows();
 		Integer pageNumber = solrQuery.getStart() / pageSize ;
 		
-		Page<T> page = new DefaultPageImpl<T>(results, pageNumber, pageSize);
+		var page = new DefaultPageImpl<T>(results, pageNumber, pageSize);
 
 		return page;
 	}
@@ -117,7 +113,7 @@ public abstract class SearchableDaoImpl<T extends Base> extends DaoImpl<T> imple
 		QueryResponse queryResponse = solrClient.query(solrQuery);
 		Integer pageSize = solrQuery.getRows();
 		Integer pageNumber = solrQuery.getStart() / pageSize ;
-		Page<SolrDocument> page = new DefaultPageImpl<SolrDocument>(queryResponse.getResults(), pageNumber, pageSize);
+		var page = new DefaultPageImpl<SolrDocument>(queryResponse.getResults(), pageNumber, pageSize);
 
 		return page;
 	}

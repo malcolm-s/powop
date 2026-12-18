@@ -19,7 +19,6 @@ package org.powo.service.impl;
 import org.powo.api.ConceptService;
 import org.powo.model.Concept;
 import org.powo.persistence.dao.ConceptDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -31,12 +30,7 @@ import org.springframework.stereotype.Service;
 public class ConceptServiceImpl extends ServiceImpl<Concept, ConceptDao>
 implements ConceptService {
 
-	/**
-	 *
-	 * @param conceptDao Set the image dao
-	 */
-	@Autowired
-	public final void setConceptDao(final ConceptDao conceptDao) {
-		super.dao = conceptDao;
+	public ConceptServiceImpl(ConceptDao conceptDao) {
+		super(conceptDao);
 	}
 }

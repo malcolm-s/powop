@@ -27,6 +27,7 @@ import org.powo.model.constants.MediaFormat;
 import org.powo.model.constants.MediaType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 /**
@@ -40,8 +41,8 @@ NonOwnedFieldSetMapper<Multimedia> {
 	/**
 	 *
 	 */
-	public FieldSetMapper() {
-		super(Multimedia.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Multimedia.class, conversionService);
 	}
 
 	/**

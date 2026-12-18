@@ -24,6 +24,7 @@ import java.util.List;
 
 import org.easymock.EasyMock;
 import org.junit.After;
+import org.springframework.core.convert.support.DefaultConversionService;
 import org.junit.Before;
 import org.junit.Test;
 import org.powo.harvest.common.CompositeItemReader;
@@ -69,7 +70,7 @@ public class CompositeItemReaderTest {
 		EasyMock.expect(mock2.read()).andReturn("from 2nd delegate");
 		EasyMock.expect(mock2.read()).andReturn(null);
 		EasyMock.replay(mock1,mock2);
-		CompositeItemReader<Object> composite = new CompositeItemReader<>();
+		CompositeItemReader<Object> composite = new CompositeItemReader<>(new DefaultConversionService());
 		composite.setDelegates(delegates);
 
 		for (int i = 1; i <= 2; i++) {

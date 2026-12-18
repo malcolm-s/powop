@@ -19,6 +19,8 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.solr.client.solrj.SolrClient;
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.SearchableObject;
 import org.powo.model.hibernate.Fetch;
@@ -48,8 +50,8 @@ SearchableDaoImpl<SearchableObject> implements SearchableObjectDao {
 	/**
 	 *
 	 */
-	public SearchableObjectDaoImpl() {
-		super(SearchableObject.class);
+	public SearchableObjectDaoImpl(SessionFactory sessionFactory, SolrClient solrClient) {
+		super(SearchableObject.class, sessionFactory, solrClient);
 	}
 
 	@Override

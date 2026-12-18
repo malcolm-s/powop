@@ -16,18 +16,21 @@
  */
 package org.powo.harvest.common;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobExecutionListener;
+import org.springframework.stereotype.Component;
 
+@Component("compositeJobListener")
 public class CompositeJobStatusListener implements JobExecutionListener {
 
-	private List<JobExecutionListener> jobListeners = new ArrayList<JobExecutionListener>();
+	private final List<JobExecutionListener> jobListeners;
 
-	public void setJobListeners(List<JobExecutionListener> jobListeners) {
-		this.jobListeners = jobListeners;
+	public CompositeJobStatusListener(final NotifyingJobStatusListener notifyingJobStatusListener,
+			final JobStatusListener jobStatusListener) {
+		this.jobListeners = Arrays.asList(notifyingJobStatusListener, jobStatusListener);
 	}
 
 	@Override

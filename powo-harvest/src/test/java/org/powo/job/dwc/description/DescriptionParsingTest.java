@@ -64,8 +64,7 @@ public class DescriptionParsingTest {
 
 		conversionService = createMock(ConversionService.class);
 
-		FieldSetMapper fieldSetMapper = new FieldSetMapper();
-		fieldSetMapper.setConversionService(conversionService);
+		FieldSetMapper fieldSetMapper = new FieldSetMapper(conversionService);
 		fieldSetMapper.setFieldNames(names);
 		fieldSetMapper.setDefaultValues(new HashMap<String, String>());
 		DefaultLineMapper<Description> lineMapper = new DefaultLineMapper<Description>();

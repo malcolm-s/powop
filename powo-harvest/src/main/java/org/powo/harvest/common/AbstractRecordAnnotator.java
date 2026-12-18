@@ -23,7 +23,7 @@ import org.powo.model.registry.Organisation;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.StepExecutionListener;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 
 public abstract class AbstractRecordAnnotator implements StepExecutionListener {
 
@@ -33,12 +33,17 @@ public abstract class AbstractRecordAnnotator implements StepExecutionListener {
 
 	protected StepExecution stepExecution;
 
-	@Autowired
-	private OrganisationService organisationService;
+	private final OrganisationService organisationService;
 
-	@Autowired
-	private AnnotationService annotationService;
+	private final AnnotationService annotationService;
 
+	protected AbstractRecordAnnotator(final OrganisationService organisationService,
+			final AnnotationService annotationService) {
+		this.organisationService = organisationService;
+		this.annotationService = annotationService;
+	}
+
+	@Value("#{jobParameters['authority.name']}")
 	public final void setSourceName(final String newSourceName) {
 		this.sourceName = newSourceName;
 	}

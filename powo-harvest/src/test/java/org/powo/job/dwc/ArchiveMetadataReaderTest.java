@@ -34,7 +34,7 @@ public class ArchiveMetadataReaderTest {
 
 	private Resource content = new ClassPathResource("/__files/dwc");
 
-	private ArchiveMetadataReader archiveMetadataReader = new ArchiveMetadataReader();
+	private ArchiveMetadataReader archiveMetadataReader = new ArchiveMetadataReader(null, null);
 
 	/**
 	 * @throws Exception if there is a problem accessing the file

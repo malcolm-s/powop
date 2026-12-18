@@ -1,9 +1,7 @@
 package org.powo.harvest.boot;
 
-import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Properties;
-import java.util.Set;
 
 import javax.sql.DataSource;
 
@@ -11,14 +9,6 @@ import org.apache.commons.dbcp2.BasicDataSource;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.gbif.ecat.parser.NameParser;
-import org.powo.api.job.JobStatusNotifier;
-import org.powo.harvest.common.CompositeJobStatusListener;
-import org.powo.harvest.common.GetResourceClient;
-import org.powo.harvest.common.JobSequenceListener;
-import org.powo.harvest.common.JobStatusListener;
-import org.powo.harvest.common.JobStatusNotifierImpl;
-import org.powo.harvest.common.NotifyingJobStatusListener;
-import org.powo.harvest.common.StepStatusListener;
 import org.powo.model.Annotation;
 import org.powo.model.Concept;
 import org.powo.model.Description;
@@ -62,14 +52,13 @@ import org.powo.model.marshall.json.CustomObjectMapperFactory;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.FilterType;
-import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.annotation.PropertySources;
 import org.springframework.context.support.ConversionServiceFactoryBean;
@@ -106,18 +95,13 @@ public class HarvestConfiguration {
 	}
 
 	@Bean
-	public GetResourceClient getResourceClient() {
-		return new GetResourceClient();
-	}
-
-	@Bean
 	public SimpleClientHttpRequestFactory requestFactory() {
 		return new SimpleClientHttpRequestFactory();
 	}
 
 	@Bean
 	public ConversionServiceFactoryBean conversionService() {
-		Set<Object> converters = new LinkedHashSet<>();
+		var converters = new LinkedHashSet<>();
 		converters.add(new StringToIsoDateTimeConverter());
 		converters.add(new IsoDateTimeToStringConverter());
 		converters.add(new RankConverter());
@@ -133,7 +117,6 @@ public class HarvestConfiguration {
 		converters.add(new TaxonomicStatusToStringConverter());
 		converters.add(new StringToLocationConverter());
 		converters.add(new LocationToStringConverter());
-		converters.add(new StringToLocationConverter());
 		converters.add(new DescriptionTypeConverter());
 		converters.add(new DescriptionTypeSetConverter());
 		converters.add(new MediaFormatConverter());
@@ -144,23 +127,21 @@ public class HarvestConfiguration {
 		converters.add(new StringToMediaTypeConverter());
 		converters.add(new FileConverter());
 
-		ConversionServiceFactoryBean conversionService = new ConversionServiceFactoryBean();
+		var conversionService = new ConversionServiceFactoryBean();
 		conversionService.setConverters(converters);
 		return conversionService;
 	}
 
 	@Bean
 	public HibernateTransactionManager transactionManager(org.hibernate.SessionFactory sessionFactory) {
-		HibernateTransactionManager transactionManager = new HibernateTransactionManager();
+		var transactionManager = new HibernateTransactionManager();
 		transactionManager.setSessionFactory(sessionFactory);
 		return transactionManager;
 	}
 
 	@Bean
-	public SolrIndexingInterceptor solrIndexingInterceptor(SolrClient solrClient) {
-		SolrIndexingInterceptor interceptor = new SolrIndexingInterceptor();
-		interceptor.setSolrClient(solrClient);
-		return interceptor;
+	public SolrIndexingInterceptor solrIndexingInterceptor(SolrClient solrClient, ApplicationContext applicationContext) {
+		return new SolrIndexingInterceptor(solrClient, applicationContext);
 	}
 
 	@Bean(name = "sessionFactory")
@@ -168,10 +149,10 @@ public class HarvestConfiguration {
 	public LocalSessionFactoryBean sessionFactory(
 			DataSource dataSource,
 			@Value("${liquibase.default.schema.name}") String defaultSchema) {
-		LocalSessionFactoryBean sessionFactory = new LocalSessionFactoryBean();
+		var sessionFactory = new LocalSessionFactoryBean();
 		sessionFactory.setDataSource(dataSource);
 
-		Properties hibernateProperties = new Properties();
+		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
 		hibernateProperties.setProperty("hibernate.validator.autoregister_listeners", "false");
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
@@ -214,7 +195,7 @@ public class HarvestConfiguration {
 			DataSource dataSource,
 			@Value("${liquibase.changelog}") String changelog,
 			@Value("${liquibase.drop.database.first}") boolean dropFirst) {
-		SpringLiquibase springLiquibase = new SpringLiquibase();
+		var springLiquibase = new SpringLiquibase();
 		springLiquibase.setDataSource(dataSource);
 		springLiquibase.setChangeLog("classpath:" + changelog);
 		springLiquibase.setDropFirst(dropFirst);
@@ -227,7 +208,7 @@ public class HarvestConfiguration {
 			@Value("${jdbc.driver.url}") String url,
 			@Value("${jdbc.driver.username}") String username,
 			@Value("${jdbc.driver.password}") String password) {
-		BasicDataSource dataSource = new BasicDataSource();
+		var dataSource = new BasicDataSource();
 		dataSource.setDriverClassName(driverClassName);
 		dataSource.setUrl(url);
 		dataSource.setUsername(username);
@@ -244,42 +225,5 @@ public class HarvestConfiguration {
 	@Bean(name = "objectMapper")
 	public CustomObjectMapperFactory objectMapper() {
 		return new CustomObjectMapperFactory();
-	}
-
-	@Bean
-	public NotifyingJobStatusListener notifyingJobStatusListener() {
-		return new NotifyingJobStatusListener();
-	}
-
-	@Bean
-	public StepStatusListener stepStatusListener() {
-		return new StepStatusListener();
-	}
-
-	@Bean
-	public CompositeJobStatusListener compositeJobListener(
-			NotifyingJobStatusListener notifyingJobStatusListener,
-			JobStatusListener jobStatusListener) {
-		CompositeJobStatusListener compositeJobListener = new CompositeJobStatusListener();
-		compositeJobListener.setJobListeners(Arrays.asList(notifyingJobStatusListener, jobStatusListener));
-		return compositeJobListener;
-	}
-
-	@Bean
-	public JobSequenceListener jobSequenceListener() {
-		return new JobSequenceListener();
-	}
-
-	@Bean
-	public JobStatusListener jobStatusListener(@Qualifier("jobStatusNotifier") JobStatusNotifier jobStatusNotifier) {
-		JobStatusListener jobStatusListener = new JobStatusListener();
-		jobStatusListener.setJobStatusNotifier(jobStatusNotifier);
-		return jobStatusListener;
-	}
-
-	@Bean(name = "jobStatusNotifier")
-	@Primary
-	public JobStatusNotifierImpl jobStatusNotifier() {
-		return new JobStatusNotifierImpl();
 	}
 }

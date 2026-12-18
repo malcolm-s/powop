@@ -19,6 +19,7 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.Concept;
 import org.powo.model.hibernate.Fetch;
@@ -55,8 +56,8 @@ public class ConceptDaoImpl extends DaoImpl<Concept> implements ConceptDao {
 	/**
 	 *
 	 */
-	public ConceptDaoImpl() {
-		super(Concept.class);
+	public ConceptDaoImpl(SessionFactory sessionFactory) {
+		super(Concept.class, sessionFactory);
 	}
 
 	/**

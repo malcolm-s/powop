@@ -16,22 +16,31 @@
  */
 package org.powo.job.dwc.typeandspecimen;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
+import javax.validation.Validator;
 import org.powo.api.TypeAndSpecimenService;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
+import org.powo.harvest.service.TaxonPersistedService;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Component("typeAndSpecimenProcessor")
+@StepScope
 public class Processor extends NonOwnedProcessor<TypeAndSpecimen, TypeAndSpecimenService> {
 
 	@SuppressWarnings("unused")
 	private Logger logger = LoggerFactory.getLogger(Processor.class);
 
-	@Autowired
-	public void setTypeAndSpecimenService(TypeAndSpecimenService service) {
-		super.service = service;
+	public Processor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService,
+			final TaxonPersistedService taxonPersistedService, final TypeAndSpecimenService service) {
+		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, service);
 	}
 
 	@Override

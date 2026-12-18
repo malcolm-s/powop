@@ -20,6 +20,7 @@ import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.hibernate.Query;
 import org.powo.model.Description;
@@ -40,8 +41,8 @@ public class DescriptionDaoImpl extends DaoImpl<Description> implements Descript
 				new Fetch("references", FetchMode.SELECT)});
 	}
 
-	public DescriptionDaoImpl() {
-		super(Description.class);
+	public DescriptionDaoImpl(SessionFactory sessionFactory) {
+		super(Description.class, sessionFactory);
 	}
 
 	@Override

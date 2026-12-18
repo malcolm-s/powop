@@ -29,7 +29,6 @@ import org.springframework.batch.item.ParseException;
 import org.springframework.batch.item.UnexpectedInputException;
 import org.springframework.batch.item.file.LineMapper;
 import org.springframework.batch.item.file.MultiResourceItemReader;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.convert.ConversionService;
 
 /**
@@ -48,8 +47,11 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 
 	private Class<? extends BaseData> targetType;
 
-	@Autowired
-	private ConversionService conversionService;
+	private final ConversionService conversionService;
+
+	public CompositeItemReader(final ConversionService conversionService) {
+		this.conversionService = conversionService;
+	}
 
 	public List<ItemReader<T>> getDelegates() {
 		return delegates;
@@ -62,10 +64,6 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void setTargetType(Class targetType) {
 		this.targetType = targetType;
-	}
-
-	public void setConversionService(ConversionService conversionService) {
-		this.conversionService = conversionService;
 	}
 
 	/* (non-Javadoc)

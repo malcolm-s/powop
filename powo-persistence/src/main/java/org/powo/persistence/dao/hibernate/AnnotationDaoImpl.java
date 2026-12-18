@@ -22,12 +22,14 @@ import java.util.Map;
 
 import javax.sql.DataSource;
 
+import org.apache.solr.client.solrj.SolrClient;
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.Annotation;
 import org.powo.model.constants.RecordType;
 import org.powo.model.hibernate.Fetch;
 import org.powo.persistence.dao.AnnotationDao;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -42,13 +44,6 @@ public class AnnotationDaoImpl extends SearchableDaoImpl<Annotation> implements
 AnnotationDao {
 
 	protected JdbcTemplate jdbcTemplate;
-
-	@Autowired
-	public final void setDataSource(final DataSource dataSource) {
-		this.jdbcTemplate = new JdbcTemplate();
-		jdbcTemplate.setDataSource(dataSource);
-		jdbcTemplate.afterPropertiesSet();
-	}
 
 	/**
 	 *
@@ -65,8 +60,12 @@ AnnotationDao {
 	/**
 	 *
 	 */
-	public AnnotationDaoImpl() {
-		super(Annotation.class);
+	public AnnotationDaoImpl(SessionFactory sessionFactory, SolrClient solrClient,
+			@Qualifier("dataSource") final DataSource dataSource) {
+		super(Annotation.class, sessionFactory, solrClient);
+		this.jdbcTemplate = new JdbcTemplate();
+		jdbcTemplate.setDataSource(dataSource);
+		jdbcTemplate.afterPropertiesSet();
 	}
 
 	@Override
@@ -82,7 +81,7 @@ AnnotationDao {
 	@Override
 	public Annotation findAnnotation(RecordType recordType, Long id, Long jobId) {
 		try {
-			Object[] args = new Object[] {id, "Taxon", jobId};
+			var args = new Object[] {id, "Taxon", jobId};
 			int[] argTypes = new int[] {Types.BIGINT, Types.VARCHAR, Types.BIGINT};
 			Long annotationId = jdbcTemplate.queryForObject("Select a.id from Annotation a where a.annotatedObjId = ? and a.annotatedObjType = ? and a.jobId = ?", args, argTypes, Long.class);
 			return (Annotation) getSession().load(Annotation.class, annotationId);

@@ -36,7 +36,6 @@ import org.powo.portal.view.VernacularNames;
 import org.powo.site.Site;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -54,27 +53,29 @@ public class TaxonController extends LayoutController {
 	@SuppressWarnings("unused")
 	private static Logger logger = LoggerFactory.getLogger(TaxonController.class);
 
-	@Autowired
-	@Qualifier("currentSite")
-	Site site;
+	private final SiteTaxonService service;
+	private final ImageService imageService;
+	private final TaxonImageService taxonImageService;
+	private final IdentificationsViewService identificationsViewService;
+	private final MessageSource messageSource;
+	private final Map<String, String> siteRedirectKeys;
 
-	@Autowired
-	SiteTaxonService service;
-
-	@Autowired
-	ImageService imageService;
-
-	@Autowired
-	TaxonImageService taxonImageService;
-
-	@Autowired
-	IdentificationsViewService identificationsViewService;
-
-	@Autowired
-	MessageSource messageSource;
-
-	@Value("#{${site.redirectkeys}}")
-	Map<String, String> siteRedirectKeys;
+	public TaxonController(
+			@Qualifier("currentSite") Site site,
+			SiteTaxonService service,
+			ImageService imageService,
+			TaxonImageService taxonImageService,
+			IdentificationsViewService identificationsViewService,
+			MessageSource messageSource,
+			@Value("#{${site.redirectkeys}}") Map<String, String> siteRedirectKeys) {
+		super(site);
+		this.service = service;
+		this.imageService = imageService;
+		this.taxonImageService = taxonImageService;
+		this.identificationsViewService = identificationsViewService;
+		this.messageSource = messageSource;
+		this.siteRedirectKeys = siteRedirectKeys;
+	}
 
 	@GetMapping(path = { "/{identifier}" })
 	public String show(@PathVariable String identifier,

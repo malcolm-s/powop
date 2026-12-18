@@ -18,7 +18,9 @@ package org.powo.job.dwc.write;
 
 import org.powo.model.Taxon;
 import org.springframework.batch.item.ItemProcessor;
+import org.springframework.stereotype.Component;
 
+@Component
 public class NullLicenseTaxonFilter implements ItemProcessor<Taxon, Taxon> {
 
 	@Override

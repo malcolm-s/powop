@@ -26,14 +26,15 @@ import org.powo.model.Taxon;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 public class OwnedEntityFieldSetMapper<T extends OwnedEntity> extends BaseDataFieldSetMapper<T> {
 
 	private Logger logger = LoggerFactory.getLogger(OwnedEntityFieldSetMapper.class);
 
-	public OwnedEntityFieldSetMapper(Class<T> newType) {
-		super(newType);
+	public OwnedEntityFieldSetMapper(final Class<T> newType, final ConversionService conversionService) {
+		super(newType, conversionService);
 	}
 
 	@Override

@@ -16,6 +16,12 @@
  */
 package org.powo.job.dwc.taxon;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
+import javax.validation.Validator;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
 import org.powo.job.dwc.exception.NoIdentifierException;
 import org.powo.job.dwc.read.DarwinCoreProcessor;
 import org.powo.model.Taxon;
@@ -28,9 +34,16 @@ import org.springframework.batch.core.ChunkListener;
 import org.springframework.batch.core.ItemWriteListener;
 import org.springframework.batch.core.scope.context.ChunkContext;
 
+@Component("taxonImportingProcessor")
+@StepScope
 public class Processor extends DarwinCoreProcessor<Taxon> implements ChunkListener, ItemWriteListener<Taxon> {
 
 	private Logger logger = LoggerFactory.getLogger(Processor.class);
+
+	public Processor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService) {
+		super(organisationService, validator, taxonService, resourceService);
+	}
 
 	public Taxon doProcess(Taxon t) throws Exception {
 		logger.debug("Processing {}", t.getIdentifier());

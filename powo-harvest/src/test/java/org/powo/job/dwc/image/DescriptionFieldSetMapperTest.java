@@ -36,15 +36,15 @@ public class DescriptionFieldSetMapperTest {
 			new TestCase("http://purl.org/dc/terms/source", "Source").sets("Source").on("source"),
 	};
 
-	private final FieldSetMapper mapper = new FieldSetMapper();
 	private final Description description = new Description();
 
 	private final ConversionService conversionService = createMock(ConversionService.class);
 
+	private final FieldSetMapper mapper = new FieldSetMapper(conversionService);
+
 	public void mockDependencies() {
 		expect(conversionService.convert("en", Locale.class)).andReturn(Locale.ENGLISH);
 
-		mapper.setConversionService(conversionService);
 		replay(conversionService);
 	}
 
@@ -65,7 +65,6 @@ public class DescriptionFieldSetMapperTest {
 				TypeDescriptor.valueOf(String.class),
 				TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))))
 		.andReturn(expected);
-		mapper.setConversionService(conversionService);
 		replay(conversionService);
 
 		mapper.mapField(description, "http://purl.org/dc/terms/type", inputString);

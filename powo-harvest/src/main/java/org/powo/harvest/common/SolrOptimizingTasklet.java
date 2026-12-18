@@ -23,21 +23,21 @@ import org.springframework.batch.core.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.repeat.RepeatStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
+@Component
 public class SolrOptimizingTasklet implements Tasklet {
 
 	private static Logger logger = LoggerFactory.getLogger(SolrOptimizingTasklet.class);
 
-	private String core;
+	private final String core;
 
-	private SolrClient solrClient;
+	private final SolrClient solrClient;
 
-	public void setCore(String core) {
-		this.core = core;
-	}
-
-	public void setSolrClient(SolrClient solrClient) {
+	public SolrOptimizingTasklet(final SolrClient solrClient, @Value("${solr.core}") final String core) {
 		this.solrClient = solrClient;
+		this.core = core;
 	}
 
 	@Override

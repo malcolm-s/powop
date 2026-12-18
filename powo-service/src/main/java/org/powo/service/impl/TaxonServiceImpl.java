@@ -22,7 +22,6 @@ import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
 import org.powo.pager.Page;
 import org.powo.persistence.dao.TaxonDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,13 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class TaxonServiceImpl extends ServiceImpl<Taxon, TaxonDao>
 implements TaxonService {
 
-	/**
-	 *
-	 * @param taxonDao Set the taxon dao
-	 */
-	@Autowired
-	public final void setTaxonDao(TaxonDao taxonDao) {
-		super.dao = taxonDao;
+	public TaxonServiceImpl(TaxonDao taxonDao) {
+		super(taxonDao);
 	}
 
 	/**

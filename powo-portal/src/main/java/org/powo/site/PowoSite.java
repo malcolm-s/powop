@@ -18,27 +18,26 @@ import org.powo.persistence.solr.PowoDefaultQuery;
 import org.powo.portal.service.TaxonCountsService;
 import org.powo.portal.view.FeaturedTaxaSection;
 import org.powo.portal.view.FeaturedTaxon;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
 @Component("PowoSite")
 public class PowoSite implements Site {
 
-	@Autowired
-	ImageService imageService;
+	protected final ImageService imageService;
+	protected final DescriptionService descriptionService;
+	protected final TaxonCountsService taxonCountsService;
+	protected final TaxonService taxonService;
+	protected final MessageSource messageSource;
 
-	@Autowired
-	DescriptionService descriptionService;
-
-	@Autowired
-	TaxonCountsService taxonCountsService;
-
-	@Autowired
-	TaxonService taxonService;
-
-	@Autowired
-	MessageSource messageSource;
+	public PowoSite(ImageService imageService, DescriptionService descriptionService,
+			TaxonCountsService taxonCountsService, TaxonService taxonService, MessageSource messageSource) {
+		this.imageService = imageService;
+		this.descriptionService = descriptionService;
+		this.taxonCountsService = taxonCountsService;
+		this.taxonService = taxonService;
+		this.messageSource = messageSource;
+	}
 
 	private static final List<String> suggesters = Arrays.asList("location", "characteristic", "scientific-name", "common-name");
 

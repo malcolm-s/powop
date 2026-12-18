@@ -25,6 +25,7 @@ import org.powo.model.MeasurementOrFact;
 import org.powo.model.constants.MeasurementUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 /**
@@ -37,8 +38,8 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<MeasurementOrFact>
 	/**
 	 *
 	 */
-	public FieldSetMapper() {
-		super(MeasurementOrFact.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(MeasurementOrFact.class, conversionService);
 	}
 
 	/**

@@ -17,7 +17,13 @@
 package org.powo.job.dwc.read;
 
 import java.util.HashMap;
+
+import javax.validation.Validator;
+
+import org.powo.api.OrganisationService;
+import org.powo.api.ResourceService;
 import org.powo.api.Service;
+import org.powo.api.TaxonService;
 import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.model.OwnedEntity;
 import org.powo.model.Taxon;
@@ -35,6 +41,12 @@ public abstract class OwnedEntityProcessor<T extends OwnedEntity, TService exten
 	protected TService service;
 
 	private HashMap<String, T> boundObjects = new HashMap<String, T>();
+
+	protected OwnedEntityProcessor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService, final TService service) {
+		super(organisationService, validator, taxonService, resourceService);
+		this.service = service;
+	}
 
 	@Override
 	public T doProcess(T ownedEntity) throws Exception {

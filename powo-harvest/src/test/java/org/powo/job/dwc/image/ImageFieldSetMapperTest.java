@@ -64,14 +64,14 @@ public class ImageFieldSetMapperTest {
 		.andReturn(ImmutableSortedSet.<DescriptionType>of(DescriptionType.floralDiagram));
 		expect(conversionService.convert("1.0", Double.class)).andReturn(new Double(1));
 
-		mapper.setConversionService(conversionService);
 		replay(conversionService);
 	}
 
-	private final FieldSetMapper mapper = new FieldSetMapper();
 	private final Image image = new Image();
 
 	private final ConversionService conversionService = createMock(ConversionService.class);
+
+	private final FieldSetMapper mapper = new FieldSetMapper(conversionService);
 
 	@Test
 	public void testSimpleFieldMappings() throws BindException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {

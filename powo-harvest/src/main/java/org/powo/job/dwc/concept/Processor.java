@@ -16,12 +16,19 @@
  */
 package org.powo.job.dwc.concept;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.powo.api.ConceptService;
-import org.powo.api.ImageService;
+import javax.validation.Validator;
 import org.powo.api.ReferenceService;
+import org.powo.api.ImageService;
+import org.powo.api.ConceptService;
+import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.Annotation;
 import org.powo.model.Concept;
@@ -34,8 +41,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.ChunkListener;
 import org.springframework.batch.core.scope.context.ChunkContext;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Component("termProcessor")
+@StepScope
 public class Processor extends NonOwnedProcessor<Concept, ConceptService> implements ChunkListener {
 
 	private Map<String, Reference> boundReferences = new HashMap<String, Reference>();
@@ -44,22 +52,16 @@ public class Processor extends NonOwnedProcessor<Concept, ConceptService> implem
 
 	private Logger logger = LoggerFactory.getLogger(Processor.class);
 
-	private ReferenceService referenceService;
+	private final ReferenceService referenceService;
 
-	private ImageService imageService;
+	private final ImageService imageService;
 
-	@Autowired
-	public final void setConceptService(ConceptService conceptService) {
-		super.service = conceptService;
-	}
-
-	@Autowired
-	public final void setImageService(ImageService imageService) {
+	public Processor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService,
+			final TaxonPersistedService taxonPersistedService, final ConceptService conceptService,
+			final ImageService imageService, final ReferenceService referenceService) {
+		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, conceptService);
 		this.imageService = imageService;
-	}
-
-	@Autowired
-	public final void setReferenceService(ReferenceService referenceService) {
 		this.referenceService = referenceService;
 	}
 

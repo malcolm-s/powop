@@ -74,9 +74,8 @@ public class ReferenceParsingTest {
 		factoryBean.afterPropertiesSet();
 		ConversionService conversionService = factoryBean.getObject();
 
-		FieldSetMapper fieldSetMapper = new FieldSetMapper();
+		FieldSetMapper fieldSetMapper = new FieldSetMapper(conversionService);
 		fieldSetMapper.setFieldNames(names);
-		fieldSetMapper.setConversionService(conversionService);
 		fieldSetMapper.setDefaultValues(new HashMap<>());
 		DefaultLineMapper<Reference> lineMapper = new DefaultLineMapper<>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);

@@ -29,6 +29,7 @@ import org.powo.job.dwc.read.BaseDataFieldSetMapper;
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.ConversionException;
 import org.springframework.validation.BindException;
 
@@ -36,8 +37,8 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
 
-	public FieldSetMapper() {
-		super(Taxon.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Taxon.class, conversionService);
 	}
 
 	/**
@@ -79,7 +80,7 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 			case acceptedNameUsageID:
 				if (value != null && value.trim().length() != 0) {
 					if(object.getAcceptedNameUsage() == null) {
-						Taxon taxon = new Taxon();
+						var taxon = new Taxon();
 						object.setAcceptedNameUsage(taxon);
 					}
 					object.getAcceptedNameUsage().setIdentifier(value);
@@ -88,7 +89,7 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 			case acceptedNameUsage:
 				if (value != null && value.trim().length() != 0) {
 					if(object.getAcceptedNameUsage() == null) {
-						Taxon taxon = new Taxon();
+						var taxon = new Taxon();
 						object.setAcceptedNameUsage(taxon);
 					}
 					object.getAcceptedNameUsage().setScientificName(value);
@@ -133,7 +134,7 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 			case originalNameUsageID:
 				if (value != null && value.trim().length() != 0) {
 					if(object.getOriginalNameUsage() == null) {
-						Taxon taxon = new Taxon();
+						var taxon = new Taxon();
 						object.setOriginalNameUsage(taxon);
 					}
 					object.getOriginalNameUsage().setIdentifier(value);
@@ -143,7 +144,7 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 			case originalNameUsage:
 				if (value != null && value.trim().length() != 0) {
 					if(object.getOriginalNameUsage() == null) {
-						Taxon taxon = new Taxon();
+						var taxon = new Taxon();
 						object.setOriginalNameUsage(taxon);
 					}
 					object.getOriginalNameUsage().setScientificName(value);
@@ -152,7 +153,7 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 			case parentNameUsageID:
 				if (value != null && value.trim().length() != 0) {
 					if(object.getParentNameUsage() == null) {
-						Taxon taxon = new Taxon();
+						var taxon = new Taxon();
 						object.setParentNameUsage(taxon);
 					}
 					object.getParentNameUsage().setIdentifier(value);
@@ -161,7 +162,7 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 			case parentNameUsage:
 				if (value != null && value.trim().length() != 0) {
 					if(object.getParentNameUsage() == null) {
-						Taxon taxon = new Taxon();
+						var taxon = new Taxon();
 						object.setParentNameUsage(taxon);
 					}
 					object.getParentNameUsage().setScientificName(value);

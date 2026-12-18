@@ -23,8 +23,13 @@ public class JobConfigurationsDeserializer extends StdDeserializer<List<JobConfi
 
 	private static final Logger logger = LoggerFactory.getLogger(JobConfigurationsDeserializer.class);
 
-	@Autowired
 	private JobConfigurationService jobConfigurationService;
+
+	@Autowired
+	public JobConfigurationsDeserializer(JobConfigurationService jobConfigurationService) {
+		this(JobConfiguration.class);
+		this.jobConfigurationService = jobConfigurationService;
+	}
 
 	public JobConfigurationsDeserializer(Class<?> vc) {
 		super(vc);

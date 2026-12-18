@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.gbif.ecat.voc.Rank;
 import org.powo.model.constants.TaxonomicStatus;
 import org.hibernate.Criteria;
@@ -120,8 +121,8 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 		this.rootRank = Rank.valueOf(rank);
 	}
 
-	public TaxonDaoImpl() {
-		super(Taxon.class);
+	public TaxonDaoImpl(SessionFactory sessionFactory) {
+		super(Taxon.class, sessionFactory);
 	}
 
 	@Override
@@ -204,7 +205,7 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 		Criteria criteria = getSession().createCriteria(Taxon.class);
 		criteria.add(criterion);
 		List<Taxon> results = (List<Taxon>) criteria.list();
-		Page<Taxon> page = new DefaultPageImpl<Taxon>(results, 0, results.size());
+		var page = new DefaultPageImpl<Taxon>(results, 0, results.size());
 		return page;
 	}
 

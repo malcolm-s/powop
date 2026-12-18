@@ -19,6 +19,7 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.Criteria;
 import org.hibernate.FetchMode;
 import org.hibernate.criterion.Restrictions;
@@ -50,8 +51,8 @@ ReferenceDao {
 	/**
 	 *
 	 */
-	public ReferenceDaoImpl() {
-		super(Reference.class);
+	public ReferenceDaoImpl(SessionFactory sessionFactory) {
+		super(Reference.class, sessionFactory);
 	}
 
 	/**

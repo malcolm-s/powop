@@ -23,6 +23,7 @@ import java.util.Map;
 
 import javax.persistence.TypedQuery;
 
+import org.hibernate.SessionFactory;
 import org.gbif.ecat.voc.Rank;
 import org.hibernate.FetchMode;
 import org.powo.model.Image;
@@ -48,8 +49,8 @@ public class ImageDaoImpl extends DaoImpl<Image> implements ImageDao {
 		});
 	}
 
-	public ImageDaoImpl() {
-		super(Image.class);
+	public ImageDaoImpl(SessionFactory sessionFactory) {
+		super(Image.class, sessionFactory);
 	}
 
 	@Override
@@ -63,7 +64,7 @@ public class ImageDaoImpl extends DaoImpl<Image> implements ImageDao {
 		String queryTemplate = "select img from Image as img join img.taxon as taxon where %s order by img.rating desc";
 		TypedQuery<Image> q;
 
-		List<Long> rootImgs = new ArrayList<>();
+		var rootImgs = new ArrayList<>();
 		for(Image img : rootTaxon.getImages()) {
 			rootImgs.add(img.getId());
 		}

@@ -19,16 +19,14 @@ package org.powo.service.impl;
 import org.powo.api.DescriptionService;
 import org.powo.model.Description;
 import org.powo.persistence.dao.DescriptionDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class DescriptionServiceImpl extends
 ServiceImpl<Description, DescriptionDao> implements DescriptionService {
 
-	@Autowired
-	public final void setDescriptionDao(final DescriptionDao descriptionDao) {
-		super.dao = descriptionDao;
+	public DescriptionServiceImpl(DescriptionDao descriptionDao) {
+		super(descriptionDao);
 	}
 
 	@Override

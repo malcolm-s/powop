@@ -16,32 +16,38 @@
  */
 package org.powo.job.dwc.reference;
 
-import org.powo.api.ReferenceService;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
+import javax.validation.Validator;
 import org.powo.harvest.service.ReferencePersistedService;
+import org.powo.api.ReferenceService;
+import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.Reference;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Component("referenceProcessor")
+@StepScope
 public class Processor extends NonOwnedProcessor<Reference, ReferenceService> {
 
-	@Autowired
-	private ReferencePersistedService persistedService;
+	private final ReferencePersistedService persistedService;
+
+	public Processor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService,
+			final TaxonPersistedService taxonPersistedService, final ReferenceService referenceService,
+			final ReferencePersistedService persistedService) {
+		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, referenceService);
+		this.persistedService = persistedService;
+	}
 
 	@SuppressWarnings("unused")
 	private Logger logger = LoggerFactory.getLogger(Processor.class);
-
-	@Autowired
-	public void setReferenceService(ReferenceService service) {
-		super.service = service;
-	}
-
-	public void setReferencePersistedService(ReferencePersistedService service) {
-		persistedService = service;
-	}
 
 	@Override
 	protected void doUpdate(Reference persisted, Reference t) {

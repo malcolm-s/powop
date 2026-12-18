@@ -44,6 +44,7 @@ import org.powo.model.constants.MediaType;
 import org.gbif.dwc.terms.AcTerm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
@@ -55,8 +56,8 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 		this.imageServer = imageServer;
 	}
 
-	public FieldSetMapper() {
-		super(Image.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(Image.class, conversionService);
 	}
 
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
@@ -129,7 +130,7 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 			case taxonCoverage:
 				if (value != null && value.trim().length() != 0) {
 					if(object.getTaxonCoverage() == null) {
-						Taxon taxon = new Taxon();
+						var taxon = new Taxon();
 						object.setTaxonCoverage(taxon);
 					}
 					object.getTaxonCoverage().setIdentifier(value);

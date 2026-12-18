@@ -19,7 +19,6 @@ package org.powo.service.impl;
 import org.powo.api.DistributionService;
 import org.powo.model.Distribution;
 import org.powo.persistence.dao.DistributionDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -27,9 +26,8 @@ public class DistributionServiceImpl extends
 ServiceImpl<Distribution, DistributionDao> implements
 DistributionService {
 
-	@Autowired
-	public final void setDistributionDao(final DistributionDao newDistributionDao) {
-		super.dao = newDistributionDao;
+	public DistributionServiceImpl(DistributionDao newDistributionDao) {
+		super(newDistributionDao);
 	}
 
 

@@ -15,6 +15,7 @@ import org.springframework.batch.core.repository.dao.JdbcJobExecutionDao;
 import org.springframework.batch.core.repository.dao.JdbcJobInstanceDao;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -48,7 +49,7 @@ public class PersistenceTestConfiguration {
 
 	@Bean
 	public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
-		PropertySourcesPlaceholderConfigurer configurer = new PropertySourcesPlaceholderConfigurer();
+		var configurer = new PropertySourcesPlaceholderConfigurer();
 		configurer.setIgnoreUnresolvablePlaceholders(true);
 		return configurer;
 	}
@@ -65,7 +66,7 @@ public class PersistenceTestConfiguration {
 			@Value("${jdbc.driver.url}") String url,
 			@Value("${jdbc.driver.username}") String username,
 			@Value("${jdbc.driver.password}") String password) {
-		BasicDataSource dataSource = new BasicDataSource();
+		var dataSource = new BasicDataSource();
 		dataSource.setDriverClassName(driverClassName);
 		dataSource.setUrl(url);
 		dataSource.setUsername(username);
@@ -78,7 +79,7 @@ public class PersistenceTestConfiguration {
 			DataSource dataSource,
 			@Value("${liquibase.changelog}") String changelog,
 			@Value("${liquibase.drop.database.first}") boolean dropFirst) {
-		SpringLiquibase springLiquibase = new SpringLiquibase();
+		var springLiquibase = new SpringLiquibase();
 		springLiquibase.setDataSource(dataSource);
 		springLiquibase.setChangeLog("classpath:" + changelog);
 		springLiquibase.setDropFirst(dropFirst);
@@ -104,7 +105,7 @@ public class PersistenceTestConfiguration {
 	public JdbcJobInstanceDao jdbcJobInstanceDao(
 			@Qualifier("simpleJdbcTemplate") JdbcTemplate simpleJdbcTemplate,
 			@Qualifier("jobIncrementer") DataFieldMaxValueIncrementer jobIncrementer) {
-		JdbcJobInstanceDao dao = new JdbcJobInstanceDao();
+		var dao = new JdbcJobInstanceDao();
 		dao.setJdbcTemplate(simpleJdbcTemplate);
 		dao.setJobIncrementer(jobIncrementer);
 		return dao;
@@ -114,17 +115,16 @@ public class PersistenceTestConfiguration {
 	public JdbcJobExecutionDao jdbcJobExecutionDao(
 			@Qualifier("simpleJdbcTemplate") JdbcTemplate simpleJdbcTemplate,
 			@Qualifier("jobExecutionIncrementer") DataFieldMaxValueIncrementer jobExecutionIncrementer) {
-		JdbcJobExecutionDao dao = new JdbcJobExecutionDao();
+		var dao = new JdbcJobExecutionDao();
 		dao.setJdbcTemplate(simpleJdbcTemplate);
 		dao.setJobExecutionIncrementer(jobExecutionIncrementer);
 		return dao;
 	}
 
 	@Bean
-	public SolrIndexingInterceptor solrIndexingInterceptor(@Qualifier("solrClient") SolrClient solrClient) {
-		SolrIndexingInterceptor interceptor = new SolrIndexingInterceptor();
-		interceptor.setSolrClient(solrClient);
-		return interceptor;
+	public SolrIndexingInterceptor solrIndexingInterceptor(@Qualifier("solrClient") SolrClient solrClient,
+			ApplicationContext applicationContext) {
+		return new SolrIndexingInterceptor(solrClient, applicationContext);
 	}
 
 	@Bean
@@ -137,9 +137,9 @@ public class PersistenceTestConfiguration {
 			DataSource dataSource,
 			@Qualifier("solrIndexingInterceptor") SolrIndexingInterceptor solrIndexingInterceptor,
 			@Value("${liquibase.default.schema.name}") String defaultSchema) {
-		LocalSessionFactoryBean sessionFactory = new LocalSessionFactoryBean();
+		var sessionFactory = new LocalSessionFactoryBean();
 		sessionFactory.setDataSource(dataSource);
-		Properties hibernateProperties = new Properties();
+		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
 		hibernateProperties.setProperty("hibernate.validator.autoregister_listeners", "false");
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
@@ -169,7 +169,7 @@ public class PersistenceTestConfiguration {
 
 	@Bean
 	public HibernateTransactionManager transactionManager(SessionFactory sessionFactory) {
-		HibernateTransactionManager transactionManager = new HibernateTransactionManager();
+		var transactionManager = new HibernateTransactionManager();
 		transactionManager.setSessionFactory(sessionFactory);
 		return transactionManager;
 	}

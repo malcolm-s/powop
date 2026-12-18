@@ -19,7 +19,6 @@ package org.powo.service.impl;
 import org.powo.api.ReferenceService;
 import org.powo.model.Reference;
 import org.powo.persistence.dao.ReferenceDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,13 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReferenceServiceImpl extends ServiceImpl<Reference, ReferenceDao>
 implements ReferenceService {
 
-	/**
-	 *
-	 * @param referenceDao Set the reference dao
-	 */
-	@Autowired
-	public final void setReferenceDao(final ReferenceDao referenceDao) {
-		super.dao = referenceDao;
+	public ReferenceServiceImpl(ReferenceDao referenceDao) {
+		super(referenceDao);
 	}
 
 	/**

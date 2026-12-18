@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.List;
 
 import org.powo.api.SearchableObjectService;
+import org.powo.harvest.common.JobStatusListener;
 import org.powo.harvest.common.SolrItemReader;
 import org.powo.harvest.common.StepStatusListener;
 import org.powo.job.dwc.write.DwcFieldExtractor;
@@ -24,7 +25,6 @@ import org.springframework.batch.item.file.FlatFileItemWriter;
 import org.springframework.batch.item.file.transform.DelimitedLineAggregator;
 import org.springframework.batch.item.file.transform.LineAggregator;
 import org.springframework.batch.item.support.ListItemReader;
-import org.springframework.batch.core.step.builder.SimpleStepBuilder;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -46,7 +46,7 @@ public class FlatFileCreatorJobConfiguration {
 			@Value("#{jobParameters['download.query']}") String queryString,
 			@Value("#{jobParameters['download.sort']}") String sort,
 			@Value("#{jobParameters['download.selectedFacets']}") String[] selectedFacets) {
-		SolrItemReader<SearchableObject> reader = new SolrItemReader<>();
+		var reader = new SolrItemReader<SearchableObject>();
 		reader.setService(service);
 		reader.setPageSize(10);
 		reader.setMaxItemCount(maxItemCount);
@@ -64,17 +64,12 @@ public class FlatFileCreatorJobConfiguration {
 	}
 
 	@Bean
-	public NullLicenseTaxonFilter nullLicenseTaxonFilter() {
-		return new NullLicenseTaxonFilter();
-	}
-
-	@Bean
 	@StepScope
 	public FlatFileItemWriter<Taxon> downloadTextFileWriter(
 			@Qualifier("downloadFile") Resource resource,
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
-		FlatFileItemWriter<Taxon> writer = new FlatFileItemWriter<>();
+		var writer = new FlatFileItemWriter<Taxon>();
 		writer.setResource(resource);
 		writer.setLineAggregator(lineAggregator);
 		writer.setHeaderCallback(headerCallback);
@@ -86,7 +81,7 @@ public class FlatFileCreatorJobConfiguration {
 	public DwcHeaderWriter dwcHeaderWriter(
 			@Value("#{jobParameters['download.taxon']}") String header,
 			@Value("#{jobParameters['download.fieldsTerminatedBy']}") String delimiter) {
-		DwcHeaderWriter headerWriter = new DwcHeaderWriter();
+		var headerWriter = new DwcHeaderWriter();
 		headerWriter.setHeader(header);
 		headerWriter.setDelimiter(delimiter);
 		return headerWriter;
@@ -105,7 +100,7 @@ public class FlatFileCreatorJobConfiguration {
 	public DelimitedLineAggregator lineAggregator(
 			@Value("#{jobParameters['download.fieldsTerminatedBy']}") String delimiter,
 			@Qualifier("dwcFieldExtractor") DwcFieldExtractor fieldExtractor) {
-		DelimitedLineAggregator lineAggregator = new DelimitedLineAggregator();
+		var lineAggregator = new DelimitedLineAggregator();
 		lineAggregator.setDelimiter(delimiter);
 		lineAggregator.setFieldExtractor(fieldExtractor);
 		return lineAggregator;
@@ -117,13 +112,14 @@ public class FlatFileCreatorJobConfiguration {
 			@Value("#{jobParameters['download.taxon']}") String[] names,
 			@Value("#{jobParameters['download.fieldsEnclosedBy']}") Character quoteCharacter,
 			@Qualifier("conversionService") ConversionService conversionService) {
-		DwcFieldExtractor fieldExtractor = new DwcFieldExtractor();
+		var fieldExtractor = new DwcFieldExtractor();
 		fieldExtractor.setNames(names);
 		fieldExtractor.setQuoteCharacter(quoteCharacter);
 		fieldExtractor.setExtension("Taxon");
 		fieldExtractor.setConversionService(conversionService);
 		return fieldExtractor;
 	}
+
 
 	@Bean
 	public Step produceCoreFile(
@@ -132,7 +128,7 @@ public class FlatFileCreatorJobConfiguration {
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadTextFileWriter,
 			StepStatusListener stepStatusListener) {
-		SimpleStepBuilder<Object, Object> builder = stepBuilderFactory.get("produceCoreFile").<Object, Object>chunk(10);
+		var builder = stepBuilderFactory.get("produceCoreFile").<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadTextFileWriter);
@@ -147,7 +143,7 @@ public class FlatFileCreatorJobConfiguration {
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadTextFileWriter,
 			StepStatusListener stepStatusListener) {
-		SimpleStepBuilder<Object, Object> builder = stepBuilderFactory.get("createCoreFile").<Object, Object>chunk(10);
+		var builder = stepBuilderFactory.get("createCoreFile").<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadTextFileWriter);
@@ -159,7 +155,7 @@ public class FlatFileCreatorJobConfiguration {
 	public Job flatFileCreationJob(
 			JobRepository jobRepository,
 			@Qualifier("createCoreFile") Step createCoreFile,
-			org.powo.harvest.common.JobStatusListener jobStatusListener) {
+			JobStatusListener jobStatusListener) {
 		var job = new FlatFileCreationJob(createCoreFile);
 		job.setJobRepository(jobRepository);
 		job.registerJobExecutionListener(jobStatusListener);

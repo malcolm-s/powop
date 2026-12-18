@@ -60,12 +60,8 @@ public class DescriptionProcessingTest {
 		LocalValidatorFactoryBean validatorFactory = new LocalValidatorFactoryBean();
 		validatorFactory.afterPropertiesSet();
 
-		descriptionProcessor = new Processor();
-		descriptionProcessor.setValidator(validatorFactory.getValidator());
-		descriptionProcessor.setTaxonService(taxonService);
-		descriptionProcessor.setReferenceService(referenceService);
-		descriptionProcessor.setDescriptionService(descriptionService);
-		descriptionProcessor.setOrganisationService(sourceService);
+		descriptionProcessor = new Processor(sourceService, validatorFactory.getValidator(), taxonService, null,
+				descriptionService, referenceService);
 		descriptionProcessor.setSourceName("test source");
 		descriptionProcessor.beforeStep(new StepExecution("teststep", new JobExecution(1L)));
 

@@ -64,14 +64,14 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 
 	@Bean(name = "localHandlerExceptionResolver")
 	public ExceptionHandlerExceptionResolver localHandlerExceptionResolver() {
-		ExceptionHandlerExceptionResolver resolver = new ExceptionHandlerExceptionResolver();
+		var resolver = new ExceptionHandlerExceptionResolver();
 		resolver.setOrder(0);
 		return resolver;
 	}
 
 	@Bean(name = "globalHandlerExceptionResolver")
 	public DefaultHandlerExceptionResolver globalHandlerExceptionResolver() {
-		DefaultHandlerExceptionResolver resolver = new DefaultHandlerExceptionResolver();
+		var resolver = new DefaultHandlerExceptionResolver();
 		resolver.setOrder(1);
 		return resolver;
 	}
@@ -79,21 +79,6 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 	@Bean
 	public FormHelper formHelper() {
 		return new FormHelper();
-	}
-
-	@Bean
-	public OneTrustHelper oneTrustHelper() {
-		return new OneTrustHelper();
-	}
-
-	@Bean
-	public AnalyticsHelper analyticsHelper() {
-		return new AnalyticsHelper();
-	}
-
-	@Bean
-	public SeoHelper seoHelper() {
-		return new SeoHelper();
 	}
 
 	@Bean
@@ -111,7 +96,7 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 			AnalyticsHelper analyticsHelper,
 			SeoHelper seoHelper,
 			TextHelper textHelper) {
-		HandlebarsViewResolver viewResolver = new HandlebarsViewResolver();
+		var viewResolver = new HandlebarsViewResolver();
 		viewResolver.setOrder(1);
 		viewResolver.setFailOnMissingFile(false);
 		viewResolver.setValueResolvers(

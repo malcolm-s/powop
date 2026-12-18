@@ -19,16 +19,14 @@ package org.powo.service.impl;
 import org.powo.api.MeasurementOrFactService;
 import org.powo.model.MeasurementOrFact;
 import org.powo.persistence.dao.MeasurementOrFactDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MeasurementOrFactServiceImpl extends
 ServiceImpl<MeasurementOrFact, MeasurementOrFactDao> implements MeasurementOrFactService {
 
-	@Autowired
-	public final void setMeasurementOrFactDao(final MeasurementOrFactDao measurementOrFactDao) {
-		super.dao = measurementOrFactDao;
+	public MeasurementOrFactServiceImpl(MeasurementOrFactDao measurementOrFactDao) {
+		super(measurementOrFactDao);
 	}
 
 }

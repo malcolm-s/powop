@@ -53,11 +53,8 @@ public class ReferenceProcessingTest {
 		LocalValidatorFactoryBean validatorFactory = new LocalValidatorFactoryBean();
 		validatorFactory.afterPropertiesSet();
 
-		referenceValidator = new Processor();
-		referenceValidator.setValidator(validatorFactory.getValidator());
-		referenceValidator.setOrganisationService(sourceService);
-		referenceValidator.setTaxonPersistedService(taxonService);
-		referenceValidator.setReferencePersistedService(referenceService);
+		referenceValidator = new Processor(sourceService, validatorFactory.getValidator(), null, null,
+				taxonService, null, referenceService);
 		referenceValidator.setSourceName("test source");
 		referenceValidator.beforeStep(new StepExecution("teststep", new JobExecution(1L)));
 

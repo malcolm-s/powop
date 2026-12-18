@@ -22,7 +22,6 @@ import org.powo.api.SearchableObjectService;
 import org.powo.model.TaxonCounts;
 import org.powo.model.solr.DefaultQueryOption;
 import org.powo.persistence.solr.QueryBuilder;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -36,8 +35,11 @@ public class TaxonCountsService {
   private static final String genusQuery = "taxon.is_accepted_b:true AND taxon.rank_s_lower:genus";
   private static final String familyQuery = "taxon.is_accepted_b:true AND taxon.rank_s_lower:family";
 
-	@Autowired
-	private SearchableObjectService searchableObjectService;
+	private final SearchableObjectService searchableObjectService;
+
+	public TaxonCountsService(SearchableObjectService searchableObjectService) {
+		this.searchableObjectService = searchableObjectService;
+	}
 
 	public TaxonCounts get(DefaultQueryOption defaultQuery) {
 		var query = new QueryBuilder(defaultQuery, Collections.emptyMap()).build();

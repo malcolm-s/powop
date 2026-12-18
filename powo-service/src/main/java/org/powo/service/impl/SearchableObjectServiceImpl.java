@@ -19,7 +19,7 @@ package org.powo.service.impl;
 import org.powo.api.SearchableObjectService;
 import org.powo.model.SearchableObject;
 import org.powo.persistence.dao.SearchableObjectDao;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -29,8 +29,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class SearchableObjectServiceImpl extends SearchableServiceImpl<SearchableObject, SearchableObjectDao> implements SearchableObjectService {
 
-	@Autowired
-	public void setSearchableObjectDao(SearchableObjectDao searchableObjectDao){
-		super.dao = searchableObjectDao;
+	public SearchableObjectServiceImpl(SearchableObjectDao searchableObjectDao, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(searchableObjectDao, solrIndexingInterceptor);
 	}
 }

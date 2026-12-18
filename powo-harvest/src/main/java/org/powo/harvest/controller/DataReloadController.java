@@ -19,7 +19,6 @@ import org.powo.model.JobConfiguration;
 import org.powo.model.JobList;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -53,14 +52,19 @@ public class DataReloadController {
 			.addMixIn(Resource.class, ResourceExportMixin.class)
 			.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS , true);
 
-	@Autowired
-	private OrganisationService organisationService;
+	private final OrganisationService organisationService;
 
-	@Autowired
-	private JobConfigurationService jobService;
+	private final JobConfigurationService jobService;
 
-	@Autowired
-	private JobListService jobListService;
+	private final JobListService jobListService;
+
+	public DataReloadController(final OrganisationService organisationService,
+			final JobConfigurationService jobService,
+			final JobListService jobListService) {
+		this.organisationService = organisationService;
+		this.jobService = jobService;
+		this.jobListService = jobListService;
+	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public void exportConfiguration(HttpServletResponse response) throws IOException {

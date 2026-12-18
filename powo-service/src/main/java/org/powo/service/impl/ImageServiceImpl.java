@@ -22,15 +22,13 @@ import org.powo.api.ImageService;
 import org.powo.model.Image;
 import org.powo.model.Taxon;
 import org.powo.persistence.dao.ImageDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ImageServiceImpl extends ServiceImpl<Image, ImageDao> implements ImageService {
 
-	@Autowired
-	public final void setImageDao(final ImageDao newImageDao) {
-		super.dao = newImageDao;
+	public ImageServiceImpl(ImageDao newImageDao) {
+		super(newImageDao);
 	}
 
 	@Override

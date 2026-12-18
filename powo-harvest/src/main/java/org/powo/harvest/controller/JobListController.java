@@ -11,7 +11,6 @@ import org.powo.model.validators.JobListValidator;
 import org.powo.pager.Page;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -31,11 +30,14 @@ public class JobListController {
 
 	Logger logger = LoggerFactory.getLogger(JobListController.class);
 
-	@Autowired
-	private JobListService jobListService;
+	private final JobListService jobListService;
 
-	@Autowired
-	private JobListValidator validator;
+	private final JobListValidator validator;
+
+	public JobListController(final JobListService jobListService, final JobListValidator validator) {
+		this.jobListService = jobListService;
+		this.validator = validator;
+	}
 
 	@GetMapping
 	public ResponseEntity<Page<JobList>> listJobLists(

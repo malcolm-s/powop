@@ -1,5 +1,6 @@
 package org.powo.job.reindex;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import java.io.IOException;
 import java.util.List;
 
@@ -9,15 +10,18 @@ import org.apache.solr.common.SolrInputDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.item.ItemWriter;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
+@StepScope
 public class SolrDocumentWriter implements ItemWriter<SolrInputDocument> {
   private static final Logger log = LoggerFactory.getLogger(SolrDocumentWriter.class);
 
-  @Autowired
-  private SolrClient solrClient;
+  private final SolrClient solrClient;
+
+  public SolrDocumentWriter(final SolrClient solrClient) {
+    this.solrClient = solrClient;
+  }
 
   @Override
   @SuppressWarnings("unchecked") // Java complains about the cast to List<SolrInputDocument> below but it is safe

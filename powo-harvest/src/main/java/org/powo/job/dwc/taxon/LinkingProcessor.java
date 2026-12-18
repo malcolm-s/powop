@@ -16,16 +16,22 @@
  */
 package org.powo.job.dwc.taxon;
 
-import org.powo.api.TaxonService;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.stereotype.Component;
+import javax.validation.Validator;
 import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.api.TaxonService;
+import org.powo.api.ResourceService;
+import org.powo.api.OrganisationService;
 import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.job.dwc.exception.NoIdentifierException;
 import org.powo.job.dwc.read.DarwinCoreProcessor;
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
+@Component("taxonLinkingProcessor")
+@StepScope
 public class LinkingProcessor extends DarwinCoreProcessor<Taxon> {
 	private Logger logger = LoggerFactory.getLogger(LinkingProcessor.class);
 
@@ -34,8 +40,14 @@ public class LinkingProcessor extends DarwinCoreProcessor<Taxon> {
 	 * the taxon are not immediately flushed. Hibernate presumably does this to avoid consistency issues
 	 * but since we just overwrite the persisted taxon and don't read any details from it 
 	 */
-	@Autowired
-	private TaxonPersistedService taxonService;
+	private final TaxonPersistedService taxonService;
+
+	public LinkingProcessor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService,
+			final TaxonPersistedService taxonPersistedService) {
+		super(organisationService, validator, taxonService, resourceService);
+		this.taxonService = taxonPersistedService;
+	}
 
 	@Override
 	public Taxon doProcess(Taxon taxon) throws Exception {

@@ -19,7 +19,6 @@ package org.powo.service.impl;
 import org.powo.api.VernacularNameService;
 import org.powo.model.VernacularName;
 import org.powo.persistence.dao.VernacularNameDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -27,9 +26,8 @@ public class VernacularNameServiceImpl extends
 ServiceImpl<VernacularName, VernacularNameDao> implements
 VernacularNameService {
 
-	@Autowired
-	public final void setVernacularNameDao(final VernacularNameDao vernacularNameDao) {
-		super.dao = vernacularNameDao;
+	public VernacularNameServiceImpl(VernacularNameDao vernacularNameDao) {
+		super(vernacularNameDao);
 	}
 
 }

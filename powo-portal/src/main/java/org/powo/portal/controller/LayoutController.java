@@ -1,7 +1,6 @@
 package org.powo.portal.controller;
 
 import org.powo.site.Site;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -13,9 +12,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
  */
 public class LayoutController {
 
-  @Autowired
-  @Qualifier("currentSite")
-  Site site;
+  protected final Site site;
+
+  public LayoutController(@Qualifier("currentSite") Site site) {
+    this.site = site;
+  }
 
   @ModelAttribute("siteId")
   protected String siteId() {

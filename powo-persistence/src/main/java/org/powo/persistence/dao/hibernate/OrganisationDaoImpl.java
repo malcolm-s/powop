@@ -19,6 +19,8 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.solr.client.solrj.SolrClient;
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.hibernate.Fetch;
 import org.powo.model.registry.Organisation;
@@ -35,8 +37,8 @@ public class OrganisationDaoImpl extends SearchableDaoImpl<Organisation> impleme
 				new Fetch("resources", FetchMode.SELECT)});
 	}
 
-	public OrganisationDaoImpl() {
-		super(Organisation.class);
+	public OrganisationDaoImpl(SessionFactory sessionFactory, SolrClient solrClient) {
+		super(Organisation.class, sessionFactory, solrClient);
 	}
 
 	protected final Fetch[] getProfile(final String profile) {

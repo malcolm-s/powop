@@ -26,12 +26,12 @@ import javax.persistence.TypedQuery;
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 
+import org.hibernate.SessionFactory;
 import org.apache.commons.beanutils.PropertyUtils;
 import org.hibernate.Criteria;
 import org.hibernate.FetchMode;
 import org.hibernate.FlushMode;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.hibernate.collection.spi.PersistentCollection;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
@@ -43,7 +43,6 @@ import org.powo.model.hibernate.Fetch;
 import org.powo.persistence.dao.Dao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -58,8 +57,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 
 	private final Logger logger = LoggerFactory.getLogger(DaoImpl.class);
 
-	@Autowired
-	private SessionFactory sessionFactory;
+	private final SessionFactory sessionFactory;
 
 	/**
 	 *
@@ -124,7 +122,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @param associations a list of associations being initialized
 	 */
 	protected void initializeProperties(final Object o, final List<String> associations) {
-		List<String> assocs = new ArrayList<String>(associations);
+		var assocs = new ArrayList<String>(associations);
 		String association = assocs.remove(0);
 		Object associatedObject = initializeProperty(o, association);
 		if (associatedObject == null) {
@@ -178,8 +176,9 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 
 	protected Class<T> type;
 
-	public DaoImpl(final Class<T> newType) {
+	public DaoImpl(final Class<T> newType, final SessionFactory sessionFactory) {
 		this.type = newType;
+		this.sessionFactory = sessionFactory;
 	}
 
 	protected Session getSession() {

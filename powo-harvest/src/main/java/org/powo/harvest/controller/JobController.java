@@ -21,7 +21,6 @@ import javax.validation.Valid;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.explore.JobExplorer;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -42,14 +41,18 @@ public class JobController {
 
 	Logger logger = LoggerFactory.getLogger(JobController.class);
 
-	@Autowired
-	private JobConfigurationService jobConfigurationService;
+	private final JobConfigurationService jobConfigurationService;
 
-	@Autowired
-	private JobLauncher jobLauncher;
+	private final JobLauncher jobLauncher;
 
-	@Autowired
-	private JobExplorer jobExplorer;
+	private final JobExplorer jobExplorer;
+
+	public JobController(final JobConfigurationService jobConfigurationService,
+			final JobLauncher jobLauncher, final JobExplorer jobExplorer) {
+		this.jobConfigurationService = jobConfigurationService;
+		this.jobLauncher = jobLauncher;
+		this.jobExplorer = jobExplorer;
+	}
 
 	private final ObjectMapper jobExecutionMapper = new ObjectMapper()
 			.addMixIn(StepExecution.class, org.powo.model.StepExecution.class);

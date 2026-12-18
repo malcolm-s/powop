@@ -27,11 +27,10 @@ import org.apache.solr.common.SolrDocument;
 import org.powo.api.SearchableObjectService;
 import org.powo.persistence.solr.QueryBuilder;
 import org.springframework.batch.item.database.AbstractPagingItemReader;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public class SolrDocumentItemReader extends AbstractPagingItemReader<SolrDocument> {
 
-	private SearchableObjectService searchableObjectService;
+	private final SearchableObjectService searchableObjectService;
 
 	private String queryString = null;
 
@@ -57,8 +56,7 @@ public class SolrDocumentItemReader extends AbstractPagingItemReader<SolrDocumen
 	}
 
 
-	@Autowired
-	public void setSearchableObjectService(SearchableObjectService searchableObjectService) {
+	public SolrDocumentItemReader(final SearchableObjectService searchableObjectService) {
 		this.searchableObjectService = searchableObjectService;
 	}
 

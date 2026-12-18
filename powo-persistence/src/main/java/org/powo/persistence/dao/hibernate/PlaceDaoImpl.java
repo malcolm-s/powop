@@ -19,6 +19,7 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.powo.model.Place;
 import org.powo.model.hibernate.Fetch;
 import org.powo.persistence.dao.PlaceDao;
@@ -45,8 +46,8 @@ public class PlaceDaoImpl extends DaoImpl<Place> implements PlaceDao {
 	/**
 	 *
 	 */
-	public PlaceDaoImpl() {
-		super(Place.class);
+	public PlaceDaoImpl(SessionFactory sessionFactory) {
+		super(Place.class, sessionFactory);
 	}
 
 	/**

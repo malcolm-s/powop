@@ -19,14 +19,12 @@ package org.powo.harvest.common;
 import org.apache.solr.common.SolrDocument;
 import org.powo.api.SearchableObjectService;
 import org.springframework.batch.item.ItemProcessor;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public class SolrMissingObjectProcessor implements ItemProcessor<SolrDocument, String> {
 
-	private SearchableObjectService searchableObjectService;
+	private final SearchableObjectService searchableObjectService;
 
-	@Autowired
-	public void setSearchableObjectService(SearchableObjectService searchableObjectService) {
+	public SolrMissingObjectProcessor(final SearchableObjectService searchableObjectService) {
 		this.searchableObjectService = searchableObjectService;
 	}
 

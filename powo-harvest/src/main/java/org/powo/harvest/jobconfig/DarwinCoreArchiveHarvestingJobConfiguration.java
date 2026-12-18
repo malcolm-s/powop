@@ -47,6 +47,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 
@@ -61,7 +62,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			String file,
 			RecordSeparatorPolicy recordSeparatorPolicy,
 			LineMapper lineMapper) {
-		FlatFileItemReader reader = new FlatFileItemReader();
+		var reader = new FlatFileItemReader();
 		reader.setEncoding(encoding);
 		reader.setLinesToSkip(linesToSkip);
 		reader.setBufferedReaderFactory(bufferedReaderFactory);
@@ -72,14 +73,14 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 	private DefaultLineMapper buildLineMapper(LineTokenizer lineTokenizer, FieldSetMapper fieldSetMapper) {
-		DefaultLineMapper lineMapper = new DefaultLineMapper();
+		var lineMapper = new DefaultLineMapper();
 		lineMapper.setLineTokenizer(lineTokenizer);
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		return lineMapper;
 	}
 
 	private DelimitedLineTokenizer buildLineTokenizer(String[] names, String delimiter, Character quoteCharacter) {
-		DelimitedLineTokenizer tokenizer = new DelimitedLineTokenizer();
+		var tokenizer = new DelimitedLineTokenizer();
 		tokenizer.setNames(names);
 		tokenizer.setDelimiter(delimiter);
 		tokenizer.setQuoteCharacter(quoteCharacter);
@@ -88,7 +89,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 	private DefaultRecordSeparatorPolicy buildRecordSeparatorPolicy(String quoteCharacter) {
-		DefaultRecordSeparatorPolicy policy = new DefaultRecordSeparatorPolicy();
+		var policy = new DefaultRecordSeparatorPolicy();
 		policy.setQuoteCharacter(quoteCharacter);
 		return policy;
 	}
@@ -101,8 +102,8 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			int skipLimit,
 			Object... listeners) {
-		SimpleStepBuilder builder = stepBuilderFactory.get(name)
-				.chunk(100)
+		var builder = stepBuilderFactory.get(name)
+				.<Object, Object>chunk(100)
 				.reader((ItemReader) reader)
 				.processor((ItemProcessor) processor)
 				.writer((ItemWriter) itemWriter)
@@ -110,26 +111,19 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 				.skipLimit(skipLimit)
 				.skip(DarwinCoreProcessingException.class)
 				.skip(FlatFileParseException.class);
-		for (Object listener : listeners) {
+		for (var listener : listeners) {
 			builder.listener(listener);
 		}
 		return builder.build();
 	}
 
-	@Bean
-	public SetTemporaryFilenamesTasklet setTemporaryFilenamesTasklet(
-			@Value("${harvester.spool.directory}") String harvesterSpoolDirectory) {
-		SetTemporaryFilenamesTasklet tasklet = new SetTemporaryFilenamesTasklet();
-		tasklet.setHarvesterSpoolDirectory(harvesterSpoolDirectory);
-		return tasklet;
-	}
 
 	@Bean
 	@StepScope
 	public MultiResourceDeletingTasklet dwcArchiveResourceDeletingTasklet(
 			@Value("#{jobExecutionContext['temporary.file.name']}") String temporaryFileName,
 			@Value("#{jobExecutionContext['unpack.directory.name']}") String unpackDirectoryName) {
-		MultiResourceDeletingTasklet tasklet = new MultiResourceDeletingTasklet();
+		var tasklet = new MultiResourceDeletingTasklet();
 		tasklet.setResources(new Resource[] {
 				new FileSystemResource(temporaryFileName),
 				new FileSystemResource(unpackDirectoryName)
@@ -144,7 +138,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			@Value("#{jobParameters['authority.uri']}") String authorityUri,
 			@Value("#{jobExecutionContext['temporary.file.name']}") String temporaryFileName,
 			@Value("#{jobParameters['authority.last.harvested']}") String authorityLastHarvested) {
-		MethodInvokingTaskletAdapter tasklet = new MethodInvokingTaskletAdapter();
+		var tasklet = new MethodInvokingTaskletAdapter();
 		tasklet.setTargetObject(getResourceClient);
 		tasklet.setTargetMethod("getBinaryResource");
 		tasklet.setArguments(new Object[] { authorityUri, temporaryFileName, authorityLastHarvested });
@@ -157,17 +151,13 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			@Qualifier("dwcArchiveUnpacker") ArchiveUnpacker dwcArchiveUnpacker,
 			@Value("#{jobExecutionContext['temporary.file.name']}") String temporaryFileName,
 			@Value("#{jobExecutionContext['unpack.directory.name']}") String unpackDirectoryName) {
-		MethodInvokingTaskletAdapter tasklet = new MethodInvokingTaskletAdapter();
+		var tasklet = new MethodInvokingTaskletAdapter();
 		tasklet.setTargetObject(dwcArchiveUnpacker);
 		tasklet.setTargetMethod("unpackArchive");
 		tasklet.setArguments(new Object[] { temporaryFileName, unpackDirectoryName });
 		return tasklet;
 	}
 
-	@Bean
-	public ArchiveUnpacker dwcArchiveUnpacker() {
-		return new ArchiveUnpacker();
-	}
 
 	@Bean
 	@StepScope
@@ -176,17 +166,13 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			@Value("#{jobExecutionContext['unpack.directory.name']}") String unpackDirectoryName,
 			@Value("#{jobParameters['authority.name']}") String authorityName,
 			@Value("#{jobParameters['meta.errors.fail']}") String metaErrorsFail) {
-		MethodInvokingTaskletAdapter tasklet = new MethodInvokingTaskletAdapter();
+		var tasklet = new MethodInvokingTaskletAdapter();
 		tasklet.setTargetObject(dwcArchiveMetadataReader);
 		tasklet.setTargetMethod("readMetadata");
 		tasklet.setArguments(new Object[] { unpackDirectoryName, authorityName, metaErrorsFail });
 		return tasklet;
 	}
 
-	@Bean
-	public ArchiveMetadataReader dwcArchiveMetadataReader() {
-		return new ArchiveMetadataReader();
-	}
 
 	// Taxa
 
@@ -202,25 +188,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.taxon.Processor taxonImportingProcessor(
-			@Value("#{jobParameters['authority.name']}") String sourceName,
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified) {
-		org.powo.job.dwc.taxon.Processor processor = new org.powo.job.dwc.taxon.Processor();
-		processor.setSourceName(sourceName);
-		processor.setSkipUnmodified(skipUnmodified);
-		return processor;
-	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.taxon.LinkingProcessor taxonLinkingProcessor(
-			@Value("#{jobParameters['authority.name']}") String sourceName) {
-		org.powo.job.dwc.taxon.LinkingProcessor processor = new org.powo.job.dwc.taxon.LinkingProcessor();
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -250,8 +218,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.taxon.FieldSetMapper taxonFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.core.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.core.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.taxon.FieldSetMapper mapper = new org.powo.job.dwc.taxon.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.core.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.taxon.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -271,20 +240,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.description.Processor descriptionProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName,
-			DescriptionService descriptionService,
-			ReferenceService referenceService) {
-		org.powo.job.dwc.description.Processor processor = new org.powo.job.dwc.description.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setSourceName(sourceName);
-		processor.setDescriptionService(descriptionService);
-		processor.setReferenceService(referenceService);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -314,8 +269,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.description.FieldSetMapper descriptionFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.description.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.description.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.description.FieldSetMapper mapper = new org.powo.job.dwc.description.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.description.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.description.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -335,16 +291,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.image.Processor imageProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName) {
-		org.powo.job.dwc.image.Processor processor = new org.powo.job.dwc.image.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -375,8 +321,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public org.powo.job.dwc.image.FieldSetMapper imageFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.image.fieldNames']}") String[] fieldNames,
 			@Value("#{jobParameters['prefix']}") String imageServer,
-			@Value("#{jobExecutionContext['dwca.image.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.image.FieldSetMapper mapper = new org.powo.job.dwc.image.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.image.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.image.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setImageServer(imageServer);
 		mapper.setDefaultValues(defaultValues);
@@ -397,16 +344,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.concept.Processor termProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName) {
-		org.powo.job.dwc.concept.Processor processor = new org.powo.job.dwc.concept.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -436,8 +373,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.concept.FieldSetMapper termFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.term.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.term.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.concept.FieldSetMapper mapper = new org.powo.job.dwc.concept.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.term.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.concept.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -457,16 +395,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.reference.Processor referenceProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName) {
-		org.powo.job.dwc.reference.Processor processor = new org.powo.job.dwc.reference.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -496,8 +424,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.reference.FieldSetMapper referenceFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.reference.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.reference.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.reference.FieldSetMapper mapper = new org.powo.job.dwc.reference.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.reference.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.reference.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -517,18 +446,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.identifier.Processor identifierProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName,
-			IdentifierService identifierService) {
-		org.powo.job.dwc.identifier.Processor processor = new org.powo.job.dwc.identifier.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setIdentifierService(identifierService);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -558,8 +475,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.identifier.FieldSetMapper identifierFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.identifier.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.identifier.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.identifier.FieldSetMapper mapper = new org.powo.job.dwc.identifier.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.identifier.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.identifier.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -579,20 +497,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.distribution.Processor distributionProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName,
-			DistributionService distributionService,
-			ReferenceService referenceService) {
-		org.powo.job.dwc.distribution.Processor processor = new org.powo.job.dwc.distribution.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setDistributionService(distributionService);
-		processor.setSourceName(sourceName);
-		processor.setReferenceService(referenceService);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -622,8 +526,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.distribution.FieldSetMapper distributionFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.distribution.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.distribution.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.distribution.FieldSetMapper mapper = new org.powo.job.dwc.distribution.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.distribution.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.distribution.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -643,18 +548,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.measurementorfact.Processor measurementOrFactProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName,
-			MeasurementOrFactService measurementOrFactService) {
-		org.powo.job.dwc.measurementorfact.Processor processor = new org.powo.job.dwc.measurementorfact.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setMeasurementOrFactService(measurementOrFactService);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -684,8 +577,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.measurementorfact.FieldSetMapper measurementOrFactFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.measurementOrFact.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.measurementorfact.FieldSetMapper mapper = new org.powo.job.dwc.measurementorfact.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.measurementOrFact.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.measurementorfact.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -705,18 +599,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.vernacularname.Processor vernacularNameProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName,
-			VernacularNameService vernacularNameService) {
-		org.powo.job.dwc.vernacularname.Processor processor = new org.powo.job.dwc.vernacularname.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setVernacularNameService(vernacularNameService);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -746,8 +628,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.vernacularname.FieldSetMapper vernacularNameFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.vernacularName.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.vernacularName.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.vernacularname.FieldSetMapper mapper = new org.powo.job.dwc.vernacularname.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.vernacularName.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.vernacularname.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -767,16 +650,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.typeandspecimen.Processor typeAndSpecimenProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName) {
-		org.powo.job.dwc.typeandspecimen.Processor processor = new org.powo.job.dwc.typeandspecimen.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -806,8 +679,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.typeandspecimen.FieldSetMapper typeAndSpecimenFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.typeandspecimen.FieldSetMapper mapper = new org.powo.job.dwc.typeandspecimen.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.typeandspecimen.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -827,18 +701,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildReader(encoding, linesToSkip, bufferedReaderFactory, file, recordSeparatorPolicy, lineMapper);
 	}
 
-	@Bean
-	@StepScope
-	public org.powo.job.dwc.identification.Processor identificationProcessor(
-			@Value("#{jobParameters['skip.unmodified']}") Boolean skipUnmodified,
-			@Value("#{jobParameters['authority.name']}") String sourceName,
-			IdentificationService identificationService) {
-		org.powo.job.dwc.identification.Processor processor = new org.powo.job.dwc.identification.Processor();
-		processor.setSkipUnmodified(skipUnmodified);
-		processor.setIdentificationService(identificationService);
-		processor.setSourceName(sourceName);
-		return processor;
-	}
 
 	@Bean
 	@StepScope
@@ -868,8 +730,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public org.powo.job.dwc.identification.FieldSetMapper identificationFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.identification.fieldNames']}") String[] fieldNames,
-			@Value("#{jobExecutionContext['dwca.identification.defaultValues']}") Map<String, String> defaultValues) {
-		org.powo.job.dwc.identification.FieldSetMapper mapper = new org.powo.job.dwc.identification.FieldSetMapper();
+			@Value("#{jobExecutionContext['dwca.identification.defaultValues']}") Map<String, String> defaultValues,
+			@Qualifier("conversionService") ConversionService conversionService) {
+		var mapper = new org.powo.job.dwc.identification.FieldSetMapper(conversionService);
 		mapper.setFieldNames(fieldNames);
 		mapper.setDefaultValues(defaultValues);
 		return mapper;
@@ -877,18 +740,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Writing
 
-	@Bean
-	@StepScope
-	public DwCProcessingExceptionProcessListener processingExceptionProcessListener(
-			@Value("#{jobParameters['authority.name']}") String sourceName) {
-		DwCProcessingExceptionProcessListener listener = new DwCProcessingExceptionProcessListener();
-		listener.setSourceName(sourceName);
-		return listener;
-	}
 
 	@Bean
 	public HibernateItemWriter itemWriter(SessionFactory sessionFactory) {
-		HibernateItemWriter writer = new HibernateItemWriter();
+		var writer = new HibernateItemWriter();
 		writer.setSessionFactory(sessionFactory);
 		writer.setClearSession(true);
 		return writer;
@@ -967,10 +822,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step importCoreFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("taxonReader") FlatFileItemReader taxonReader,
-			@Qualifier("taxonImportingProcessor") org.powo.job.dwc.taxon.Processor taxonImportingProcessor,
+			@Qualifier("taxonImportingProcessor") ItemProcessor taxonImportingProcessor,
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			@Qualifier("taxonFieldSetMapper") org.powo.job.dwc.taxon.FieldSetMapper taxonFieldSetMapper,
+			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("importCoreFile", stepBuilderFactory, taxonReader, taxonImportingProcessor, itemWriter, 10000,
@@ -982,10 +837,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step importLinksOnly(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("taxonReader") FlatFileItemReader taxonReader,
-			@Qualifier("taxonLinkingProcessor") org.powo.job.dwc.taxon.LinkingProcessor taxonLinkingProcessor,
+			@Qualifier("taxonLinkingProcessor") ItemProcessor taxonLinkingProcessor,
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			@Qualifier("taxonFieldSetMapper") org.powo.job.dwc.taxon.FieldSetMapper taxonFieldSetMapper,
+			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("importLinksOnly", stepBuilderFactory, taxonReader, taxonLinkingProcessor, itemWriter, 10000,
@@ -997,9 +852,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processDescriptionFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("descriptionReader") FlatFileItemReader descriptionReader,
-			@Qualifier("descriptionProcessor") org.powo.job.dwc.description.Processor descriptionProcessor,
+			@Qualifier("descriptionProcessor") ItemProcessor descriptionProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("descriptionFieldSetMapper") org.powo.job.dwc.description.FieldSetMapper descriptionFieldSetMapper,
+			@Qualifier("descriptionFieldSetMapper") FieldSetMapper descriptionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -1012,10 +867,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processTermFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("termReader") FlatFileItemReader termReader,
-			@Qualifier("termProcessor") org.powo.job.dwc.concept.Processor termProcessor,
+			@Qualifier("termProcessor") ItemProcessor termProcessor,
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			@Qualifier("termFieldSetMapper") org.powo.job.dwc.concept.FieldSetMapper termFieldSetMapper,
+			@Qualifier("termFieldSetMapper") FieldSetMapper termFieldSetMapper,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processTermFile", stepBuilderFactory, termReader, termProcessor, itemWriter, 10000,
@@ -1027,10 +882,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processImageFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("imageReader") FlatFileItemReader imageReader,
-			@Qualifier("imageProcessor") org.powo.job.dwc.image.Processor imageProcessor,
+			@Qualifier("imageProcessor") ItemProcessor imageProcessor,
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			@Qualifier("imageFieldSetMapper") org.powo.job.dwc.image.FieldSetMapper imageFieldSetMapper,
+			@Qualifier("imageFieldSetMapper") FieldSetMapper imageFieldSetMapper,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processImageFile", stepBuilderFactory, imageReader, imageProcessor, itemWriter, 10000,
@@ -1042,9 +897,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processReferenceFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("referenceReader") FlatFileItemReader referenceReader,
-			@Qualifier("referenceProcessor") org.powo.job.dwc.reference.Processor referenceProcessor,
+			@Qualifier("referenceProcessor") ItemProcessor referenceProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("referenceFieldSetMapper") org.powo.job.dwc.reference.FieldSetMapper referenceFieldSetMapper,
+			@Qualifier("referenceFieldSetMapper") FieldSetMapper referenceFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -1057,9 +912,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processIdentifierFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("identifierReader") FlatFileItemReader identifierReader,
-			@Qualifier("identifierProcessor") org.powo.job.dwc.identifier.Processor identifierProcessor,
+			@Qualifier("identifierProcessor") ItemProcessor identifierProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("identifierFieldSetMapper") org.powo.job.dwc.identifier.FieldSetMapper identifierFieldSetMapper,
+			@Qualifier("identifierFieldSetMapper") FieldSetMapper identifierFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -1072,9 +927,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processIdentificationFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("identificationReader") FlatFileItemReader identificationReader,
-			@Qualifier("identificationProcessor") org.powo.job.dwc.identification.Processor identificationProcessor,
+			@Qualifier("identificationProcessor") ItemProcessor identificationProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("identificationFieldSetMapper") org.powo.job.dwc.identification.FieldSetMapper identificationFieldSetMapper,
+			@Qualifier("identificationFieldSetMapper") FieldSetMapper identificationFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -1087,9 +942,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processDistributionFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("distributionReader") FlatFileItemReader distributionReader,
-			@Qualifier("distributionProcessor") org.powo.job.dwc.distribution.Processor distributionProcessor,
+			@Qualifier("distributionProcessor") ItemProcessor distributionProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("distributionFieldSetMapper") org.powo.job.dwc.distribution.FieldSetMapper distributionFieldSetMapper,
+			@Qualifier("distributionFieldSetMapper") FieldSetMapper distributionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -1102,9 +957,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processMeasurementOrFactFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("measurementOrFactReader") FlatFileItemReader measurementOrFactReader,
-			@Qualifier("measurementOrFactProcessor") org.powo.job.dwc.measurementorfact.Processor measurementOrFactProcessor,
+			@Qualifier("measurementOrFactProcessor") ItemProcessor measurementOrFactProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("measurementOrFactFieldSetMapper") org.powo.job.dwc.measurementorfact.FieldSetMapper measurementOrFactFieldSetMapper,
+			@Qualifier("measurementOrFactFieldSetMapper") FieldSetMapper measurementOrFactFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -1117,9 +972,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processVernacularNameFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("vernacularNameReader") FlatFileItemReader vernacularNameReader,
-			@Qualifier("vernacularNameProcessor") org.powo.job.dwc.vernacularname.Processor vernacularNameProcessor,
+			@Qualifier("vernacularNameProcessor") ItemProcessor vernacularNameProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("vernacularNameFieldSetMapper") org.powo.job.dwc.vernacularname.FieldSetMapper vernacularNameFieldSetMapper,
+			@Qualifier("vernacularNameFieldSetMapper") FieldSetMapper vernacularNameFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -1132,9 +987,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step processTypeAndSpecimenFile(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("typeAndSpecimenReader") FlatFileItemReader typeAndSpecimenReader,
-			@Qualifier("typeAndSpecimenProcessor") org.powo.job.dwc.typeandspecimen.Processor typeAndSpecimenProcessor,
+			@Qualifier("typeAndSpecimenProcessor") ItemProcessor typeAndSpecimenProcessor,
 			HibernateItemWriter itemWriter,
-			@Qualifier("typeAndSpecimenFieldSetMapper") org.powo.job.dwc.typeandspecimen.FieldSetMapper typeAndSpecimenFieldSetMapper,
+			@Qualifier("typeAndSpecimenFieldSetMapper") FieldSetMapper typeAndSpecimenFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {

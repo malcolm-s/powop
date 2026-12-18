@@ -29,6 +29,7 @@ import org.powo.model.VernacularName;
 import org.powo.model.constants.Location;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 /**
@@ -43,8 +44,8 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<VernacularName> {
 	/**
 	 *
 	 */
-	public FieldSetMapper() {
-		super(VernacularName.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(VernacularName.class, conversionService);
 	}
 
 	/**

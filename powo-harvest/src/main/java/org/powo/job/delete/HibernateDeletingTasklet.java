@@ -7,14 +7,18 @@ import org.springframework.batch.core.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.repeat.RepeatStatus;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.apache.solr.client.solrj.SolrClient;
 
 public class HibernateDeletingTasklet implements Tasklet{
 
-	private SessionFactory sessionFactory;
+	private final SessionFactory sessionFactory;
 
-	private SolrClient solrClient;
+	private final SolrClient solrClient;
+
+	public HibernateDeletingTasklet(final SessionFactory sessionFactory, final SolrClient solrClient) {
+		this.sessionFactory = sessionFactory;
+		this.solrClient = solrClient;
+	}
 
 	private GenericHibernateDeleter<Taxon> taxonDeleter = new GenericHibernateDeleter<Taxon>();
 
@@ -35,16 +39,6 @@ public class HibernateDeletingTasklet implements Tasklet{
 	private GenericHibernateDeleter<TypeAndSpecimen> typeandspecimenDeleter = new GenericHibernateDeleter<TypeAndSpecimen>();
 
 	private GenericHibernateDeleter<VernacularName> vernacularnameDeleter = new GenericHibernateDeleter<VernacularName>();
-
-	@Autowired
-	public void setSessionFactory(SessionFactory sessionFactory){
-		this.sessionFactory = sessionFactory;
-	}
-
-	@Autowired
-	public void setSolrClient(SolrClient solrClient) {
-		this.solrClient = solrClient;
-	}
 
 	@Override
 	public RepeatStatus execute(StepContribution arg0, ChunkContext chunkcontext) throws Exception {

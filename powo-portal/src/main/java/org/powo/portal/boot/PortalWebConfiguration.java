@@ -18,8 +18,7 @@ public class PortalWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<MDCInsertingServletFilter> mdcInsertingServletFilter() {
-		FilterRegistrationBean<MDCInsertingServletFilter> registration = new FilterRegistrationBean<>(
-				new MDCInsertingServletFilter());
+		var registration = new FilterRegistrationBean<>(new MDCInsertingServletFilter());
 		registration.addUrlPatterns("/*");
 		registration.setOrder(1);
 		return registration;
@@ -27,8 +26,7 @@ public class PortalWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<ShallowEtagHeaderFilter> shallowEtagHeaderFilter() {
-		FilterRegistrationBean<ShallowEtagHeaderFilter> registration = new FilterRegistrationBean<>(
-				new ShallowEtagHeaderFilter());
+		var registration = new FilterRegistrationBean<>(new ShallowEtagHeaderFilter());
 		registration.addUrlPatterns("/*");
 		registration.setOrder(2);
 		return registration;
@@ -36,8 +34,7 @@ public class PortalWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<HiddenHttpMethodFilter> hiddenHttpMethodFilter() {
-		FilterRegistrationBean<HiddenHttpMethodFilter> registration = new FilterRegistrationBean<>(
-				new HiddenHttpMethodFilter());
+		var registration = new FilterRegistrationBean<>(new HiddenHttpMethodFilter());
 		registration.addUrlPatterns("/*");
 		registration.setOrder(3);
 		return registration;
@@ -45,8 +42,7 @@ public class PortalWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<OpenSessionInViewFilter> openSessionInViewFilter() {
-		FilterRegistrationBean<OpenSessionInViewFilter> registration = new FilterRegistrationBean<>(
-				new OpenSessionInViewFilter());
+		var registration = new FilterRegistrationBean<>(new OpenSessionInViewFilter());
 		registration.addUrlPatterns("/*");
 		registration.setOrder(4);
 		return registration;
@@ -54,7 +50,7 @@ public class PortalWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<CORSFilter> corsFilter() {
-		FilterRegistrationBean<CORSFilter> registration = new FilterRegistrationBean<>(new CORSFilter());
+		var registration = new FilterRegistrationBean<>(new CORSFilter());
 		registration.addUrlPatterns("/api/*");
 		registration.setOrder(5);
 		return registration;

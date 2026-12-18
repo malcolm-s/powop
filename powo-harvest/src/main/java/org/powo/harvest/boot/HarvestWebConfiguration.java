@@ -13,8 +13,7 @@ public class HarvestWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<MDCInsertingServletFilter> mdcInsertingServletFilter() {
-		FilterRegistrationBean<MDCInsertingServletFilter> registration = new FilterRegistrationBean<>(
-				new MDCInsertingServletFilter());
+		var registration = new FilterRegistrationBean<>(new MDCInsertingServletFilter());
 		registration.addUrlPatterns("/*");
 		registration.setOrder(1);
 		return registration;
@@ -22,8 +21,7 @@ public class HarvestWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<ShallowEtagHeaderFilter> shallowEtagHeaderFilter() {
-		FilterRegistrationBean<ShallowEtagHeaderFilter> registration = new FilterRegistrationBean<>(
-				new ShallowEtagHeaderFilter());
+		var registration = new FilterRegistrationBean<>(new ShallowEtagHeaderFilter());
 		registration.addUrlPatterns("/*");
 		registration.setOrder(2);
 		return registration;
@@ -31,8 +29,7 @@ public class HarvestWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<HiddenHttpMethodFilter> hiddenHttpMethodFilter() {
-		FilterRegistrationBean<HiddenHttpMethodFilter> registration = new FilterRegistrationBean<>(
-				new HiddenHttpMethodFilter());
+		var registration = new FilterRegistrationBean<>(new HiddenHttpMethodFilter());
 		registration.addUrlPatterns("/*");
 		registration.setOrder(3);
 		return registration;

@@ -3,6 +3,7 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.Identification;
 import org.powo.model.hibernate.Fetch;
@@ -21,8 +22,8 @@ public class IdentificationDaoImpl extends DaoImpl<Identification> implements Id
 				new Fetch("annotations", FetchMode.SELECT)});
 	}
 
-	public IdentificationDaoImpl() {
-		super(Identification.class);
+	public IdentificationDaoImpl(SessionFactory sessionFactory) {
+		super(Identification.class, sessionFactory);
 	}
 
 	@Override

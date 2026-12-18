@@ -1,5 +1,6 @@
 package org.powo.job;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
  * ItemWriter for use during development and debugging which logs information about items to be written
  */
 @Component
+@StepScope
 public class LoggingWriter implements ItemWriter<Object> {
   private static final Logger log = LoggerFactory.getLogger(LoggingWriter.class);
 

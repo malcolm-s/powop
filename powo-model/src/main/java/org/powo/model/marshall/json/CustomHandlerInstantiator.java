@@ -99,10 +99,7 @@ public class CustomHandlerInstantiator extends HandlerInstantiator {
 				return imageDeserializer;
 			} else if (jsonDeserializerClass
 					.equals(OrganisationDeserialiser.class)) {
-				OrganisationDeserialiser sourceDeserializer
-				= OrganisationDeserialiser.class.newInstance();
-				sourceDeserializer.setService(organisationService);
-				return sourceDeserializer;
+				return new OrganisationDeserialiser(organisationService);
 			} else if (jsonDeserializerClass
 					.equals(ConceptDeserializer.class)) {
 				ConceptDeserializer conceptDeserializer

@@ -18,11 +18,10 @@ package org.powo.model.marshall.json;
 
 import org.powo.api.OrganisationService;
 import org.powo.model.registry.Organisation;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public class OrganisationDeserialiser extends BaseDeserializer<Organisation> {
 
-	public OrganisationDeserialiser(@Autowired OrganisationService service) {
+	public OrganisationDeserialiser(OrganisationService service) {
 		super(Organisation.class);
 		setService(service);
 	}

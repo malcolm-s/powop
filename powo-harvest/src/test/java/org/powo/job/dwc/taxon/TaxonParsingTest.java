@@ -87,10 +87,9 @@ public class TaxonParsingTest {
 		factoryBean.afterPropertiesSet();
 		ConversionService conversionService = factoryBean.getObject();
 
-		FieldSetMapper fieldSetMapper = new FieldSetMapper();
+		FieldSetMapper fieldSetMapper = new FieldSetMapper(conversionService);
 		fieldSetMapper.setFieldNames(names);
 		fieldSetMapper.setDefaultValues(new HashMap<String, String>());
-		fieldSetMapper.setConversionService(conversionService);
 		DefaultLineMapper<Taxon> lineMapper = new DefaultLineMapper<Taxon>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);

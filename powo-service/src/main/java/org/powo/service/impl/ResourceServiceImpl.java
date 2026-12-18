@@ -22,7 +22,7 @@ import org.joda.time.DateTime;
 import org.powo.api.ResourceService;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.dao.ResourceDao;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,13 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ResourceServiceImpl extends SearchableServiceImpl<Resource, ResourceDao> implements ResourceService {
 
-	/**
-	 *
-	 * @param newJobDao Set the image dao
-	 */
-	@Autowired
-	public final void setJobDao(final ResourceDao newJobDao) {
-		super.dao = newJobDao;
+	public ResourceServiceImpl(ResourceDao newJobDao, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(newJobDao, solrIndexingInterceptor);
 	}
 
 	/**

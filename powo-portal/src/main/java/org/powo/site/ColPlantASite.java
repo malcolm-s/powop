@@ -7,12 +7,17 @@ import java.util.Map;
 
 import com.google.common.collect.ImmutableMap;
 
+import org.powo.api.DescriptionService;
+import org.powo.api.ImageService;
+import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
 import org.powo.model.solr.DefaultQueryOption;
 import org.powo.persistence.solr.ColombianSiteQuery;
 import org.powo.persistence.solr.ColombianSiteSuggesterFilter;
+import org.powo.portal.service.TaxonCountsService;
 import org.powo.portal.view.FeaturedTaxaSection;
 import org.powo.portal.view.FeaturedTaxon;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
 @Component("ColPlantASite")
@@ -21,6 +26,11 @@ public class ColPlantASite extends PowoSite {
 	private static final List<String> suggesters = Arrays.asList("scientific-name", "common-name");
 
 	private String organisationIdentifier = "UsefulPlantsandFungiOfColombia";
+
+	public ColPlantASite(ImageService imageService, DescriptionService descriptionService,
+			TaxonCountsService taxonCountsService, TaxonService taxonService, MessageSource messageSource) {
+		super(imageService, descriptionService, taxonCountsService, taxonService, messageSource);
+	}
 
 	@Override
 	public Map<String, String> getFormattedTaxonCounts() {

@@ -20,15 +20,17 @@ import org.powo.api.OrganisationService;
 import org.powo.model.registry.Organisation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.convert.converter.Converter;
 
 public class StringToOrganisationConverter implements Converter<String, Organisation> {
 
 	private Logger logger = LoggerFactory.getLogger(StringToOrganisationConverter.class);
 
-	@Autowired
-	private OrganisationService organisationService;
+	private final OrganisationService organisationService;
+
+	public StringToOrganisationConverter(OrganisationService organisationService) {
+		this.organisationService = organisationService;
+	}
 
 	@Override
 	public Organisation convert(String source) {

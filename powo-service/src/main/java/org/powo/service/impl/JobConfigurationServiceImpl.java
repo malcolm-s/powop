@@ -9,18 +9,16 @@ import org.powo.api.ResourceService;
 import org.powo.model.JobConfiguration;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.dao.JobConfigurationDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JobConfigurationServiceImpl extends ServiceImpl<JobConfiguration, JobConfigurationDao> implements JobConfigurationService {
 
-	@Autowired
-	private ResourceService resourceService;
+	private final ResourceService resourceService;
 
-	@Autowired
-	public final void setDao(final JobConfigurationDao jobConfigurationDao) {
-		super.dao = jobConfigurationDao;
+	public JobConfigurationServiceImpl(JobConfigurationDao jobConfigurationDao, ResourceService resourceService) {
+		super(jobConfigurationDao);
+		this.resourceService = resourceService;
 	}
 
 	@Override

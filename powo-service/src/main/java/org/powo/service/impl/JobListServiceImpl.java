@@ -14,7 +14,6 @@ import org.powo.model.marshall.json.JobSchedule;
 import org.powo.persistence.dao.JobListDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +22,12 @@ public class JobListServiceImpl extends ServiceImpl<JobList, JobListDao> impleme
 
 	private final Logger log = LoggerFactory.getLogger(JobListServiceImpl.class);
 
-	@Autowired
-	public final void setJobListDao(JobListDao jobListDao) {
-		super.dao = jobListDao;
-	}
+	private final JobLauncher jobLauncher;
 
-	@Autowired
-	private JobLauncher jobLauncher;
+	public JobListServiceImpl(JobListDao jobListDao, JobLauncher jobLauncher) {
+		super(jobListDao);
+		this.jobLauncher = jobLauncher;
+	}
 
 	@Transactional(readOnly = true)
 	public List<JobList> scheduled() {
@@ -69,7 +67,7 @@ public class JobListServiceImpl extends ServiceImpl<JobList, JobListDao> impleme
 		for(JobList jobs : scheduled()) {
 			JobConfiguration job = jobs.getJobConfigurations().get(jobs.getCurrentJob());
 			log.debug("Scheduling {} as part of JobList[{}] run", job, jobs.getDescription());
-			JobLaunchRequest launchRequest = new JobLaunchRequest(job);
+			var launchRequest = new JobLaunchRequest(job);
 			launchRequest.addParameter("run.at", DateTime.now().toString());
 			launchRequest.addParameter("job.list.id", jobs.getId().toString());
 

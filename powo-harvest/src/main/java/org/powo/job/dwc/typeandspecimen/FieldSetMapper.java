@@ -28,6 +28,7 @@ import org.powo.model.TypeAndSpecimen;
 import org.powo.model.constants.TypeDesignationType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 /**
@@ -40,8 +41,8 @@ public class FieldSetMapper extends  NonOwnedFieldSetMapper<TypeAndSpecimen> {
 	/**
 	 *
 	 */
-	public FieldSetMapper() {
-		super(TypeAndSpecimen.class);
+	public FieldSetMapper(final ConversionService conversionService) {
+		super(TypeAndSpecimen.class, conversionService);
 	}
 
 	/**

@@ -20,17 +20,20 @@ import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.item.ItemProcessor;
+import org.springframework.stereotype.Component;
 
-
+@Component
+@StepScope
 public class CalculateDerivedPropertiesProcessor implements
 ItemProcessor<Long, Taxon> {
 
 	private static Logger logger = LoggerFactory.getLogger(CalculateDerivedPropertiesProcessor.class);
 
-	private TaxonService taxonService;
+	private final TaxonService taxonService;
 
-	public void setTaxonService(TaxonService taxonService) {
+	public CalculateDerivedPropertiesProcessor(final TaxonService taxonService) {
 		this.taxonService = taxonService;
 	}
 

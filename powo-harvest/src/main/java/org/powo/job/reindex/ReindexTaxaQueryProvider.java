@@ -1,5 +1,6 @@
 package org.powo.job.reindex;
 
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
@@ -11,6 +12,7 @@ import org.springframework.batch.item.database.orm.JpaQueryProvider;
 import org.springframework.stereotype.Component;
 
 @Component
+@StepScope
 public class ReindexTaxaQueryProvider implements JpaQueryProvider {
   private Logger log = LoggerFactory.getLogger(ReindexTaxaQueryProvider.class);
   private EntityManager entityManager;

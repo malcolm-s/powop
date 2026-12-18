@@ -26,7 +26,7 @@ import org.powo.model.registry.Organisation;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.StepExecutionListener;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  *
@@ -42,7 +42,7 @@ public class AuthorityAware implements StepExecutionListener {
 	/**
 	 *
 	 */
-	private OrganisationService organisationService;
+	private final OrganisationService organisationService;
 	/**
 	 *
 	 */
@@ -52,10 +52,15 @@ public class AuthorityAware implements StepExecutionListener {
 	 */
 	private String sourceName;
 
+	public AuthorityAware(final OrganisationService organisationService) {
+		this.organisationService = organisationService;
+	}
+
 	/**
 	 *
 	 * @param newSourceName Set the name of the Source
 	 */
+	@Value("#{jobParameters['authority.name']}")
 	public final void setSourceName(final String newSourceName) {
 		this.sourceName = newSourceName;
 	}
@@ -69,15 +74,6 @@ public class AuthorityAware implements StepExecutionListener {
 			source = organisationService.load(sourceName);
 		}
 		return source;
-	}
-
-	/**
-	 *
-	 * @param newOrganisationService Set the source service
-	 */
-	@Autowired
-	public final void setOrganisationService(final OrganisationService newOrganisationService) {
-		this.organisationService = newOrganisationService;
 	}
 
 	/**

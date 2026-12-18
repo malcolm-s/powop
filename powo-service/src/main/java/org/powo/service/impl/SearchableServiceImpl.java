@@ -28,7 +28,6 @@ import org.powo.model.Searchable;
 import org.powo.pager.Page;
 import org.powo.persistence.dao.SearchableDao;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -41,10 +40,10 @@ import org.springframework.transaction.annotation.Transactional;
 public abstract class SearchableServiceImpl<T extends Base, DAO extends SearchableDao<T>>
 extends ServiceImpl<T, DAO> implements SearchableService<T> {
 
-	private SolrIndexingInterceptor solrIndexingInterceptor;
+	private final SolrIndexingInterceptor solrIndexingInterceptor;
 
-	@Autowired
-	public void setSolrIndexingInterceptor(SolrIndexingInterceptor solrIndexingInterceptor) {
+	protected SearchableServiceImpl(DAO dao, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(dao);
 		this.solrIndexingInterceptor = solrIndexingInterceptor;
 	}
 

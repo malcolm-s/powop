@@ -24,13 +24,15 @@ import java.io.UnsupportedEncodingException;
 import org.apache.commons.io.input.BOMInputStream;
 import org.springframework.batch.item.file.BufferedReaderFactory;
 import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Component;
 
+@Component("bufferedReaderFactory")
 public class BOMIgnoringBufferedReaderFactory implements BufferedReaderFactory {
 
 	@Override
 	public BufferedReader create(Resource resource, String encoding)
 			throws UnsupportedEncodingException, IOException {
-		BOMInputStream bomInputStream = new BOMInputStream(resource.getInputStream());
+		var bomInputStream = new BOMInputStream(resource.getInputStream());
 		return new BufferedReader(new InputStreamReader(bomInputStream, encoding));
 	}
 }

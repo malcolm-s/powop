@@ -1,6 +1,7 @@
 package org.powo.harvest.jobconfig;
 
 import javax.persistence.EntityManagerFactory;
+import javax.sql.DataSource;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.common.SolrInputDocument;
@@ -10,7 +11,6 @@ import org.powo.harvest.common.JobSequenceListener;
 import org.powo.harvest.common.SolrOptimizingTasklet;
 import org.powo.harvest.common.SolrSuggesterIndexingTasklet;
 import org.powo.harvest.common.StepStatusListener;
-import org.powo.job.LoggingWriter;
 import org.powo.job.reindex.ReindexTaxaQueryProvider;
 import org.powo.job.reindex.SolrDocumentWriter;
 import org.powo.job.reindex.TaxonToSolrInputDocumentProcessor;
@@ -21,9 +21,7 @@ import org.springframework.batch.core.configuration.annotation.JobBuilderFactory
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.item.database.JpaPagingItemReader;
-import org.springframework.batch.item.database.orm.JpaQueryProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
@@ -35,8 +33,8 @@ import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 public class ReindexJobConfiguration {
 
 	@Bean
-	public LocalContainerEntityManagerFactoryBean entityManagerFactory(javax.sql.DataSource dataSource) {
-		LocalContainerEntityManagerFactoryBean entityManagerFactory = new LocalContainerEntityManagerFactoryBean();
+	public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
+		var entityManagerFactory = new LocalContainerEntityManagerFactoryBean();
 		entityManagerFactory.setDataSource(dataSource);
 		entityManagerFactory.setPackagesToScan("org.powo.model");
 		entityManagerFactory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
@@ -47,8 +45,8 @@ public class ReindexJobConfiguration {
 	@StepScope
 	public JpaPagingItemReader<Taxon> taxonItemReader(
 			@Qualifier("entityManagerFactory") EntityManagerFactory entityManagerFactory,
-			@Qualifier("queryProvider") JpaQueryProvider queryProvider) {
-		JpaPagingItemReader<Taxon> reader = new JpaPagingItemReader<>();
+			ReindexTaxaQueryProvider queryProvider) {
+		var reader = new JpaPagingItemReader<Taxon>();
 		reader.setEntityManagerFactory(entityManagerFactory);
 		reader.setPageSize(1000);
 		reader.setQueryProvider(queryProvider);
@@ -56,61 +54,18 @@ public class ReindexJobConfiguration {
 	}
 
 	@Bean
-	@StepScope
-	public ReindexTaxaQueryProvider queryProvider() {
-		return new ReindexTaxaQueryProvider();
-	}
-
-	@Bean
-	@StepScope
-	public TaxonToSolrInputDocumentProcessor reindexTaxonToSolrInputDocumentProcessor() {
-		return new TaxonToSolrInputDocumentProcessor();
-	}
-
-	@Bean
-	@StepScope
-	public SolrDocumentWriter reindexSolrDocumentWriter() {
-		return new SolrDocumentWriter();
-	}
-
-	@Bean
-	@StepScope
-	public LoggingWriter reindexLoggingWriter() {
-		return new LoggingWriter();
-	}
-
-	@Bean
 	public SolrSuggesterIndexingTasklet nameSuggesterIndexingTasklet(SolrClient solrClient) {
-		SolrSuggesterIndexingTasklet tasklet = new SolrSuggesterIndexingTasklet();
-		tasklet.setSolrClient(solrClient);
-		tasklet.setSuggester("scientific-name");
-		return tasklet;
+		return new SolrSuggesterIndexingTasklet(solrClient, "scientific-name");
 	}
 
 	@Bean
 	public SolrSuggesterIndexingTasklet commonNameSuggesterIndexingTasklet(SolrClient solrClient) {
-		SolrSuggesterIndexingTasklet tasklet = new SolrSuggesterIndexingTasklet();
-		tasklet.setSolrClient(solrClient);
-		tasklet.setSuggester("common-name");
-		return tasklet;
+		return new SolrSuggesterIndexingTasklet(solrClient, "common-name");
 	}
 
 	@Bean
 	public SolrSuggesterIndexingTasklet descriptionSuggesterIndexingTasklet(SolrClient solrClient) {
-		SolrSuggesterIndexingTasklet tasklet = new SolrSuggesterIndexingTasklet();
-		tasklet.setSolrClient(solrClient);
-		tasklet.setSuggester("characteristic");
-		return tasklet;
-	}
-
-	@Bean
-	public SolrOptimizingTasklet solrOptimizingTasklet(
-			SolrClient solrClient,
-			@Value("${solr.core}") String core) {
-		SolrOptimizingTasklet tasklet = new SolrOptimizingTasklet();
-		tasklet.setCore(core);
-		tasklet.setSolrClient(solrClient);
-		return tasklet;
+		return new SolrSuggesterIndexingTasklet(solrClient, "characteristic");
 	}
 
 	@Bean

@@ -53,9 +53,11 @@ import org.springframework.retry.RetryListener;
 import org.springframework.retry.backoff.FixedBackOffPolicy;
 import org.springframework.retry.policy.SimpleRetryPolicy;
 import org.springframework.retry.support.RetryTemplate;
+import org.springframework.stereotype.Component;
 
 import com.google.common.base.Strings;
 
+@Component
 public class GetResourceClient {
 
 	static final int BUFFER = 2048;
@@ -148,7 +150,7 @@ public class GetResourceClient {
 				InputStreamReader inputStreamReader = null;
 				OutputStreamWriter outputStreamWriter = null;
 
-				HttpGet httpGet = new HttpGet(resource);
+				var httpGet = new HttpGet(resource);
 				if(!Strings.isNullOrEmpty(ifModifiedSince)) {
 					httpGet.setHeader("If-Modified-Since", DateUtils.formatDate(new Date(Long.parseLong(ifModifiedSince))));
 				}
@@ -268,7 +270,7 @@ public class GetResourceClient {
 				BufferedInputStream bufferedInputStream = null;
 				BufferedOutputStream bufferedOutputStream = null;
 
-				HttpGet httpGet = new HttpGet(resource.replace(" ", "%20"));
+				var httpGet = new HttpGet(resource.replace(" ", "%20"));
 				if(!Strings.isNullOrEmpty(ifModifiedSince)) {
 					httpGet.addHeader(new BasicHeader("If-Modified-Since", DateUtils.formatDate(new Date(Long.parseLong(ifModifiedSince)))));
 				}
@@ -306,9 +308,9 @@ public class GetResourceClient {
 								+ httpResponse.getStatusLine() + " for document "
 								+ resource); // This is not an error in this
 						// application but a server side error
-						BufferedHttpEntity bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
-						InputStreamReader reader = new InputStreamReader(bufferedEntity.getContent());
-						StringBuffer stringBuffer = new StringBuffer();
+						var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
+						var reader = new InputStreamReader(bufferedEntity.getContent());
+						var stringBuffer = new StringBuffer();
 						int count;
 						char[] content = new char[BUFFER];
 						while ((count = reader.read(content, 0, BUFFER)) != -1) {
@@ -369,7 +371,7 @@ public class GetResourceClient {
 			public ExitStatus doWithRetry(RetryContext context) throws Exception {
 				InputStreamReader reader = null;
 
-				HttpPost httpPost = new HttpPost(authorityURI.replace(" ", "%20"));
+				var httpPost = new HttpPost(authorityURI.replace(" ", "%20"));
 
 				try {
 					HttpResponse httpResponse = httpClient.execute(httpPost);
@@ -382,7 +384,7 @@ public class GetResourceClient {
 						}
 						HttpEntity entity = httpResponse.getEntity();
 						if (entity != null) {
-							BufferedHttpEntity bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
+							var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
 							reader = new InputStreamReader(bufferedEntity.getContent());
 
 							int count;
@@ -404,9 +406,9 @@ public class GetResourceClient {
 								+ httpResponse.getStatusLine() + " for document "
 								+ authorityURI); // This is not an error in this
 						// application but a server side error
-						BufferedHttpEntity bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
+						var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
 						reader = new InputStreamReader(bufferedEntity.getContent());
-						StringBuffer stringBuffer = new StringBuffer();
+						var stringBuffer = new StringBuffer();
 						int count;
 						char[] content = new char[BUFFER];
 						while ((count = reader.read(content, 0, BUFFER)) != -1) {
@@ -452,7 +454,7 @@ public class GetResourceClient {
 	public void prepareHttpClient() {
 		HttpClientBuilder builder = HttpClients.custom();
 		if (proxyHost != null && proxyPort != null) {
-			HttpHost proxy = new HttpHost(proxyHost, proxyPort);
+			var proxy = new HttpHost(proxyHost, proxyPort);
 			builder.setRoutePlanner(new DefaultProxyRoutePlanner(proxy));
 		}
 
@@ -461,13 +463,13 @@ public class GetResourceClient {
 	}
 
 	public ExitStatus getWithRetry(RetryCallback<ExitStatus, Exception> callback) {
-		RetryTemplate retryTemplate = new RetryTemplate();
-		FixedBackOffPolicy backOffPolicy = new FixedBackOffPolicy();
-		Map<Class<? extends Throwable>,Boolean> retryableExceptions = new HashMap<Class<? extends Throwable>,Boolean>();
+		var retryTemplate = new RetryTemplate();
+		var backOffPolicy = new FixedBackOffPolicy();
+		var retryableExceptions = new HashMap<Class<? extends Throwable>,Boolean>();
 		retryableExceptions.put(ClientProtocolException.class, Boolean.TRUE);
 		retryableExceptions.put(IOException.class, Boolean.TRUE);
 
-		SimpleRetryPolicy retryPolicy = new SimpleRetryPolicy(retryAttempts, retryableExceptions);
+		var retryPolicy = new SimpleRetryPolicy(retryAttempts, retryableExceptions);
 		backOffPolicy.setBackOffPeriod(backoffPeriod);
 
 		retryTemplate.setListeners(retryListeners);

@@ -19,7 +19,7 @@ package org.powo.service.impl;
 import org.powo.api.TypeAndSpecimenService;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.persistence.dao.TypeAndSpecimenDao;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,9 +28,8 @@ public class TypeAndSpecimenServiceImpl extends
 SearchableServiceImpl<TypeAndSpecimen, TypeAndSpecimenDao> implements
 TypeAndSpecimenService {
 
-	@Autowired
-	public final void setTypeAndSpecimenDao(final TypeAndSpecimenDao typeAndSpecimenDao) {
-		super.dao = typeAndSpecimenDao;
+	public TypeAndSpecimenServiceImpl(TypeAndSpecimenDao typeAndSpecimenDao, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(typeAndSpecimenDao, solrIndexingInterceptor);
 	}
 
 	@Override

@@ -20,7 +20,7 @@ import org.powo.api.AnnotationService;
 import org.powo.model.Annotation;
 import org.powo.model.constants.RecordType;
 import org.powo.persistence.dao.AnnotationDao;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -33,13 +33,8 @@ public class AnnotationServiceImpl extends
 SearchableServiceImpl<Annotation, AnnotationDao> implements
 AnnotationService {
 
-	/**
-	 *
-	 * @param annotationDao Set the annotation dao
-	 */
-	@Autowired
-	public final void setAnnotationDao(final AnnotationDao annotationDao) {
-		this.dao = annotationDao;
+	public AnnotationServiceImpl(AnnotationDao annotationDao, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(annotationDao, solrIndexingInterceptor);
 	}
 
 	@Override

@@ -24,6 +24,7 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validator;
 
 import org.powo.api.AnnotationService;
+import org.powo.api.OrganisationService;
 import org.powo.api.ResourceService;
 import org.powo.api.TaxonService;
 import org.powo.harvest.common.AuthorityAware;
@@ -50,37 +51,37 @@ import org.springframework.batch.core.ItemWriteListener;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.item.ItemProcessor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Scope;
 
-@Scope("step")
 public abstract class DarwinCoreProcessor<T extends BaseData> extends AuthorityAware implements
 ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 
 	private Logger log = LoggerFactory.getLogger(DarwinCoreProcessor.class);
 
-	private Validator validator;
+	private final Validator validator;
 
-	private TaxonService taxonService;
+	private final TaxonService taxonService;
 
 	protected Boolean skipUnmodified = Boolean.TRUE;
 
 	private int itemsRead;
 
-	@Autowired
-	private ResourceService resourceService;
+	private final ResourceService resourceService;
 
 	@Value("#{jobParameters['resource.identifier']}")
 	private String resourceIdentifier;
 
 	private Resource resource;
 
-	@Autowired
-	public void setValidator(Validator validator) {
+	protected DarwinCoreProcessor(final OrganisationService organisationService, final Validator validator,
+			final TaxonService taxonService, final ResourceService resourceService) {
+		super(organisationService);
 		this.validator = validator;
+		this.taxonService = taxonService;
+		this.resourceService = resourceService;
 	}
 
+	@Value("#{jobParameters['skip.unmodified']}")
 	public void setSkipUnmodified(Boolean skipUnmodified) {
 		if(skipUnmodified != null) {
 			this.skipUnmodified = skipUnmodified;
@@ -118,11 +119,6 @@ ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 		return resource;
 	}
 
-	@Autowired
-	public void setTaxonService(TaxonService taxonService) {
-		this.taxonService = taxonService;
-	}
-
 	public TaxonService getTaxonService() {
 		return taxonService;
 	}
@@ -131,7 +127,7 @@ ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 		Set<ConstraintViolation<T>> violations = validator.validate(t);
 		if(!violations.isEmpty()) {
 			StepExecution stepExecution = this.getStepExecution();
-			StringBuffer stringBuffer = new StringBuffer(t.getClass() + " has ");
+			var stringBuffer = new StringBuffer(t.getClass() + " has ");
 			stringBuffer.append(violations.size()).append(" constraint violations:");
 			for(ConstraintViolation<T> violation : violations) {
 				stringBuffer.append(violation.getPropertyPath() +  " " + violation.getMessage());

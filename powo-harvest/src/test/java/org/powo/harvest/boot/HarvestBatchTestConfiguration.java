@@ -14,7 +14,7 @@ public class HarvestBatchTestConfiguration {
 
 	@Bean
 	public SimpleJobLauncher syncJobLauncher(JobRepository jobRepository) {
-		SimpleJobLauncher jobLauncher = new SimpleJobLauncher();
+		var jobLauncher = new SimpleJobLauncher();
 		jobLauncher.setJobRepository(jobRepository);
 		return jobLauncher;
 	}
@@ -22,7 +22,7 @@ public class HarvestBatchTestConfiguration {
 	@Bean
 	public JobLauncherTestUtils jobLauncherTestUtils(
 			@Qualifier("syncJobLauncher") SimpleJobLauncher jobLauncher) {
-		JobLauncherTestUtils utils = new JobLauncherTestUtils();
+		var utils = new JobLauncherTestUtils();
 		utils.setJobLauncher(jobLauncher);
 		return utils;
 	}

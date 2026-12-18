@@ -19,6 +19,7 @@ package org.powo.persistence.dao.hibernate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
 import org.powo.model.VernacularName;
 import org.powo.model.hibernate.Fetch;
@@ -38,8 +39,8 @@ VernacularNameDao {
 				new Fetch("annotations", FetchMode.SELECT)});
 	}
 
-	public VernacularNameDaoImpl() {
-		super(VernacularName.class);
+	public VernacularNameDaoImpl(SessionFactory sessionFactory) {
+		super(VernacularName.class, sessionFactory);
 	}
 
 	@Override
