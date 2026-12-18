@@ -19,22 +19,12 @@ package org.powo.model;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.io.Serializable;
-import java.util.HashSet;
-import java.util.Set;
-
 import org.easymock.EasyMock;
-import org.hibernate.engine.spi.PersistenceContext;
-import org.hibernate.engine.spi.SessionFactoryImplementor;
-import org.hibernate.engine.spi.SessionImplementor;
-import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.proxy.HibernateProxy;
-import org.hibernate.proxy.pojo.javassist.JavassistProxyFactory;
+import org.hibernate.proxy.LazyInitializer;
 import org.junit.Before;
 import org.junit.Test;
 import org.powo.model.Annotation;
-import org.powo.model.Identifiable;
-import org.powo.model.SecuredObject;
 
 /**
  *
@@ -95,56 +85,38 @@ public class BaseTest {
 		b2.setId(1L);
 		b1.setIdentifier("test");
 		b1.setId(1L);
-		SessionImplementor sessionImplementor = EasyMock
-				.createMock(SessionImplementor.class);
-		SessionFactoryImplementor sessionFactoryImplementor = EasyMock
-				.createMock(SessionFactoryImplementor.class);
-		EntityPersister entityPersister = EasyMock
-				.createMock(EntityPersister.class);
-		PersistenceContext persistenceContext = EasyMock
-				.createMock(PersistenceContext.class);
-		EasyMock.expect(sessionImplementor.getFactory())
-		.andReturn(sessionFactoryImplementor).anyTimes();
-		EasyMock.expect(
-				sessionFactoryImplementor.getEntityPersister((String) EasyMock
-						.eq("Annotation"))).andReturn(entityPersister)
-						.anyTimes();
-		EasyMock.expect(sessionImplementor.getPersistenceContext()).andReturn(
-				persistenceContext);
-		EasyMock.expect(persistenceContext.isDefaultReadOnly())
-		.andReturn(Boolean.TRUE).anyTimes();
-		EasyMock.expect(entityPersister.isMutable()).andReturn(Boolean.TRUE)
-		.anyTimes();
-		EasyMock.expect(sessionImplementor.isClosed()).andReturn(Boolean.FALSE)
-		.anyTimes();
-		EasyMock.expect(sessionImplementor.isOpen()).andReturn(Boolean.TRUE)
-		.anyTimes();
-		EasyMock.expect(sessionImplementor.isOpenOrWaitingForAutoClose())
-		.andReturn(Boolean.TRUE).anyTimes();
-		EasyMock.expect(sessionImplementor.isConnected())
-		.andReturn(Boolean.TRUE).anyTimes();
-		EasyMock.expect(
-				sessionImplementor.immediateLoad(EasyMock.eq("Annotation"),
-						EasyMock.eq(1L))).andReturn(b2).anyTimes();
 
-		EasyMock.replay(sessionImplementor, sessionFactoryImplementor,
-				entityPersister, persistenceContext);
+		LazyInitializer initializer = EasyMock.createMock(LazyInitializer.class);
+		EasyMock.expect(initializer.getPersistentClass())
+				.andReturn(Annotation.class);
+		EasyMock.replay(initializer);
 
-		JavassistProxyFactory javassistProxyFactory = new JavassistProxyFactory();
-		Set interfaces = new HashSet();
-		interfaces.add(HibernateProxy.class);
-		interfaces.add(Serializable.class);
-		interfaces.add(Identifiable.class);
-		interfaces.add(SecuredObject.class);
+		ProxyAnnotation proxy = new ProxyAnnotation(initializer);
+		proxy.setIdentifier("test");
+		proxy.setId(1L);
 
-		javassistProxyFactory.postInstantiate("Annotation", Annotation.class,
-				interfaces, Annotation.class.getDeclaredMethod("getId"),
-				Annotation.class.getDeclaredMethod("setId", Long.class), null);
+		assertTrue("Equals should return true", b1.equals(proxy));
+		EasyMock.verify(initializer);
+	}
 
-		b3 = javassistProxyFactory.getProxy(1L, sessionImplementor);
+	private static class ProxyAnnotation extends Annotation implements HibernateProxy {
 
-		EasyMock.verify(sessionImplementor, sessionFactoryImplementor,
-				entityPersister, persistenceContext);
-		assertTrue("Equals should return true", b1.equals(b3));
+		private static final long serialVersionUID = 1L;
+
+		private final LazyInitializer initializer;
+
+		ProxyAnnotation(LazyInitializer initializer) {
+			this.initializer = initializer;
+		}
+
+		@Override
+		public Object writeReplace() {
+			return this;
+		}
+
+		@Override
+		public LazyInitializer getHibernateLazyInitializer() {
+			return initializer;
+		}
 	}
 }
