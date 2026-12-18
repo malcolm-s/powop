@@ -16,7 +16,7 @@
  */
 package org.powo.job.dwc;
 
-import static org.hamcrest.collection.IsArrayContaining.hasItemInArray;
+import static org.hamcrest.Matchers.hasItemInArray;
 import static org.junit.Assert.assertThat;
 
 import java.io.File;

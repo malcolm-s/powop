@@ -119,6 +119,8 @@ public class BaseTest {
 		.anyTimes();
 		EasyMock.expect(sessionImplementor.isOpen()).andReturn(Boolean.TRUE)
 		.anyTimes();
+		EasyMock.expect(sessionImplementor.isOpenOrWaitingForAutoClose())
+		.andReturn(Boolean.TRUE).anyTimes();
 		EasyMock.expect(sessionImplementor.isConnected())
 		.andReturn(Boolean.TRUE).anyTimes();
 		EasyMock.expect(
