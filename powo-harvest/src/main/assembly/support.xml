@@ -32,10 +32,6 @@
       <outputDirectory>META-INF</outputDirectory>
     </file>
     <file>
-      <source>${project.basedir}/src/main/assembly/META-INF/spring/palmweb.default.properties</source>
-      <outputDirectory>META-INF/spring</outputDirectory>
-    </file>
-    <file>
       <source>${project.basedir}/src/main/assembly/META-INF/spring/grassbase.default.properties</source>
       <outputDirectory>META-INF/spring</outputDirectory>
     </file>
