@@ -6,7 +6,6 @@ import java.util.List;
 import org.powo.api.SearchableObjectService;
 import org.powo.harvest.common.SolrItemReader;
 import org.powo.harvest.common.StepStatusListener;
-import org.powo.job.ConfigurableProcessingModeDecider;
 import org.powo.job.dwc.write.DwcFieldExtractor;
 import org.powo.job.dwc.write.DwcHeaderWriter;
 import org.powo.job.dwc.write.NullLicenseTaxonFilter;
@@ -14,11 +13,9 @@ import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.batch.core.job.builder.FlowBuilder;
-import org.springframework.batch.core.job.flow.Flow;
+import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
 import org.springframework.batch.item.ItemWriter;
@@ -129,13 +126,6 @@ public class FlatFileCreatorJobConfiguration {
 	}
 
 	@Bean
-	public ConfigurableProcessingModeDecider downloadFormatDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("download.format");
-		return decider;
-	}
-
-	@Bean
 	public Step produceCoreFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
@@ -167,19 +157,12 @@ public class FlatFileCreatorJobConfiguration {
 
 	@Bean
 	public Job flatFileCreationJob(
-			JobBuilderFactory jobBuilderFactory,
-			ConfigurableProcessingModeDecider downloadFormatDecider,
+			JobRepository jobRepository,
 			@Qualifier("createCoreFile") Step createCoreFile,
 			org.powo.harvest.common.JobStatusListener jobStatusListener) {
-		Flow flow = new FlowBuilder<Flow>("FlatFileCreation")
-				.start(downloadFormatDecider)
-				.on("taxon").to(createCoreFile)
-				.on("COMPLETED").end()
-				.build();
-		return jobBuilderFactory.get("FlatFileCreation")
-				.start(flow)
-				.end()
-				.listener(jobStatusListener)
-				.build();
+		var job = new FlatFileCreationJob(createCoreFile);
+		job.setJobRepository(jobRepository);
+		job.registerJobExecutionListener(jobStatusListener);
+		return job;
 	}
 }

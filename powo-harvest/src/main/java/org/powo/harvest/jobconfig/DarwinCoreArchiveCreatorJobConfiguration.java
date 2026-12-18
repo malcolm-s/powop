@@ -9,7 +9,6 @@ import org.powo.job.dwc.write.ArchiveMetadataWriter;
 import org.powo.job.dwc.write.ArchivePackager;
 import org.powo.job.dwc.write.DwcFieldExtractor;
 import org.powo.job.dwc.write.DwcHeaderWriter;
-import org.powo.job.dwc.write.ExposeParametersDecider;
 import org.powo.job.dwc.write.ManyToManyWriter;
 import org.powo.job.dwc.write.NullLicenseTaxonFilter;
 import org.powo.job.dwc.write.OneToManyWriter;
@@ -17,11 +16,9 @@ import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.batch.core.job.builder.FlowBuilder;
-import org.springframework.batch.core.job.flow.Flow;
+import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.SimpleStepBuilder;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
@@ -126,58 +123,6 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 		packager.setReferenceFields(referenceFields);
 		packager.setTypeAndSpecimenFields(typeAndSpecimenFields);
 		return packager;
-	}
-
-	private ExposeParametersDecider exposeParametersDecider(String jobParameterName, String outputDirectory) {
-		ExposeParametersDecider decider = new ExposeParametersDecider();
-		decider.setJobParameterName(jobParameterName);
-		decider.setOutputDirectory(new FileSystemResource(outputDirectory));
-		return decider;
-	}
-
-	@Bean
-	public ExposeParametersDecider produceTaxonFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.taxon", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceDescriptionFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.description", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceDistributionFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.distribution", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceVernacularNameFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.vernacularName", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceIdentifierFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.identifier", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceMeasurementOrFactFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.measurementOrFact", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceReferenceFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.reference", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceImageFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.image", outputDirectory);
-	}
-
-	@Bean
-	public ExposeParametersDecider produceTypeAndSpecimenFileDecider(@Value("${harvester.output.directory}") String outputDirectory) {
-		return exposeParametersDecider("download.typeAndSpecimen", outputDirectory);
 	}
 
 	@Bean
@@ -492,16 +437,8 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 
 	@Bean
 	public Job darwinCoreArchiveCreationJob(
-			JobBuilderFactory jobBuilderFactory,
-			@Qualifier("produceTaxonFileDecider") ExposeParametersDecider produceTaxonFileDecider,
-			@Qualifier("produceDescriptionFileDecider") ExposeParametersDecider produceDescriptionFileDecider,
-			@Qualifier("produceDistributionFileDecider") ExposeParametersDecider produceDistributionFileDecider,
-			@Qualifier("produceVernacularNameFileDecider") ExposeParametersDecider produceVernacularNameFileDecider,
-			@Qualifier("produceIdentifierFileDecider") ExposeParametersDecider produceIdentifierFileDecider,
-			@Qualifier("produceMeasurementOrFactFileDecider") ExposeParametersDecider produceMeasurementOrFactFileDecider,
-			@Qualifier("produceImageFileDecider") ExposeParametersDecider produceImageFileDecider,
-			@Qualifier("produceReferenceFileDecider") ExposeParametersDecider produceReferenceFileDecider,
-			@Qualifier("produceTypeAndSpecimenFileDecider") ExposeParametersDecider produceTypeAndSpecimenFileDecider,
+			JobRepository jobRepository,
+			@Value("${harvester.output.directory}") String outputDirectory,
 			@Qualifier("createTaxonFile") Step createTaxonFile,
 			@Qualifier("createDescriptionFile") Step createDescriptionFile,
 			@Qualifier("createDistributionFile") Step createDistributionFile,
@@ -515,43 +452,13 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Qualifier("packageArchive") Step packageArchive,
 			@Qualifier("cleanupResources") Step cleanupResources,
 			JobStatusListener jobStatusListener) {
-		FlowBuilder<Flow> builder = new FlowBuilder<>("DarwinCoreArchiveCreation");
-		builder.start(produceTaxonFileDecider);
-		builder.from(produceTaxonFileDecider).on("true").to(createTaxonFile);
-		builder.from(produceTaxonFileDecider).on("false").to(produceDescriptionFileDecider);
-		builder.from(createTaxonFile).on("COMPLETED").to(produceDescriptionFileDecider);
-		builder.from(produceDescriptionFileDecider).on("true").to(createDescriptionFile);
-		builder.from(produceDescriptionFileDecider).on("false").to(produceDistributionFileDecider);
-		builder.from(createDescriptionFile).on("COMPLETED").to(produceDistributionFileDecider);
-		builder.from(produceDistributionFileDecider).on("true").to(createDistributionFile);
-		builder.from(produceDistributionFileDecider).on("false").to(produceVernacularNameFileDecider);
-		builder.from(createDistributionFile).on("COMPLETED").to(produceVernacularNameFileDecider);
-		builder.from(produceVernacularNameFileDecider).on("true").to(createVernacularNameFile);
-		builder.from(produceVernacularNameFileDecider).on("false").to(produceIdentifierFileDecider);
-		builder.from(createVernacularNameFile).on("COMPLETED").to(produceIdentifierFileDecider);
-		builder.from(produceIdentifierFileDecider).on("true").to(createIdentifierFile);
-		builder.from(produceIdentifierFileDecider).on("false").to(produceMeasurementOrFactFileDecider);
-		builder.from(createIdentifierFile).on("COMPLETED").to(produceMeasurementOrFactFileDecider);
-		builder.from(produceMeasurementOrFactFileDecider).on("true").to(createMeasurementOrFactFile);
-		builder.from(produceMeasurementOrFactFileDecider).on("false").to(produceImageFileDecider);
-		builder.from(createMeasurementOrFactFile).on("COMPLETED").to(produceImageFileDecider);
-		builder.from(produceImageFileDecider).on("true").to(createImageFile);
-		builder.from(produceImageFileDecider).on("false").to(produceReferenceFileDecider);
-		builder.from(createImageFile).on("COMPLETED").to(produceReferenceFileDecider);
-		builder.from(produceReferenceFileDecider).on("true").to(createReferenceFile);
-		builder.from(produceReferenceFileDecider).on("false").to(produceTypeAndSpecimenFileDecider);
-		builder.from(createReferenceFile).on("COMPLETED").to(produceTypeAndSpecimenFileDecider);
-		builder.from(produceTypeAndSpecimenFileDecider).on("true").to(createTypeAndSpecimenFile);
-		builder.from(produceTypeAndSpecimenFileDecider).on("false").to(createMetadataFile);
-		builder.from(createTypeAndSpecimenFile).on("COMPLETED").to(createMetadataFile);
-		builder.from(createMetadataFile).on("COMPLETED").to(packageArchive);
-		builder.from(packageArchive).on("COMPLETED").to(cleanupResources);
-		builder.from(cleanupResources).on("COMPLETED").end();
-		Flow flow = builder.build();
-		return jobBuilderFactory.get("DarwinCoreArchiveCreation")
-				.start(flow)
-				.end()
-				.listener(jobStatusListener)
-				.build();
+		var job = new DarwinCoreArchiveCreatorJob(
+				outputDirectory, createTaxonFile, createDescriptionFile, createDistributionFile,
+				createVernacularNameFile, createIdentifierFile, createMeasurementOrFactFile,
+				createImageFile, createReferenceFile, createTypeAndSpecimenFile,
+				createMetadataFile, packageArchive, cleanupResources);
+		job.setJobRepository(jobRepository);
+		job.registerJobExecutionListener(jobStatusListener);
+		return job;
 	}
 }

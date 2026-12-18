@@ -16,22 +16,18 @@ import org.powo.harvest.common.GetResourceClient;
 import org.powo.harvest.common.JobSequenceListener;
 import org.powo.harvest.common.MultiResourceDeletingTasklet;
 import org.powo.harvest.common.StepStatusListener;
-import org.powo.job.ConfigurableProcessingModeDecider;
 import org.powo.job.dwc.DwCProcessingExceptionProcessListener;
-import org.powo.job.dwc.ExtensionProcessingDecider;
 import org.powo.job.dwc.SetTemporaryFilenamesTasklet;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.read.ArchiveMetadataReader;
 import org.powo.job.dwc.read.ArchiveUnpacker;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.batch.core.job.builder.FlowBuilder;
-import org.springframework.batch.core.job.flow.Flow;
 import org.springframework.batch.core.step.builder.SimpleStepBuilder;
 import org.springframework.batch.core.step.tasklet.MethodInvokingTaskletAdapter;
+import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
 import org.springframework.batch.item.ItemWriter;
@@ -190,164 +186,6 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@Bean
 	public ArchiveMetadataReader dwcArchiveMetadataReader() {
 		return new ArchiveMetadataReader();
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider taxonProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("taxon.processing.mode");
-		decider.setDefaultProcessingMode("SKIP_TAXA");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider descriptionProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("description.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_DESCRIPTIONS");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processDescriptionDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.description.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider imageProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("image.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_IMAGES");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processImageDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.image.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider termProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("term.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_TERMS");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processTermsDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.term.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider referenceProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("reference.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_REFERENCES");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processReferenceDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.reference.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider identifierProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("identifier.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_IDENTIFIERS");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processIdentifierDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.identifier.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider identificationProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("identification.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_IDENTIFICATION");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processIdentificationDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.identification.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider distributionProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("distribution.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_DISTRIBUTION");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processDistributionDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.distribution.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider measurementOrFactProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("measurementOrFact.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_MEASUREMENT_OR_FACT");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processMeasurementOrFactDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.measurementOrFact.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider vernacularNameProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("vernacularName.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_VERNACULAR_NAME");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processVernacularNameDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.vernacularName.file");
-		return decider;
-	}
-
-	@Bean
-	public ConfigurableProcessingModeDecider typeAndSpecimenProcessingModeDecider() {
-		ConfigurableProcessingModeDecider decider = new ConfigurableProcessingModeDecider();
-		decider.setProcessingModeKey("typeAndSpecimen.processing.mode");
-		decider.setDefaultProcessingMode("IMPORT_TYPE_AND_SPECIMEN");
-		return decider;
-	}
-
-	@Bean
-	public ExtensionProcessingDecider processTypeAndSpecimenDecider() {
-		ExtensionProcessingDecider decider = new ExtensionProcessingDecider();
-		decider.setProcessingModeKey("dwca.typeAndSpecimen.file");
-		return decider;
 	}
 
 	// Taxa
@@ -1320,7 +1158,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Job darwinCoreArchiveHarvestingJob(
-			JobBuilderFactory jobBuilderFactory,
+			JobRepository jobRepository,
 			@Qualifier("setTemporaryFilenames") Step setTemporaryFilenames,
 			@Qualifier("getDWCArchive") Step getDWCArchive,
 			@Qualifier("cleanupResourcesNotModified") Step cleanupResourcesNotModified,
@@ -1339,98 +1177,17 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			@Qualifier("processVernacularNameFile") Step processVernacularNameFile,
 			@Qualifier("processTypeAndSpecimenFile") Step processTypeAndSpecimenFile,
 			@Qualifier("cleanupResources") Step cleanupResources,
-			@Qualifier("taxonProcessingModeDecider") ConfigurableProcessingModeDecider taxonProcessingModeDecider,
-			@Qualifier("descriptionProcessingModeDecider") ConfigurableProcessingModeDecider descriptionProcessingModeDecider,
-			@Qualifier("processDescriptionDecider") ExtensionProcessingDecider processDescriptionDecider,
-			@Qualifier("imageProcessingModeDecider") ConfigurableProcessingModeDecider imageProcessingModeDecider,
-			@Qualifier("processImageDecider") ExtensionProcessingDecider processImageDecider,
-			@Qualifier("termProcessingModeDecider") ConfigurableProcessingModeDecider termProcessingModeDecider,
-			@Qualifier("processTermsDecider") ExtensionProcessingDecider processTermsDecider,
-			@Qualifier("referenceProcessingModeDecider") ConfigurableProcessingModeDecider referenceProcessingModeDecider,
-			@Qualifier("processReferenceDecider") ExtensionProcessingDecider processReferenceDecider,
-			@Qualifier("identifierProcessingModeDecider") ConfigurableProcessingModeDecider identifierProcessingModeDecider,
-			@Qualifier("processIdentifierDecider") ExtensionProcessingDecider processIdentifierDecider,
-			@Qualifier("identificationProcessingModeDecider") ConfigurableProcessingModeDecider identificationProcessingModeDecider,
-			@Qualifier("processIdentificationDecider") ExtensionProcessingDecider processIdentificationDecider,
-			@Qualifier("distributionProcessingModeDecider") ConfigurableProcessingModeDecider distributionProcessingModeDecider,
-			@Qualifier("processDistributionDecider") ExtensionProcessingDecider processDistributionDecider,
-			@Qualifier("measurementOrFactProcessingModeDecider") ConfigurableProcessingModeDecider measurementOrFactProcessingModeDecider,
-			@Qualifier("processMeasurementOrFactDecider") ExtensionProcessingDecider processMeasurementOrFactDecider,
-			@Qualifier("vernacularNameProcessingModeDecider") ConfigurableProcessingModeDecider vernacularNameProcessingModeDecider,
-			@Qualifier("processVernacularNameDecider") ExtensionProcessingDecider processVernacularNameDecider,
-			@Qualifier("typeAndSpecimenProcessingModeDecider") ConfigurableProcessingModeDecider typeAndSpecimenProcessingModeDecider,
-			@Qualifier("processTypeAndSpecimenDecider") ExtensionProcessingDecider processTypeAndSpecimenDecider,
 			CompositeJobStatusListener compositeJobListener,
 			JobSequenceListener jobSequenceListener) {
-		FlowBuilder<Flow> builder = new FlowBuilder<>("DarwinCoreArchiveHarvesting");
-		builder.start(setTemporaryFilenames);
-		builder.from(setTemporaryFilenames).on("COMPLETED").to(getDWCArchive);
-		builder.from(getDWCArchive).on("NOT_MODIFIED").to(cleanupResourcesNotModified);
-		builder.from(getDWCArchive).on("COMPLETED").to(unpackDWCArchive);
-		builder.from(cleanupResourcesNotModified).on("COMPLETED").end("NOT_MODIFIED");
-		builder.from(unpackDWCArchive).on("COMPLETED").to(readArchiveMetadata);
-		builder.from(readArchiveMetadata).on("COMPLETED").to(taxonProcessingModeDecider);
-		builder.from(taxonProcessingModeDecider).on("IMPORT_NAMES").to(importCoreFile);
-		builder.from(taxonProcessingModeDecider).on("IMPORT_TAXONOMY").to(importLinksOnly);
-		builder.from(taxonProcessingModeDecider).on("*").to(descriptionProcessingModeDecider);
-		builder.from(importCoreFile).on("COMPLETED").to(descriptionProcessingModeDecider);
-		builder.from(importLinksOnly).on("COMPLETED").to(descriptionProcessingModeDecider);
-		builder.from(descriptionProcessingModeDecider).on("SKIP_DESCRIPTIONS").to(termProcessingModeDecider);
-		builder.from(descriptionProcessingModeDecider).on("*").to(processDescriptionDecider);
-		builder.from(processDescriptionDecider).on("true").to(processDescriptionFile);
-		builder.from(processDescriptionDecider).on("false").to(termProcessingModeDecider);
-		builder.from(processDescriptionFile).on("COMPLETED").to(termProcessingModeDecider);
-		builder.from(termProcessingModeDecider).on("IMPORT_TERMS").to(processTermsDecider);
-		builder.from(termProcessingModeDecider).on("SKIP_TERMS").to(imageProcessingModeDecider);
-		builder.from(processTermsDecider).on("true").to(processTermFile);
-		builder.from(processTermsDecider).on("false").to(imageProcessingModeDecider);
-		builder.from(processTermFile).on("COMPLETED").to(imageProcessingModeDecider);
-		builder.from(imageProcessingModeDecider).on("SKIP_IMAGES").to(referenceProcessingModeDecider);
-		builder.from(imageProcessingModeDecider).on("*").to(processImageDecider);
-		builder.from(processImageDecider).on("true").to(processImageFile);
-		builder.from(processImageDecider).on("false").to(referenceProcessingModeDecider);
-		builder.from(processImageFile).on("COMPLETED").to(referenceProcessingModeDecider);
-		builder.from(referenceProcessingModeDecider).on("SKIP_REFERENCES").to(identifierProcessingModeDecider);
-		builder.from(referenceProcessingModeDecider).on("*").to(processReferenceDecider);
-		builder.from(processReferenceDecider).on("true").to(processReferenceFile);
-		builder.from(processReferenceDecider).on("false").to(identifierProcessingModeDecider);
-		builder.from(processReferenceFile).on("COMPLETED").to(identifierProcessingModeDecider);
-		builder.from(identifierProcessingModeDecider).on("SKIP_IDENTIFIERS").to(identificationProcessingModeDecider);
-		builder.from(identifierProcessingModeDecider).on("*").to(processIdentifierDecider);
-		builder.from(processIdentifierDecider).on("true").to(processIdentifierFile);
-		builder.from(processIdentifierDecider).on("false").to(identificationProcessingModeDecider);
-		builder.from(processIdentifierFile).on("COMPLETED").to(identificationProcessingModeDecider);
-		builder.from(identificationProcessingModeDecider).on("SKIP_IDENTIFICATIONS").to(distributionProcessingModeDecider);
-		builder.from(identificationProcessingModeDecider).on("*").to(processIdentificationDecider);
-		builder.from(processIdentificationDecider).on("true").to(processIdentificationFile);
-		builder.from(processIdentificationDecider).on("false").to(distributionProcessingModeDecider);
-		builder.from(processIdentificationFile).on("COMPLETED").to(distributionProcessingModeDecider);
-		builder.from(distributionProcessingModeDecider).on("SKIP_DISTRIBUTION").to(measurementOrFactProcessingModeDecider);
-		builder.from(distributionProcessingModeDecider).on("*").to(processDistributionDecider);
-		builder.from(processDistributionDecider).on("true").to(processDistributionFile);
-		builder.from(processDistributionDecider).on("false").to(measurementOrFactProcessingModeDecider);
-		builder.from(processDistributionFile).on("COMPLETED").to(measurementOrFactProcessingModeDecider);
-		builder.from(measurementOrFactProcessingModeDecider).on("SKIP_MEASUREMENT_OR_FACT").to(vernacularNameProcessingModeDecider);
-		builder.from(measurementOrFactProcessingModeDecider).on("*").to(processMeasurementOrFactDecider);
-		builder.from(processMeasurementOrFactDecider).on("true").to(processMeasurementOrFactFile);
-		builder.from(processMeasurementOrFactDecider).on("false").to(vernacularNameProcessingModeDecider);
-		builder.from(processMeasurementOrFactFile).on("COMPLETED").to(vernacularNameProcessingModeDecider);
-		builder.from(vernacularNameProcessingModeDecider).on("SKIP_VERNACULAR_NAME").to(typeAndSpecimenProcessingModeDecider);
-		builder.from(vernacularNameProcessingModeDecider).on("*").to(processVernacularNameDecider);
-		builder.from(processVernacularNameDecider).on("true").to(processVernacularNameFile);
-		builder.from(processVernacularNameDecider).on("false").to(typeAndSpecimenProcessingModeDecider);
-		builder.from(processVernacularNameFile).on("COMPLETED").to(typeAndSpecimenProcessingModeDecider);
-		builder.from(typeAndSpecimenProcessingModeDecider).on("*").to(processTypeAndSpecimenDecider);
-		builder.from(processTypeAndSpecimenDecider).on("true").to(processTypeAndSpecimenFile);
-		builder.from(processTypeAndSpecimenDecider).on("false").to(cleanupResources);
-		builder.from(processTypeAndSpecimenFile).on("COMPLETED").to(cleanupResources);
-		builder.from(cleanupResources).on("COMPLETED").end();
-		Flow flow = builder.build();
-		return jobBuilderFactory.get("DarwinCoreArchiveHarvesting")
-				.start(flow)
-				.end()
-				.listener(compositeJobListener)
-				.listener(jobSequenceListener)
-				.build();
+		var job = new DarwinCoreArchiveHarvestingJob(
+				setTemporaryFilenames, getDWCArchive, cleanupResourcesNotModified, unpackDWCArchive,
+				readArchiveMetadata, importCoreFile, importLinksOnly, processDescriptionFile, processTermFile,
+				processImageFile, processReferenceFile, processIdentifierFile, processIdentificationFile,
+				processDistributionFile, processMeasurementOrFactFile, processVernacularNameFile,
+				processTypeAndSpecimenFile, cleanupResources);
+		job.setJobRepository(jobRepository);
+		job.registerJobExecutionListener(compositeJobListener);
+		job.registerJobExecutionListener(jobSequenceListener);
+		return job;
 	}
 }
