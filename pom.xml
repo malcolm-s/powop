@@ -574,6 +574,27 @@
 						<version>1.1.1</version>
 					</dependency>
 				</dependencies>
+				<configuration>
+					<tag>${project.version}-${buildNumber}</tag>
+				</configuration>
+				<executions>
+					<execution>
+						<id>default</id>
+						<goals>
+							<goal>build</goal>
+							<goal>push</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>tag-image-latest</id>
+						<goals>
+							<goal>tag</goal>
+						</goals>
+						<configuration>
+							<tag>latest</tag>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 
 		</plugins>
