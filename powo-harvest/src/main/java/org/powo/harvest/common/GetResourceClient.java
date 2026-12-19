@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -313,7 +314,7 @@ public class GetResourceClient {
 				HttpEntity entity = httpResponse.getEntity();
 				if (entity != null) {
 					var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
-					reader = new InputStreamReader(bufferedEntity.getContent());
+					reader = new InputStreamReader(bufferedEntity.getContent(), StandardCharsets.UTF_8);
 					readChars(reader, response);
 				} else {
 					throw nullEntity(httpResponse);
@@ -440,9 +441,10 @@ public class GetResourceClient {
 
 	private void logResponseBody(HttpResponse httpResponse) throws IOException {
 		var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
-		var reader = new InputStreamReader(bufferedEntity.getContent());
 		var stringBuffer = new StringBuffer();
-		readChars(reader, stringBuffer);
+		try (var reader = new InputStreamReader(bufferedEntity.getContent(), StandardCharsets.UTF_8)) {
+			readChars(reader, stringBuffer);
+		}
 		logger.warn("Server Response was: " + stringBuffer.toString());
 	}
 

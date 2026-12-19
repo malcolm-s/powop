@@ -21,7 +21,7 @@ import org.powo.model.constants.TaxonField;
 import static org.powo.model.constants.TaxonField.descriptions;
 import static org.powo.model.constants.TaxonField.distribution;
 
-public class TaxonResponse {
+public final class TaxonResponse {
 
 	private Taxon taxon;
 	private List<TaxonField> outputFields;

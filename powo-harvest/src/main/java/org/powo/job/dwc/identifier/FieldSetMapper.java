@@ -18,6 +18,7 @@ package org.powo.job.dwc.identifier;
 
 import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.Term;
+import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.read.OwnedEntityFieldSetMapper;
 import org.powo.model.Identifier;
 import org.slf4j.Logger;
@@ -38,7 +39,7 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Identifier> {
 			final String value) throws BindException {
 
 		super.mapField(object, fieldName, value);
-		Term term = getTermFactory().findTerm(fieldName);
+		Term term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
 			DcTerm dcTerm = (DcTerm) term;
 			switch (dcTerm) {

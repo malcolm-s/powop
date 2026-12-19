@@ -29,16 +29,13 @@ import org.springframework.beans.NullValueInNestedPathException;
 import org.springframework.beans.PropertyAccessException;
 import org.springframework.core.convert.ConversionService;
 
-import lombok.NonNull;
 import lombok.Setter;
 
 @Setter
 public class DwcFieldExtractor implements FieldExtractor<BaseData> {
 
-	@NonNull
 	private String[] names;
 
-	@NonNull
 	private String extension;
 
 	private Character quoteCharacter;

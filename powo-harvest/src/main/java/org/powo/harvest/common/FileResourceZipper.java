@@ -1,19 +1,3 @@
-/*
- * This is eMonocot, a global online biodiversity information resource.
- *
- * Copyright © 2011–2015 The Board of Trustees of the Royal Botanic Gardens, Kew and The University of Oxford
- *
- * eMonocot is free software: you can redistribute it and/or modify it under the terms of the
- * GNU Affero General Public License as published by the Free Software Foundation, either version 3
- * of the License, or (at your option) any later version.
- *
- * eMonocot is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
- * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
- *
- * The complete text of the GNU Affero General Public License is in the source repository as the file
- * ‘COPYING’.  It is also available from <http://www.gnu.org/licenses/>.
- */
 package org.powo.harvest.common;
 
 import java.io.BufferedOutputStream;
@@ -52,60 +36,48 @@ public class FileResourceZipper {
 	 * @throws IOException
 	 */
 	public static final void zip(final String source, final String target) throws IOException, ZipException {
-		ZipOutputStream zipOutputStream = null;
-		File sourceFile = null;
-		//Either source or array of files if the source is a directory
-		String[] filenames = null;
-
-		try { //to wrap things we can de-reference immediately
-			sourceFile = new File(source);
-			if(!sourceFile.exists()) {
-				throw new FileNotFoundException("Unable to find filesystem resource - " + source);
-			}
-			if(sourceFile.isDirectory()) {
-				filenames = sourceFile.list();
-			} else {
-				filenames = new String[] {source};
-			}
-
-			FileOutputStream fileOut = new FileOutputStream(target);
-			BufferedOutputStream bufferedOut = new BufferedOutputStream(fileOut, BUFFER_SIZE);
-			zipOutputStream = new ZipOutputStream(bufferedOut);
-		} catch (IOException e) {
-			logger.error("Unable to initalise files for writing " + source + " to " + target, e);
-			throw e;
+		File sourceFile = new File(source);
+		if (!sourceFile.exists()) {
+			throw new FileNotFoundException("Unable to find filesystem resource - " + source);
 		}
 
-		try {
+		// Either source or array of files if the source is a directory
+		String[] filenames;
+		if (sourceFile.isDirectory()) {
+			filenames = sourceFile.list();
+			if (filenames == null) {
+				throw new IOException("Unable to list files in " + source);
+			}
+		} else {
+			filenames = new String[] { source };
+		}
+
+		try (var zipOutputStream = new ZipOutputStream(
+				new BufferedOutputStream(new FileOutputStream(target), BUFFER_SIZE))) {
 			byte[] buffer = new byte[BUFFER_SIZE];
 
 			logger.debug("Attempting to add " + filenames.length + " file(s) to zip");
-			for (String filename : filenames){
-				FileInputStream fileIn = null;
+			for (String filename : filenames) {
+				File inputFile;
 				if (source.endsWith("/")) {
-					fileIn = new FileInputStream(source + filename);
-				} else if (source.equals(filename)){
-					fileIn = new FileInputStream(filename);
+					inputFile = new File(source + filename);
+				} else if (source.equals(filename)) {
+					inputFile = new File(filename);
 				} else {
-					fileIn = new FileInputStream(source + "/" + filename);
+					inputFile = new File(source + "/" + filename);
 				}
-				zipOutputStream.putNextEntry(new ZipEntry(filename));
-				int length;
-				while ((length = fileIn.read(buffer)) != -1) {
-					zipOutputStream.write(buffer, 0, length);
+
+				try (var fileIn = new FileInputStream(inputFile)) {
+					zipOutputStream.putNextEntry(new ZipEntry(filename));
+					int length;
+					while ((length = fileIn.read(buffer)) != -1) {
+						zipOutputStream.write(buffer, 0, length);
+					}
 				}
-				fileIn.close();
 			}
 		} catch (IOException e) {
 			logger.error("Error writing " + source + " to " + target, e);
 			throw e;
-		} finally {
-			try {
-				zipOutputStream.close();
-			} catch (IOException e) {
-				logger.error("Unable to close ZipOutputStream " + zipOutputStream, e);
-				throw e;
-			}
 		}
 	}
 
@@ -116,13 +88,13 @@ public class FileResourceZipper {
 	 */
 	public static final ExitStatus packArchive(final String source, final String target) {
 
-		logger.info("Attempting to pack " + source + " to " +  target);
-		try { //to wrap things we can de-reference immediately
+		logger.info("Attempting to pack " + source + " to " + target);
+		try { // to wrap things we can de-reference immediately
 			File sourceDir = new File(source);
-			if(!sourceDir.exists()) {
+			if (!sourceDir.exists()) {
 				throw new FileNotFoundException("Unable to find filesystem resource - " + source);
 			}
-			if(!sourceDir.isDirectory()) {
+			if (!sourceDir.isDirectory()) {
 				throw new IllegalArgumentException(source + " is not a folder");
 			}
 

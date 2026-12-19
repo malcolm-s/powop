@@ -297,7 +297,9 @@ public class ArchiveFactory {
 		// read metadata
 		if (mf != null && mf.exists()) {
 			// read metafile
-			readMetaDescriptor(archive, new FileInputStream(mf), true);
+			try (var metaDescriptor = new FileInputStream(mf)) {
+				readMetaDescriptor(archive, metaDescriptor, true);
+			}
 			// search for known metadata filenames
 			setDefaultMetadataLocation(archive, mf.getParentFile());
 		} else {
@@ -310,9 +312,15 @@ public class ArchiveFactory {
 				// folder. see if we got only 1 file in there...
 				List<File> dataFiles = new ArrayList<File>();
 				FilenameFilter ff = new SuffixFileFilter(".csv", IOCase.INSENSITIVE);
-				dataFiles.addAll(Arrays.asList(unzippedFolderLocation.listFiles(ff)));
+				File[] files = unzippedFolderLocation.listFiles(ff);
+				if (files != null) {
+					dataFiles.addAll(Arrays.asList(files));
+				}
 				ff = new SuffixFileFilter(".txt", IOCase.INSENSITIVE);
-				dataFiles.addAll(Arrays.asList(unzippedFolderLocation.listFiles(ff)));
+				files = unzippedFolderLocation.listFiles(ff);
+				if (files != null) {
+					dataFiles.addAll(Arrays.asList(files));
+				}
 
 				if (dataFiles.size() == 1) {
 					// set pointer to data file

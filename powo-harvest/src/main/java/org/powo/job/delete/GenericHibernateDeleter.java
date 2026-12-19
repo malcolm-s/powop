@@ -31,7 +31,7 @@ public class GenericHibernateDeleter<T>{
 		
 	}
 	
-	public void Delete(SessionFactory sessionFactory, Class<T> clazz, String resource_id, String type, SolrClient solrClient){
+	public void delete(SessionFactory sessionFactory, Class<T> clazz, String resource_id, String type, SolrClient solrClient){
 		int listsize = 5000;
 		while(listsize > 0){
 			Session session = sessionFactory.openSession();

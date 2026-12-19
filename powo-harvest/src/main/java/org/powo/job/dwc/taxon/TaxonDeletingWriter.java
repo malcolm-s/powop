@@ -29,6 +29,7 @@ import org.powo.model.Taxon;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.compare.RankBasedTaxonComparator;
 import org.springframework.batch.item.ItemWriter;
+import org.springframework.orm.hibernate5.HibernateTemplate;
 import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
 
 public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWriter<Long> {
@@ -38,7 +39,7 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 		List<Taxon> taxa = new ArrayList<Taxon>();
 		Comparator<Taxon> comparator = new RankBasedTaxonComparator();
 		for (Long id : items) {
-			Taxon taxon = getHibernateTemplate().load(Taxon.class, id);
+			Taxon taxon = getRequiredHibernateTemplate().load(Taxon.class, id);
 			taxon.setParentNameUsage(null);
 			taxon.setAcceptedNameUsage(null);
 			taxon.setOriginalNameUsage(null);
@@ -60,14 +61,14 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 			taxa.add(taxon);
 		}
 
-		getHibernateTemplate().deleteAll(taxa);
-		getHibernateTemplate().flush();
+		getRequiredHibernateTemplate().deleteAll(taxa);
+		getRequiredHibernateTemplate().flush();
 	}
 
 	private void removeTaxonReferences(Taxon taxon) {
 		for (Reference r : taxon.getReferences()) {
 			removeTaxonFromTaxa(taxon, r.getTaxa());
-			getHibernateTemplate().update(r);
+			getRequiredHibernateTemplate().update(r);
 		}
 	}
 
@@ -75,7 +76,7 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 		for (Image i : taxon.getImages()) {
 			removeTaxonFromTaxa(taxon, i.getTaxa());
 			updateImageTaxon(i, taxon, comparator);
-			getHibernateTemplate().update(i);
+			getRequiredHibernateTemplate().update(i);
 		}
 	}
 
@@ -96,7 +97,7 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 	private void removeTaxonTypesAndSpecimens(Taxon taxon) {
 		for (TypeAndSpecimen s : taxon.getTypesAndSpecimens()) {
 			removeTaxonFromTaxa(taxon, s.getTaxa());
-			getHibernateTemplate().update(s);
+			getRequiredHibernateTemplate().update(s);
 		}
 	}
 
@@ -111,6 +112,15 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 		if (taxonToRemove != null) {
 			taxa.remove(taxonToRemove);
 		}
+	}
+
+
+	private HibernateTemplate getRequiredHibernateTemplate() {
+		HibernateTemplate template = getHibernateTemplate();
+		if (template == null) {
+			throw new IllegalStateException("No HibernateTemplate configured");
+		}
+		return template;
 	}
 
 }

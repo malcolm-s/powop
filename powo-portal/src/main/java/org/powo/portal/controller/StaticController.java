@@ -28,8 +28,8 @@ public class StaticController extends LayoutController {
 	
 	@RequestMapping(value = "/cite-us", method = RequestMethod.GET, produces = {"text/html"})
   public String citeUs(Model model) {
-		var yearFormat = new SimpleDateFormat("YYYY");
-		var dateFormat = new SimpleDateFormat("dd MMMMM YYYY");
+		var yearFormat = new SimpleDateFormat("yyyy");
+		var dateFormat = new SimpleDateFormat("dd MMMMM yyyy");
 		var date = new Date();
 		model.addAttribute("citationYear", yearFormat.format(date));
 		model.addAttribute("citationDate", dateFormat.format(date));

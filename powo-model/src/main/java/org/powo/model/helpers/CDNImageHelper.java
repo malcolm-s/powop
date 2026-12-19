@@ -1,6 +1,7 @@
 package org.powo.model.helpers;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import org.powo.model.Image;
@@ -62,7 +63,7 @@ public class CDNImageHelper {
 
 		return String.format("%s/%s.jpg",
 				CDNPrefix,
-				DigestUtils.md5DigestAsHex((id + "-" + size + "-" + CDNKey).getBytes()));
+				DigestUtils.md5DigestAsHex((id + "-" + size + "-" + CDNKey).getBytes(StandardCharsets.UTF_8)));
 	}
 
 	/**

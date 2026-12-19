@@ -20,6 +20,7 @@ import com.google.common.base.Strings;
 
 import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.Term;
+import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.model.BaseData;
 import org.powo.model.NonOwned;
@@ -42,7 +43,7 @@ public class NonOwnedFieldSetMapper<T extends BaseData> extends BaseDataFieldSet
 			throws BindException {
 		super.mapField(object, fieldName, value);
 
-		Term term = getTermFactory().findTerm(fieldName);
+		Term term = TermFactory.findTerm(fieldName);
 
 		// DwcTerms
 		if (term instanceof DwcTerm) {

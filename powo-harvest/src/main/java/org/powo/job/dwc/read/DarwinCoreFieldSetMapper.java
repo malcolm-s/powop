@@ -20,7 +20,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.powo.api.job.TermFactory;
 import org.powo.model.Base;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,11 +51,6 @@ public abstract class DarwinCoreFieldSetMapper<T extends Base> implements FieldS
 	 *         the value to the object
 	 */
 	public abstract void mapField(T object, String fieldName, String value) throws BindException;
-
-	/**
-	 *
-	 */
-	private TermFactory termFactory = new TermFactory();
 
 	/**
 	 *
@@ -107,8 +101,8 @@ public abstract class DarwinCoreFieldSetMapper<T extends Base> implements FieldS
 		try {
 			// Default values go first, specific values override
 			logger.trace("Mapping default values");
-			for (String defaultTerm : defaultValues.keySet()) {
-				mapField(t, defaultTerm, defaultValues.get(defaultTerm));
+			for (Map.Entry<String, String> entry : defaultValues.entrySet()) {
+				mapField(t, entry.getKey(), entry.getValue());
 			}
 
 			logger.trace("Mapping fields");
@@ -135,11 +129,4 @@ public abstract class DarwinCoreFieldSetMapper<T extends Base> implements FieldS
 		return t;
 	}
 
-	/**
-	 *
-	 * @return a term factory instance
-	 */
-	public TermFactory getTermFactory() {
-		return termFactory;
-	}
 }

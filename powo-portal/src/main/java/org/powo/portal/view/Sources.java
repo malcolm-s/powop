@@ -19,7 +19,6 @@ public class Sources {
 	public static class License {
 		public String license;
 		public String rights;
-		public String key;
 
 		public License(String licence, String rights) {
 			this.license = licence;
@@ -101,12 +100,6 @@ public class Sources {
 			}
 		}
 
-		int i = 0;
-		for(Source source : sources.values()) {
-			for(License license : source.licenses) {
-				license.key = new String(Character.toChars(65 + i++));
-			}
-		}
 	}
 
 	private void handleSources(Taxon taxon) {

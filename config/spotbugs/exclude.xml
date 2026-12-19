@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+  <!--
+    JPA entities and JSON view objects return their stored objects and
+    collections from getters and setters. Copying them in every getter would
+    break Hibernate and add a lot of noise, so these two patterns are skipped.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+  <!--
+    These classes are not sent through Java serialization. JPA entities and
+    Jackson classes inherit Serializable, but the application never serializes
+    them as Java objects.
+  -->
+  <Match>
+    <Bug pattern="SE_BAD_FIELD,SE_COMPARATOR_SHOULD_BE_SERIALIZABLE,SE_NO_SERIALVERSIONID,SE_NONFINAL_SERIALVERSIONID"/>
+  </Match>
+</FindBugsFilter>

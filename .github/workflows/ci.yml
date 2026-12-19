@@ -54,7 +54,7 @@ jobs:
           OPENSSL_CONF: /dev/null
         run: |
           set -o pipefail
-          mvn -B package -Ddockerfile.push.skip=true 2>&1 | tee "${{ runner.temp }}/mvn-build.log"
+          mvn -B verify -Ddockerfile.push.skip=true 2>&1 | tee "${{ runner.temp }}/mvn-build.log"
 
       - name: Report build errors
         if: failure()

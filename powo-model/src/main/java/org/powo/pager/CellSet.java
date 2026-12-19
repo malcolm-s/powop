@@ -30,11 +30,11 @@ import org.apache.solr.client.solrj.response.QueryResponse;
 
 public class CellSet {
 
-	public static Level count = null;
+	public static final Level count;
 
 	static {
-		CellSet.count = new Level("count",null, false);
-		CellSet.count.addMember(0, "count", "count");
+		count = new Level("count", null, false);
+		count.addMember(0, "count", "count");
 	}
 
 	private Cube cube;
@@ -54,10 +54,6 @@ public class CellSet {
 	private Integer firstCol;
 
 	private Integer maxCols;
-
-	private Integer totalRowsCount;
-
-	private Integer totalColsCount;
 
 	private Number[][] cells = new Number[0][0];
 
@@ -100,7 +96,7 @@ public class CellSet {
 		} else if(rows != null) {
 			initRowsOnly(rows, response);
 		} else {
-			initDefaultRows(rows, response);
+			initDefaultRows(response);
 		}
 	}
 
@@ -137,25 +133,23 @@ public class CellSet {
 	}
 
 	private Member getMember(Level level, Object value) {
-		if (value != null) {
-			return level.getMember(value.toString());
+		if (value == null) {
+			return level.getNullMember();
 		}
-		return level.getMember((String) value);
+		return level.getMember(value.toString());
 	}
 
 	private void initRowsOnly(String rows, QueryResponse response) {
 		this.columns = CellSet.count;
-		this.totalColsCount = 1;
 		// no cols, rows calculated through standard facet
 		fillRows(rows, response.getFacetField(rows));
 	}
 
-	private void initDefaultRows(String rows, QueryResponse response) {
+	private void initDefaultRows(QueryResponse response) {
 		this.columns = CellSet.count;
-		this.totalColsCount = 1;
 		this.rows = cube.getLevel(cube.getDefaultLevel());
 		// no cols or rows rows calculated through default facet
-		fillRows(rows, response.getFacetField(cube.getDefaultLevel()));
+		fillRows(null, response.getFacetField(cube.getDefaultLevel()));
 	}
 
 	private void fillRows(String facetName, FacetField rowField) {
@@ -195,8 +189,8 @@ public class CellSet {
 	public List<String> getFilters() {
 		List<String> filters = new ArrayList<String>();
 		if (selectedFacets != null && !selectedFacets.isEmpty()) {
-			for (String facetName : selectedFacets.keySet()) {
-				filters.add(facetName + ":" + selectedFacets.get(facetName));
+			for (Map.Entry<String, String> entry : selectedFacets.entrySet()) {
+				filters.add(entry.getKey() + ":" + entry.getValue());
 			}
 		}
 		return filters;

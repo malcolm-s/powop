@@ -27,7 +27,11 @@ ItemWriter<T> {
 
 	@Override
 	public void write(List<? extends T> items) throws Exception {
-		getHibernateTemplate().deleteAll(items);
+		var template = getHibernateTemplate();
+		if (template == null) {
+			throw new IllegalStateException("No HibernateTemplate configured");
+		}
+		template.deleteAll(items);
 	}
 
 }

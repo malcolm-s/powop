@@ -36,11 +36,11 @@ Comparator<Location> {
 	 */
 	public int compare(Location o1, Location o2) {
 		if(o1.isChildOf(o2)) {
-			// o1 is child of o2, returning MAX_VALUE
-			return Integer.MAX_VALUE;
+			// o1 is child of o2
+			return 1;
 		} else if(o2.isChildOf(o1)) {
-			// o2 is child of o1, returning MIN_VALUE
-			return Integer.MIN_VALUE;
+			// o2 is child of o1
+			return -1;
 		} else if(o1.getLevel() < o2.getLevel()) {
 			// o1 higher level than o2, comparing o1 to o2.parent
 			return compare(o1,o2.getParent());

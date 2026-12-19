@@ -180,7 +180,7 @@ public class Bibliography {
 		return values != null && !values.isEmpty();
 	}
 
-	abstract class ReferenceSerializer {
+	static abstract class ReferenceSerializer {
 		@JsonProperty private String bibliographicCitation;
 		@JsonProperty private String date;
 		@JsonProperty private String taxonRemarks;

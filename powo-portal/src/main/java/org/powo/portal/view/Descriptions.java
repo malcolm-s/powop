@@ -39,7 +39,7 @@ import lombok.Getter;
 public class Descriptions {
 
 	@Getter
-	public class DescriptionsByType {
+	public static class DescriptionsByType {
 		public DescriptionType type;
 		public List<Description> descriptions;
 
@@ -50,7 +50,7 @@ public class Descriptions {
 	}
 
 	@Getter
-	public class DescriptionsBySource implements Comparable<DescriptionsBySource> {
+	public static class DescriptionsBySource implements Comparable<DescriptionsBySource> {
 		public List<DescriptionsByType> byType;
 
 		@JsonIgnore

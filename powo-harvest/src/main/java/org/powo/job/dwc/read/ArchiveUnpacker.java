@@ -21,6 +21,7 @@ import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -60,41 +61,27 @@ public class ArchiveUnpacker {
 			final String unpackDirectory) {
 		try {
 			var directory = new File(unpackDirectory);
-			if (!directory.exists()) {
-				directory.mkdir();
-			}
-			BufferedOutputStream bufferedOutputStream = null;
-			BufferedInputStream bufferedInputStream = null;
-			ZipEntry entry;
-			var zipfile = new ZipFile(archiveName);
-			Enumeration entries = zipfile.entries();
-			while (entries.hasMoreElements()) {
-				entry = (ZipEntry) entries.nextElement();
-				if(entry.getName().indexOf("/") != -1) {
-					// entry is in a subdir
-					String subDirectoryName = entry.getName().substring(0, entry.getName().indexOf("/"));
-					var subDirectory = new File(directory,subDirectoryName);
-					if(!subDirectory.exists()) {
-						subDirectory.mkdirs();
+			Files.createDirectories(directory.toPath());
+			try (var zipfile = new ZipFile(archiveName)) {
+				Enumeration<? extends ZipEntry> entries = zipfile.entries();
+				while (entries.hasMoreElements()) {
+					ZipEntry entry = entries.nextElement();
+					if (entry.getName().indexOf("/") != -1) {
+						// entry is in a subdir
+						String subDirectoryName = entry.getName().substring(0, entry.getName().indexOf("/"));
+						Files.createDirectories(new File(directory, subDirectoryName).toPath());
+					}
+					logger.debug("Extracting: " + entry + " from " + archiveName);
+					int count;
+					byte[] data = new byte[BUFFER];
+					try (var bufferedInputStream = new BufferedInputStream(zipfile.getInputStream(entry));
+							var fileOutputStream = new FileOutputStream(new File(directory, entry.getName()));
+							var bufferedOutputStream = new BufferedOutputStream(fileOutputStream, BUFFER)) {
+						while ((count = bufferedInputStream.read(data, 0, BUFFER)) != -1) {
+							bufferedOutputStream.write(data, 0, count);
+						}
 					}
 				}
-				logger.debug("Extracting: " + entry + " from " + archiveName);
-				bufferedInputStream = new BufferedInputStream(
-						zipfile.getInputStream(entry));
-				int count;
-				byte[] data = new byte[BUFFER];
-				var fileOutputStream = new FileOutputStream(
-						new File(directory, entry.getName()));
-				bufferedOutputStream = new BufferedOutputStream(
-						fileOutputStream, BUFFER);
-				while (
-						(count
-								= bufferedInputStream.read(data, 0, BUFFER)) != -1) {
-					bufferedOutputStream.write(data, 0, count);
-				}
-				bufferedOutputStream.flush();
-				bufferedOutputStream.close();
-				bufferedInputStream.close();
 			}
 		} catch (IOException ioe) {
 			logger.error("Input Output Exception unpacking "

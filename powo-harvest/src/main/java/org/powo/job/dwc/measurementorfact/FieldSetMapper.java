@@ -19,6 +19,7 @@ package org.powo.job.dwc.measurementorfact;
 import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.Term;
+import org.powo.api.job.TermFactory;
 import org.joda.time.DateTime;
 import org.powo.job.dwc.read.OwnedEntityFieldSetMapper;
 import org.powo.model.MeasurementOrFact;
@@ -52,7 +53,7 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<MeasurementOrFact>
 			final String fieldName, final String value) throws BindException {
 		super.mapField(object, fieldName, value);
 
-		Term term = getTermFactory().findTerm(fieldName);
+		Term term = TermFactory.findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
 			mapDcTerm(object, (DcTerm) term, value);

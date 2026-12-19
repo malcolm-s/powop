@@ -28,12 +28,12 @@ public class SolrDocumentWriter implements ItemWriter<SolrInputDocument> {
   public void write(List<? extends SolrInputDocument> documents) throws Exception {
     try {
       var updateResponse = solrClient.add((List<SolrInputDocument>) documents);
-      if (updateResponse.getStatus() != 0) {
-        log.error("Exception adding solr documents " + updateResponse.toString());
-        updateResponse = solrClient.rollback();
-      } else {
-        updateResponse = solrClient.commit(true, true);
-      }
+      	      if (updateResponse.getStatus() != 0) {
+	        log.error("Exception adding solr documents " + updateResponse.toString());
+	        solrClient.rollback();
+	      } else {
+	        solrClient.commit(true, true);
+	      }
     } catch (SolrServerException | IOException ex) {
       log.error(ex.getLocalizedMessage());
       for (var ste : ex.getStackTrace()) {

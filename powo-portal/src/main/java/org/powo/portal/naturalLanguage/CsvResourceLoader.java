@@ -2,6 +2,7 @@ package org.powo.portal.naturalLanguage;
 
 import java.io.File;
 import java.io.FileReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -19,7 +20,7 @@ public class CsvResourceLoader {
 	private List<String[]> csvImport(String fileName) {
 		ClassLoader classLoader = getClass().getClassLoader();
 		File file = new File(classLoader.getResource(fileName).getFile());
-		try (CSVReader csvReader = new CSVReader(new FileReader(file), ',', '\"')) {
+		try (CSVReader csvReader = new CSVReader(new FileReader(file, StandardCharsets.UTF_8), ',', '\"')) {
 			csvReader.readNext();
 			List<String[]> rows = new ArrayList<>();
 			String[] row;

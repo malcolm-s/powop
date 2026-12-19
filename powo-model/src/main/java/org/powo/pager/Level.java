@@ -56,7 +56,7 @@ public class Level {
 	}
 
 	public void addMember(int ordinal, String field, String value) {
-		Member member = new Member(this, ordinal, field, value);
+					Member member = new Member(ordinal, field, value);
 		this.members.put(value, member);
 		if(value == null) {
 			this.nullMember = member;
@@ -69,6 +69,10 @@ public class Level {
 		} else {
 			return members.get(value);
 		}
+	}
+
+	public Member getNullMember() {
+		return nullMember;
 	}
 
 	/**

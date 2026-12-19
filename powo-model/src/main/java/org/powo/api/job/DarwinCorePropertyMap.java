@@ -30,25 +30,25 @@ import org.powo.model.compare.TermComparator;
 
 public class DarwinCorePropertyMap {
 
-	public static Map<Term,String> taxonTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> taxonTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> distributionTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> distributionTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> descriptionTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> descriptionTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> referenceTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> referenceTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> imageTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> imageTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> identifierTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> identifierTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> typeAndSpecimenTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> typeAndSpecimenTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> vernacularNameTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> vernacularNameTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> measurementOrFactTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> measurementOrFactTerms = new HashMap<Term,String>();
 
-	public static Map<Term,String> skosTerms = new HashMap<Term,String>();
+	private static final Map<Term,String> skosTerms = new HashMap<Term,String>();
 
 	static {
 		initTaxonTerms();

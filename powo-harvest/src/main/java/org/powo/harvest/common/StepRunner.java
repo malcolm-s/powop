@@ -37,9 +37,6 @@ public final class StepRunner {
 		}
 
 		var stepExecution = stepHandler.handleStep(step, execution);
-		if (stepExecution == null) {
-			return null;
-		}
 
 		if (stepExecution.isTerminateOnly()) {
 			throw new JobInterruptedException("Step requested termination: " + stepExecution,

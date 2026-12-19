@@ -18,6 +18,7 @@ package org.powo.pager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Dimension implements Comparable<Dimension> {
 
@@ -80,5 +81,21 @@ public class Dimension implements Comparable<Dimension> {
 
 	public int compareTo(Dimension o) {
 		return this.name.compareTo(o.name);
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) {
+			return true;
+		}
+		if (!(other instanceof Dimension)) {
+			return false;
+		}
+		return Objects.equals(name, ((Dimension) other).name);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hashCode(name);
 	}
 }

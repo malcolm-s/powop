@@ -12,7 +12,7 @@ import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.job.AbstractJob;
 import org.springframework.batch.item.ExecutionContext;
 
-public class DarwinCoreArchiveHarvestingJob extends AbstractJob {
+public final class DarwinCoreArchiveHarvestingJob extends AbstractJob {
 
 	private final Map<String, Step> steps = new LinkedHashMap<>();
 

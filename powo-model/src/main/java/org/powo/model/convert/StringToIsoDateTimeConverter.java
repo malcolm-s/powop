@@ -17,6 +17,7 @@
 package org.powo.model.convert;
 
 import java.text.ParseException;
+import java.util.Locale;
 
 import org.joda.time.DateTime;
 import org.joda.time.format.ISODateTimeFormat;
@@ -34,7 +35,7 @@ public class StringToIsoDateTimeConverter implements Converter<String, DateTime>
 			return null;
 		} else {
 			try {
-				return dateTimeParser.parse(source, null);
+				return dateTimeParser.parse(source, Locale.ROOT);
 			} catch (ParseException pe) {
 				throw new IllegalArgumentException("Could not convert " + source + " to an ISO date time",pe);
 			}

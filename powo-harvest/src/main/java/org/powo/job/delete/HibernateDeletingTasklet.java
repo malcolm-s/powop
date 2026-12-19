@@ -54,16 +54,16 @@ public class HibernateDeletingTasklet implements Tasklet{
 		String resource_id = (String) chunkcontext.getStepContext().getStepExecution()
 				.getJobExecution().getJobParameters().getString("resource_id");
 
-		taxonDeleter.Delete(sessionFactory, Taxon.class, resource_id, "Taxon", solrClient);
-		descriptionDeleter.Delete(sessionFactory, Description.class, resource_id, "Description", solrClient);
-		conceptDeleter.Delete(sessionFactory, Concept.class, resource_id, "Concept", solrClient);
-		distributionDeleter.Delete(sessionFactory, Distribution.class, resource_id, "Distribution", solrClient);
-		identifierDeleter.Delete(sessionFactory, Identifier.class, resource_id, "Identifier", solrClient);
-		imageDeleter.Delete(sessionFactory, Image.class, resource_id, "Image", solrClient);
-		measurementorFactDeleter.Delete(sessionFactory, MeasurementOrFact.class, resource_id, "MeasurementOrFact", solrClient);
-		referenceDeleter.Delete(sessionFactory, Reference.class, resource_id, "Reference", solrClient);
-		typeandspecimenDeleter.Delete(sessionFactory, TypeAndSpecimen.class, resource_id, "TypeAndSpecimen", solrClient);
-		vernacularnameDeleter.Delete(sessionFactory, VernacularName.class, resource_id, "VernacularName", solrClient);
+		taxonDeleter.delete(sessionFactory, Taxon.class, resource_id, "Taxon", solrClient);
+		descriptionDeleter.delete(sessionFactory, Description.class, resource_id, "Description", solrClient);
+		conceptDeleter.delete(sessionFactory, Concept.class, resource_id, "Concept", solrClient);
+		distributionDeleter.delete(sessionFactory, Distribution.class, resource_id, "Distribution", solrClient);
+		identifierDeleter.delete(sessionFactory, Identifier.class, resource_id, "Identifier", solrClient);
+		imageDeleter.delete(sessionFactory, Image.class, resource_id, "Image", solrClient);
+		measurementorFactDeleter.delete(sessionFactory, MeasurementOrFact.class, resource_id, "MeasurementOrFact", solrClient);
+		referenceDeleter.delete(sessionFactory, Reference.class, resource_id, "Reference", solrClient);
+		typeandspecimenDeleter.delete(sessionFactory, TypeAndSpecimen.class, resource_id, "TypeAndSpecimen", solrClient);
+		vernacularnameDeleter.delete(sessionFactory, VernacularName.class, resource_id, "VernacularName", solrClient);
 
 		return null;
 	}

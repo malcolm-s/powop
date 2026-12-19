@@ -2,7 +2,7 @@ package org.powo.persistence.solr;
 
 import org.apache.solr.client.solrj.SolrQuery;
 
-public class searchableFilterQuery extends BaseQueryOption {
+public class SearchableFilterQuery extends BaseQueryOption {
 
 	@Override
 	public void addQueryOption(String key, String value, SolrQuery query) {

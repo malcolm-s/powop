@@ -13,7 +13,7 @@ import org.springframework.batch.core.JobExecutionException;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.job.AbstractJob;
 
-public class DarwinCoreArchiveCreatorJob extends AbstractJob {
+public final class DarwinCoreArchiveCreatorJob extends AbstractJob {
 
 	private static final Logger logger = LoggerFactory.getLogger(DarwinCoreArchiveCreatorJob.class);
 
@@ -139,10 +139,16 @@ public class DarwinCoreArchiveCreatorJob extends AbstractJob {
 		var jobParameters = execution.getJobParameters();
 		logger.debug(jobParameterName + " Setting download.fields to " + jobParameters.getString(jobParameterName));
 		executionContext.put("download.fields", jobParameters.getString(jobParameterName));
-		var workDirectory = new File(outputDirectory, jobParameters.getString("download.file"));
+		String downloadFileName = jobParameters.getString("download.file");
+		if (downloadFileName == null) {
+			throw new IllegalArgumentException("Missing job parameter: download.file");
+		}
+		var workDirectory = new File(outputDirectory, downloadFileName);
 
 		if (!workDirectory.exists()) {
-			workDirectory.mkdir();
+			if (!workDirectory.mkdir()) {
+				throw new IllegalStateException("Unable to create directory: " + workDirectory);
+			}
 			executionContext.put("working.directory", workDirectory.getAbsolutePath());
 		}
 

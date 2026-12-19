@@ -16,7 +16,7 @@ public class JobConfigurationsSerializer extends JsonSerializer<List<JobConfigur
 
 	@Getter
 	@AllArgsConstructor
-	private class Summary {
+	private static class Summary {
 		private Long id;
 		private String identifier;
 		private String description;

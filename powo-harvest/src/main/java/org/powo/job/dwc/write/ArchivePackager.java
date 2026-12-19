@@ -19,6 +19,7 @@ package org.powo.job.dwc.write;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.nio.file.Files;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -55,56 +56,56 @@ public class ArchivePackager implements Tasklet {
 
 	public RepeatStatus execute(StepContribution stepContribution, final ChunkContext chunkContext) throws Exception {
 		File archive = new File(outputDirectory.getFile(), archiveFile + ".zip");
-		ZipOutputStream zipOutputStream = new ZipOutputStream(new FileOutputStream(archive));
 		File workDirectory = new File(outputDirectory.getFile(), archiveFile);
 		if (!workDirectory.exists()) {
-			workDirectory.mkdir();
+			Files.createDirectories(workDirectory.toPath());
 		}
 
-		addFile(workDirectory, "taxon.txt", zipOutputStream);
-		addFile(workDirectory, "eml.xml", zipOutputStream);
-		addFile(workDirectory, "meta.xml", zipOutputStream);
+		try (var zipOutputStream = new ZipOutputStream(new FileOutputStream(archive))) {
+			addFile(workDirectory, "taxon.txt", zipOutputStream);
+			addFile(workDirectory, "eml.xml", zipOutputStream);
+			addFile(workDirectory, "meta.xml", zipOutputStream);
 
-		if (descriptionFields != null) {
-			addFile(workDirectory, "description.txt", zipOutputStream);
-		}
-		if (distributionFields != null) {
-			addFile(workDirectory, "distribution.txt", zipOutputStream);
-		}
-		if (referenceFields != null) {
-			addFile(workDirectory, "reference.txt", zipOutputStream);
-		}
-		if (imageFields != null) {
-			addFile(workDirectory, "image.txt", zipOutputStream);
-		}
-		if (identifierFields != null) {
-			addFile(workDirectory, "identifier.txt", zipOutputStream);
-		}
-		if (vernacularNameFields != null) {
-			addFile(workDirectory, "vernacularName.txt", zipOutputStream);
-		}
-		if (typeAndSpecimenFields != null) {
-			addFile(workDirectory, "typeAndSpecimen.txt", zipOutputStream);
-		}
-		if (measurementOrFactFields != null) {
-			addFile(workDirectory, "measurementOrFact.txt", zipOutputStream);
+			if (descriptionFields != null) {
+				addFile(workDirectory, "description.txt", zipOutputStream);
+			}
+			if (distributionFields != null) {
+				addFile(workDirectory, "distribution.txt", zipOutputStream);
+			}
+			if (referenceFields != null) {
+				addFile(workDirectory, "reference.txt", zipOutputStream);
+			}
+			if (imageFields != null) {
+				addFile(workDirectory, "image.txt", zipOutputStream);
+			}
+			if (identifierFields != null) {
+				addFile(workDirectory, "identifier.txt", zipOutputStream);
+			}
+			if (vernacularNameFields != null) {
+				addFile(workDirectory, "vernacularName.txt", zipOutputStream);
+			}
+			if (typeAndSpecimenFields != null) {
+				addFile(workDirectory, "typeAndSpecimen.txt", zipOutputStream);
+			}
+			if (measurementOrFactFields != null) {
+				addFile(workDirectory, "measurementOrFact.txt", zipOutputStream);
+			}
 		}
 
-		zipOutputStream.close();
 		return RepeatStatus.FINISHED;
 	}
 
 	private void addFile(File workDirectory, String fileName, ZipOutputStream zipOutputStream) throws Exception {
 		byte[] buffer = new byte[1024];
 		File file = new File(workDirectory, fileName);
-		FileInputStream fileInputStream = new FileInputStream(file);
-		zipOutputStream.putNextEntry(new ZipEntry(fileName));
-		int length;
-		while ((length = fileInputStream.read(buffer)) > 0) {
-			zipOutputStream.write(buffer, 0, length);
+		try (var fileInputStream = new FileInputStream(file)) {
+			zipOutputStream.putNextEntry(new ZipEntry(fileName));
+			int length;
+			while ((length = fileInputStream.read(buffer)) > 0) {
+				zipOutputStream.write(buffer, 0, length);
+			}
+			zipOutputStream.closeEntry();
 		}
-		zipOutputStream.closeEntry();
-		fileInputStream.close();
 	}
 
 }

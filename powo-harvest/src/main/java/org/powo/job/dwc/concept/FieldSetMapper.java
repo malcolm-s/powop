@@ -18,6 +18,7 @@ package org.powo.job.dwc.concept;
 
 import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.Term;
+import org.powo.api.job.TermFactory;
 import org.powo.api.job.SkosTerm;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.read.NonOwnedFieldSetMapper;
@@ -53,7 +54,7 @@ NonOwnedFieldSetMapper<Concept> {
 	public void mapField(final Concept object, final String fieldName,
 			final String value) throws BindException {
 		super.mapField(object, fieldName, value);
-		Term term = getTermFactory().findTerm(fieldName);
+		Term term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
 			DcTerm dcTerm = (DcTerm) term;
 			switch (dcTerm) {

@@ -19,7 +19,7 @@ package org.powo.api.job;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class JobExecutionException extends Throwable {
+public class JobExecutionException extends Exception {
 
 	/**
 	 *

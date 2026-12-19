@@ -148,7 +148,11 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 * @return a file or null if no meta.xml file can be found
 	 */
 	private File getMetaDirectory(File archiveDirectory) {
-		for(File f : archiveDirectory.listFiles()) {
+		File[] files = archiveDirectory.listFiles();
+		if (files == null) {
+			return null;
+		}
+		for(File f : files) {
 			if(f.getName().endsWith(".xml")) {
 				return archiveDirectory;
 			} else {
@@ -227,7 +231,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 */
 	private boolean nullSafeEquals(final String string1, final String string2) {
 		if (string1 == null) {
-			return string1 == string2;
+			return string2 == null;
 		} else {
 			return string1.equals(string2);
 		}
@@ -264,48 +268,45 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		}
 
 		File file = archiveFile.getLocationFile();
-		var fileInputStream = new FileInputStream(file);
-		var lineNumberReader = new LineNumberReader(
-				new InputStreamReader(fileInputStream, Charset.forName(archiveFile.getEncoding())));
-
 		String firstDataLine = null;
-		String line = null;
-		while((line = lineNumberReader.readLine()) != null) {
-			if(lineNumberReader.getLineNumber() == (headerLinesToSkip + 1)) {
-				firstDataLine = line;
+		try (var lineNumberReader = new LineNumberReader(
+				new InputStreamReader(new FileInputStream(file), Charset.forName(archiveFile.getEncoding())))) {
+			String line;
+			while ((line = lineNumberReader.readLine()) != null) {
+				if (lineNumberReader.getLineNumber() == (headerLinesToSkip + 1)) {
+					firstDataLine = line;
+				}
 			}
-		}
 
-		Integer totalColumns = 0;
-		Integer maxIndex = findMaxIndex(fields);
-		if(firstDataLine != null) {
-			// Note java.lang.String.split does not include trailing empty string
-			totalColumns = firstDataLine.split(archiveFile.getFieldsTerminatedBy(), -1).length;
-		} else {
-			totalColumns = maxIndex + 1;
-		}
-
-		if((maxIndex + 1) > totalColumns) {
-			lineNumberReader.close();
-			if(failOnError) {
-				throw new RuntimeException("Metadata for " + archiveFile.getRowType()
-						+ " indicates that there should be at least "+ (maxIndex + 1)
-						+ " columns but the first data line in the file has only " + totalColumns + " values");
+			Integer maxIndex = findMaxIndex(fields);
+			Integer totalColumns;
+			if (firstDataLine != null) {
+				// Note java.lang.String.split does not include trailing empty string
+				totalColumns = firstDataLine.split(archiveFile.getFieldsTerminatedBy(), -1).length;
 			} else {
-				logger.error("Error reading metadata", new RuntimeException("Metadata for " + archiveFile.getRowType() +
-						" indicates that there should be at least " + (maxIndex + 1) +
-						" columns but the first data line in the file has only "+ totalColumns + " values"));
-
-				executionContext.put(prefix + ".processing.mode", "SKIP_WITH_ERROR");
-				return;
+				totalColumns = maxIndex + 1;
 			}
-		}
 
-		executionContext.put("dwca." + prefix + ".totalColumns", totalColumns);
-		executionContext.put("dwca." + prefix + ".totalRecords", lineNumberReader.getLineNumber() - headerLinesToSkip);
-		executionContext.put("dwca." + prefix + ".fieldNames", toFieldNames(fields, totalColumns));
-		executionContext.put("dwca." + prefix + ".defaultValues",  getDefaultValues(fields));
-		lineNumberReader.close();
+			if ((maxIndex + 1) > totalColumns) {
+				String message = "Metadata for " + archiveFile.getRowType()
+						+ " indicates that there should be at least " + (maxIndex + 1)
+						+ " columns but the first data line in the file has only "
+						+ totalColumns + " values";
+				if (failOnError) {
+					throw new RuntimeException(message);
+				} else {
+					logger.error("Error reading metadata", new RuntimeException(message));
+					executionContext.put(prefix + ".processing.mode", "SKIP_WITH_ERROR");
+					return;
+				}
+			}
+
+			executionContext.put("dwca." + prefix + ".totalColumns", totalColumns);
+			executionContext.put("dwca." + prefix + ".totalRecords",
+					lineNumberReader.getLineNumber() - headerLinesToSkip);
+			executionContext.put("dwca." + prefix + ".fieldNames", toFieldNames(fields, totalColumns));
+			executionContext.put("dwca." + prefix + ".defaultValues", getDefaultValues(fields));
+		}
 	}
 
 	private Integer putArchiveFileMetadata(ExecutionContext executionContext, ArchiveFile archiveFile, String prefix) {

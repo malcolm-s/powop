@@ -36,39 +36,26 @@ public class RankBasedTaxonComparator implements Comparator<Taxon> {
 	 *         regions are equal
 	 */
 	public final int compare(final Taxon o1, final Taxon o2) {
-		int o = 0;
-		/**
-		 * Nulls last
-		 */
+		int o;
+		// Nulls last
 		if (o1.getTaxonRank() == null) {
-			if (o1.getTaxonRank() != o2.getTaxonRank()) {
-				return 1;
-			} else {
-				return 0;
-			}
+			return o2.getTaxonRank() == null ? 0 : 1;
 		} else if (o2.getTaxonRank() == null) {
 			return -1;
 		} else {
 			o = o1.getTaxonRank().compareTo(o2.getTaxonRank());
 		}
 
-		/**
-		 * Homonyms
-		 */
-		if (o == 0) {
-			if (o1.getScientificName() == null) {
-				if (o1.getScientificName() != o2.getScientificName()) {
-					return 1;
-				} else {
-					return 0;
-				}
-			} else if (o2.getScientificName() == null) {
-				return -1;
-			} else {
-				return o1.getScientificName().compareTo(o2.getScientificName());
-			}
-		} else {
+		// Homonyms
+		if (o != 0) {
 			return o;
+		}
+		if (o1.getScientificName() == null) {
+			return o2.getScientificName() == null ? 0 : 1;
+		} else if (o2.getScientificName() == null) {
+			return -1;
+		} else {
+			return o1.getScientificName().compareTo(o2.getScientificName());
 		}
 	}
 

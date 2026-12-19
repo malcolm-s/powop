@@ -36,39 +36,26 @@ public class AlphabeticalTaxonComparator implements Comparator<Taxon> {
 	 *         regions are equal
 	 */
 	public final int compare(final Taxon o1, final Taxon o2) {
-		int o = 0;
-		/**
-		 * Nulls last
-		 */
+		int o;
+		// Nulls last
 		if (o1.getScientificName() == null) {
-			if (o1.getScientificName() != o2.getScientificName()) {
-				return 1;
-			} else {
-				return 0;
-			}
+			return o2.getScientificName() == null ? 0 : 1;
 		} else if (o2.getScientificName() == null) {
 			return -1;
 		} else {
 			o = o1.getScientificName().compareTo(o2.getScientificName());
 		}
 
-		/**
-		 * Homonyms
-		 */
-		if (o == 0) {
-			if (o1.getScientificNameAuthorship() == null) {
-				if (o1.getScientificNameAuthorship() != o2.getScientificNameAuthorship()) {
-					return 1;
-				} else {
-					return 0;
-				}
-			} else if (o2.getScientificNameAuthorship() == null) {
-				return -1;
-			} else {
-				return o1.getScientificNameAuthorship().compareTo(o2.getScientificNameAuthorship());
-			}
-		} else {
+		// Homonyms
+		if (o != 0) {
 			return o;
+		}
+		if (o1.getScientificNameAuthorship() == null) {
+			return o2.getScientificNameAuthorship() == null ? 0 : 1;
+		} else if (o2.getScientificNameAuthorship() == null) {
+			return -1;
+		} else {
+			return o1.getScientificNameAuthorship().compareTo(o2.getScientificNameAuthorship());
 		}
 	}
 

@@ -14,7 +14,7 @@ import org.powo.model.registry.Organisation;
 
 public class VernacularNames {
 
-	class SortedCache {
+	static class SortedCache {
 		public SortedMap<String, SortedSet<String>> map;
 
 		public SortedCache() {

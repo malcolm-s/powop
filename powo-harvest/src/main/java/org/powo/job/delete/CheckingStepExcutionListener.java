@@ -22,13 +22,13 @@ public class CheckingStepExcutionListener implements StepExecutionListener{
 				if(ResourceIsNotDeletableException.class.isInstance(exception.getCause())){
 					String message = exception.getMessage();
 					if(message != null){
-						exitStatus.addExitDescription(message);
+						exitStatus = exitStatus.addExitDescription(message);
 						logger.debug(exitStatus.toString());
 						return exitStatus;
 					}
 			
 				}else{
-					exitStatus.addExitDescription("unknown failure - this resource could not be deleted");
+					exitStatus = exitStatus.addExitDescription("unknown failure - this resource could not be deleted");
 					logger.debug(exitStatus.toString());
 					return exitStatus;
 				}

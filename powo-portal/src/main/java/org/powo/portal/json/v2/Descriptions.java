@@ -27,11 +27,12 @@ public class Descriptions extends HashMap<String, DescriptionsBySource> {
 			Map<Organisation, List<Description>> res = taxon.getDescriptions().stream()
 					.collect(groupingBy(Description::getAuthority, toList()));
 
-			for(Organisation source : res.keySet()) {
+			for(Map.Entry<Organisation, List<Description>> entry : res.entrySet()) {
+				Organisation source = entry.getKey();
 				DescriptionsBySource dbs = new DescriptionsBySource();
 				dbs.setSource(source);
 				dbs.setAsTaxon(taxon);
-				dbs.setDescriptions(partitionByType(res.get(source)));
+				dbs.setDescriptions(partitionByType(entry.getValue()));
 				dbs.setFromSynonym(fromSynonym);
 				put(source.getAbbreviation(), dbs);
 			}

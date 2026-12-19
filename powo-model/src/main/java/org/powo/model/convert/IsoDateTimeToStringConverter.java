@@ -16,6 +16,8 @@
  */
 package org.powo.model.convert;
 
+import java.util.Locale;
+
 import org.joda.time.ReadableInstant;
 import org.joda.time.format.ISODateTimeFormat;
 import org.springframework.core.convert.converter.Converter;
@@ -32,7 +34,7 @@ Converter<ReadableInstant, String> {
 		if(source == null) {
 			return null;
 		} else {
-			return printer.print(source, null);
+			return printer.print(source, Locale.ROOT);
 		}
 	}
 

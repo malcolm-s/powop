@@ -59,6 +59,7 @@
 		<skip.global.tests>false</skip.global.tests>
 		<checkstyle.version>10.26.1</checkstyle.version>
 		<jacoco.version>0.8.16</jacoco.version>
+		<spotbugs.version>4.10.5.0</spotbugs.version>
 		<!-- Default line coverage floor. Modules with tests set their own value. -->
 		<jacoco.line.minimum>0.00</jacoco.line.minimum>
 		<!-- Default empty value; JaCoCo replaces it with the agent setting. -->
@@ -462,6 +463,26 @@
 								</rule>
 							</rules>
 						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>com.github.spotbugs</groupId>
+				<artifactId>spotbugs-maven-plugin</artifactId>
+				<version>${spotbugs.version}</version>
+				<configuration>
+					<effort>Max</effort>
+					<threshold>Medium</threshold>
+					<excludeFilterFile>${maven.multiModuleProjectDirectory}/config/spotbugs/exclude.xml</excludeFilterFile>
+				</configuration>
+				<executions>
+					<execution>
+						<id>spotbugs</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>

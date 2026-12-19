@@ -56,8 +56,8 @@ public class ExtensibleBeanPropertyRowMapper<T> extends BeanPropertyRowMapper<T>
 	protected void initBeanWrapper(BeanWrapper bw) {
 		super.initBeanWrapper(bw);
 		if(editors != null) {
-			for (Class clazz : editors.keySet()) {
-				bw.registerCustomEditor(clazz, editors.get(clazz));
+			for (Map.Entry<Class, PropertyEditor> entry : editors.entrySet()) {
+				bw.registerCustomEditor(entry.getKey(), entry.getValue());
 			}
 		}
 	}

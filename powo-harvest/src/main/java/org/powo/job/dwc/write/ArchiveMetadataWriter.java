@@ -18,6 +18,7 @@ package org.powo.job.dwc.write;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -169,7 +170,7 @@ public class ArchiveMetadataWriter implements Tasklet {
 		archive.setMetadataLocation("eml.xml");
 		File workDirectory = new File(outputDirectory.getFile(), archiveFile);
 		if (!workDirectory.exists()) {
-			workDirectory.mkdir();
+			Files.createDirectories(workDirectory.toPath());
 		}
 
 		File metaFile = new File(workDirectory, "meta.xml");
@@ -194,7 +195,7 @@ public class ArchiveMetadataWriter implements Tasklet {
 		Eml eml = new Eml();
 		if (citationString != null) {
 			DateTime now = new DateTime();
-			Integer year = new Integer(now.getYear());
+			Integer year = Integer.valueOf(now.getYear());
 			citationString = citationString.replace("{0}", year.toString()).replace("{1}", dateTimeFormatter.print(now));
 		}
 
@@ -247,11 +248,11 @@ public class ArchiveMetadataWriter implements Tasklet {
 			archiveFile.addField(archiveField);
 		}
 
-		for (String fieldName : defaultValues.keySet()) {
-			Term term = TermFactory.findTerm(fieldName);
+		for (Map.Entry<String, String> entry : defaultValues.entrySet()) {
+			Term term = TermFactory.findTerm(entry.getKey());
 			ArchiveField archiveField = new ArchiveField();
 			archiveField.setTerm(term);
-			archiveField.setDefaultValue(defaultValues.get(fieldName));
+			archiveField.setDefaultValue(entry.getValue());
 			archiveFile.addField(archiveField);
 		}
 

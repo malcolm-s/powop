@@ -52,6 +52,9 @@ public class ItemCheckerTasklet implements Tasklet{
 			}		
 		});
 
+		if (databasename == null) {
+			throw new SQLException("Could not find current database name");
+		}
 		logger.debug("Database name is currently" + databasename);
 		String tablesql = "select TABLE_NAME from information_schema.tables where table_schema = '" + databasename + "'" ;
 		List<String> tablelist = jdbcTemplate.queryForList(tablesql, String.class);
@@ -66,9 +69,12 @@ public class ItemCheckerTasklet implements Tasklet{
 					return md;
 				}
 
-			});
+							});
+				if (md == null) {
+					throw new SQLException("Could not read columns for table " + table);
+				}
 
-			for (int i=1; i<=md.getColumnCount(); i++){
+				for (int i=1; i<=md.getColumnCount(); i++){
 				String columnname = md.getColumnLabel(i);
 				if(columnname.endsWith("_id")){
 					logger.debug("Column name is currently" + columnname);

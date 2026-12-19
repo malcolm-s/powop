@@ -42,6 +42,9 @@ public class DirectoryReader implements ItemReader<File>, ItemStream {
 		File directory = new File(directoryName);
 		if(directory.isDirectory()) {
 			this.files = directory.listFiles((FileFilter) FileFilterUtils.fileFileFilter());
+			if (this.files == null) {
+				throw new ItemStreamException("Cannot list files in " + directoryName);
+			}
 			if(files.length > 1) {
 				Arrays.sort(files, new NameFileComparator());
 			}

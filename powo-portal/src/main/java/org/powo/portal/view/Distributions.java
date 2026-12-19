@@ -27,27 +27,45 @@ import lombok.Getter;
 @JsonInclude(Include.NON_EMPTY)
 public class Distributions {
 
-	private Set<Distribution> distributions;
+	private final Set<Distribution> distributions;
 
-	@Getter(lazy = true) private final List<Distribution> natives = filterBy(d -> Native.equals(d.getEstablishment()));
-	@Getter(lazy = true) private final List<Distribution> present = filterBy(d -> Present.equals(d.getEstablishment()));
-	@Getter(lazy = true) private final List<Distribution> introduced = filterBy(d -> Introduced.equals(d.getEstablishment()));
-	@Getter(lazy = true) private final List<Distribution> doubtful = filterBy(d -> Doubtful.equals(d.getOccurrenceStatus()));
-	@Getter(lazy = true) private final List<Distribution> extinct = filterBy(d -> Extinct.equals(d.getThreatStatus()));
-	@Getter(lazy = true) private final List<Distribution> absent = filterBy(d -> Absent.equals(d.getOccurrenceStatus()));
+	@Getter
+	private final List<Distribution> natives;
+
+	@Getter
+	private final List<Distribution> present;
+
+	@Getter
+	private final List<Distribution> introduced;
+
+	@Getter
+	private final List<Distribution> doubtful;
+
+	@Getter
+	private final List<Distribution> extinct;
+
+	@Getter
+	private final List<Distribution> absent;
 
 	@Getter
 	@JsonIgnore
 	private final Set<Organisation> sources;
 
-	private Comparator<Distribution> byLocality = (left, right) -> left.getLocality().compareToIgnoreCase(right.getLocality());
+	private final Comparator<Distribution> byLocality = (left, right) -> left.getLocality()
+			.compareToIgnoreCase(right.getLocality());
 
 	public Distributions(Taxon taxon) {
 		this.distributions = taxon.getDistribution();
 		this.sources = new HashSet<>();
-		for(Distribution d : distributions) {
+		for (Distribution d : distributions) {
 			sources.add(d.getAuthority());
 		}
+		this.natives = filterBy(d -> Native.equals(d.getEstablishment()));
+		this.present = filterBy(d -> Present.equals(d.getEstablishment()));
+		this.introduced = filterBy(d -> Introduced.equals(d.getEstablishment()));
+		this.doubtful = filterBy(d -> Doubtful.equals(d.getOccurrenceStatus()));
+		this.extinct = filterBy(d -> Extinct.equals(d.getThreatStatus()));
+		this.absent = filterBy(d -> Absent.equals(d.getOccurrenceStatus()));
 	}
 
 	private List<Distribution> filterBy(Predicate<Distribution> predicate) {

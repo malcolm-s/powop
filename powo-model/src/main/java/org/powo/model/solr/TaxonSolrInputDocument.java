@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 
-public class TaxonSolrInputDocument extends BaseSolrInputDocument {
+public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	private static final Logger log = LoggerFactory.getLogger(TaxonSolrInputDocument.class);
 
 	private static final Pattern fieldPattern = Pattern.compile("taxon.(.*)_(s|s_lower|ss_lower|t|b|i)");

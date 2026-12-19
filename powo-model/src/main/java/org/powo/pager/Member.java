@@ -17,12 +17,13 @@
 package org.powo.pager;
 
 import java.util.Comparator;
+import java.util.Objects;
 
 import org.springframework.util.comparator.NullSafeComparator;
 
 public class Member implements Comparable<Member> {
 
-	private static NullSafeComparator<String> nullSafeStringComparator;
+	private static final NullSafeComparator<String> nullSafeStringComparator;
 	static {
 		Comparator<String> stringComparator = new Comparator<String>() {
 
@@ -37,14 +38,11 @@ public class Member implements Comparable<Member> {
 
 	private int ordinal;
 
-	private Level level;
-
 	private String value;
 
 	private String field;
 
-	public Member(Level level, int ordinal, String field, String value) {
-		this.level = level;
+	public Member(int ordinal, String field, String value) {
 		this.ordinal = ordinal;
 		this.value = value;
 		this.field = field;
@@ -52,6 +50,22 @@ public class Member implements Comparable<Member> {
 
 	public int compareTo(Member o) {
 		return nullSafeStringComparator.compare(this.value, o.value);
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) {
+			return true;
+		}
+		if (!(other instanceof Member)) {
+			return false;
+		}
+		return Objects.equals(value, ((Member) other).value);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hashCode(value);
 	}
 
 	/**

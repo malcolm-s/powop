@@ -31,7 +31,7 @@ public class MeasurementOrFacts {
 		return Joiner.on(" ").join(Collections2.filter(taxon.getMeasurementsOrFacts(), new IsType(WCSPTerm.Lifeform)));
 	}
 
-	private class IsType implements Predicate<MeasurementOrFact> {
+	private static class IsType implements Predicate<MeasurementOrFact> {
 
 		private Term type;
 

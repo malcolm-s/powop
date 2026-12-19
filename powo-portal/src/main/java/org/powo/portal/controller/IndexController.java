@@ -51,10 +51,7 @@ public class IndexController extends LayoutController {
 		
 		model.addAttribute("title", messages.getMessage("site.home.title", null, site.defaultLocale()));
 		model.addAttribute("featured-taxa-sections", site.featuredTaxaSections());
-		var taxonCounts = site.getFormattedTaxonCounts();
-		for (var key : taxonCounts.keySet()) {
-			model.addAttribute(key, taxonCounts.get(key));
-		}
+		model.addAllAttributes(site.getFormattedTaxonCounts());
 		return "index";
 	}
 }

@@ -21,7 +21,6 @@ import org.gbif.dwc.terms.Term;
 import org.powo.api.job.TermFactory;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.read.NonOwnedFieldSetMapper;
-import org.powo.model.Image;
 import org.powo.model.Multimedia;
 import org.powo.model.constants.MediaFormat;
 import org.powo.model.constants.MediaType;
@@ -102,15 +101,7 @@ NonOwnedFieldSetMapper<Multimedia> {
 		case type:
 			MediaType mediaType = conversionService.convert(value, MediaType.class);
 			if (mediaType != null) {
-				switch (mediaType) {
-				case StillImage:
-				case Image:
-					object = conversionService.convert(object, Image.class);
-					break;
-				case InteractiveResource:
-				default:
-					object.setType(mediaType);
-				}
+				object.setType(mediaType);
 			} else {
 				logger.debug("No MediaType was provided. This should be added");
 			}

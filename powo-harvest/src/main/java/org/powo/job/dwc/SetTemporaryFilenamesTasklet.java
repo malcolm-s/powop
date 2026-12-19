@@ -17,6 +17,7 @@
 package org.powo.job.dwc;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -52,7 +53,7 @@ public class SetTemporaryFilenamesTasklet implements Tasklet {
 		String temporaryFileName = harvesterSpoolDirectory + File.separator + uuid.toString() + ".zip";
 
 		var unpackDirectory = new File(unpackDirectoryName);
-		unpackDirectory.mkdir();
+		Files.createDirectories(unpackDirectory.toPath());
 		var temporaryFile = new File(temporaryFileName);
 		ExecutionContext executionContext = chunkContext.getStepContext().getStepExecution()
 				.getJobExecution().getExecutionContext();

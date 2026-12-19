@@ -61,8 +61,8 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 		ExecutionContext stepExecutionContext = stepExecution.getExecutionContext();
 		ExecutionContext jobExecutionContext = stepExecution.getJobExecution().getExecutionContext();
 		if (useAllParentParameters) {
-			for (String key : jobParameters.keySet()) {
-				builder.addParameter(key, jobParameters.get(key));
+			for (Map.Entry<String, JobParameter> entry : jobParameters.entrySet()) {
+				builder.addParameter(entry.getKey(), entry.getValue());
 			}
 		}
 		for (String key : keys) {
@@ -152,10 +152,16 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(date)", "");
 		if (jobExecutionContext.containsKey(key)) {
-			builder.addDate(key, (Date) jobExecutionContext.get(key));
+			Date value = (Date) jobExecutionContext.get(key);
+			if (value != null) {
+				builder.addDate(key, value);
+			}
 		}
 		if (stepExecutionContext.containsKey(key)) {
-			builder.addDate(key, (Date) stepExecutionContext.get(key));
+			Date value = (Date) stepExecutionContext.get(key);
+			if (value != null) {
+				builder.addDate(key, value);
+			}
 		} else if (jobParameters.containsKey(key)) {
 			builder.addDate(key, (Date) jobParameters.get(key).getValue());
 		}
@@ -176,10 +182,16 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		if (jobExecutionContext.containsKey(key)) {
-			builder.addString(key, jobExecutionContext.get(key).toString());
+			Object value = jobExecutionContext.get(key);
+			if (value != null) {
+				builder.addString(key, value.toString());
+			}
 		}
 		if (stepExecutionContext.containsKey(key)) {
-			builder.addString(key, stepExecutionContext.get(key).toString());
+			Object value = stepExecutionContext.get(key);
+			if (value != null) {
+				builder.addString(key, value.toString());
+			}
 		} else if (jobParameters.containsKey(key)) {
 			builder.addString(key, jobParameters.get(key).getValue().toString());
 		}
