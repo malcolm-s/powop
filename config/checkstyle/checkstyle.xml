@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+  POWO Checkstyle rules.
+
+  Stage A: all checks report at severity "warning". The Maven plugin runs with
+  failOnViolation=false, so violations are shown but do not fail the build yet.
+  After the existing violations are reviewed or fixed, switch the plugin to
+  fail on violations.
+-->
+<module name="Checker">
+  <property name="severity" value="warning"/>
+  <property name="charset" value="UTF-8"/>
+
+  <!-- File-level size limits -->
+  <module name="LineLength">
+    <property name="max" value="140"/>
+    <property name="ignorePattern" value="^package.*|^import.*"/>
+  </module>
+  <module name="FileLength">
+    <property name="max" value="1000"/>
+  </module>
+
+  <module name="TreeWalker">
+    <!-- Complexity and size -->
+    <module name="CyclomaticComplexity">
+      <property name="max" value="10"/>
+    </module>
+    <module name="NestedIfDepth">
+      <property name="max" value="2"/>
+    </module>
+    <module name="NestedForDepth">
+      <property name="max" value="2"/>
+    </module>
+    <module name="MethodLength">
+      <property name="max" value="75"/>
+    </module>
+    <module name="ParameterNumber">
+      <property name="max" value="8"/>
+    </module>
+    <module name="BooleanExpressionComplexity">
+      <property name="max" value="4"/>
+    </module>
+    <module name="ClassFanOutComplexity">
+      <property name="max" value="30"/>
+    </module>
+    <module name="JavaNCSS">
+      <property name="methodMaximum" value="60"/>
+    </module>
+
+    <!-- Clear mistakes and simple hygiene -->
+    <module name="EqualsHashCode"/>
+    <module name="MissingSwitchDefault"/>
+    <module name="FallThrough"/>
+    <module name="EmptyBlock"/>
+    <module name="StringLiteralEquality"/>
+    <module name="UnusedImports"/>
+    <module name="RedundantImport"/>
+    <module name="AvoidStarImport"/>
+    <module name="NeedBraces"/>
+    <module name="SimplifyBooleanExpression"/>
+    <module name="SimplifyBooleanReturn"/>
+  </module>
+</module>
