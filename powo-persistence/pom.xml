@@ -12,7 +12,8 @@
 	<name>powo persistence layer</name>
 
 	<properties>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <jacoco.line.minimum>0.08</jacoco.line.minimum>
 	</properties>
 
 	<dependencies>
