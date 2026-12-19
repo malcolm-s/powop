@@ -415,7 +415,7 @@
 					<suppressionsLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/suppressions.xml</suppressionsLocation>
 					<consoleOutput>true</consoleOutput>
 					<violationSeverity>warning</violationSeverity>
-					<failOnViolation>false</failOnViolation>
+					<failOnViolation>true</failOnViolation>
 					<failsOnError>true</failsOnError>
 				</configuration>
 				<executions>

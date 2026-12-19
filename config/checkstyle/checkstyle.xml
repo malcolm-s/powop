@@ -6,10 +6,8 @@
 <!--
   POWO Checkstyle rules.
 
-  Stage A: all checks report at severity "warning". The Maven plugin runs with
-  failOnViolation=false, so violations are shown but do not fail the build yet.
-  After the existing violations are reviewed or fixed, switch the plugin to
-  fail on violations.
+  All checks report at severity "warning". The Maven plugin runs with
+  failOnViolation=true, so any violation fails the build.
 -->
 <module name="Checker">
   <property name="severity" value="warning"/>
