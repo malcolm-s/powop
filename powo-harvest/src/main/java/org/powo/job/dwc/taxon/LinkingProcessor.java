@@ -91,7 +91,8 @@ public class LinkingProcessor extends DarwinCoreProcessor<Taxon> {
 		}
 
 		if (taxon.getOriginalNameUsage() != null) {
-			logger.debug("setting {} as an orginal name of {}", taxon.getIdentifier(), taxon.getOriginalNameUsage().getIdentifier());
+			logger.debug("setting {} as an orginal name of {}", taxon.getIdentifier(),
+					taxon.getOriginalNameUsage().getIdentifier());
 			persistedTaxon.setOriginalNameUsage(taxonService.find(taxon.getOriginalNameUsage().getIdentifier()));
 		} else {
 			logger.debug("clearing original name usage of {} ", persistedTaxon.getIdentifications());

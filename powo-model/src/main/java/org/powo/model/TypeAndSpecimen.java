@@ -40,34 +40,30 @@ import org.apache.solr.common.SolrInputDocument;
 import org.gbif.ecat.voc.Rank;
 import org.gbif.ecat.voc.Sex;
 import org.gbif.ecat.voc.TypeStatus;
-import org.geotools.geometry.jts.JTSFactoryFinder;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
 import org.hibernate.annotations.Where;
 import org.powo.model.constants.TypeDesignationType;
+import org.powo.model.helpers.GeometryHelper;
 import org.powo.model.marshall.json.TaxonDeserializer;
 import org.powo.model.marshall.json.TaxonSerializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.vividsolutions.jts.geom.Coordinate;
-import com.vividsolutions.jts.geom.GeometryFactory;
 import com.vividsolutions.jts.geom.Point;
-import com.vividsolutions.jts.io.WKTWriter;
+
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @see http://rs.gbif.org/extension/gbif/1.0/typesandspecimen.xml
  */
 @Entity
+@Slf4j
 public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 
 	private static final long serialVersionUID = -843014945343629009L;
-
-	private static final Logger logger = LoggerFactory.getLogger(TypeAndSpecimen.class);
 
 	private Long id;
 
@@ -333,7 +329,9 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 	}
 
 	@ManyToMany(fetch = FetchType.LAZY)
-	@JoinTable(name = "Taxon_TypeAndSpecimen", joinColumns = {@JoinColumn(name = "typesAndSpecimens_id")}, inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
+	@JoinTable(name = "Taxon_TypeAndSpecimen",
+			joinColumns = {@JoinColumn(name = "typesAndSpecimens_id")},
+			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
 	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {
@@ -370,8 +368,7 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 
 	private void updateLocation() {
 		if(this.decimalLatitude != null && this.decimalLongitude != null) {
-			GeometryFactory geometryFactory = JTSFactoryFinder.getGeometryFactory(null);
-			this.location = geometryFactory.createPoint(new Coordinate(this.decimalLongitude, this.decimalLatitude));
+			this.location = GeometryHelper.createPoint(this.decimalLongitude, this.decimalLatitude);
 		} else {
 			this.location = null;
 		}
@@ -417,8 +414,10 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 		StringBuilder summary = new StringBuilder().append(getCatalogNumber()).append(" ")
 				.append(getCollectionCode()).append(" ").append(getInstitutionCode()).append(" ").append(getLocality())
 				.append(" ").append(getRecordedBy()).append(" ").append(getScientificName()).append(" ").append(getSex())
-				.append(" ").append(getTypeDesignatedBy()).append(" ").append(getVerbatimEventDate()).append(" ").append(getVerbatimLabel())
-				.append(" ").append(getVerbatimLatitude()).append(" ").append(getVerbatimLongitude()).append(" ").append(getTaxonRank())
+				.append(" ").append(getTypeDesignatedBy()).append(" ").append(getVerbatimEventDate())
+				.append(" ").append(getVerbatimLabel())
+				.append(" ").append(getVerbatimLatitude()).append(" ").append(getVerbatimLongitude())
+				.append(" ").append(getTaxonRank())
 				.append(" ").append(getTypeDesignationType()).append(" ").append(getTypeStatus());
 
 		if(!getTaxa().isEmpty()) {
@@ -459,10 +458,9 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 		}
 		if (getLocation() != null) {
 			try {
-				WKTWriter wktWriter = new WKTWriter();
-				sid.addField("geo", wktWriter.write(getLocation()));
+				sid.addField("geo", GeometryHelper.toWkt(getLocation()));
 			} catch (Exception e) {
-				logger.error(e.getLocalizedMessage());
+				log.error(e.getLocalizedMessage());
 			}
 		}
 

@@ -55,52 +55,57 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<MeasurementOrFact>
 		Term term = getTermFactory().findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case bibliographicCitation:
-				object.setBibliographicCitation(value);
-				break;
-			case source:
-				object.setSource(value);
-				break;
-			default:
-				break;
-			}
+			mapDcTerm(object, (DcTerm) term, value);
 		}
-
-		// DwcTerms
 		if (term instanceof DwcTerm) {
-			DwcTerm dwcTerm = (DwcTerm) term;
-			switch (dwcTerm) {
-			case measurementAccuracy:
-				object.setMeasurementAccuracy(value);
-				break;
-			case measurementDeterminedBy:
-				object.setMeasurementDeterminedBy(value);
-				break;
-			case measurementDeterminedDate:
-				object.setMeasurementDeterminedDate(conversionService.convert(value, DateTime.class));
-				break;
-			case measurementMethod:
-				object.setMeasurementMethod(value);
-				break;
-			case measurementRemarks:
-				object.setMeasurementRemarks(value);
-				break;
-			case measurementType:
-				object.setMeasurementType(conversionService.convert(value, Term.class));
-				break;
-			case measurementUnit:
-				object.setMeasurementUnit(conversionService.convert(value,MeasurementUnit.class));
-				break;
-			case measurementValue:
-				object.setMeasurementValue(value);
-				break;
-			case measurementID:
-				object.setIdentifier(value);
-			default:
-				break;
-			}
+			mapDwcTerm(object, (DwcTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(MeasurementOrFact object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case bibliographicCitation:
+			object.setBibliographicCitation(value);
+			break;
+		case source:
+			object.setSource(value);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapDwcTerm(MeasurementOrFact object, DwcTerm dwcTerm, String value) {
+		switch (dwcTerm) {
+		case measurementAccuracy:
+			object.setMeasurementAccuracy(value);
+			break;
+		case measurementDeterminedBy:
+			object.setMeasurementDeterminedBy(value);
+			break;
+		case measurementDeterminedDate:
+			object.setMeasurementDeterminedDate(conversionService.convert(value, DateTime.class));
+			break;
+		case measurementMethod:
+			object.setMeasurementMethod(value);
+			break;
+		case measurementRemarks:
+			object.setMeasurementRemarks(value);
+			break;
+		case measurementType:
+			object.setMeasurementType(conversionService.convert(value, Term.class));
+			break;
+		case measurementUnit:
+			object.setMeasurementUnit(conversionService.convert(value, MeasurementUnit.class));
+			break;
+		case measurementValue:
+			object.setMeasurementValue(value);
+			break;
+		case measurementID:
+			object.setIdentifier(value);
+			break;
+		default:
+			break;
 		}
 	}
 }

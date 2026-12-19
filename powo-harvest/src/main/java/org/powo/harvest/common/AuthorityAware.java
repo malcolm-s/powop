@@ -17,11 +17,6 @@
 package org.powo.harvest.common;
 
 import org.powo.api.OrganisationService;
-import org.powo.model.Annotation;
-import org.powo.model.Base;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
-import org.powo.model.constants.RecordType;
 import org.powo.model.registry.Organisation;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepExecution;

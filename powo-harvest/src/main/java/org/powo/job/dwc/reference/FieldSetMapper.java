@@ -47,56 +47,67 @@ public class FieldSetMapper extends  NonOwnedFieldSetMapper<Reference> {
 
 		Term term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case bibliographicCitation:
-				object.setBibliographicCitation(HtmlSanitizer.sanitize(value));
-				break;
-			case creator:
-				object.setCreator(value);
-				break;
-			case date:
-				object.setDate(value);
-				break;
-			case description:
-				object.setDescription(value);
-				break;
-			case identifier:
-				object.setIdentifier(value);
-				break;
-			case language:
-				object.setLanguage(conversionService.convert(value, Locale.class));
-				break;
-			case relation:
-				object.setUri(value);
-				break;
-			case source:
-				object.setSource(value);
-				break;
-			case subject:
-				object.setSubject(value);
-				break;
-			case title:
-				object.setTitle(HtmlSanitizer.sanitize(value));
-				break;
-			case type:
-				object.setType(conversionService.convert(value, ReferenceType.class));
-				break;
-			default:
-				break;
-			}
+			mapDcTerm(object, (DcTerm) term, value);
 		}
-
-		// DwcTerms
 		if (term instanceof DwcTerm) {
-			DwcTerm dwcTerm = (DwcTerm) term;
-			switch (dwcTerm) {
-			case taxonRemarks:
-				object.setTaxonRemarks(value);
-				break;
-			default:
-				break;
-			}
+			mapDwcTerm(object, (DwcTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(Reference object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case bibliographicCitation:
+			object.setBibliographicCitation(HtmlSanitizer.sanitize(value));
+			break;
+		case creator:
+			object.setCreator(value);
+			break;
+		case date:
+			object.setDate(value);
+			break;
+		case description:
+			object.setDescription(value);
+			break;
+		case identifier:
+			object.setIdentifier(value);
+			break;
+		case language:
+			object.setLanguage(conversionService.convert(value, Locale.class));
+			break;
+		case relation:
+			object.setUri(value);
+			break;
+		case source:
+			object.setSource(value);
+			break;
+		default:
+			mapDcTermRemaining(object, dcTerm, value);
+		}
+	}
+
+	private void mapDcTermRemaining(Reference object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case subject:
+			object.setSubject(value);
+			break;
+		case title:
+			object.setTitle(HtmlSanitizer.sanitize(value));
+			break;
+		case type:
+			object.setType(conversionService.convert(value, ReferenceType.class));
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapDwcTerm(Reference object, DwcTerm dwcTerm, String value) {
+		switch (dwcTerm) {
+		case taxonRemarks:
+			object.setTaxonRemarks(value);
+			break;
+		default:
+			break;
 		}
 	}
 }

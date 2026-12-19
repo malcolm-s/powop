@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.powo.job.delete.ResourceIsNotDeletableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.StepContribution;
@@ -94,44 +93,55 @@ public class ItemCheckerTasklet implements Tasklet{
 
 
 	private List<Long> getIdsFromTable(String tablename, Long lastId){
-		String sql = "SELECT id FROM " + tablename + " WHERE" + " resource_id" + " = " + resource_id + " AND id > " + lastId + " ORDER BY id " + "LIMIT 1000";
+		String sql = "SELECT id FROM " + tablename + " WHERE resource_id = " + resource_id
+				+ " AND id > " + lastId + " ORDER BY id LIMIT 1000";
 		List<Long> idList =  jdbcTemplate.queryForList(sql, Long.class);
 		return idList;
 
 	}
 
-	private void checkTablesforId(String tablename, String row_id, Map<String, List<String>> columnTableMap) throws ResourceIsNotDeletableException{ //done
-		List<String> tablesWithResourceId = columnTableMap.get("resource_id");
+	private void checkTablesforId(String tablename, String row_id,
+			Map<String, List<String>> columnTableMap) throws ResourceIsNotDeletableException{
 		String column_id = tablename + "_id";
-		if(columnTableMap.containsKey(column_id)){
-			List<String> tableMapList = columnTableMap.get(column_id);
-			for(String table : tableMapList){
-				String sql = "SELECT id FROM " + table + " WHERE " + column_id + " = " + row_id + " AND " + "resource_id " + "!= " + resource_id + " LIMIT 1";
-				List<String> selectedId = jdbcTemplate.queryForList(sql, String.class);
-				if(!selectedId.isEmpty()){
-					if(tablesWithResourceId.contains(table)){
-						String resourcesql = "SELECT resource_id FROM " + table + " WHERE " + column_id + " = " + row_id + " AND " + "resource_id " + "!= " + resource_id + " LIMIT 1";
-						List<String> blockingResourceId = jdbcTemplate.queryForList(resourcesql, String.class);
-						if(!blockingResourceId.isEmpty()){	
-							logger.debug("Blocking resource id is" + blockingResourceId.get(0));
-							String resourcenamesql = "SELECT title from resource where id = " + blockingResourceId.get(0);
-							List<String> blockingResourceName = jdbcTemplate.queryForList(resourcenamesql, String.class);
-							if(!blockingResourceName.isEmpty()){
-								logger.debug("Delete " + blockingResourceName.get(0) + " first");
-								throw new ResourceIsNotDeletableException("Delete " + blockingResourceName.get(0) + " first");
-
-							}else{
-								throw new ResourceIsNotDeletableException("Delete resource with id " + blockingResourceId.get(0) + " first" );
-							}
-						}else{
-							logger.debug("Resource not deleteable due to null resource_id");
-							throw new ResourceIsNotDeletableException("Due to null resource_id");
-						}
-					}	
-				}		
-
+		List<String> tableMapList = columnTableMap.get(column_id);
+		if(tableMapList == null){
+			return;
+		}
+		for(String table : tableMapList){
+			if(isReferencedByOtherResource(table, column_id, row_id)){
+				checkBlockingResource(table, column_id, row_id, columnTableMap);
 			}
 		}
+	}
+
+	private boolean isReferencedByOtherResource(String table, String columnId, String rowId){
+		String sql = "SELECT id FROM " + table + " WHERE " + columnId + " = " + rowId
+				+ " AND resource_id != " + resource_id + " LIMIT 1";
+		List<String> selectedId = jdbcTemplate.queryForList(sql, String.class);
+		return !selectedId.isEmpty();
+	}
+
+	private void checkBlockingResource(String table, String columnId, String rowId,
+			Map<String, List<String>> columnTableMap) throws ResourceIsNotDeletableException{
+		List<String> tablesWithResourceId = columnTableMap.get("resource_id");
+		if(!tablesWithResourceId.contains(table)){
+			return;
+		}
+		String resourcesql = "SELECT resource_id FROM " + table + " WHERE " + columnId + " = " + rowId
+				+ " AND resource_id != " + resource_id + " LIMIT 1";
+		List<String> blockingResourceId = jdbcTemplate.queryForList(resourcesql, String.class);
+		if(blockingResourceId.isEmpty()){
+			logger.debug("Resource not deleteable due to null resource_id");
+			throw new ResourceIsNotDeletableException("Due to null resource_id");
+		}
+		logger.debug("Blocking resource id is" + blockingResourceId.get(0));
+		String resourcenamesql = "SELECT title from resource where id = " + blockingResourceId.get(0);
+		List<String> blockingResourceName = jdbcTemplate.queryForList(resourcenamesql, String.class);
+		if(!blockingResourceName.isEmpty()){
+			logger.debug("Delete " + blockingResourceName.get(0) + " first");
+			throw new ResourceIsNotDeletableException("Delete " + blockingResourceName.get(0) + " first");
+		}
+		throw new ResourceIsNotDeletableException("Delete resource with id " + blockingResourceId.get(0) + " first");
 	}
 
 

@@ -45,7 +45,8 @@ public class Processor extends OwnedEntityProcessor<MeasurementOrFact, Measureme
 	@Override
 	protected void doValidate(MeasurementOrFact t) {
 		if (t.getMeasurementType() == null) {
-			throw new RequiredFieldException(t + " has no measurement type set", RecordType.MeasurementOrFact, getStepExecution().getReadCount());
+			throw new RequiredFieldException(t + " has no measurement type set", RecordType.MeasurementOrFact,
+					getStepExecution().getReadCount());
 		}
 	}
 

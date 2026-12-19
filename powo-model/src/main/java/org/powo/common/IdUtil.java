@@ -12,7 +12,9 @@ public class IdUtil {
 	}
 
 	public static String idPart(String id) {
-		if(id == null) return null;
+		if(id == null) {
+			return null;
+		}
 		return id.startsWith(ipniPrefix) ? id.replaceAll(".*:", "") : id;
 	}
 

@@ -21,7 +21,6 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 import javax.validation.Validator;
 import org.powo.api.ReferenceService;
@@ -33,8 +32,6 @@ import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.OwnedEntityProcessor;
 import org.powo.model.Description;
 import org.powo.model.Reference;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,11 +57,13 @@ public class Processor extends OwnedEntityProcessor<Description, DescriptionServ
 	@Override
 	protected void doValidate(Description t) {
 		if (t.getTypes() == null) {
-			throw new RequiredFieldException("Description " + t + " at line " + getLineNumber()  + " has no Feature set", RecordType.Description, getStepExecution().getReadCount());
+			throw new RequiredFieldException("Description " + t + " at line " + getLineNumber()
+					+ " has no Feature set", RecordType.Description, getStepExecution().getReadCount());
 		}
 
 		if (t.getDescription() == null || t.getDescription().length() == 0) {
-			throw new RequiredFieldException("Description " + t + " at line " + getLineNumber() + " has no Content set", RecordType.Description, getStepExecution().getReadCount());
+			throw new RequiredFieldException("Description " + t + " at line " + getLineNumber()
+					+ " has no Content set", RecordType.Description, getStepExecution().getReadCount());
 		}
 	}
 

@@ -48,7 +48,8 @@ public class SingleRecordQueryTasklet extends HibernateDaoSupport implements Tas
 
 		try {
 			String result = query.getSingleResult();
-			chunkContext.getStepContext().getStepExecution().getJobExecution().getExecutionContext().put("record.identifier", result);
+			chunkContext.getStepContext().getStepExecution().getJobExecution()
+					.getExecutionContext().put("record.identifier", result);
 			contribution.setExitStatus(new ExitStatus("MORE_RESULTS"));
 		} catch (NoResultException e) {
 			contribution.setExitStatus(new ExitStatus("NO_MORE_RESULTS"));

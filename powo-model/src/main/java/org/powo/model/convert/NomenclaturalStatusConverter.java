@@ -16,6 +16,10 @@
  */
 package org.powo.model.convert;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.gbif.ecat.voc.NomenclaturalStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,76 +29,54 @@ public class NomenclaturalStatusConverter implements Converter<String, Nomenclat
 
 	Logger logger = LoggerFactory.getLogger(NomenclaturalStatusConverter.class);
 
+	private static final Map<String, NomenclaturalStatus> STATUS_BY_KEY = createStatusMap();
+
+	private static Map<String, NomenclaturalStatus> createStatusMap() {
+		Map<String, NomenclaturalStatus> statusByKey = new HashMap<>();
+		statusByKey.put("abortivum", NomenclaturalStatus.Nomen_Abortivum);
+		statusByKey.put("alternativum", NomenclaturalStatus.Alternative);
+		statusByKey.put("ambigua", NomenclaturalStatus.Ambiguous);
+		statusByKey.put("available", NomenclaturalStatus.Available);
+		statusByKey.put("combinatio", NomenclaturalStatus.New_Combination);
+		statusByKey.put("confusum", NomenclaturalStatus.Confused);
+		statusByKey.put("conservandum", NomenclaturalStatus.Conserved);
+		statusByKey.put("conservandumProp", NomenclaturalStatus.Conserved_Proposed);
+		statusByKey.put("correctum", null);
+		statusByKey.put("dubimum", NomenclaturalStatus.Doubtful);
+		statusByKey.put("illegitimum", NomenclaturalStatus.Illegitimate);
+		statusByKey.put("invalidum", NomenclaturalStatus.Invalid);
+		statusByKey.put("legitimate", NomenclaturalStatus.Legitimate);
+		statusByKey.put("negatum", NomenclaturalStatus.Denied);
+		statusByKey.put("novum", NomenclaturalStatus.Novum);
+		statusByKey.put("nudum", NomenclaturalStatus.Nudum);
+		statusByKey.put("nullum", null);
+		statusByKey.put("oblitum", NomenclaturalStatus.Forgotten);
+		statusByKey.put("oppressa", NomenclaturalStatus.Opus_Utique_Oppressa);
+		statusByKey.put("orthographia", NomenclaturalStatus.Orthographic_Variant);
+		statusByKey.put("protectum", NomenclaturalStatus.Protected);
+		statusByKey.put("provisorium", NomenclaturalStatus.Provisional);
+		statusByKey.put("rejiciendum", NomenclaturalStatus.Rejected);
+		statusByKey.put("rejiciendumProp", NomenclaturalStatus.Rejected_Proposed);
+		statusByKey.put("rejiciendumUtique", NomenclaturalStatus.Utique_Rejected);
+		statusByKey.put("rejiciendumUtiqueProp", NomenclaturalStatus.Utique_Rejected_Proposed);
+		statusByKey.put("subnudum", NomenclaturalStatus.Subnudum);
+		statusByKey.put("superfluum", NomenclaturalStatus.Superfluous);
+		statusByKey.put("valid", NomenclaturalStatus.Valid);
+		return Collections.unmodifiableMap(statusByKey);
+	}
+
 	@Override
 	public NomenclaturalStatus convert(String source) {
 		logger.debug("Converting " + source);
 		if(source == null || source.trim().isEmpty()) {
 			logger.debug("Returning null");
 			return null;
-		} else {
-			switch(source.toLowerCase()) {
-			case "abortivum":
-				return NomenclaturalStatus.Nomen_Abortivum;
-			case "alternativum":
-				return NomenclaturalStatus.Alternative;
-			case "ambigua":
-				return NomenclaturalStatus.Ambiguous;
-			case "available":
-				return NomenclaturalStatus.Available;
-			case "combinatio":
-				return NomenclaturalStatus.New_Combination;
-			case "confusum":
-				return NomenclaturalStatus.Confused;
-			case "conservandum":
-				return NomenclaturalStatus.Conserved;
-			case "conservandumProp":
-				return NomenclaturalStatus.Conserved_Proposed;
-			case "correctum":
-				return null;
-			case "dubimum":
-				return NomenclaturalStatus.Doubtful;
-			case "illegitimum":
-				return NomenclaturalStatus.Illegitimate;
-			case "invalidum":
-				return NomenclaturalStatus.Invalid;
-			case "legitimate":
-				return NomenclaturalStatus.Legitimate;
-			case "negatum":
-				return NomenclaturalStatus.Denied;
-			case "novum":
-				return NomenclaturalStatus.Novum;
-			case "nudum":
-				return NomenclaturalStatus.Nudum;
-			case "nullum":
-				return null;
-			case "oblitum":
-				return NomenclaturalStatus.Forgotten;
-			case "oppressa":
-				return NomenclaturalStatus.Opus_Utique_Oppressa;
-			case "orthographia":
-				return NomenclaturalStatus.Orthographic_Variant;
-			case "protectum":
-				return NomenclaturalStatus.Protected;
-			case "provisorium":
-				return NomenclaturalStatus.Provisional;
-			case "rejiciendum":
-				return NomenclaturalStatus.Rejected;
-			case "rejiciendumProp":
-				return NomenclaturalStatus.Rejected_Proposed;
-			case "rejiciendumUtique":
-				return NomenclaturalStatus.Utique_Rejected;
-			case "rejiciendumUtiqueProp":
-				return NomenclaturalStatus.Utique_Rejected_Proposed;
-			case "subnudum":
-				return NomenclaturalStatus.Subnudum;
-			case "superfluum":
-				return NomenclaturalStatus.Superfluous;
-			case "valid":
-				return NomenclaturalStatus.Valid;
-			default:
-				return NomenclaturalStatus.valueOf(source);
-			}
 		}
+		String key = source.toLowerCase();
+		if(STATUS_BY_KEY.containsKey(key)) {
+			return STATUS_BY_KEY.get(key);
+		}
+		return NomenclaturalStatus.valueOf(source);
 	}
 
 }

@@ -10,6 +10,7 @@ import org.springframework.batch.core.JobExecutionException;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.job.AbstractJob;
+import org.springframework.batch.item.ExecutionContext;
 
 public class DarwinCoreArchiveHarvestingJob extends AbstractJob {
 
@@ -34,44 +35,34 @@ public class DarwinCoreArchiveHarvestingJob extends AbstractJob {
 	private final Step processTypeAndSpecimenFile;
 	private final Step cleanupResources;
 
-	public DarwinCoreArchiveHarvestingJob(
-			Step setTemporaryFilenames,
-			Step getDWCArchive,
-			Step cleanupResourcesNotModified,
-			Step unpackDWCArchive,
-			Step readArchiveMetadata,
-			Step importCoreFile,
-			Step importLinksOnly,
-			Step processDescriptionFile,
-			Step processTermFile,
-			Step processImageFile,
-			Step processReferenceFile,
-			Step processIdentifierFile,
-			Step processIdentificationFile,
-			Step processDistributionFile,
-			Step processMeasurementOrFactFile,
-			Step processVernacularNameFile,
-			Step processTypeAndSpecimenFile,
-			Step cleanupResources) {
+	public DarwinCoreArchiveHarvestingJob(Map<String, Step> availableSteps) {
 		super("DarwinCoreArchiveHarvesting");
-		this.setTemporaryFilenames = register(setTemporaryFilenames);
-		this.getDWCArchive = register(getDWCArchive);
-		this.cleanupResourcesNotModified = register(cleanupResourcesNotModified);
-		this.unpackDWCArchive = register(unpackDWCArchive);
-		this.readArchiveMetadata = register(readArchiveMetadata);
-		this.importCoreFile = register(importCoreFile);
-		this.importLinksOnly = register(importLinksOnly);
-		this.processDescriptionFile = register(processDescriptionFile);
-		this.processTermFile = register(processTermFile);
-		this.processImageFile = register(processImageFile);
-		this.processReferenceFile = register(processReferenceFile);
-		this.processIdentifierFile = register(processIdentifierFile);
-		this.processIdentificationFile = register(processIdentificationFile);
-		this.processDistributionFile = register(processDistributionFile);
-		this.processMeasurementOrFactFile = register(processMeasurementOrFactFile);
-		this.processVernacularNameFile = register(processVernacularNameFile);
-		this.processTypeAndSpecimenFile = register(processTypeAndSpecimenFile);
-		this.cleanupResources = register(cleanupResources);
+		this.setTemporaryFilenames = register(requiredStep(availableSteps, "setTemporaryFilenames"));
+		this.getDWCArchive = register(requiredStep(availableSteps, "getDWCArchive"));
+		this.cleanupResourcesNotModified = register(requiredStep(availableSteps, "cleanupResourcesNotModified"));
+		this.unpackDWCArchive = register(requiredStep(availableSteps, "unpackDWCArchive"));
+		this.readArchiveMetadata = register(requiredStep(availableSteps, "readArchiveMetadata"));
+		this.importCoreFile = register(requiredStep(availableSteps, "importCoreFile"));
+		this.importLinksOnly = register(requiredStep(availableSteps, "importLinksOnly"));
+		this.processDescriptionFile = register(requiredStep(availableSteps, "processDescriptionFile"));
+		this.processTermFile = register(requiredStep(availableSteps, "processTermFile"));
+		this.processImageFile = register(requiredStep(availableSteps, "processImageFile"));
+		this.processReferenceFile = register(requiredStep(availableSteps, "processReferenceFile"));
+		this.processIdentifierFile = register(requiredStep(availableSteps, "processIdentifierFile"));
+		this.processIdentificationFile = register(requiredStep(availableSteps, "processIdentificationFile"));
+		this.processDistributionFile = register(requiredStep(availableSteps, "processDistributionFile"));
+		this.processMeasurementOrFactFile = register(requiredStep(availableSteps, "processMeasurementOrFactFile"));
+		this.processVernacularNameFile = register(requiredStep(availableSteps, "processVernacularNameFile"));
+		this.processTypeAndSpecimenFile = register(requiredStep(availableSteps, "processTypeAndSpecimenFile"));
+		this.cleanupResources = register(requiredStep(availableSteps, "cleanupResources"));
+	}
+
+	private static Step requiredStep(Map<String, Step> availableSteps, String name) {
+		Step step = availableSteps.get(name);
+		if (step == null) {
+			throw new IllegalArgumentException("Missing step: " + name);
+		}
+		return step;
 	}
 
 	private Step register(Step step) {
@@ -113,50 +104,39 @@ public class DarwinCoreArchiveHarvestingJob extends AbstractJob {
 				runner.run(importLinksOnly);
 			}
 
-			if (!"SKIP_DESCRIPTIONS".equals(processingMode(execution, "description.processing.mode", "IMPORT_DESCRIPTIONS"))
-					&& context.containsKey("dwca.description.file")) {
-				runner.run(processDescriptionFile);
-			}
-			if (!"SKIP_TERMS".equals(processingMode(execution, "term.processing.mode", "IMPORT_TERMS"))
-					&& context.containsKey("dwca.term.file")) {
-				runner.run(processTermFile);
-			}
-			if (!"SKIP_IMAGES".equals(processingMode(execution, "image.processing.mode", "IMPORT_IMAGES"))
-					&& context.containsKey("dwca.image.file")) {
-				runner.run(processImageFile);
-			}
-			if (!"SKIP_REFERENCES".equals(processingMode(execution, "reference.processing.mode", "IMPORT_REFERENCES"))
-					&& context.containsKey("dwca.reference.file")) {
-				runner.run(processReferenceFile);
-			}
-			if (!"SKIP_IDENTIFIERS".equals(processingMode(execution, "identifier.processing.mode", "IMPORT_IDENTIFIERS"))
-					&& context.containsKey("dwca.identifier.file")) {
-				runner.run(processIdentifierFile);
-			}
-			if (!"SKIP_IDENTIFICATIONS".equals(processingMode(execution, "identification.processing.mode", "IMPORT_IDENTIFICATION"))
-					&& context.containsKey("dwca.identification.file")) {
-				runner.run(processIdentificationFile);
-			}
-			if (!"SKIP_DISTRIBUTION".equals(processingMode(execution, "distribution.processing.mode", "IMPORT_DISTRIBUTION"))
-					&& context.containsKey("dwca.distribution.file")) {
-				runner.run(processDistributionFile);
-			}
-			if (!"SKIP_MEASUREMENT_OR_FACT".equals(processingMode(execution, "measurementOrFact.processing.mode", "IMPORT_MEASUREMENT_OR_FACT"))
-					&& context.containsKey("dwca.measurementOrFact.file")) {
-				runner.run(processMeasurementOrFactFile);
-			}
-			if (!"SKIP_VERNACULAR_NAME".equals(processingMode(execution, "vernacularName.processing.mode", "IMPORT_VERNACULAR_NAME"))
-					&& context.containsKey("dwca.vernacularName.file")) {
-				runner.run(processVernacularNameFile);
-			}
-			if (!"SKIP_TYPE_AND_SPECIMEN".equals(processingMode(execution, "typeAndSpecimen.processing.mode", "IMPORT_TYPE_AND_SPECIMEN"))
-					&& context.containsKey("dwca.typeAndSpecimen.file")) {
-				runner.run(processTypeAndSpecimenFile);
-			}
+			runFileStep(runner, execution, context, "description.processing.mode", "IMPORT_DESCRIPTIONS",
+					"SKIP_DESCRIPTIONS", "dwca.description.file", processDescriptionFile);
+			runFileStep(runner, execution, context, "term.processing.mode", "IMPORT_TERMS",
+					"SKIP_TERMS", "dwca.term.file", processTermFile);
+			runFileStep(runner, execution, context, "image.processing.mode", "IMPORT_IMAGES",
+					"SKIP_IMAGES", "dwca.image.file", processImageFile);
+			runFileStep(runner, execution, context, "reference.processing.mode", "IMPORT_REFERENCES",
+					"SKIP_REFERENCES", "dwca.reference.file", processReferenceFile);
+			runFileStep(runner, execution, context, "identifier.processing.mode", "IMPORT_IDENTIFIERS",
+					"SKIP_IDENTIFIERS", "dwca.identifier.file", processIdentifierFile);
+			runFileStep(runner, execution, context, "identification.processing.mode", "IMPORT_IDENTIFICATION",
+					"SKIP_IDENTIFICATIONS", "dwca.identification.file", processIdentificationFile);
+			runFileStep(runner, execution, context, "distribution.processing.mode", "IMPORT_DISTRIBUTION",
+					"SKIP_DISTRIBUTION", "dwca.distribution.file", processDistributionFile);
+			runFileStep(runner, execution, context, "measurementOrFact.processing.mode", "IMPORT_MEASUREMENT_OR_FACT",
+					"SKIP_MEASUREMENT_OR_FACT", "dwca.measurementOrFact.file", processMeasurementOrFactFile);
+			runFileStep(runner, execution, context, "vernacularName.processing.mode", "IMPORT_VERNACULAR_NAME",
+					"SKIP_VERNACULAR_NAME", "dwca.vernacularName.file", processVernacularNameFile);
+			runFileStep(runner, execution, context, "typeAndSpecimen.processing.mode", "IMPORT_TYPE_AND_SPECIMEN",
+					"SKIP_TYPE_AND_SPECIMEN", "dwca.typeAndSpecimen.file", processTypeAndSpecimenFile);
 
 			runner.run(cleanupResources);
 		} finally {
 			runner.finish();
+		}
+	}
+
+	private void runFileStep(StepRunner runner, JobExecution execution, ExecutionContext context,
+			String modeKey, String defaultMode, String skipMode, String fileKey, Step step)
+			throws JobExecutionException {
+		if (!skipMode.equals(processingMode(execution, modeKey, defaultMode))
+				&& context.containsKey(fileKey)) {
+			runner.run(step);
 		}
 	}
 

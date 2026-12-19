@@ -30,7 +30,8 @@ public class CDNImageHelper {
 
 	private Logger logger = LoggerFactory.getLogger(CDNImageHelper.class);
 
-	public CDNImageHelper(@Value("${cdn.key}") String key, @Value("${cdn.prefix}") String prefix, @Value("${images.securedomains}") String[] secureDomains) {
+	public CDNImageHelper(@Value("${cdn.key}") String key, @Value("${cdn.prefix}") String prefix,
+			@Value("${images.securedomains}") String[] secureDomains) {
 		this.CDNKey = key;
 		this.CDNPrefix = prefix;
 		this.secureDomains = secureDomains;

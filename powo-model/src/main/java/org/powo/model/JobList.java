@@ -134,6 +134,8 @@ public class JobList extends Base {
 			case DAILY:
 				nextAvailableDate = nextAvailableDate.plusDays(1);
 				break;
+			default:
+				break;
 			}
 		}
 

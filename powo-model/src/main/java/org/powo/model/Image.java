@@ -168,7 +168,9 @@ public class Image extends Multimedia {
 	 * @see org.powo.model.Multimedia#getTaxa()
 	 */
 	@ManyToMany(fetch = FetchType.LAZY)
-	@JoinTable(name = "Taxon_Image", joinColumns = {@JoinColumn(name = "images_id")}, inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
+	@JoinTable(name = "Taxon_Image",
+			joinColumns = {@JoinColumn(name = "images_id")},
+			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
 	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {

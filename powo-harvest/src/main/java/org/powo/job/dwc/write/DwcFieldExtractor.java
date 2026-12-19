@@ -60,7 +60,8 @@ public class DwcFieldExtractor implements FieldExtractor<BaseData> {
 				if (quoteCharacter == null) {
 					values[i] = value;
 				} else if (value != null) {
-					values[i] = new StringBuilder().append(quoteCharacter).append(value).append(quoteCharacter).toString();
+					values[i] = new StringBuilder().append(quoteCharacter).append(value).append(quoteCharacter)
+							.toString();
 				} else {
 					values[i] = new StringBuilder().append(quoteCharacter).append(quoteCharacter).toString();
 				}

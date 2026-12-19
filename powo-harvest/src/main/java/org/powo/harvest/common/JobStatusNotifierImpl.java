@@ -38,7 +38,8 @@ public class JobStatusNotifierImpl implements JobStatusNotifier {
 	}
 
 	public final void notify(final JobExecutionInfo jobExecutionInfo) {
-		logger.debug("In notify: job {}, jobconfiguration id: {}", jobExecutionInfo.getId(), jobExecutionInfo.getJobConfigurationId());
+		logger.debug("In notify: job {}, jobconfiguration id: {}",
+				jobExecutionInfo.getId(), jobExecutionInfo.getJobConfigurationId());
 
 		JobConfiguration job = service.find(Long.parseLong(jobExecutionInfo.getJobConfigurationId()));
 		if (job != null) {

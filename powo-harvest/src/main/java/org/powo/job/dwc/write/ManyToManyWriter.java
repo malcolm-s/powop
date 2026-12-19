@@ -40,33 +40,49 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 		List items = new ArrayList();
 
 		for (Taxon t : taxa) {
-			Set<Taxon> taxaList = new HashSet<Taxon>();
-			taxaList.add(t);
 			if (type.equals(Reference.class)) {
-				for (Reference r : t.getReferences()) {
-					if (r.getLicense() != null && !r.getLicense().isEmpty()) {
-						r.setTaxa(taxaList);
-						items.add(r);
-					}
-				}
+				collectReferences(t, items);
 			} else if (type.equals(Image.class)) {
-				for (Image i : t.getImages()) {
-					if (i.getLicense() != null && !i.getLicense().isEmpty()) {
-						i.setTaxa(taxaList);
-						items.add(i);
-					}
-				}
+				collectImages(t, items);
 			} else if (type.equals(TypeAndSpecimen.class)) {
-				for (TypeAndSpecimen o : t.getTypesAndSpecimens()) {
-					if (o.getLicense() != null && !o.getLicense().isEmpty()) {
-						o.setTaxa(taxaList);
-						items.add(o);
-					}
-				}
+				collectTypesAndSpecimens(t, items);
 			}
 		}
 
 		super.write(items);
+	}
+
+	private void collectReferences(Taxon t, List items) {
+		Set<Taxon> taxaList = new HashSet<Taxon>();
+		taxaList.add(t);
+		for (Reference r : t.getReferences()) {
+			if (r.getLicense() != null && !r.getLicense().isEmpty()) {
+				r.setTaxa(taxaList);
+				items.add(r);
+			}
+		}
+	}
+
+	private void collectImages(Taxon t, List items) {
+		Set<Taxon> taxaList = new HashSet<Taxon>();
+		taxaList.add(t);
+		for (Image i : t.getImages()) {
+			if (i.getLicense() != null && !i.getLicense().isEmpty()) {
+				i.setTaxa(taxaList);
+				items.add(i);
+			}
+		}
+	}
+
+	private void collectTypesAndSpecimens(Taxon t, List items) {
+		Set<Taxon> taxaList = new HashSet<Taxon>();
+		taxaList.add(t);
+		for (TypeAndSpecimen o : t.getTypesAndSpecimens()) {
+			if (o.getLicense() != null && !o.getLicense().isEmpty()) {
+				o.setTaxa(taxaList);
+				items.add(o);
+			}
+		}
 	}
 
 }

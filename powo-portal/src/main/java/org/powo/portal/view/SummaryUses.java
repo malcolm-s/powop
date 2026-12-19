@@ -63,26 +63,28 @@ public class SummaryUses {
 		var taxonAndSynonyms = new HashSet<>(taxon.getSynonymNameUsages());
 		taxonAndSynonyms.add(taxon);
 		for(Taxon item : taxonAndSynonyms){
-			for(Description description : item.getDescriptions()){
-				for(DescriptionType type : description.getTypes()){
-					for(DescriptionType supertype : supertypes){
-						if(type.isA(supertype)){
-							if(descriptionsBySuperType.containsKey(supertype)){
-								List<DescriptionType> descriptionsByType = descriptionsBySuperType.get(supertype);
-								descriptionsByType.add(type);
-								descriptionsBySuperType.put(supertype, descriptionsByType);
-							}else{
-								List<DescriptionType> descriptionsByType = new ArrayList<DescriptionType>();
-								descriptionsByType.add(type);
-								descriptionsBySuperType.put(supertype, descriptionsByType);
-							}
-						}
-					}
-				}
-			}
-		}	
+			addDescriptions(item);
+		}
 
 		return usesByPreposition();
+	}
+
+	private void addDescriptions(Taxon item) {
+		for(Description description : item.getDescriptions()){
+			addDescription(description);
+		}
+	}
+
+	private void addDescription(Description description) {
+		for(DescriptionType type : description.getTypes()){
+			for(DescriptionType supertype : supertypes){
+				if(type.isA(supertype)){
+					descriptionsBySuperType
+							.computeIfAbsent(supertype, key -> new ArrayList<DescriptionType>())
+							.add(type);
+				}
+			}
+		}
 	}
 	
 }

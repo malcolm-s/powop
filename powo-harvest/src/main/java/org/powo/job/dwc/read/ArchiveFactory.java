@@ -85,7 +85,8 @@ public class ArchiveFactory {
 			}
 			if (x.length() > 1) {
 				throw new UnsupportedArchiveException(
-						"Only darwin core archives with a single quotation character are supported, but found >>>" + x + "<<<");
+						"Only darwin core archives with a single quotation character are supported, "
+								+ "but found >>>" + x + "<<<");
 			}
 			return ' ';
 		}
@@ -166,9 +167,7 @@ public class ArchiveFactory {
 			// calling the super method to stringify the character buffer
 			super.endElement(uri, localName, qName);
 
-			if (localName.equalsIgnoreCase("archive")) {
-				// archive
-			} else if (localName.equalsIgnoreCase("core")) {
+			if (localName.equalsIgnoreCase("core")) {
 				// update location to absolute path incl archive path
 				//      makeLocationPathsAbsolute(af, archive.getLocation());
 				archive.setCore(af);
@@ -203,26 +202,30 @@ public class ArchiveFactory {
 				// metadata location
 				archive.setMetadataLocation(getAttr(attributes, "metadata"));
 			} else if (localName.equalsIgnoreCase("core") || localName.equalsIgnoreCase("extension")) {
-				// archive/extension
-				af = new ArchiveFile();
-				if (localName.equalsIgnoreCase("core") || localName.equalsIgnoreCase("extension")) {
-					// archive/core or archive/extension
-					af = buildArchiveFile(attributes);
-				}
+				// archive/core or archive/extension
+				af = buildArchiveFile(attributes);
 			} else if (localName.equalsIgnoreCase("coreid") || localName.equalsIgnoreCase("id")) {
-				ArchiveField field = buildField(attributes);
-				if (af != null) {
-					af.setId(field);
-				} else {
-					log.warn(localName + " field found outside of an archive file");
-				}
+				handleIdField(localName, attributes);
 			} else if (localName.equalsIgnoreCase("field")) {
-				ArchiveField field = buildField(attributes);
-				if (af != null) {
-					af.addField(field);
-				} else {
-					log.warn("field found outside of an archive file");
-				}
+				handleField(attributes);
+			}
+		}
+
+		private void handleIdField(String localName, Attributes attributes) {
+			ArchiveField field = buildField(attributes);
+			if (af != null) {
+				af.setId(field);
+			} else {
+				log.warn(localName + " field found outside of an archive file");
+			}
+		}
+
+		private void handleField(Attributes attributes) {
+			ArchiveField field = buildField(attributes);
+			if (af != null) {
+				af.addField(field);
+			} else {
+				log.warn("field found outside of an archive file");
 			}
 		}
 
@@ -295,13 +298,8 @@ public class ArchiveFactory {
 		if (mf != null && mf.exists()) {
 			// read metafile
 			readMetaDescriptor(archive, new FileInputStream(mf), true);
-			if (archive.getMetadataLocation() == null) {
-				// search for known metadata filenames
-				File emlFile = new File(mf.getParentFile(), "eml.xml");
-				if (emlFile.exists()) {
-					archive.setMetadataLocation("eml.xml");
-				}
-			}
+			// search for known metadata filenames
+			setDefaultMetadataLocation(archive, mf.getParentFile());
 		} else {
 			// try to detect data files ourselves as best as we can...
 			// currently support a single data file or a folder which contains a single data file
@@ -320,20 +318,16 @@ public class ArchiveFactory {
 					// set pointer to data file
 					File dataFile = new File(unzippedFolderLocation, dataFiles.get(0).getName());
 					archive.setLocation(unzippedFolderLocation);
-					if (archive.getMetadataLocation() == null && unzippedFolderLocation.isDirectory()) {
-						// search for known metadata filenames
-						File emlFile = new File(unzippedFolderLocation, "eml.xml");
-						if (emlFile.exists()) {
-							archive.setMetadataLocation("eml.xml");
-						}
-					}
+					// search for known metadata filenames
+					setDefaultMetadataLocation(archive, unzippedFolderLocation);
 					ArchiveFile coreFile = readFileHeaders(dataFile);
 					coreFile.getLocations().clear();
 					coreFile.addLocation(dataFile.getName());
 					archive.setCore(coreFile);
 				} else {
 					throw new UnsupportedArchiveException(
-							"The archive given is a folder with more or less than 1 data files having a txt or csv suffix");
+							"The archive given is a folder with more or less than 1 data files "
+									+ "having a txt or csv suffix");
 				}
 			}
 		}
@@ -377,8 +371,7 @@ public class ArchiveFactory {
 				Term dt = TERM_FACTORY.findTerm(head);
 				if (dt != null) {
 					ArchiveField field = new ArchiveField(index, dt, null, DataType.string);
-					if (dwcFile.getId() == null &&
-							(dt.equals(DwcTerm.occurrenceID) || dt.equals(DwcTerm.taxonID) || dt.equals(DcTerm.identifier))) {
+					if (dwcFile.getId() == null && isIdTerm(dt)) {
 						dwcFile.setId(field);
 					} else {
 						dwcFile.addField(field);
@@ -406,6 +399,19 @@ public class ArchiveFactory {
 		}
 	}
 
+	private static void setDefaultMetadataLocation(Archive archive, File directory) {
+		if (archive.getMetadataLocation() == null) {
+			File emlFile = new File(directory, "eml.xml");
+			if (emlFile.exists()) {
+				archive.setMetadataLocation("eml.xml");
+			}
+		}
+	}
+
+	private static boolean isIdTerm(Term dt) {
+		return dt.equals(DwcTerm.occurrenceID) || dt.equals(DwcTerm.taxonID) || dt.equals(DcTerm.identifier);
+	}
+
 	private static void validateArchive(Archive archive) throws UnsupportedArchiveException {
 		validateCoreFile(archive.getCore(), !archive.getExtensions().isEmpty());
 		for (ArchiveFile af : archive.getExtensions()) {
@@ -417,7 +423,8 @@ public class ArchiveFactory {
 		if (hasExtensions) {
 			if (f.getId() == null) {
 				LOG.warn(
-						"DwC-A core data file " + f.getTitle() + " is lacking an id column. No extensions allowed in this case");
+						"DwC-A core data file " + f.getTitle()
+								+ " is lacking an id column. No extensions allowed in this case");
 			}
 		}
 		validateFile(f);

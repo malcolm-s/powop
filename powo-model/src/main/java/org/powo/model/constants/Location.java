@@ -1256,45 +1256,18 @@ public enum Location {
 	}
 
 	public boolean isChildOf(Location location) {
-		switch(level) {
-		case 0:
-			return false;
-		case 1:
-			switch(location.level) {
-			case 0:
-				return parent.equals(location);
-			case 1:
-				return false;
-			case 2:
-				return false;
-			case 3:
-				return false;
-			}
-		case 2:
-			switch(location.level) {
-			case 0:
-				return parent.getParent().equals(location);
-			case 1:
-				return parent.equals(location);
-			case 2:
-				return false;
-			case 3:
-				return false;
-			}
-		case 3:
-			switch(location.level) {
-			case 0:
-				return parent.getParent().getParent().equals(location);
-			case 1:
-				return parent.getParent().equals(location);
-			case 2:
-				return parent.equals(location);
-			case 3:
-				return false;
-			}
-		default:
+		if (level == 0 || location.level >= level) {
 			return false;
 		}
+		return ancestorAt(location.level).equals(location);
+	}
+
+	private Location ancestorAt(int targetLevel) {
+		Location current = this;
+		while (current.level > targetLevel) {
+			current = current.parent;
+		}
+		return current;
 	}
 
 	public Location getContinent() {
@@ -1328,96 +1301,20 @@ public enum Location {
 	}
 
 	public boolean differentContinent(Location location) {
-		switch(level) {
-		case 0:
-			switch(location.level) {
-			case 0:
-				return this.equals(location);
-			case 1:
-				return this.equals(location.parent);
-			case 2:
-				return this.equals(location.parent.parent);
-			case 3:
-				return this.equals(location.parent.parent.parent);
-			}
-		case 1:
-			switch(location.level) {
-			case 0:
-				return this.parent.equals(location);
-			case 1:
-				return this.parent.equals(location.parent);
-			case 2:
-				return this.parent.equals(location.parent.parent);
-			case 3:
-				return this.parent.equals(location.parent.parent.parent);
-			}
-		case 2:
-			switch(location.level) {
-			case 0:
-				return this.parent.parent.equals(location);
-			case 1:
-				return this.parent.parent.equals(location.parent);
-			case 2:
-				return this.parent.parent.equals(location.parent.parent);
-			case 3:
-				return this.parent.parent.equals(location.parent.parent.parent);
-			}
-		case 3:
-			switch(location.level) {
-			case 0:
-				return this.parent.parent.parent.equals(location);
-			case 1:
-				return this.parent.parent.parent.equals(location.parent);
-			case 2:
-				return this.parent.parent.parent.equals(location.parent.parent);
-			case 3:
-				return this.parent.parent.parent.equals(location.parent.parent.parent);
-			}
-		default:
+		if (level < 0 || level > 3 || location.level < 0 || location.level > 3) {
 			return false;
 		}
+		return ancestorAt(0).equals(location.ancestorAt(0));
 	}
 
 	public boolean differentRegion(Location location) {
-		switch(level) {
-		case 0:
-			return true;
-		case 1:
-			switch(location.level) {
-			case 0:
-				return true;
-			case 1:
-				return this.equals(location);
-			case 2:
-				return this.equals(location.parent);
-			case 3:
-				return this.equals(location.parent.parent);
-			}
-		case 2:
-			switch(location.level) {
-			case 0:
-				return true;
-			case 1:
-				return this.parent.equals(location);
-			case 2:
-				return this.parent.equals(location.parent);
-			case 3:
-				return this.parent.equals(location.parent.parent);
-			}
-		case 3:
-			switch(location.level) {
-			case 0:
-				return true;
-			case 1:
-				return this.parent.parent.equals(location);
-			case 2:
-				return this.parent.parent.equals(location.parent);
-			case 3:
-				return this.parent.parent.equals(location.parent.parent);
-			}
-		default:
+		if (level < 0 || level > 3 || location.level < 0 || location.level > 3) {
 			return false;
 		}
+		if (level == 0 || location.level == 0) {
+			return true;
+		}
+		return ancestorAt(1).equals(location.ancestorAt(1));
 	}
 
 	public static Location fromString(String string) {

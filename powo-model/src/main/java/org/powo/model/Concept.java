@@ -16,9 +16,7 @@
  */
 package org.powo.model;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import javax.persistence.Entity;
@@ -32,7 +30,6 @@ import javax.persistence.Lob;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
-import javax.persistence.OrderBy;
 import javax.validation.constraints.Size;
 
 import org.apache.solr.common.SolrInputDocument;
@@ -154,7 +151,9 @@ public class Concept extends SearchableObject implements NonOwned {
 	}
 
 	@ManyToMany(fetch = FetchType.LAZY)
-	@JoinTable(name = "Taxon_Concept", joinColumns = {@JoinColumn(name = "concepts_id")}, inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
+	@JoinTable(name = "Taxon_Concept",
+			joinColumns = {@JoinColumn(name = "concepts_id")},
+			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
 	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {

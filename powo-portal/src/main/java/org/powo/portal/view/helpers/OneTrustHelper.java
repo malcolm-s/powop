@@ -32,7 +32,8 @@ public class OneTrustHelper {
 			return "";
 		} else if(environment.equals(typeUAT)) {
 			return new Handlebars.SafeString(
-				"<script src='https://cdn.cookielaw.org/scripttemplates/otSDKStub.js'  type='text/javascript' charset='UTF-8' data-domain-script='" + oneTrustID() + "-test' ></script>" +
+				"<script src='https://cdn.cookielaw.org/scripttemplates/otSDKStub.js'  type='text/javascript' "
+				+ "charset='UTF-8' data-domain-script='" + oneTrustID() + "-test' ></script>" +
 				"<script type='text/javascript'>" +
 				"function OptanonWrapper() { }" +
 				"</script>");

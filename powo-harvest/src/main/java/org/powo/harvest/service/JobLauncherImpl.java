@@ -17,7 +17,6 @@
 package org.powo.harvest.service;
 
 import java.util.HashMap;
-import java.util.Map;
 
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLaunchRequest;
@@ -70,7 +69,8 @@ public class JobLauncherImpl implements JobLauncher {
 				| JobRestartException
 				| JobInstanceAlreadyCompleteException
 				| JobParametersInvalidException exception) {
-				jobStatusNotifier.notify(new JobExecutionException(exception.getLocalizedMessage()), request.getParameters().get("job.configuration.id"));
+				jobStatusNotifier.notify(new JobExecutionException(exception.getLocalizedMessage()),
+						request.getParameters().get("job.configuration.id"));
 		}
 	}
 }

@@ -109,10 +109,6 @@ public class Processor extends NonOwnedProcessor<Image, ImageService> implements
 
 	@Override
 	protected boolean doFilter(Image image) {
-		if(image.getFormat() != null && !image.getFormat().isImage()) {
-			return true;
-		} else {
-			return false;
-		}
+		return image.getFormat() != null && !image.getFormat().isImage();
 	}
 }

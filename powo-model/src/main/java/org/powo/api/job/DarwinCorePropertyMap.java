@@ -51,6 +51,19 @@ public class DarwinCorePropertyMap {
 	public static Map<Term,String> skosTerms = new HashMap<Term,String>();
 
 	static {
+		initTaxonTerms();
+		initDistributionTerms();
+		initDescriptionTerms();
+		initReferenceTerms();
+		initImageTerms();
+		initIdentifierTerms();
+		initMeasurementOrFactTerms();
+		initVernacularNameTerms();
+		initTypeAndSpecimenTerms();
+		initSkosTerms();
+	}
+
+	private static void initTaxonTerms() {
 		taxonTerms.put(DcTerm.accessRights,"accessRights");
 		taxonTerms.put(DwcTerm.datasetID,"authority.identifier");
 		taxonTerms.put(DwcTerm.datasetName,"authority.title");
@@ -94,7 +107,9 @@ public class DarwinCorePropertyMap {
 		taxonTerms.put(DwcTerm.taxonRemarks,"taxonRemarks");
 		taxonTerms.put(EmonocotTerm.tribe,"tribe");
 		taxonTerms.put(DwcTerm.verbatimTaxonRank,"verbatimTaxonRank");
+	}
 
+	private static void initDistributionTerms() {
 		distributionTerms.put(DcTerm.accessRights,"accessRights");
 		distributionTerms.put(DwcTerm.datasetID,"authority.identifier");
 		distributionTerms.put(DwcTerm.datasetName,"authority.title");
@@ -111,7 +126,9 @@ public class DarwinCorePropertyMap {
 		distributionTerms.put(DwcTerm.occurrenceStatus, "occurrenceStatus");
 		distributionTerms.put(DwcTerm.establishmentMeans, "establishmentMeans");
 		distributionTerms.put(DcTerm.source, "references");
+	}
 
+	private static void initDescriptionTerms() {
 		descriptionTerms.put(DcTerm.accessRights,"accessRights");
 		descriptionTerms.put(DwcTerm.datasetID,"authority.identifier");
 		descriptionTerms.put(DwcTerm.datasetName,"authority.title");
@@ -130,7 +147,9 @@ public class DarwinCorePropertyMap {
 		descriptionTerms.put(DcTerm.references, "source");
 		descriptionTerms.put(DcTerm.source, "references");
 		descriptionTerms.put(DcTerm.type, "type");
+	}
 
+	private static void initReferenceTerms() {
 		referenceTerms.put(DcTerm.accessRights,"accessRights");
 		referenceTerms.put(DwcTerm.datasetID,"authority.identifier");
 		referenceTerms.put(DwcTerm.datasetName,"authority.title");
@@ -151,7 +170,9 @@ public class DarwinCorePropertyMap {
 		referenceTerms.put(DwcTerm.taxonRemarks, "taxonRemarks");
 		referenceTerms.put(DcTerm.title, "title");
 		referenceTerms.put(DcTerm.type, "type");
+	}
 
+	private static void initImageTerms() {
 		imageTerms.put(DcTerm.accessRights,"accessRights");
 		imageTerms.put(DwcTerm.datasetID,"authority.identifier");
 		imageTerms.put(DwcTerm.datasetName,"authority.title");
@@ -182,7 +203,9 @@ public class DarwinCorePropertyMap {
 		imageTerms.put(AcTerm.subjectPart, "subjectPart");
 		imageTerms.put(AcTerm.taxonCoverage, "taxonCoverage");
 		imageTerms.put(AcTerm.subtype, "subtype");
-		
+	}
+
+	private static void initIdentifierTerms() {
 		identifierTerms.put(DcTerm.accessRights,"accessRights");
 		identifierTerms.put(DwcTerm.datasetID,"authority.identifier");
 		identifierTerms.put(DwcTerm.datasetName,"authority.title");
@@ -196,7 +219,9 @@ public class DarwinCorePropertyMap {
 		identifierTerms.put(DcTerm.format, "format");
 		identifierTerms.put(DcTerm.title, "title");
 		identifierTerms.put(DcTerm.subject, "subject");
+	}
 
+	private static void initMeasurementOrFactTerms() {
 		measurementOrFactTerms.put(DcTerm.accessRights,"accessRights");
 		measurementOrFactTerms.put(DwcTerm.datasetID,"authority.identifier");
 		measurementOrFactTerms.put(DwcTerm.datasetName,"authority.title");
@@ -215,7 +240,9 @@ public class DarwinCorePropertyMap {
 		measurementOrFactTerms.put(DwcTerm.measurementType, "measurementType");
 		measurementOrFactTerms.put(DwcTerm.measurementUnit, "measurementUnit");
 		measurementOrFactTerms.put(DwcTerm.measurementValue, "measurementValue");
+	}
 
+	private static void initVernacularNameTerms() {
 		vernacularNameTerms.put(DcTerm.accessRights,"accessRights");
 		vernacularNameTerms.put(DwcTerm.datasetID,"authority.identifier");
 		vernacularNameTerms.put(DwcTerm.datasetName,"authority.title");
@@ -239,7 +266,9 @@ public class DarwinCorePropertyMap {
 		vernacularNameTerms.put(DwcTerm.taxonRemarks, "taxonRemarks");
 		vernacularNameTerms.put(DcTerm.temporal, "temporal");
 		vernacularNameTerms.put(DwcTerm.vernacularName, "vernacularName");
+	}
 
+	private static void initTypeAndSpecimenTerms() {
 		typeAndSpecimenTerms.put(DcTerm.accessRights,"accessRights");
 		typeAndSpecimenTerms.put(DwcTerm.datasetID,"authority.identifier");
 		typeAndSpecimenTerms.put(DwcTerm.datasetName,"authority.title");
@@ -270,7 +299,9 @@ public class DarwinCorePropertyMap {
 		typeAndSpecimenTerms.put(GbifTerm.verbatimLabel, "verbatimLabel");
 		typeAndSpecimenTerms.put(DwcTerm.verbatimLatitude, "verbatimLatitude");
 		typeAndSpecimenTerms.put(DwcTerm.verbatimLongitude, "verbatimLongitude");
+	}
 
+	private static void initSkosTerms() {
 		skosTerms.put(DcTerm.accessRights,"accessRights");
 		skosTerms.put(DwcTerm.datasetID,"authority.identifier");
 		skosTerms.put(DwcTerm.datasetName,"authority.title");
@@ -289,61 +320,39 @@ public class DarwinCorePropertyMap {
 		skosTerms.put(SkosTerm.prefLabel, "prefLabel");
 		skosTerms.put(SkosTerm.prefSymbol, "prefSymbol.identifier");
 		skosTerms.put(SkosTerm.related, "related.identifier");
+	}
+	private static final Map<Term, Map<Term, String>> CONCEPT_MAPS = createConceptMaps();
 
+	private static Map<Term, Map<Term, String>> createConceptMaps() {
+		Map<Term, Map<Term, String>> conceptMaps = new HashMap<>();
+		conceptMaps.put(DwcTerm.Taxon, taxonTerms);
+		conceptMaps.put(GbifTerm.Description, descriptionTerms);
+		conceptMaps.put(GbifTerm.Distribution, distributionTerms);
+		conceptMaps.put(GbifTerm.Identifier, identifierTerms);
+		conceptMaps.put(DwcTerm.MeasurementOrFact, measurementOrFactTerms);
+		conceptMaps.put(GbifTerm.VernacularName, vernacularNameTerms);
+		conceptMaps.put(ExtendedAcTerm.Multimedia, imageTerms);
+		conceptMaps.put(GbifTerm.TypesAndSpecimen, typeAndSpecimenTerms);
+		conceptMaps.put(GbifTerm.Reference, referenceTerms);
+		conceptMaps.put(SkosTerm.Concept, skosTerms);
+		return conceptMaps;
+	}
 
+	private static Map<Term, String> getConceptMap(Term conceptTerm) {
+		Map<Term, String> conceptMap = CONCEPT_MAPS.get(conceptTerm);
+		if (conceptMap == null) {
+			throw new IllegalArgumentException(conceptTerm.qualifiedName() + " is not a supported term");
+		}
+		return conceptMap;
 	}
 
 	public static Map<Term, String> getPropertyMap(Term conceptTerm) {
-		if(conceptTerm.equals(DwcTerm.Taxon)) {
-			return taxonTerms;
-		} else if(conceptTerm.equals(GbifTerm.Description)) {
-			return descriptionTerms;
-		} else if(conceptTerm.equals(GbifTerm.Distribution)) {
-			return distributionTerms;
-		} else if(conceptTerm.equals(GbifTerm.Identifier)) {
-			return identifierTerms;
-		} else if(conceptTerm.equals(DwcTerm.MeasurementOrFact)) {
-			return measurementOrFactTerms;
-		} else if(conceptTerm.equals(GbifTerm.VernacularName)) {
-			return vernacularNameTerms;
-		} else if(conceptTerm.equals(ExtendedAcTerm.Multimedia)) {
-			return imageTerms;
-		} else if(conceptTerm.equals(GbifTerm.TypesAndSpecimen)) {
-			return typeAndSpecimenTerms;
-		} else if(conceptTerm.equals(GbifTerm.Reference)) {
-			return referenceTerms;
-		} else if(conceptTerm.equals(SkosTerm.Concept)) {
-			return skosTerms;
-		} else {
-			throw new IllegalArgumentException(conceptTerm.qualifiedName() + " is not a supported term");
-		}
+		return getConceptMap(conceptTerm);
 	}
 
 	public static SortedSet<Term> getConceptTerms(Term conceptTerm) {
 		SortedSet<Term> conceptTerms = new TreeSet<Term>(new TermComparator());
-		if(conceptTerm.equals(DwcTerm.Taxon)) {
-			conceptTerms.addAll(taxonTerms.keySet());
-		} else if(conceptTerm.equals(GbifTerm.Description)) {
-			conceptTerms.addAll(descriptionTerms.keySet());
-		} else if(conceptTerm.equals(GbifTerm.Distribution)) {
-			conceptTerms.addAll(distributionTerms.keySet());
-		} else if(conceptTerm.equals(GbifTerm.Identifier)) {
-			conceptTerms.addAll(identifierTerms.keySet());
-		} else if(conceptTerm.equals(DwcTerm.MeasurementOrFact)) {
-			conceptTerms.addAll(measurementOrFactTerms.keySet());
-		} else if(conceptTerm.equals(GbifTerm.VernacularName)) {
-			conceptTerms.addAll(vernacularNameTerms.keySet());
-		} else if(conceptTerm.equals(ExtendedAcTerm.Multimedia)) {
-			conceptTerms.addAll(imageTerms.keySet());
-		} else if(conceptTerm.equals(GbifTerm.TypesAndSpecimen)) {
-			conceptTerms.addAll(typeAndSpecimenTerms.keySet());
-		} else if(conceptTerm.equals(GbifTerm.Reference)) {
-			conceptTerms.addAll(referenceTerms.keySet());
-		} else if(conceptTerm.equals(SkosTerm.Concept)) {
-			conceptTerms.addAll(skosTerms.keySet());
-		} else {
-			throw new IllegalArgumentException(conceptTerm.qualifiedName() + " is not a supported term");
-		}
+		conceptTerms.addAll(getConceptMap(conceptTerm).keySet());
 		return conceptTerms;
 	}
 

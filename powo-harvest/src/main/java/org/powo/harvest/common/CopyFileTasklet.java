@@ -67,18 +67,20 @@ public class CopyFileTasklet implements Tasklet {
 				outputStream.write(buffer, 0, bytes_read);
 			}
 		} finally {
-			if (inputStream != null)
+			if (inputStream != null) {
 				try {
 					inputStream.close();
 				} catch (IOException e) {
 
 				}
-			if (outputStream != null)
+			}
+			if (outputStream != null) {
 				try {
 					outputStream.close();
 				} catch (IOException e) {
 					;
 				}
+			}
 		}
 		return RepeatStatus.FINISHED;
 	}

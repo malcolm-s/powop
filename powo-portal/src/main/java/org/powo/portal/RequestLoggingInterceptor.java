@@ -19,12 +19,14 @@ public class RequestLoggingInterceptor extends HandlerInterceptorAdapter {
 	}
 
 	@Override
-	public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+	public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
+			ModelAndView modelAndView) throws Exception {
 		request.setAttribute("processTime", System.currentTimeMillis());
 	}
 
 	@Override
-	public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception e) throws Exception {
+	public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception e)
+			throws Exception {
 		try {
 			long startTime = (Long) request.getAttribute("startTime");
 			long preRenderTime = (Long) request.getAttribute("processTime");

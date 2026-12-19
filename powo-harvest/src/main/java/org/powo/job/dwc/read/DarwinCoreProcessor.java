@@ -16,31 +16,21 @@
  */
 package org.powo.job.dwc.read;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.Validator;
 
-import org.powo.api.AnnotationService;
 import org.powo.api.OrganisationService;
 import org.powo.api.ResourceService;
 import org.powo.api.TaxonService;
 import org.powo.harvest.common.AuthorityAware;
-import org.powo.job.dwc.DwCProcessingExceptionProcessListener;
-import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.exception.InvalidValuesException;
-import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.exception.WrongAuthorityException;
-import org.powo.model.Annotated;
-import org.powo.model.Annotation;
 import org.powo.model.Base;
 import org.powo.model.BaseData;
-import org.powo.model.Taxon;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
@@ -89,9 +79,11 @@ ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 	}
 
 	protected void  checkAuthority(RecordType recordType, Base record, Organisation authority) throws DarwinCoreProcessingException {
-		if(authority.getIdentifier().equals(getSource().getIdentifier())) {
-		} else {
-			throw new WrongAuthorityException("Expected content at line " + getLineNumber() +  " to belong to " + getSource().getIdentifier() + " but found content belonging to " + authority.getIdentifier(), recordType, getLineNumber());
+		if (!authority.getIdentifier().equals(getSource().getIdentifier())) {
+			throw new WrongAuthorityException(
+					"Expected content at line " + getLineNumber() + " to belong to " + getSource().getIdentifier()
+							+ " but found content belonging to " + authority.getIdentifier(),
+					recordType, getLineNumber());
 		}
 	}
 
@@ -132,7 +124,8 @@ ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 			for(ConstraintViolation<T> violation : violations) {
 				stringBuffer.append(violation.getPropertyPath() +  " " + violation.getMessage());
 			}
-			throw new InvalidValuesException(stringBuffer.toString(), RecordType.forClass(t.getClass()),  stepExecution.getReadCount());
+			throw new InvalidValuesException(stringBuffer.toString(), RecordType.forClass(t.getClass()),
+					stepExecution.getReadCount());
 		}
 	}
 

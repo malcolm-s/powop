@@ -89,7 +89,12 @@ public class TaxonController extends LayoutController {
 			}
 		}
 		var taxon = service.load(IdUtil.fqName(identifier));
+		addDescriptionAttributes(model, taxon);
+		addOtherAttributes(model, taxon);
+		return "taxon";
+	}
 
+	private void addDescriptionAttributes(Model model, Taxon taxon) {
 		model.addAttribute(taxon);
 		model.addAttribute(
 			"title", 
@@ -106,9 +111,6 @@ public class TaxonController extends LayoutController {
 		var bibliography = new Bibliography(taxon);
 		var descriptions = new Descriptions(taxon, site.primarySource());
 		var uses = new Descriptions(taxon, site.primarySource(), true);
-		var imageSet = taxonImageService.getTaxonImageSet(taxon);
-		var identifications = identificationsViewService.getIdentifications(taxon);
-		var vernacularNames = new VernacularNames(taxon);
 
 		if (!descriptions.getBySource().isEmpty()) {
 			model.addAttribute("descriptions", descriptions);
@@ -119,6 +121,13 @@ public class TaxonController extends LayoutController {
 		if (!uses.getBySource().isEmpty()) {
 			model.addAttribute("uses", uses);
 		}
+	}
+
+	private void addOtherAttributes(Model model, Taxon taxon) {
+		var imageSet = taxonImageService.getTaxonImageSet(taxon);
+		var identifications = identificationsViewService.getIdentifications(taxon);
+		var vernacularNames = new VernacularNames(taxon);
+
 		var synonymNameUsages = service.getSynonymNameUsages(taxon);
 		if (!synonymNameUsages.isEmpty()) {
 			model.addAttribute("synonyms", new ScientificNames(synonymNameUsages));
@@ -143,8 +152,6 @@ public class TaxonController extends LayoutController {
 		if (!imageSet.getImages().isEmpty()) {
 			model.addAttribute("imageSet", imageSet);
 		}
-
-		return "taxon";
 	}
 
 	private String bodyClass(Taxon taxon) {

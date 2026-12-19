@@ -1,5 +1,7 @@
 package org.powo.portal.view;
 
+import java.util.Map;
+
 import org.apache.commons.lang3.ArrayUtils;
 import org.powo.model.Description;
 import org.powo.model.Taxon;
@@ -34,33 +36,25 @@ public class Summary {
 		return "taxon";
 	}
 
+	private static final Map<TaxonomicStatus, String> TAXON_STATUS_LABELS = Map.ofEntries(
+			Map.entry(TaxonomicStatus.Synonym, "synonym"),
+			Map.entry(TaxonomicStatus.Heterotypic_Synonym, "synonym"),
+			Map.entry(TaxonomicStatus.Homotypic_Synonym, "synonym"),
+			Map.entry(TaxonomicStatus.DeterminationSynonym, "synonym"),
+			Map.entry(TaxonomicStatus.IntermediateRankSynonym, "synonym"),
+			Map.entry(TaxonomicStatus.Proparte_Synonym, "synonym"),
+			Map.entry(TaxonomicStatus.Accepted, "accepted"),
+			Map.entry(TaxonomicStatus.PartiallyAccepted, "partially accepted (unresolved)"),
+			Map.entry(TaxonomicStatus.Artificial_Hybrid, "an artifical hybrid"),
+			Map.entry(TaxonomicStatus.Doubtful, "misapplied name"),
+			Map.entry(TaxonomicStatus.Misapplied, "misapplied name"),
+			Map.entry(TaxonomicStatus.Unplaced, "an unplaced name"));
+
 	public String taxonStatus() {
 		if (taxon.getTaxonomicStatus() == null) {
 			return null;
-		} else {
-			switch (taxon.getTaxonomicStatus()) {
-			case Synonym:
-			case Heterotypic_Synonym:
-			case Homotypic_Synonym:
-			case DeterminationSynonym:
-			case IntermediateRankSynonym:
-			case Proparte_Synonym:
-				return "synonym";
-			case Accepted:
-				return "accepted";
-			case PartiallyAccepted:
-				return "partially accepted (unresolved)";
-			case Artificial_Hybrid:
-				return "an artifical hybrid";
-			case Doubtful:
-			case Misapplied:
-				return "misapplied name";
-			case Unplaced:
-				return "an unplaced name";
-			default:
-				return null;
-			}
 		}
+		return TAXON_STATUS_LABELS.get(taxon.getTaxonomicStatus());
 	}
 
 	private String createAcceptedNameSummary() {

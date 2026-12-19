@@ -54,7 +54,8 @@ public class SetTemporaryFilenamesTasklet implements Tasklet {
 		var unpackDirectory = new File(unpackDirectoryName);
 		unpackDirectory.mkdir();
 		var temporaryFile = new File(temporaryFileName);
-		ExecutionContext executionContext = chunkContext.getStepContext().getStepExecution().getJobExecution().getExecutionContext();
+		ExecutionContext executionContext = chunkContext.getStepContext().getStepExecution()
+				.getJobExecution().getExecutionContext();
 		executionContext.put("temporary.file.name", temporaryFile.getAbsolutePath());
 		executionContext.put("unpack.directory.name", unpackDirectory.getAbsolutePath());
 		executionContext.putLong("job.execution.id", chunkContext.getStepContext().getStepExecution().getJobExecutionId());

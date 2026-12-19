@@ -14,7 +14,6 @@ import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
 import org.powo.model.registry.Organisation;
 import org.powo.model.solr.DefaultQueryOption;
-import org.powo.persistence.solr.SourceFilter;
 import org.powo.persistence.solr.ColombianSiteQuery;
 import org.powo.persistence.solr.ColombianSiteSuggesterFilter;
 import org.powo.portal.service.TaxonCountsService;

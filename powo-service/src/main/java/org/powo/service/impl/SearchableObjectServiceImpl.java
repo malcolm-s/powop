@@ -27,7 +27,9 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service
-public class SearchableObjectServiceImpl extends SearchableServiceImpl<SearchableObject, SearchableObjectDao> implements SearchableObjectService {
+public class SearchableObjectServiceImpl
+		extends SearchableServiceImpl<SearchableObject, SearchableObjectDao>
+		implements SearchableObjectService {
 
 	public SearchableObjectServiceImpl(SearchableObjectDao searchableObjectDao, SolrIndexingInterceptor solrIndexingInterceptor) {
 		super(searchableObjectDao, solrIndexingInterceptor);

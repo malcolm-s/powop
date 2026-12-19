@@ -55,13 +55,13 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 
 	@Override
 	public final void setUpTestData() {
-		Taxon taxon1 = createTaxon("Aus", "1", null, null, "Aaceae", null, null, null, null, null, null, new Location[] {}, null); createDescription(taxon1, DescriptionType.habitat, "Lorem ipsum", null);
-		Taxon taxon2 = createTaxon("Aus bus", "2", taxon1, null, "Aaceae", null, null, null, null, null, null, new Location[] {Location.AUSTRALASIA, Location.BRAZIL, Location.CARIBBEAN }, null);
-		Taxon taxon3 = createTaxon("Aus ceus", "3", taxon1, null, "Aaceae", null, null, null, null, null, null, new Location[] {Location.NEW_ZEALAND }, null);
-		createTaxon("Aus deus", "4", null, taxon2, "Aaceae", null, null, null, null, null, null, new Location[] {}, null);
-		createTaxon("Aus eus", "5", null, taxon3, null, null, null, null, null, null, null, new Location[] {}, null);
-		createTaxon("Alania", "urn:kew.org:wcs:taxon:294463", null, null, null, null, null, null, null, null, null, new Location[] {Location.NSW}, null);
-		createTaxon(null, "6", null, null, null, null, null, null, null, null, null, new Location[] {}, null);
+		Taxon taxon1 = createTaxon("Aus", "1", null, null, "Aaceae", null, new Location[] {}); createDescription(taxon1, DescriptionType.habitat, "Lorem ipsum", null);
+		Taxon taxon2 = createTaxon("Aus bus", "2", taxon1, null, "Aaceae", null, new Location[] {Location.AUSTRALASIA, Location.BRAZIL, Location.CARIBBEAN });
+		Taxon taxon3 = createTaxon("Aus ceus", "3", taxon1, null, "Aaceae", null, new Location[] {Location.NEW_ZEALAND });
+		createTaxon("Aus deus", "4", null, taxon2, "Aaceae", null, new Location[] {});
+		createTaxon("Aus eus", "5", null, taxon3, null, null, new Location[] {});
+		createTaxon("Alania", "urn:kew.org:wcs:taxon:294463", null, null, null, null, new Location[] {Location.NSW});
+		createTaxon(null, "6", null, null, null, null, new Location[] {});
 	}
 
 	@Test

@@ -21,7 +21,6 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 import javax.validation.Validator;
 import org.powo.api.ReferenceService;
@@ -33,8 +32,6 @@ import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.OwnedEntityProcessor;
 import org.powo.model.Distribution;
 import org.powo.model.Reference;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,7 +57,8 @@ public class Processor extends OwnedEntityProcessor<Distribution, DistributionSe
 	@Override
 	protected void doValidate(Distribution t) {
 		if (t.getLocation() == null) {
-			throw new RequiredFieldException("Distribution " + t + " at line " + getLineNumber() + " has no location set", RecordType.Distribution, getStepExecution().getReadCount());
+			throw new RequiredFieldException("Distribution " + t + " at line " + getLineNumber() + " has no location set",
+					RecordType.Distribution, getStepExecution().getReadCount());
 		}
 	}
 

@@ -1,8 +1,16 @@
 package org.powo.job.delete;
 
 import org.hibernate.SessionFactory;
-import org.powo.job.delete.GenericHibernateDeleter;
-import org.powo.model.*;
+import org.powo.model.Concept;
+import org.powo.model.Description;
+import org.powo.model.Distribution;
+import org.powo.model.Identifier;
+import org.powo.model.Image;
+import org.powo.model.MeasurementOrFact;
+import org.powo.model.Reference;
+import org.powo.model.Taxon;
+import org.powo.model.TypeAndSpecimen;
+import org.powo.model.VernacularName;
 import org.springframework.batch.core.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.tasklet.Tasklet;

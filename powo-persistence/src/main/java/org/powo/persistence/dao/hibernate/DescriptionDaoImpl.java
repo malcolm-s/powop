@@ -52,7 +52,8 @@ public class DescriptionDaoImpl extends DaoImpl<Description> implements Descript
 
 	@Override
 	public long countAccounts() {
-		Query q = getSession().createSQLQuery("select count(*) from (select count(*) from description group by taxon_id, authority_id) a");
+		Query q = getSession().createSQLQuery(
+				"select count(*) from (select count(*) from description group by taxon_id, authority_id) a");
 		return ((BigInteger)q.uniqueResult()).longValue();
 	}
 }

@@ -31,7 +31,7 @@ import com.vividsolutions.jts.io.WKTWriter;
  */
 public class ShapeSerializer extends JsonSerializer<Geometry> {
 
-	/* (non-Javadocom.fasterxml.jackson.databind..jackson.databind.JsonSerializer#serialize(java.lang.Object, org.codehaus.jackscom.fasterxml.jackson.databind.terxml.jackson.databind.SerializerProvider)
+	/* (non-Javadoc)
 	 */
 	@Override
 	public void serialize(Geometry value, JsonGenerator jgen,

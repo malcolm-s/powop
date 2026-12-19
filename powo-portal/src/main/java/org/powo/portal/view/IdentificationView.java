@@ -1,9 +1,5 @@
 package org.powo.portal.view;
 
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.FormatStyle;
-
 import org.joda.time.format.DateTimeFormat;
 import org.powo.model.Identification;
 import org.springframework.util.StringUtils;

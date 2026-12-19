@@ -45,7 +45,8 @@ public class Processor extends OwnedEntityProcessor<VernacularName, VernacularNa
 	@Override
 	protected void doValidate(VernacularName t) {
 		if (t.getVernacularName() == null) {
-			throw new RequiredFieldException(t + " has no vernacular name set", RecordType.VernacularName, getStepExecution().getReadCount());
+			throw new RequiredFieldException(t + " has no vernacular name set", RecordType.VernacularName,
+					getStepExecution().getReadCount());
 		}
 	}
 

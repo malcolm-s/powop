@@ -18,7 +18,8 @@ import lombok.Getter;
 import org.powo.model.Distribution;
 import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonField;
-import static org.powo.model.constants.TaxonField.*;
+import static org.powo.model.constants.TaxonField.descriptions;
+import static org.powo.model.constants.TaxonField.distribution;
 
 public class TaxonResponse {
 
@@ -75,7 +76,8 @@ public class TaxonResponse {
 			list.add(d.getLocation().getEnvelope());
 		}
 
-		GeometryCollection geometryCollection = new GeometryCollection(list.toArray(new Geometry[list.size()]), new GeometryFactory());
+		GeometryCollection geometryCollection = new GeometryCollection(
+				list.toArray(new Geometry[list.size()]), new GeometryFactory());
 		return geometryCollection.getEnvelope().getCoordinates();
 	}
 

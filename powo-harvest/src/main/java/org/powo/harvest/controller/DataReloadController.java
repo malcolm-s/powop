@@ -84,7 +84,8 @@ public class DataReloadController {
 	}
 
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_UTF8_VALUE, produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
-	public ResponseEntity<String> importConfiguration(@RequestBody ConfigurationExport conf, BindingResult result) throws JsonProcessingException {
+	public ResponseEntity<String> importConfiguration(@RequestBody ConfigurationExport conf, BindingResult result)
+			throws JsonProcessingException {
 		try {
 			for(Organisation organisation : conf.getOrganisations()) {
 				// jackson doesn't set back references when deserialising so it must be done manually
@@ -105,7 +106,8 @@ public class DataReloadController {
 
 			return new ResponseEntity<>(mapper.writeValueAsString(conf), HttpStatus.CREATED);
 		} catch (DataIntegrityViolationException e) {
-			String response = "{\"error\":\"Configuration already loaded into database. This is designed to load an empty database\"}";
+			String response = "{\"error\":\"Configuration already loaded into database. "
+					+ "This is designed to load an empty database\"}";
 			return new ResponseEntity<>(response, HttpStatus.OK);
 		}
 	}

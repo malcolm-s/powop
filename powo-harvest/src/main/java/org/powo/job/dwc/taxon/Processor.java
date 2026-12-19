@@ -25,8 +25,6 @@ import org.powo.api.OrganisationService;
 import org.powo.job.dwc.exception.NoIdentifierException;
 import org.powo.job.dwc.read.DarwinCoreProcessor;
 import org.powo.model.Taxon;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,10 +69,9 @@ public class Processor extends DarwinCoreProcessor<Taxon> implements ChunkListen
 		} else {
 			checkAuthority(RecordType.Taxon, t, persisted.getAuthority());
 			persisted.addAuthorityToTaxonAndRelatedTaxa(getSource());
-			if (skipUnmodified
-					&& ((persisted.getModified() != null && t.getModified() != null) && !persisted
-							.getModified().isBefore(t.getModified()))) {
-			} else {
+			boolean unchanged = skipUnmodified && persisted.getModified() != null && t.getModified() != null
+					&& !persisted.getModified().isBefore(t.getModified());
+			if (!unchanged) {
 				persisted.setAccessRights(t.getAccessRights());
 				persisted.setCreated(t.getCreated());
 				persisted.setLicense(t.getLicense());

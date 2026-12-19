@@ -23,7 +23,8 @@ public class JobConfigurationsSerializer extends JsonSerializer<List<JobConfigur
 	}
 
 	@Override
-	public void serialize(List<JobConfiguration> jobConfigurations, JsonGenerator gen, SerializerProvider serializers) throws IOException, JsonProcessingException {
+	public void serialize(List<JobConfiguration> jobConfigurations, JsonGenerator gen,
+			SerializerProvider serializers) throws IOException, JsonProcessingException {
 		Summary[] summaries = jobConfigurations.stream()
 				.map(jc -> new Summary(jc.getId(), jc.getIdentifier(), jc.getDescription()))
 				.toArray(Summary[]::new);

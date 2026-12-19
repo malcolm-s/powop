@@ -16,40 +16,37 @@
  */
 package org.powo.model.convert;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.powo.model.constants.TaxonomicStatus;
 import org.springframework.core.convert.converter.Converter;
 
 public class TaxonomicStatusToStringConverter implements Converter<TaxonomicStatus, String> {
 
+	private static final Map<TaxonomicStatus, String> LABELS_BY_STATUS = createLabelMap();
+
+	private static Map<TaxonomicStatus, String> createLabelMap() {
+		Map<TaxonomicStatus, String> labelsByStatus = new HashMap<>();
+		labelsByStatus.put(TaxonomicStatus.Accepted, "accepted");
+		labelsByStatus.put(TaxonomicStatus.PartiallyAccepted, "partiallyAccepted");
+		labelsByStatus.put(TaxonomicStatus.DeterminationSynonym, "determinationSynonym");
+		labelsByStatus.put(TaxonomicStatus.Doubtful, "doubtful");
+		labelsByStatus.put(TaxonomicStatus.Heterotypic_Synonym, "heterotypicSynonym");
+		labelsByStatus.put(TaxonomicStatus.Homotypic_Synonym, "homotypicSynonym");
+		labelsByStatus.put(TaxonomicStatus.IntermediateRankSynonym, "intermediateRankSynonym");
+		labelsByStatus.put(TaxonomicStatus.Misapplied, "misapplied");
+		labelsByStatus.put(TaxonomicStatus.Proparte_Synonym, "proParteSynonym");
+		return Collections.unmodifiableMap(labelsByStatus);
+	}
+
 	@Override
 	public String convert(TaxonomicStatus value) {
 		if(value == null) {
 			return null;
-		} else {
-			switch(value) {
-			case Accepted:
-				return "accepted";
-			case PartiallyAccepted:
-				return "partiallyAccepted";
-			case DeterminationSynonym:
-				return "determinationSynonym";
-			case Doubtful:
-				return "doubtful";
-			case Heterotypic_Synonym:
-				return "heterotypicSynonym";
-			case Homotypic_Synonym:
-				return "homotypicSynonym";
-			case IntermediateRankSynonym:
-				return "intermediateRankSynonym";
-			case Misapplied:
-				return "misapplied";
-			case Proparte_Synonym:
-				return "proParteSynonym";
-			case Synonym:
-			default:
-				return "synonym";
-			}
 		}
+		return LABELS_BY_STATUS.getOrDefault(value, "synonym");
 	}
 
 }

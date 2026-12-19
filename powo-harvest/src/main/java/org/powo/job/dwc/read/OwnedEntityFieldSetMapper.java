@@ -23,7 +23,6 @@ import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.model.OwnedEntity;
 import org.powo.model.Taxon;
-import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;

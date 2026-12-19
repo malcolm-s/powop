@@ -3,13 +3,6 @@ package org.powo.harvest.jobconfig;
 import java.util.Map;
 
 import org.hibernate.SessionFactory;
-import org.powo.api.DescriptionService;
-import org.powo.api.DistributionService;
-import org.powo.api.IdentificationService;
-import org.powo.api.IdentifierService;
-import org.powo.api.MeasurementOrFactService;
-import org.powo.api.ReferenceService;
-import org.powo.api.VernacularNameService;
 import org.powo.harvest.common.ChunkPerformanceLoggingListener;
 import org.powo.harvest.common.CompositeJobStatusListener;
 import org.powo.harvest.common.GetResourceClient;
@@ -25,7 +18,6 @@ import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.batch.core.step.builder.SimpleStepBuilder;
 import org.springframework.batch.core.step.tasklet.MethodInvokingTaskletAdapter;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.item.ItemProcessor;
@@ -118,8 +110,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public MultiResourceDeletingTasklet dwcArchiveResourceDeletingTasklet(
 			@Value("#{jobExecutionContext['temporary.file.name']}") String temporaryFileName,
 			@Value("#{jobExecutionContext['unpack.directory.name']}") String unpackDirectoryName) {
@@ -131,8 +122,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return tasklet;
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public MethodInvokingTaskletAdapter getDWCArchiveTasklet(
 			@Qualifier("getResourceClient") GetResourceClient getResourceClient,
 			@Value("#{jobParameters['authority.uri']}") String authorityUri,
@@ -145,8 +135,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return tasklet;
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public MethodInvokingTaskletAdapter unpackDWCArchiveTasklet(
 			@Qualifier("dwcArchiveUnpacker") ArchiveUnpacker dwcArchiveUnpacker,
 			@Value("#{jobExecutionContext['temporary.file.name']}") String temporaryFileName,
@@ -159,8 +148,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public MethodInvokingTaskletAdapter readDWCArchiveMetadataTasklet(
 			@Qualifier("dwcArchiveMetadataReader") ArchiveMetadataReader dwcArchiveMetadataReader,
 			@Value("#{jobExecutionContext['unpack.directory.name']}") String unpackDirectoryName,
@@ -176,8 +164,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Taxa
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader taxonReader(
 			@Value("#{jobExecutionContext['dwca.core.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.core.ignoreHeaderLines']}") int linesToSkip,
@@ -190,23 +177,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy taxonRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.core.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper taxonLineMapper(
 			@Qualifier("taxonLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("taxonFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer taxonLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.core.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.core.fieldsTerminatedBy']}") String delimiter,
@@ -214,8 +198,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.taxon.FieldSetMapper taxonFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.core.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.core.defaultValues']}") Map<String, String> defaultValues,
@@ -228,8 +211,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Descriptions
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader descriptionReader(
 			@Value("#{jobExecutionContext['dwca.description.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.description.ignoreHeaderLines']}") int linesToSkip,
@@ -241,23 +223,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy descriptionRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.description.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper descriptionLineMapper(
 			@Qualifier("descriptionLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("descriptionFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer descriptionLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.description.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.description.fieldsTerminatedBy']}") String delimiter,
@@ -265,8 +244,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.description.FieldSetMapper descriptionFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.description.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.description.defaultValues']}") Map<String, String> defaultValues,
@@ -279,8 +257,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Images
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader imageReader(
 			@Value("#{jobExecutionContext['dwca.image.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.image.ignoreHeaderLines']}") int linesToSkip,
@@ -292,23 +269,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy imageRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.image.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper imageLineMapper(
 			@Qualifier("imageLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("imageFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer imageLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.image.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.image.fieldsTerminatedBy']}") String delimiter,
@@ -316,8 +290,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.image.FieldSetMapper imageFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.image.fieldNames']}") String[] fieldNames,
 			@Value("#{jobParameters['prefix']}") String imageServer,
@@ -332,8 +305,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Terms
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader termReader(
 			@Value("#{jobExecutionContext['dwca.term.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.term.ignoreHeaderLines']}") int linesToSkip,
@@ -345,23 +317,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy termRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.term.fieldsTerminatedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper termLineMapper(
 			@Qualifier("termLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("termFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer termLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.term.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.term.fieldsTerminatedBy']}") String delimiter,
@@ -369,8 +338,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.concept.FieldSetMapper termFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.term.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.term.defaultValues']}") Map<String, String> defaultValues,
@@ -383,8 +351,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// References
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader referenceReader(
 			@Value("#{jobExecutionContext['dwca.reference.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.reference.ignoreHeaderLines']}") int linesToSkip,
@@ -396,23 +363,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy referenceRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.reference.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper referenceLineMapper(
 			@Qualifier("referenceLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("referenceFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer referenceLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.reference.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.reference.fieldsTerminatedBy']}") String delimiter,
@@ -420,8 +384,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.reference.FieldSetMapper referenceFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.reference.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.reference.defaultValues']}") Map<String, String> defaultValues,
@@ -434,8 +397,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Identifiers
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader identifierReader(
 			@Value("#{jobExecutionContext['dwca.identifier.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.identifier.ignoreHeaderLines']}") int linesToSkip,
@@ -447,23 +409,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy identifierRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.identifier.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper identifierLineMapper(
 			@Qualifier("identifierLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("identifierFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer identifierLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.identifier.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.identifier.fieldsTerminatedBy']}") String delimiter,
@@ -471,8 +430,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.identifier.FieldSetMapper identifierFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.identifier.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.identifier.defaultValues']}") Map<String, String> defaultValues,
@@ -485,8 +443,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Distribution
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader distributionReader(
 			@Value("#{jobExecutionContext['dwca.distribution.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.distribution.ignoreHeaderLines']}") int linesToSkip,
@@ -498,23 +455,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy distributionRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.distribution.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper distributionLineMapper(
 			@Qualifier("distributionLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("distributionFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer distributionLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.distribution.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.distribution.fieldsTerminatedBy']}") String delimiter,
@@ -522,8 +476,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.distribution.FieldSetMapper distributionFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.distribution.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.distribution.defaultValues']}") Map<String, String> defaultValues,
@@ -536,8 +489,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// MeasurementOrFact
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader measurementOrFactReader(
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.ignoreHeaderLines']}") int linesToSkip,
@@ -549,23 +501,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy measurementOrFactRecordSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper measurementOrFactLineMapper(
 			@Qualifier("measurementOrFactLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("measurementOrFactFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer measurementOrFactLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.fieldsTerminatedBy']}") String delimiter,
@@ -573,8 +522,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.measurementorfact.FieldSetMapper measurementOrFactFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.measurementOrFact.defaultValues']}") Map<String, String> defaultValues,
@@ -587,8 +535,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// VernacularName
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader vernacularNameReader(
 			@Value("#{jobExecutionContext['dwca.vernacularName.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.vernacularName.ignoreHeaderLines']}") int linesToSkip,
@@ -600,23 +547,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy vernacularNameSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.vernacularName.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper vernacularNameLineMapper(
 			@Qualifier("vernacularNameLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("vernacularNameFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer vernacularNameLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.vernacularName.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.vernacularName.fieldsTerminatedBy']}") String delimiter,
@@ -624,8 +568,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.vernacularname.FieldSetMapper vernacularNameFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.vernacularName.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.vernacularName.defaultValues']}") Map<String, String> defaultValues,
@@ -638,8 +581,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// TypeAndSpecimen
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader typeAndSpecimenReader(
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.ignoreHeaderLines']}") int linesToSkip,
@@ -651,23 +593,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy typeAndSpecimentSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper typeAndSpecimenLineMapper(
 			@Qualifier("typeAndSpecimenLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("typeAndSpecimenFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer typeAndSpecimenLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.fieldsTerminatedBy']}") String delimiter,
@@ -675,8 +614,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.typeandspecimen.FieldSetMapper typeAndSpecimenFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.typeAndSpecimen.defaultValues']}") Map<String, String> defaultValues,
@@ -689,8 +627,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	// Identification
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public FlatFileItemReader identificationReader(
 			@Value("#{jobExecutionContext['dwca.identification.encoding']}") String encoding,
 			@Value("#{jobExecutionContext['dwca.identification.ignoreHeaderLines']}") int linesToSkip,
@@ -702,23 +639,20 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	}
 
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultRecordSeparatorPolicy identificationSeparatorPolicy(
 			@Value("#{jobExecutionContext['dwca.identification.fieldsEnclosedBy']}") String quoteCharacter) {
 		return buildRecordSeparatorPolicy(quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DefaultLineMapper identificationLineMapper(
 			@Qualifier("identificationLineTokenizer") LineTokenizer lineTokenizer,
 			@Qualifier("identificationFieldSetMapper") FieldSetMapper fieldSetMapper) {
 		return buildLineMapper(lineTokenizer, fieldSetMapper);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public DelimitedLineTokenizer identificationLineTokenizer(
 			@Value("#{jobExecutionContext['dwca.identification.fieldNames']}") String[] names,
 			@Value("#{jobExecutionContext['dwca.identification.fieldsTerminatedBy']}") String delimiter,
@@ -726,8 +660,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return buildLineTokenizer(names, delimiter, quoteCharacter);
 	}
 
-	@Bean
-	@StepScope
+	@Bean @StepScope
 	public org.powo.job.dwc.identification.FieldSetMapper identificationFieldSetMapper(
 			@Value("#{jobExecutionContext['dwca.identification.fieldNames']}") String[] fieldNames,
 			@Value("#{jobExecutionContext['dwca.identification.defaultValues']}") Map<String, String> defaultValues,
@@ -858,9 +791,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processDescriptionFile", stepBuilderFactory, descriptionReader, descriptionProcessor, itemWriter, 50000,
-				descriptionFieldSetMapper, descriptionProcessor, processingExceptionProcessListener,
-				stepStatusListener, chunkPerformanceLoggingListener);
+		return buildChunkStep("processDescriptionFile", stepBuilderFactory, descriptionReader,
+				descriptionProcessor, itemWriter, 50000, descriptionFieldSetMapper, descriptionProcessor,
+				processingExceptionProcessListener, stepStatusListener, chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -933,9 +866,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processIdentificationFile", stepBuilderFactory, identificationReader, identificationProcessor, itemWriter, 10000,
-				identificationFieldSetMapper, processingExceptionProcessListener, identificationProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+		return buildChunkStep("processIdentificationFile", stepBuilderFactory, identificationReader,
+				identificationProcessor, itemWriter, 10000, identificationFieldSetMapper,
+				processingExceptionProcessListener, identificationProcessor, stepStatusListener,
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -948,9 +882,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processDistributionFile", stepBuilderFactory, distributionReader, distributionProcessor, itemWriter, 10000,
-				distributionFieldSetMapper, processingExceptionProcessListener, distributionProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+		return buildChunkStep("processDistributionFile", stepBuilderFactory, distributionReader,
+				distributionProcessor, itemWriter, 10000, distributionFieldSetMapper,
+				processingExceptionProcessListener, distributionProcessor, stepStatusListener,
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -963,9 +898,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processMeasurementOrFactFile", stepBuilderFactory, measurementOrFactReader, measurementOrFactProcessor, itemWriter, 10000,
-				measurementOrFactFieldSetMapper, processingExceptionProcessListener, measurementOrFactProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+		return buildChunkStep("processMeasurementOrFactFile", stepBuilderFactory, measurementOrFactReader,
+				measurementOrFactProcessor, itemWriter, 10000, measurementOrFactFieldSetMapper,
+				processingExceptionProcessListener, measurementOrFactProcessor, stepStatusListener,
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -978,9 +914,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processVernacularNameFile", stepBuilderFactory, vernacularNameReader, vernacularNameProcessor, itemWriter, 10000,
-				vernacularNameFieldSetMapper, processingExceptionProcessListener, vernacularNameProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+		return buildChunkStep("processVernacularNameFile", stepBuilderFactory, vernacularNameReader,
+				vernacularNameProcessor, itemWriter, 10000, vernacularNameFieldSetMapper,
+				processingExceptionProcessListener, vernacularNameProcessor, stepStatusListener,
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -993,9 +930,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processTypeAndSpecimenFile", stepBuilderFactory, typeAndSpecimenReader, typeAndSpecimenProcessor, itemWriter, 10000,
-				typeAndSpecimenFieldSetMapper, processingExceptionProcessListener, typeAndSpecimenProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+		return buildChunkStep("processTypeAndSpecimenFile", stepBuilderFactory, typeAndSpecimenReader,
+				typeAndSpecimenProcessor, itemWriter, 10000, typeAndSpecimenFieldSetMapper,
+				processingExceptionProcessListener, typeAndSpecimenProcessor, stepStatusListener,
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -1014,32 +952,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@Bean
 	public Job darwinCoreArchiveHarvestingJob(
 			JobRepository jobRepository,
-			@Qualifier("setTemporaryFilenames") Step setTemporaryFilenames,
-			@Qualifier("getDWCArchive") Step getDWCArchive,
-			@Qualifier("cleanupResourcesNotModified") Step cleanupResourcesNotModified,
-			@Qualifier("unpackDWCArchive") Step unpackDWCArchive,
-			@Qualifier("readArchiveMetadata") Step readArchiveMetadata,
-			@Qualifier("importCoreFile") Step importCoreFile,
-			@Qualifier("importLinksOnly") Step importLinksOnly,
-			@Qualifier("processDescriptionFile") Step processDescriptionFile,
-			@Qualifier("processTermFile") Step processTermFile,
-			@Qualifier("processImageFile") Step processImageFile,
-			@Qualifier("processReferenceFile") Step processReferenceFile,
-			@Qualifier("processIdentifierFile") Step processIdentifierFile,
-			@Qualifier("processIdentificationFile") Step processIdentificationFile,
-			@Qualifier("processDistributionFile") Step processDistributionFile,
-			@Qualifier("processMeasurementOrFactFile") Step processMeasurementOrFactFile,
-			@Qualifier("processVernacularNameFile") Step processVernacularNameFile,
-			@Qualifier("processTypeAndSpecimenFile") Step processTypeAndSpecimenFile,
-			@Qualifier("cleanupResources") Step cleanupResources,
+			Map<String, Step> steps,
 			CompositeJobStatusListener compositeJobListener,
 			JobSequenceListener jobSequenceListener) {
-		var job = new DarwinCoreArchiveHarvestingJob(
-				setTemporaryFilenames, getDWCArchive, cleanupResourcesNotModified, unpackDWCArchive,
-				readArchiveMetadata, importCoreFile, importLinksOnly, processDescriptionFile, processTermFile,
-				processImageFile, processReferenceFile, processIdentifierFile, processIdentificationFile,
-				processDistributionFile, processMeasurementOrFactFile, processVernacularNameFile,
-				processTypeAndSpecimenFile, cleanupResources);
+		var job = new DarwinCoreArchiveHarvestingJob(steps);
 		job.setJobRepository(jobRepository);
 		job.registerJobExecutionListener(compositeJobListener);
 		job.registerJobExecutionListener(jobSequenceListener);

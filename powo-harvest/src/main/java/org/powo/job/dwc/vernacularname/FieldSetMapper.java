@@ -61,69 +61,78 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<VernacularName> {
 		Term term = getTermFactory().findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case identifier:
-				object.setIdentifier(value);
-				break;
-			case language:
-				object.setLanguage(new Locale(value));
-				break;
-			case source:
-				object.setSource(value);
-				break;
-			case temporal:
-				object.setTemporal(value);
-				break;
-			default:
-				break;
-			}
+			mapDcTerm(object, (DcTerm) term, value);
 		}
-
 		// DwcTerms
 		if (term instanceof DwcTerm) {
-			DwcTerm dwcTerm = (DwcTerm) term;
-			switch (dwcTerm) {
-			case countryCode:
-				object.setCountryCode(value);
-				break;
-			case lifeStage:
-				object.setLifeStage(LifeStage.valueOf(value));
-				break;
-			case locality:
-				object.setLocality(value);
-				break;
-			case locationID:
-				object.setLocation(conversionService.convert(value, Location.class));
-				break;
-			case sex:
-				object.setSex(Sex.valueOf(value));
-				break;
-			case taxonRemarks:
-				object.setTaxonRemarks(value);
-				break;
-			case vernacularName:
-				object.setVernacularName(value);
-				break;
-			default:
-				break;
-			}
+			mapDwcTerm(object, (DwcTerm) term, value);
 		}
-
 		// Gbif Terms
 		if (term instanceof GbifTerm) {
-			GbifTerm gbifTerm = (GbifTerm) term;
-			switch(gbifTerm) {
-			case organismPart:
-				object.setOrganismPart(value);
-				break;
-			case isPlural:
-				object.setPlural(conversionService.convert(value, Boolean.class));
-			case isPreferredName:
-				object.setPreferredName(conversionService.convert(value, Boolean.class));
-			default:
-				break;
-			}
+			mapGbifTerm(object, (GbifTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(VernacularName object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case identifier:
+			object.setIdentifier(value);
+			break;
+		case language:
+			object.setLanguage(new Locale(value));
+			break;
+		case source:
+			object.setSource(value);
+			break;
+		case temporal:
+			object.setTemporal(value);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapDwcTerm(VernacularName object, DwcTerm dwcTerm, String value) {
+		switch (dwcTerm) {
+		case countryCode:
+			object.setCountryCode(value);
+			break;
+		case lifeStage:
+			object.setLifeStage(LifeStage.valueOf(value));
+			break;
+		case locality:
+			object.setLocality(value);
+			break;
+		case locationID:
+			object.setLocation(conversionService.convert(value, Location.class));
+			break;
+		case sex:
+			object.setSex(Sex.valueOf(value));
+			break;
+		case taxonRemarks:
+			object.setTaxonRemarks(value);
+			break;
+		case vernacularName:
+			object.setVernacularName(value);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapGbifTerm(VernacularName object, GbifTerm gbifTerm, String value) {
+		switch (gbifTerm) {
+		case organismPart:
+			object.setOrganismPart(value);
+			break;
+		case isPlural:
+			object.setPlural(conversionService.convert(value, Boolean.class));
+			// fall through
+		case isPreferredName:
+			object.setPreferredName(conversionService.convert(value, Boolean.class));
+			break;
+		default:
+			break;
 		}
 	}
 }

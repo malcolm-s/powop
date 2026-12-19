@@ -60,7 +60,8 @@ public class PhraseUtilities {
 		return mapBySuperType;
 	}
 
-	public Map<DescriptionType, List<DescriptionType>> shortenDescToSuperType(Map<DescriptionType, List<DescriptionType>> mapBySuperType) {
+	public Map<DescriptionType, List<DescriptionType>> shortenDescToSuperType(
+			Map<DescriptionType, List<DescriptionType>> mapBySuperType) {
 		Integer listLength = 0;
 		for (List<DescriptionType> list : mapBySuperType.values()) {
 			listLength += list.size();

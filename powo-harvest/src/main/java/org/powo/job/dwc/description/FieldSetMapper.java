@@ -50,47 +50,58 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
 		Term term = TermFactory.findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case audience:
-				object.setAudience(value);
-				break;
-			case creator:
-				object.setCreator(value);
-				break;
-			case contributor:
-				object.setContributor(value);
-				break;
-			case description:
-				object.setDescription(HtmlSanitizer.sanitize(value));
-				break;
-			case identifier:
-				object.setIdentifier(value);
-				break;
-			case language:
-				object.setLanguage(conversionService.convert(value, Locale.class));
-				break;
-			case references:
-				if (value.indexOf(",") != -1) {
-					String[] values = value.split(",");
-					for (String v : values) {
-						addReference(object, v);
-					}
-				} else {
-					addReference(object,value);
+			mapDcTerm(object, (DcTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(final Description object, final DcTerm dcTerm, final String value) {
+		switch (dcTerm) {
+		case audience:
+			object.setAudience(value);
+			break;
+		case creator:
+			object.setCreator(value);
+			break;
+		case contributor:
+			object.setContributor(value);
+			break;
+		case description:
+			object.setDescription(HtmlSanitizer.sanitize(value));
+			break;
+		case identifier:
+			object.setIdentifier(value);
+			break;
+		default:
+			mapOtherDcTerm(object, dcTerm, value);
+			break;
+		}
+	}
+
+	private void mapOtherDcTerm(final Description object, final DcTerm dcTerm, final String value) {
+		switch (dcTerm) {
+		case language:
+			object.setLanguage(conversionService.convert(value, Locale.class));
+			break;
+		case references:
+			if (value.indexOf(",") != -1) {
+				String[] values = value.split(",");
+				for (String v : values) {
+					addReference(object, v);
 				}
-				break;
-			case source:
-				object.setSource(value);
-				break;
-			case type:
-				object.setTypes((SortedSet<DescriptionType>) conversionService.convert(value,
-						TypeDescriptor.valueOf(String.class),
-						TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))));
-				break;
-			default:
-				break;
+			} else {
+				addReference(object, value);
 			}
+			break;
+		case source:
+			object.setSource(value);
+			break;
+		case type:
+			object.setTypes((SortedSet<DescriptionType>) conversionService.convert(value,
+					TypeDescriptor.valueOf(String.class),
+					TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))));
+			break;
+		default:
+			break;
 		}
 	}
 

@@ -1,7 +1,6 @@
 package org.powo.model.solr;
 
 import java.io.Serializable;
-import java.util.Collection;
 import java.util.HashSet;
 
 import org.apache.solr.common.SolrInputDocument;

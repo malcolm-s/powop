@@ -34,7 +34,8 @@ public class GeographicalRegionDeserializer extends StdDeserializer<Location> {
 	}
 
 	@Override
-	public final Location deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
+	public final Location deserialize(final JsonParser jsonParser,
+			final DeserializationContext deserializationContext) throws IOException {
 		return converter.convert(jsonParser.getText());
 	}
 }

@@ -105,7 +105,8 @@ public class ApiController {
 		query.add(params);
 
 		SolrResponseBase response = searchableObjectService.search(query);
-		Map<String, Object> responseStats = (Map<String, Object>) response.getResponse().findRecursive("solr-mbeans","OTHER","suggest","stats");
+		Map<String, Object> responseStats = (Map<String, Object>) response.getResponse()
+				.findRecursive("solr-mbeans","OTHER","suggest","stats");
 
 		return responseStats.entrySet().stream()
 				.filter(entry -> entry.getKey().contains("suggesters"))

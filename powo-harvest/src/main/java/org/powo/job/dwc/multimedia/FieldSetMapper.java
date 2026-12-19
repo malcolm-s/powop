@@ -56,57 +56,67 @@ NonOwnedFieldSetMapper<Multimedia> {
 		super.mapField(object, fieldName, value);
 		Term term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case audience:
-				object.setAudience(HtmlSanitizer.sanitize(value));
-				break;
-			case contributor:
-				object.setContributor(HtmlSanitizer.sanitize(value));
-				break;
-			case creator:
-				object.setCreator(HtmlSanitizer.sanitize(value));
-				break;
-			case description:
-				object.setDescription(HtmlSanitizer.sanitize(value));
-				break;
-			case format:
-				object.setFormat(conversionService.convert(value, MediaFormat.class));
-				break;
-			case identifier:
-				object.setIdentifier(value);
-				break;
-			case publisher:
-				object.setPublisher(HtmlSanitizer.sanitize(value));
-				break;
-			case references:
-				object.setReferences(value);
-				break;
-			case source:
-				object.setSource(value);
-				break;
-			case title:
-				object.setTitle(HtmlSanitizer.sanitize(value));
-				break;
-			case type:
-				MediaType mediaType = conversionService.convert(value, MediaType.class);
-				if (mediaType != null) {
-					switch (mediaType) {
-					case StillImage:
-					case Image:
-						object = conversionService.convert(object, Image.class);
-						break;
-					case InteractiveResource:
-					default:
-						object.setType(mediaType);
-					}
-				} else {
-					logger.debug("No MediaType was provided. This should be added");
+			mapDcTerm(object, (DcTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(Multimedia object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case audience:
+			object.setAudience(HtmlSanitizer.sanitize(value));
+			break;
+		case contributor:
+			object.setContributor(HtmlSanitizer.sanitize(value));
+			break;
+		case creator:
+			object.setCreator(HtmlSanitizer.sanitize(value));
+			break;
+		case description:
+			object.setDescription(HtmlSanitizer.sanitize(value));
+			break;
+		case format:
+			object.setFormat(conversionService.convert(value, MediaFormat.class));
+			break;
+		case identifier:
+			object.setIdentifier(value);
+			break;
+		case publisher:
+			object.setPublisher(HtmlSanitizer.sanitize(value));
+			break;
+		case references:
+			object.setReferences(value);
+			break;
+		default:
+			mapDcTermRemaining(object, dcTerm, value);
+		}
+	}
+
+	private void mapDcTermRemaining(Multimedia object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case source:
+			object.setSource(value);
+			break;
+		case title:
+			object.setTitle(HtmlSanitizer.sanitize(value));
+			break;
+		case type:
+			MediaType mediaType = conversionService.convert(value, MediaType.class);
+			if (mediaType != null) {
+				switch (mediaType) {
+				case StillImage:
+				case Image:
+					object = conversionService.convert(object, Image.class);
+					break;
+				case InteractiveResource:
+				default:
+					object.setType(mediaType);
 				}
-				break;
-			default:
-				break;
+			} else {
+				logger.debug("No MediaType was provided. This should be added");
 			}
+			break;
+		default:
+			break;
 		}
 	}
 }

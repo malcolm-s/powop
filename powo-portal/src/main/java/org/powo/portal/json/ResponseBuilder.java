@@ -22,9 +22,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.math.IntMath;
 
 import org.powo.model.solr.SolrFieldNameMappings;
-import org.powo.portal.json.SearchResponse;
 import org.powo.portal.json.SearchResponse.SearchResponseBuilder;
-import org.powo.portal.json.SearchResult;
 import org.powo.portal.json.SearchResult.SearchResultBuilder;
 
 @Component
@@ -112,25 +110,37 @@ public class ResponseBuilder {
 			"taxon.synonyms_ss_lower");
 
 	private void addSnippets(SearchResultBuilder result, SolrDocument document) {
-		List<String> snippets = new ArrayList<>();
-		if(highlights.get(document.get("id").toString()) != null) {
-			Map<String, List<String>> highlight = highlights.get(document.get("id"));
-			if(!highlight.isEmpty()) {
-				for(Entry<String, List<String>> entry : highlight.entrySet()) {
-					if(!entry.getValue().isEmpty()) {
-						if(fieldNames.containsKey(entry.getKey()) && !blacklist.contains(entry.getKey())) {
-							String key = WordUtils.capitalizeFully(fieldNames.get(entry.getKey()));
-							snippets.add(" <b>" + key + "</b>: " + entry.getValue().get(0));
-						}
-					}
-				}
-			}
-		}
+		List<String> snippets = getHighlightSnippets(document);
 		if(snippets.isEmpty()){
 			snippets = defaultSnippet(document);
 		}
 		if(!snippets.isEmpty()){
 			result.snippet(Joiner.on("<br/>").join(snippets));
+		}
+	}
+
+	private List<String> getHighlightSnippets(SolrDocument document) {
+		List<String> snippets = new ArrayList<>();
+		if(highlights.get(document.get("id").toString()) == null) {
+			return snippets;
+		}
+		Map<String, List<String>> highlight = highlights.get(document.get("id"));
+		if(highlight.isEmpty()) {
+			return snippets;
+		}
+		for(Entry<String, List<String>> entry : highlight.entrySet()) {
+			addHighlightSnippet(snippets, entry);
+		}
+		return snippets;
+	}
+
+	private void addHighlightSnippet(List<String> snippets, Entry<String, List<String>> entry) {
+		if(entry.getValue().isEmpty()) {
+			return;
+		}
+		if(fieldNames.containsKey(entry.getKey()) && !blacklist.contains(entry.getKey())) {
+			String key = WordUtils.capitalizeFully(fieldNames.get(entry.getKey()));
+			snippets.add(" <b>" + key + "</b>: " + entry.getValue().get(0));
 		}
 	}
 

@@ -13,7 +13,8 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 public class JobListConfigurationSerializer extends JsonSerializer<List<JobConfiguration>> {
 
 	@Override
-	public void serialize(List<JobConfiguration> jobConfigurations, JsonGenerator gen, SerializerProvider serializers) throws IOException, JsonProcessingException {
+	public void serialize(List<JobConfiguration> jobConfigurations, JsonGenerator gen,
+			SerializerProvider serializers) throws IOException, JsonProcessingException {
 		gen.writeStartArray();
 		for(JobConfiguration jobConfiguration : jobConfigurations) {
 			gen.writeObject(jobConfiguration.getIdentifier());

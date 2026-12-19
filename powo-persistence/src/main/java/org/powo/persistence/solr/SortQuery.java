@@ -21,6 +21,8 @@ public class SortQuery extends BaseQueryOption {
 			query.addSort("sortable", ORDER.asc);
 			query.addSort("id", ORDER.asc);
 			break;
+		default:
+			break;
 		}
 	}
 }

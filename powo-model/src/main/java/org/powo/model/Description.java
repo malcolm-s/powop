@@ -251,7 +251,9 @@ public class Description extends OwnedEntity {
 	 */
 	@ManyToMany(fetch = FetchType.LAZY)
 	@Cascade({ CascadeType.SAVE_UPDATE })
-	@JoinTable(name = "Description_Reference", joinColumns = { @JoinColumn(name = "Description_id") }, inverseJoinColumns = { @JoinColumn(name = "references_id") })
+	@JoinTable(name = "Description_Reference",
+			joinColumns = { @JoinColumn(name = "Description_id") },
+			inverseJoinColumns = { @JoinColumn(name = "references_id") })
 	public Set<Reference> getReferences() {
 		return references;
 	}

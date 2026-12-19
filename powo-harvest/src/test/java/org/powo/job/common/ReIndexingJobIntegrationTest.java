@@ -28,6 +28,7 @@ import org.powo.api.job.JobLaunchRequest;
 import org.powo.api.job.JobLauncher;
 import org.powo.factories.JobConfigurationFactory;
 import org.powo.model.JobConfiguration;
+import org.powo.model.Taxon;
 import org.powo.model.constants.Location;
 import org.powo.model.registry.Organisation;
 import org.powo.persistence.AbstractPersistenceTest;
@@ -51,8 +52,14 @@ public class ReIndexingJobIntegrationTest extends AbstractPersistenceTest {
 	@Before
 	public void setUp() throws Exception {
 		Organisation source = createSource("test", "http://test.org", "test");
-		createTaxon("Quercus", "1", null, null, "Fagaceae", "Quercus", null, null, Rank.GENUS, TaxonomicStatus.Accepted, source, new Location[] {}, null);
-		createTaxon("Quercus alba", "2", null, null, "Fagaceae", "Quercus", null, null, Rank.GENUS, TaxonomicStatus.Accepted, source, new Location[] {}, null);
+		Taxon quercus = createTaxon("Quercus", "1", null, null, "Fagaceae", source, new Location[] {});
+		quercus.setGenus("Quercus");
+		quercus.setTaxonRank(Rank.GENUS);
+		quercus.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		Taxon quercusAlba = createTaxon("Quercus alba", "2", null, null, "Fagaceae", source, new Location[] {});
+		quercusAlba.setGenus("Quercus");
+		quercusAlba.setTaxonRank(Rank.GENUS);
+		quercusAlba.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		doSetUp();
 	}
 

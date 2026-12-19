@@ -107,7 +107,8 @@ public class ResourceDaoImpl extends SearchableDaoImpl<Resource> implements Reso
 	public boolean isHarvesting() {
 		Criteria criteria = getSession().createCriteria(type);
 		criteria.add(Restrictions.isNotNull("resourceType"));
-		criteria.add(Restrictions.not(Restrictions.in("status", Arrays.asList(new BatchStatus[] {BatchStatus.COMPLETED, BatchStatus.FAILED,BatchStatus.ABANDONED, BatchStatus.STOPPED}) )));
+		criteria.add(Restrictions.not(Restrictions.in("status", Arrays.asList(new BatchStatus[] {
+			BatchStatus.COMPLETED, BatchStatus.FAILED, BatchStatus.ABANDONED, BatchStatus.STOPPED}))));
 		criteria.setProjection(Projections.rowCount());
 		return (Long) criteria.uniqueResult() > 0;
 	}
@@ -116,9 +117,12 @@ public class ResourceDaoImpl extends SearchableDaoImpl<Resource> implements Reso
 	public List<Resource> listResourcesToHarvest(Integer limit, DateTime now, String fetch) {
 		Criteria criteria = getSession().createCriteria(type);
 		criteria.add(Restrictions.isNotNull("resourceType"));
-		criteria.add(Restrictions.in("status", Arrays.asList(new BatchStatus[] {BatchStatus.COMPLETED, BatchStatus.FAILED,BatchStatus.ABANDONED, BatchStatus.STOPPED})));
+		criteria.add(Restrictions.in("status", Arrays.asList(new BatchStatus[] {
+			BatchStatus.COMPLETED, BatchStatus.FAILED, BatchStatus.ABANDONED, BatchStatus.STOPPED})));
 		criteria.add(Restrictions.eq("scheduled", Boolean.TRUE));
-		criteria.add(Restrictions.disjunction().add(Restrictions.lt("nextAvailableDate", now)).add(Restrictions.isNull("nextAvailableDate")));
+		criteria.add(Restrictions.disjunction()
+			.add(Restrictions.lt("nextAvailableDate", now))
+			.add(Restrictions.isNull("nextAvailableDate")));
 
 		if (limit != null) {
 			criteria.setMaxResults(limit);

@@ -15,8 +15,10 @@
  * ‘COPYING’.  It is also available from <http://www.gnu.org/licenses/>.
  */
 @org.hibernate.annotations.TypeDefs({
-	@org.hibernate.annotations.TypeDef(name = "dateTimeUserType", typeClass = org.jadira.usertype.dateandtime.joda.PersistentDateTime.class),
-	@org.hibernate.annotations.TypeDef(name = "durationUserType", typeClass = org.jadira.usertype.dateandtime.joda.PersistentDurationAsString.class),
+	@org.hibernate.annotations.TypeDef(name = "dateTimeUserType",
+			typeClass = org.jadira.usertype.dateandtime.joda.PersistentDateTime.class),
+	@org.hibernate.annotations.TypeDef(name = "durationUserType",
+			typeClass = org.jadira.usertype.dateandtime.joda.PersistentDurationAsString.class),
 	@org.hibernate.annotations.TypeDef(name = "termUserType", typeClass = org.powo.model.hibernate.TermUserType.class) })
 
 @org.hibernate.annotations.AnyMetaDefs({

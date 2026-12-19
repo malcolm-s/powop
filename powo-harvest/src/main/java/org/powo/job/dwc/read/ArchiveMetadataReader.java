@@ -82,7 +82,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 */
 	public final ExitStatus readMetadata(final String archiveDirectoryName, final String sourceName, String metaErrorsFail) {
 		this.sourceName = sourceName;
-		boolean failOnError = "false".equalsIgnoreCase(metaErrorsFail) ? false : true;
+		boolean failOnError = !"false".equalsIgnoreCase(metaErrorsFail);
 		try {
 			var archiveDirectory = new File(archiveDirectoryName);
 			File metaDir = getMetaDirectory(archiveDirectory);
@@ -105,49 +105,20 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 			}
 			getMetadata(core, "core", DwcTerm.taxonID, failOnError);
 
-			if (archive.getExtension(GbifTerm.Description) != null) {
-				getMetadata(archive.getExtension(GbifTerm.Description), "description", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(GbifTerm.Distribution) != null) {
-				getMetadata(archive.getExtension(GbifTerm.Distribution), "distribution", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(ExtendedAcTerm.Multimedia) != null) {
-				getMetadata(archive.getExtension(ExtendedAcTerm.Multimedia), "image", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(GbifTerm.Reference) != null) {
-				getMetadata(archive.getExtension(GbifTerm.Reference), "reference", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(GbifTerm.Identifier) != null) {
-				getMetadata(archive.getExtension(GbifTerm.Identifier), "identifier", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(DwcTerm.Identification) != null) {
-				getMetadata(archive.getExtension(DwcTerm.Identification), "identification", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(DwcTerm.MeasurementOrFact) != null) {
-				getMetadata(archive.getExtension(DwcTerm.MeasurementOrFact), "measurementOrFact", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(GbifTerm.VernacularName) != null) {
-				getMetadata(archive.getExtension(GbifTerm.VernacularName), "vernacularName", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(GbifTerm.TypesAndSpecimen) != null) {
-				getMetadata(archive.getExtension(GbifTerm.TypesAndSpecimen), "typeAndSpecimen", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(SkosTerm.Concept) != null) {
-				getMetadata(archive.getExtension(SkosTerm.Concept), "term", DwcTerm.taxonID, failOnError);
-			}
-
-			if (archive.getExtension(GbifTerm.Multimedia) != null) {
-				getMetadata(archive.getExtension(GbifTerm.Multimedia), "multimedia", DwcTerm.taxonID, failOnError);
-			}
+			readExtensionMetadata(archive, GbifTerm.Description, "description", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, GbifTerm.Distribution, "distribution", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, ExtendedAcTerm.Multimedia, "image", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, GbifTerm.Reference, "reference", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, GbifTerm.Identifier, "identifier", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, DwcTerm.Identification, "identification", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, DwcTerm.MeasurementOrFact, "measurementOrFact", DwcTerm.taxonID,
+					failOnError);
+			readExtensionMetadata(archive, GbifTerm.VernacularName, "vernacularName", DwcTerm.taxonID,
+					failOnError);
+			readExtensionMetadata(archive, GbifTerm.TypesAndSpecimen, "typeAndSpecimen", DwcTerm.taxonID,
+					failOnError);
+			readExtensionMetadata(archive, SkosTerm.Concept, "term", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, GbifTerm.Multimedia, "multimedia", DwcTerm.taxonID, failOnError);
 		} catch (UnsupportedArchiveException uae) {
 			logger.error("Unsupported Archive Exception reading "
 					+ archiveDirectoryName + " " + uae.getLocalizedMessage());
@@ -159,6 +130,14 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		}
 
 		return ExitStatus.COMPLETED;
+	}
+
+	private void readExtensionMetadata(Archive archive, Term extTerm, String prefix, Term identifierTerm,
+			boolean failOnError) throws IOException {
+		ArchiveFile extension = archive.getExtension(extTerm);
+		if (extension != null) {
+			getMetadata(extension, prefix, identifierTerm, failOnError);
+		}
 	}
 
 	/**
@@ -223,11 +202,15 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 			update = true;
 		}
 
+		validateAndSaveSource(source, update);
+	}
+
+	private void validateAndSaveSource(Organisation source, boolean update) {
 		if (update) {
 			Set<ConstraintViolation<Organisation>> violations = validator.validate(source);
 			if (violations.isEmpty()) {
 				logger.info("Updating metadata for source " + sourceName);
-						organisationService.saveOrUpdate(source);
+				organisationService.saveOrUpdate(source);
 			} else {
 				for (ConstraintViolation<Organisation> violation : violations) {
 					logger.error(violation.getMessage());
@@ -266,24 +249,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		logger.debug("Processing " + archiveFile.getRowType());
 
 		ExecutionContext executionContext = this.stepExecution.getJobExecution().getExecutionContext();
-
-
-		executionContext.put("dwca." + prefix + ".file", archiveFile.getLocationFile().getAbsolutePath());
-		executionContext.put("dwca." + prefix + ".fieldsTerminatedBy", archiveFile.getFieldsTerminatedBy());
-		executionContext.put("dwca." + prefix + ".linesTerminatedBy", archiveFile.getLinesTerminatedBy());
-		if(archiveFile.getFieldsEnclosedBy() != null) {
-			executionContext.put("dwca." + prefix + ".fieldsEnclosedBy", archiveFile.getFieldsEnclosedBy());
-		} else {
-			executionContext.put("dwca." + prefix + ".fieldsEnclosedBy", '\u0000');
-		}
-		executionContext.put("dwca." + prefix + ".encoding", archiveFile.getEncoding());
-
-		Integer headerLinesToSkip = 0;
-		if (archiveFile.getIgnoreHeaderLines() != null) {
-			headerLinesToSkip = archiveFile.getIgnoreHeaderLines();
-		}
-
-		executionContext.put("dwca." + prefix + ".ignoreHeaderLines", headerLinesToSkip);
+		Integer headerLinesToSkip = putArchiveFileMetadata(executionContext, archiveFile, prefix);
 		ArchiveField idField = archiveFile.getId();
 		idField.setTerm(identifierTerm);
 
@@ -292,21 +258,15 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		 * Its not clear if you should include the id field twice but if it is
 		 * present twice, ignore it.
 		 */
-		boolean idListed = false;
-		for (ArchiveField field : fields) {
-			if (field.getIndex() != null
-					&& field.getIndex().equals(idField.getIndex())) {
-				idListed = true;
-				break;
-			}
-		}
+		boolean idListed = isIdListed(fields, idField);
 		if (!idListed) {
 			fields.add(idField.getIndex(), idField);
 		}
 
 		File file = archiveFile.getLocationFile();
 		var fileInputStream = new FileInputStream(file);
-		var lineNumberReader = new LineNumberReader(new InputStreamReader(fileInputStream,Charset.forName(archiveFile.getEncoding())));
+		var lineNumberReader = new LineNumberReader(
+				new InputStreamReader(fileInputStream, Charset.forName(archiveFile.getEncoding())));
 
 		String firstDataLine = null;
 		String line = null;
@@ -317,12 +277,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		}
 
 		Integer totalColumns = 0;
-		Integer maxIndex = 0;
-		for(ArchiveField field : fields) {
-			if(field.getIndex() != null && field.getIndex() > maxIndex) {
-				maxIndex = field.getIndex();
-			}
-		}
+		Integer maxIndex = findMaxIndex(fields);
 		if(firstDataLine != null) {
 			// Note java.lang.String.split does not include trailing empty string
 			totalColumns = firstDataLine.split(archiveFile.getFieldsTerminatedBy(), -1).length;
@@ -351,6 +306,44 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		executionContext.put("dwca." + prefix + ".fieldNames", toFieldNames(fields, totalColumns));
 		executionContext.put("dwca." + prefix + ".defaultValues",  getDefaultValues(fields));
 		lineNumberReader.close();
+	}
+
+	private Integer putArchiveFileMetadata(ExecutionContext executionContext, ArchiveFile archiveFile, String prefix) {
+		executionContext.put("dwca." + prefix + ".file", archiveFile.getLocationFile().getAbsolutePath());
+		executionContext.put("dwca." + prefix + ".fieldsTerminatedBy", archiveFile.getFieldsTerminatedBy());
+		executionContext.put("dwca." + prefix + ".linesTerminatedBy", archiveFile.getLinesTerminatedBy());
+		if (archiveFile.getFieldsEnclosedBy() != null) {
+			executionContext.put("dwca." + prefix + ".fieldsEnclosedBy", archiveFile.getFieldsEnclosedBy());
+		} else {
+			executionContext.put("dwca." + prefix + ".fieldsEnclosedBy", '\u0000');
+		}
+		executionContext.put("dwca." + prefix + ".encoding", archiveFile.getEncoding());
+
+		Integer headerLinesToSkip = 0;
+		if (archiveFile.getIgnoreHeaderLines() != null) {
+			headerLinesToSkip = archiveFile.getIgnoreHeaderLines();
+		}
+		executionContext.put("dwca." + prefix + ".ignoreHeaderLines", headerLinesToSkip);
+		return headerLinesToSkip;
+	}
+
+	private boolean isIdListed(List<ArchiveField> fields, ArchiveField idField) {
+		for (ArchiveField field : fields) {
+			if (field.getIndex() != null && field.getIndex().equals(idField.getIndex())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private Integer findMaxIndex(List<ArchiveField> fields) {
+		Integer maxIndex = 0;
+		for (ArchiveField field : fields) {
+			if (field.getIndex() != null && field.getIndex() > maxIndex) {
+				maxIndex = field.getIndex();
+			}
+		}
+		return maxIndex;
 	}
 
 	/**

@@ -47,7 +47,6 @@ import org.hibernate.annotations.Where;
 import org.powo.model.constants.Location;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.common.collect.Sets;
 
 /**
  * @see http://rs.gbif.org/extension/gbif/1.0/distribution.xml
@@ -241,7 +240,9 @@ public class Distribution extends OwnedEntity {
 	 */
 	@ManyToMany(fetch = FetchType.LAZY)
 	@Cascade({ CascadeType.SAVE_UPDATE })
-	@JoinTable(name = "Distribution_Reference", joinColumns = { @JoinColumn(name = "Distribution_id") }, inverseJoinColumns = { @JoinColumn(name = "references_id") })
+	@JoinTable(name = "Distribution_Reference",
+			joinColumns = { @JoinColumn(name = "Distribution_id") },
+			inverseJoinColumns = { @JoinColumn(name = "references_id") })
 	public Set<Reference> getReferences() {
 		return references;
 	}
@@ -268,7 +269,6 @@ public class Distribution extends OwnedEntity {
 		return "Distribution";
 	}
 
-	@SuppressWarnings("incomplete-switch")
 	@Transient
 	public KnownTerm getEstablishment() {
 		if (getEstablishmentMeans() != null) {
@@ -278,6 +278,8 @@ public class Distribution extends OwnedEntity {
 			case Managed:
 			case Naturalised:
 				return Introduced;
+			default:
+				break;
 			}
 		}
 

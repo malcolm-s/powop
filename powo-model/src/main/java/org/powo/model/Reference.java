@@ -211,7 +211,9 @@ public class Reference extends BaseData implements NonOwned {
 	 * @return a set of taxa
 	 */
 	@ManyToMany(fetch = FetchType.LAZY)
-	@JoinTable(name = "Taxon_Reference", joinColumns = {@JoinColumn(name = "references_id")}, inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
+	@JoinTable(name = "Taxon_Reference",
+			joinColumns = {@JoinColumn(name = "references_id")},
+			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
 	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {

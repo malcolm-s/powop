@@ -33,34 +33,29 @@ public class DarwinCoreArchiveCreatorJob extends AbstractJob {
 	private final Step packageArchive;
 	private final Step cleanupResources;
 
-	public DarwinCoreArchiveCreatorJob(
-			String outputDirectory,
-			Step createTaxonFile,
-			Step createDescriptionFile,
-			Step createDistributionFile,
-			Step createVernacularNameFile,
-			Step createIdentifierFile,
-			Step createMeasurementOrFactFile,
-			Step createImageFile,
-			Step createReferenceFile,
-			Step createTypeAndSpecimenFile,
-			Step createMetadataFile,
-			Step packageArchive,
-			Step cleanupResources) {
+	public DarwinCoreArchiveCreatorJob(String outputDirectory, Map<String, Step> availableSteps) {
 		super("DarwinCoreArchiveCreation");
 		this.outputDirectory = outputDirectory;
-		this.createTaxonFile = register(createTaxonFile);
-		this.createDescriptionFile = register(createDescriptionFile);
-		this.createDistributionFile = register(createDistributionFile);
-		this.createVernacularNameFile = register(createVernacularNameFile);
-		this.createIdentifierFile = register(createIdentifierFile);
-		this.createMeasurementOrFactFile = register(createMeasurementOrFactFile);
-		this.createImageFile = register(createImageFile);
-		this.createReferenceFile = register(createReferenceFile);
-		this.createTypeAndSpecimenFile = register(createTypeAndSpecimenFile);
-		this.createMetadataFile = register(createMetadataFile);
-		this.packageArchive = register(packageArchive);
-		this.cleanupResources = register(cleanupResources);
+		this.createTaxonFile = register(requiredStep(availableSteps, "createTaxonFile"));
+		this.createDescriptionFile = register(requiredStep(availableSteps, "createDescriptionFile"));
+		this.createDistributionFile = register(requiredStep(availableSteps, "createDistributionFile"));
+		this.createVernacularNameFile = register(requiredStep(availableSteps, "createVernacularNameFile"));
+		this.createIdentifierFile = register(requiredStep(availableSteps, "createIdentifierFile"));
+		this.createMeasurementOrFactFile = register(requiredStep(availableSteps, "createMeasurementOrFactFile"));
+		this.createImageFile = register(requiredStep(availableSteps, "createImageFile"));
+		this.createReferenceFile = register(requiredStep(availableSteps, "createReferenceFile"));
+		this.createTypeAndSpecimenFile = register(requiredStep(availableSteps, "createTypeAndSpecimenFile"));
+		this.createMetadataFile = register(requiredStep(availableSteps, "createMetadataFile"));
+		this.packageArchive = register(requiredStep(availableSteps, "packageArchive"));
+		this.cleanupResources = register(requiredStep(availableSteps, "cleanupResources"));
+	}
+
+	private static Step requiredStep(Map<String, Step> availableSteps, String name) {
+		Step step = availableSteps.get(name);
+		if (step == null) {
+			throw new IllegalArgumentException("Missing step: " + name);
+		}
+		return step;
 	}
 
 	private Step register(Step step) {

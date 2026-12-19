@@ -8,8 +8,6 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 
 import org.gbif.ecat.voc.EstablishmentMeans;
-import org.gbif.ecat.voc.KnownTerm;
-import org.gbif.ecat.voc.OccurrenceStatus;
 import org.powo.model.Distribution;
 import org.powo.model.Taxon;
 import org.powo.portal.naturalLanguage.PhraseUtilities;

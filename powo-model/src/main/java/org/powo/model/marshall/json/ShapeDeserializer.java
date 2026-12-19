@@ -33,7 +33,7 @@ import com.vividsolutions.jts.io.WKTReader;
  */
 public class ShapeDeserializer extends JsonDeserializer<Geometry> {
 
-	/* (non-Javadocom.fasterxml.jackson.databind..jackson.databind.JsonDeserializer#deserialize(org.codehaus.jacom.fasterxml.jackson.databind.terxml.jackson.databind.DeserializationContext)
+	/* (non-Javadoc)
 	 */
 	@Override
 	public Geometry deserialize(JsonParser jp, DeserializationContext ctxt)

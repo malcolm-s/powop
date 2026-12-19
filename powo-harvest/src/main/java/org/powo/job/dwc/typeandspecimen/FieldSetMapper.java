@@ -58,91 +58,103 @@ public class FieldSetMapper extends  NonOwnedFieldSetMapper<TypeAndSpecimen> {
 
 		Term term = getTermFactory().findTerm(fieldName);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case bibliographicCitation:
-				object.setBibliographicCitation(value);
-				break;
-			case source:
-				object.setSource(value);
-				break;
-
-			default:
-				break;
-			}
+			mapDcTerm(object, (DcTerm) term, value);
 		}
-
 		// DwcTerms
 		if (term instanceof DwcTerm) {
-			DwcTerm dwcTerm = (DwcTerm) term;
-
-			switch (dwcTerm) {
-			case catalogNumber:
-				object.setCatalogNumber(value);
-				break;
-			case collectionCode:
-				object.setCollectionCode(value);
-				break;
-			case decimalLatitude:
-				object.setDecimalLatitude(conversionService.convert(value, Double.class));
-				break;
-			case decimalLongitude:
-				object.setDecimalLongitude(conversionService.convert(value, Double.class));
-				break;
-			case institutionCode:
-				object.setInstitutionCode(value);
-				break;
-			case locality:
-				object.setLocality(value);
-				break;
-			case occurrenceID:
-				object.setIdentifier(value);
-				break;
-			case recordedBy:
-				object.setRecordedBy(value);
-				break;
-			case scientificName:
-				object.setScientificName(value);
-				break;
-			case sex:
-				object.setSex(conversionService.convert(value,Sex.class));
-				break;
-			case taxonRank:
-				object.setTaxonRank(conversionService.convert(value, Rank.class));
-				break;
-			case typeStatus:
-				object.setTypeStatus(conversionService.convert(value, TypeStatus.class));
-				break;
-			case verbatimEventDate:
-				object.setVerbatimEventDate(value);
-				break;
-			case verbatimLatitude:
-				object.setVerbatimLatitude(value);
-				break;
-			case verbatimLongitude:
-				object.setVerbatimLongitude(value);
-				break;
-			default:
-				break;
-			}
+			mapDwcTerm(object, (DwcTerm) term, value);
 		}
-
 		// Gbif Terms
 		if (term instanceof GbifTerm) {
-			GbifTerm gbifTerm = (GbifTerm) term;
-			switch(gbifTerm) {
-			case typeDesignatedBy:
-				object.setTypeDesignatedBy(value);
-				break;
-			case typeDesignationType:
-				object.setTypeDesignationType(conversionService.convert(value, TypeDesignationType.class));
-				break;
-			case verbatimLabel:
-				object.setVerbatimLabel(value);
-				break;
-			default:
-				break;
-			}
+			mapGbifTerm(object, (GbifTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(TypeAndSpecimen object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case bibliographicCitation:
+			object.setBibliographicCitation(value);
+			break;
+		case source:
+			object.setSource(value);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapDwcTerm(TypeAndSpecimen object, DwcTerm dwcTerm, String value) {
+		switch (dwcTerm) {
+		case catalogNumber:
+			object.setCatalogNumber(value);
+			break;
+		case collectionCode:
+			object.setCollectionCode(value);
+			break;
+		case decimalLatitude:
+			object.setDecimalLatitude(conversionService.convert(value, Double.class));
+			break;
+		case decimalLongitude:
+			object.setDecimalLongitude(conversionService.convert(value, Double.class));
+			break;
+		case institutionCode:
+			object.setInstitutionCode(value);
+			break;
+		case locality:
+			object.setLocality(value);
+			break;
+		case occurrenceID:
+			object.setIdentifier(value);
+			break;
+		case recordedBy:
+			object.setRecordedBy(value);
+			break;
+		default:
+			mapDwcTermRemaining(object, dwcTerm, value);
+		}
+	}
+
+	private void mapDwcTermRemaining(TypeAndSpecimen object, DwcTerm dwcTerm, String value) {
+		switch (dwcTerm) {
+		case scientificName:
+			object.setScientificName(value);
+			break;
+		case sex:
+			object.setSex(conversionService.convert(value, Sex.class));
+			break;
+		case taxonRank:
+			object.setTaxonRank(conversionService.convert(value, Rank.class));
+			break;
+		case typeStatus:
+			object.setTypeStatus(conversionService.convert(value, TypeStatus.class));
+			break;
+		case verbatimEventDate:
+			object.setVerbatimEventDate(value);
+			break;
+		case verbatimLatitude:
+			object.setVerbatimLatitude(value);
+			break;
+		case verbatimLongitude:
+			object.setVerbatimLongitude(value);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapGbifTerm(TypeAndSpecimen object, GbifTerm gbifTerm, String value) {
+		switch (gbifTerm) {
+		case typeDesignatedBy:
+			object.setTypeDesignatedBy(value);
+			break;
+		case typeDesignationType:
+			object.setTypeDesignationType(conversionService.convert(value, TypeDesignationType.class));
+			break;
+		case verbatimLabel:
+			object.setVerbatimLabel(value);
+			break;
+		default:
+			break;
 		}
 	}
 }

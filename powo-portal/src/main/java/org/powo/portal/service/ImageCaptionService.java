@@ -37,12 +37,10 @@ public class ImageCaptionService {
 			caption.append(" | ");
 		}
 
-		if (!Strings.isNullOrEmpty(owner) && Strings.isNullOrEmpty(creator)) {
+		if (!Strings.isNullOrEmpty(creator)) {
+			caption.append(creator);
+		} else if (!Strings.isNullOrEmpty(owner)) {
 			caption.append(owner);
-		} else if (!Strings.isNullOrEmpty(creator) && Strings.isNullOrEmpty(owner)) {
-			caption.append(creator);
-		} else if (!Strings.isNullOrEmpty(creator) && !Strings.isNullOrEmpty(owner)) {
-			caption.append(creator);
 		} else {
 			caption.append(Strings.nullToEmpty(source));
 		}

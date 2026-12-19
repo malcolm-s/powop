@@ -19,6 +19,7 @@ package org.powo.portal.view;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toCollection;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
@@ -168,9 +169,15 @@ public class Bibliography {
 	}
 
 	public boolean hasReferences() {
-		return !((getAccepted() == null || getAccepted().isEmpty()) &&
-				(getNotAccepted() == null || getNotAccepted().isEmpty()) &&
-				(getLiturature() == null || getLiturature().isEmpty()));
+		return hasItems(getAccepted()) || hasItems(getNotAccepted()) || hasItems(getLiturature());
+	}
+
+	private boolean hasItems(Collection<?> values) {
+		return values != null && !values.isEmpty();
+	}
+
+	private boolean hasItems(Map<?, ?> values) {
+		return values != null && !values.isEmpty();
 	}
 
 	abstract class ReferenceSerializer {

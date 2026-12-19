@@ -76,12 +76,16 @@ public class ImageDaoImpl extends DaoImpl<Image> implements ImageDao {
 		if(rootTaxon.getTaxonRank() != null && rootTaxon.getTaxonRank().equals(Rank.FAMILY)) {
 			q = getSession().createQuery(String.format(queryTemplate, "taxon.family = :family"), Image.class);
 			q.setParameter("family", rootTaxon.getFamily());
-			if(!rootImgs.isEmpty()) q.setParameter("rootImgs", rootImgs);
+			if(!rootImgs.isEmpty()) {
+				q.setParameter("rootImgs", rootImgs);
+			}
 		} else if (rootTaxon.getTaxonRank() != null && rootTaxon.getTaxonRank().equals(Rank.GENUS)) {
 			q = getSession().createQuery(String.format(queryTemplate, "taxon.family = :family and taxon.genus = :genus"));
 			q.setParameter("family", rootTaxon.getFamily());
 			q.setParameter("genus", rootTaxon.getGenus());
-			if(!rootImgs.isEmpty()) q.setParameter("rootImgs", rootImgs);
+			if(!rootImgs.isEmpty()) {
+				q.setParameter("rootImgs", rootImgs);
+			}
 		} else {
 			// we don't want to add anything to species and below
 			return List.of();

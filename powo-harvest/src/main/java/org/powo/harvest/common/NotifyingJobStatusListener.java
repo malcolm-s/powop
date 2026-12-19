@@ -46,7 +46,8 @@ public class NotifyingJobStatusListener extends JobExecutionListenerSupport {
 		var exitDescription = new StringBuffer();
 
 		if (jobExecution.getJobParameters().getString("job.configuration.id") != null) {
-			JobConfiguration jobConfiguration = jobConfigurationService.find(Long.parseLong(jobExecution.getJobParameters().getString("job.configuration.id")));
+			String jobConfigurationId = jobExecution.getJobParameters().getString("job.configuration.id");
+			JobConfiguration jobConfiguration = jobConfigurationService.find(Long.parseLong(jobConfigurationId));
 			exitDescription.append(jobConfiguration.getDescription() + " " + jobExecution.getExitStatus().getExitCode());
 			exitDescription.append(". " + jobExecution.getStepExecutions().size() + " Steps Completed.");
 			jobExecution.setExitStatus(jobExecution.getExitStatus().addExitDescription(exitDescription.toString()));

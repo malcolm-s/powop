@@ -1,5 +1,7 @@
 package org.powo.harvest.jobconfig;
 
+import java.util.Map;
+
 import org.powo.api.SearchableObjectService;
 import org.powo.harvest.common.JobStatusListener;
 import org.powo.harvest.common.MultiResourceDeletingTasklet;
@@ -433,24 +435,9 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Job darwinCoreArchiveCreationJob(
 			JobRepository jobRepository,
 			@Value("${harvester.output.directory}") String outputDirectory,
-			@Qualifier("createTaxonFile") Step createTaxonFile,
-			@Qualifier("createDescriptionFile") Step createDescriptionFile,
-			@Qualifier("createDistributionFile") Step createDistributionFile,
-			@Qualifier("createVernacularNameFile") Step createVernacularNameFile,
-			@Qualifier("createIdentifierFile") Step createIdentifierFile,
-			@Qualifier("createMeasurementOrFactFile") Step createMeasurementOrFactFile,
-			@Qualifier("createImageFile") Step createImageFile,
-			@Qualifier("createReferenceFile") Step createReferenceFile,
-			@Qualifier("createTypeAndSpecimenFile") Step createTypeAndSpecimenFile,
-			@Qualifier("createMetadataFile") Step createMetadataFile,
-			@Qualifier("packageArchive") Step packageArchive,
-			@Qualifier("cleanupResources") Step cleanupResources,
+			Map<String, Step> steps,
 			JobStatusListener jobStatusListener) {
-		var job = new DarwinCoreArchiveCreatorJob(
-				outputDirectory, createTaxonFile, createDescriptionFile, createDistributionFile,
-				createVernacularNameFile, createIdentifierFile, createMeasurementOrFactFile,
-				createImageFile, createReferenceFile, createTypeAndSpecimenFile,
-				createMetadataFile, packageArchive, cleanupResources);
+		var job = new DarwinCoreArchiveCreatorJob(outputDirectory, steps);
 		job.setJobRepository(jobRepository);
 		job.registerJobExecutionListener(jobStatusListener);
 		return job;

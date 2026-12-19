@@ -42,7 +42,6 @@ import org.apache.http.entity.BufferedHttpEntity;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.impl.conn.DefaultProxyRoutePlanner;
-import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -141,103 +140,66 @@ public class GetResourceClient {
 	 *         if the Source responded with a 304 NOT MODIFIED response
 	 *         indicating that no records have been modified
 	 */
-	public final ExitStatus getResource(final String resource, final String temporaryFileName, final String ifModifiedSince) {
+	public final ExitStatus getResource(final String resource, final String temporaryFileName,
+			final String ifModifiedSince) {
 		prepareHttpClient();
-		return getWithRetry(new RetryCallback<ExitStatus, Exception> () {
+		return getWithRetry(new RetryCallback<ExitStatus, Exception>() {
 
 			@Override
 			public ExitStatus doWithRetry(RetryContext context) throws Exception {
-				InputStreamReader inputStreamReader = null;
-				OutputStreamWriter outputStreamWriter = null;
-
-				var httpGet = new HttpGet(resource);
-				if(!Strings.isNullOrEmpty(ifModifiedSince)) {
-					httpGet.setHeader("If-Modified-Since", DateUtils.formatDate(new Date(Long.parseLong(ifModifiedSince))));
-				}
-
-				try {
-					HttpResponse httpResponse = httpClient.execute(httpGet);
-
-					switch(httpResponse.getStatusLine().getStatusCode()) {
-					case HttpURLConnection.HTTP_NOT_MODIFIED:
-						return new ExitStatus("NOT_MODIFIED");
-					case HttpURLConnection.HTTP_OK:
-						HttpEntity entity = httpResponse.getEntity();
-						if (entity != null) {
-							inputStreamReader = new InputStreamReader(
-									new BufferedInputStream(entity.getContent()),
-									"UTF-8");
-							outputStreamWriter = new OutputStreamWriter(
-									new BufferedOutputStream(new FileOutputStream(
-											new File(temporaryFileName))), "UTF-8");
-							int count;
-							char[] data = new char[BUFFER];
-							while ((count
-									= inputStreamReader.read(data, 0, BUFFER)) != -1) {
-								outputStreamWriter.write(data, 0, count);
-							}
-							outputStreamWriter.flush();
-							outputStreamWriter.close();
-							inputStreamReader.close();
-						} else {
-							logger.warn("Server returned "
-									+ httpResponse.getStatusLine()
-									+ " but HttpEntity is null");
-							throw new IOException("Server returned "
-									+ httpResponse.getStatusLine()
-									+ " but HttpEntity is null");
-						}
-						return ExitStatus.COMPLETED;
-					default:
-						logger.warn("Server returned unexpected status code "
-								+ httpResponse.getStatusLine() + " for document "
-								+ resource); // This is not an error in this
-						// application but a server side error
-						EntityUtils.consumeQuietly(httpResponse.getEntity());
-						throw new IOException("Server returned unexpected status code "
-								+ httpResponse.getStatusLine() + " for document "
-								+ resource);
-					}
-
-				} catch (ClientProtocolException cpe) {
-					if(cpe instanceof HttpResponseException) {
-						HttpResponseException hre = (HttpResponseException) cpe;
-						logger.error("HttpResponse Exception getting document "
-								+ resource + " " + hre.getMessage()
-								+ " with status code " + hre.getStatusCode());
-					} else {
-						logger.error("Client Protocol Exception getting document "
-								+ resource + " " + cpe.getMessage());
-					}
-					throw cpe;
-				} catch (IOException ioe) {
-					logger.error("Input Output Exception getting document "
-							+ resource + " " + ioe.getLocalizedMessage(), ioe);
-					throw ioe;
-				} finally {
-					httpGet.releaseConnection();
-					if (inputStreamReader != null) {
-						try {
-							inputStreamReader.close();
-						} catch (IOException ioe) {
-							logger.error(
-									"Input Output Exception closing inputStream for "
-											+ resource + " " + ioe.getLocalizedMessage(), ioe);
-						}
-					}
-					if (outputStreamWriter != null) {
-						try {
-							outputStreamWriter.close();
-						} catch (IOException ioe) {
-							logger.error(
-									"Input Output Exception closing outputStream for "
-											+ resource + " " + ioe.getLocalizedMessage(), ioe);
-						}
-					}
-				}
+				return getResourceOnce(resource, temporaryFileName, ifModifiedSince);
 			}
 
 		});
+	}
+
+	private ExitStatus getResourceOnce(final String resource, final String temporaryFileName,
+			final String ifModifiedSince) throws Exception {
+		InputStreamReader inputStreamReader = null;
+		OutputStreamWriter outputStreamWriter = null;
+
+		var httpGet = new HttpGet(resource);
+		setIfModifiedSince(httpGet, ifModifiedSince);
+
+		try {
+			HttpResponse httpResponse = httpClient.execute(httpGet);
+
+			switch (httpResponse.getStatusLine().getStatusCode()) {
+			case HttpURLConnection.HTTP_NOT_MODIFIED:
+				return new ExitStatus("NOT_MODIFIED");
+			case HttpURLConnection.HTTP_OK:
+				HttpEntity entity = httpResponse.getEntity();
+				if (entity != null) {
+					inputStreamReader = new InputStreamReader(
+							new BufferedInputStream(entity.getContent()), "UTF-8");
+					outputStreamWriter = new OutputStreamWriter(
+							new BufferedOutputStream(new FileOutputStream(new File(temporaryFileName))),
+							"UTF-8");
+					copyChars(inputStreamReader, outputStreamWriter);
+					outputStreamWriter.flush();
+					outputStreamWriter.close();
+					inputStreamReader.close();
+				} else {
+					throw nullEntity(httpResponse);
+				}
+				return ExitStatus.COMPLETED;
+			default:
+				logUnexpectedStatus(httpResponse, resource);
+				EntityUtils.consumeQuietly(httpResponse.getEntity());
+				throw unexpectedStatus(httpResponse, resource);
+			}
+
+		} catch (ClientProtocolException cpe) {
+			logClientProtocolException(resource, cpe);
+			throw cpe;
+		} catch (IOException ioe) {
+			logger.error("Input Output Exception getting document "
+					+ resource + " " + ioe.getLocalizedMessage(), ioe);
+			throw ioe;
+		} finally {
+			httpGet.releaseConnection();
+			closeCharStreams(inputStreamReader, outputStreamWriter, resource);
+		}
 	}
 
 	/**
@@ -261,194 +223,239 @@ public class GetResourceClient {
 	 *         if the Source responded with a 304 NOT MODIFIED response
 	 *         indicating that no records have been modified
 	 */
-	public final ExitStatus getBinaryResource(final String resource, final String temporaryFileName, final String ifModifiedSince) {
+	public final ExitStatus getBinaryResource(final String resource, final String temporaryFileName,
+			final String ifModifiedSince) {
 		prepareHttpClient();
-		return getWithRetry(new RetryCallback<ExitStatus, Exception> () {
+		return getWithRetry(new RetryCallback<ExitStatus, Exception>() {
 
 			@Override
 			public ExitStatus doWithRetry(RetryContext context) throws Exception {
-				BufferedInputStream bufferedInputStream = null;
-				BufferedOutputStream bufferedOutputStream = null;
-
-				var httpGet = new HttpGet(resource.replace(" ", "%20"));
-				if(!Strings.isNullOrEmpty(ifModifiedSince)) {
-					httpGet.addHeader(new BasicHeader("If-Modified-Since", DateUtils.formatDate(new Date(Long.parseLong(ifModifiedSince)))));
-				}
-
-				try {
-					HttpResponse httpResponse = httpClient.execute(httpGet);
-
-					switch(httpResponse.getStatusLine().getStatusCode()) {
-					case HttpURLConnection.HTTP_NOT_MODIFIED:
-						return new ExitStatus("NOT_MODIFIED");
-					case HttpURLConnection.HTTP_OK:
-						HttpEntity entity = httpResponse.getEntity();
-						if (entity != null) {
-							bufferedInputStream = new BufferedInputStream(entity.getContent());
-							bufferedOutputStream = new BufferedOutputStream(new FileOutputStream(new File(temporaryFileName)));
-							int count;
-							byte[] data = new byte[BUFFER];
-							while ((count = bufferedInputStream.read(data, 0, BUFFER)) != -1) {
-								bufferedOutputStream.write(data, 0, count);
-							}
-							bufferedOutputStream.flush();
-							bufferedOutputStream.close();
-							bufferedInputStream.close();
-						} else {
-							logger.warn("Server returned "
-									+ httpResponse.getStatusLine()
-									+ " but HttpEntity is null");
-							throw new IOException("Server returned "
-									+ httpResponse.getStatusLine()
-									+ " but HttpEntity is null");
-						}
-						return ExitStatus.COMPLETED;
-					default:
-						logger.warn("Server returned unexpected status code "
-								+ httpResponse.getStatusLine() + " for document "
-								+ resource); // This is not an error in this
-						// application but a server side error
-						var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
-						var reader = new InputStreamReader(bufferedEntity.getContent());
-						var stringBuffer = new StringBuffer();
-						int count;
-						char[] content = new char[BUFFER];
-						while ((count = reader.read(content, 0, BUFFER)) != -1) {
-							stringBuffer.append(content);
-						}
-						logger.warn("Server Response was: " + stringBuffer.toString());
-						httpGet.abort();
-						throw new IOException("Server returned unexpected status code "
-								+ httpResponse.getStatusLine() + " for document "
-								+ resource);
-					}
-
-				} catch (ClientProtocolException cpe) {
-					if(cpe instanceof HttpResponseException) {
-						HttpResponseException hre = (HttpResponseException) cpe;
-						logger.error("HttpResponse Exception getting document "
-								+ resource + " " + hre.getMessage()
-								+ " with status code " + hre.getStatusCode());
-					} else {
-						logger.error("Client Protocol Exception getting document "
-								+ resource + " " + cpe.getMessage());
-					}
-					throw cpe;
-				} catch (IOException ioe) {
-					logger.error("Input Output Exception getting document "
-							+ resource + " " + ioe.getLocalizedMessage());
-					throw ioe;
-				} finally {
-					httpGet.releaseConnection();
-					if (bufferedInputStream != null) {
-						try {
-							bufferedInputStream.close();
-						} catch (IOException ioe) {
-							logger.error(
-									"Input Output Exception closing inputStream for "
-											+ resource + " " + ioe.getLocalizedMessage());
-						}
-					}
-					if (bufferedOutputStream != null) {
-						try {
-							bufferedOutputStream.close();
-						} catch (IOException ioe) {
-							logger.error(
-									"Input Output Exception closing outputStream for "
-											+ resource + " " + ioe.getLocalizedMessage());
-						}
-					}
-				}
+				return getBinaryResourceOnce(resource, temporaryFileName, ifModifiedSince);
 			}
 		});
 	}
 
-	public ExitStatus postBody(final String authorityURI, final Map<String,String> params, final StringBuffer response, final Map<String,String> responseHeaders) {
+	private ExitStatus getBinaryResourceOnce(final String resource, final String temporaryFileName,
+			final String ifModifiedSince) throws Exception {
+		BufferedInputStream bufferedInputStream = null;
+		BufferedOutputStream bufferedOutputStream = null;
+
+		var httpGet = new HttpGet(resource.replace(" ", "%20"));
+		setIfModifiedSince(httpGet, ifModifiedSince);
+
+		try {
+			HttpResponse httpResponse = httpClient.execute(httpGet);
+
+			switch (httpResponse.getStatusLine().getStatusCode()) {
+			case HttpURLConnection.HTTP_NOT_MODIFIED:
+				return new ExitStatus("NOT_MODIFIED");
+			case HttpURLConnection.HTTP_OK:
+				HttpEntity entity = httpResponse.getEntity();
+				if (entity != null) {
+					bufferedInputStream = new BufferedInputStream(entity.getContent());
+					bufferedOutputStream = new BufferedOutputStream(
+							new FileOutputStream(new File(temporaryFileName)));
+					copyBytes(bufferedInputStream, bufferedOutputStream);
+					bufferedOutputStream.flush();
+					bufferedOutputStream.close();
+					bufferedInputStream.close();
+				} else {
+					throw nullEntity(httpResponse);
+				}
+				return ExitStatus.COMPLETED;
+			default:
+				logUnexpectedStatus(httpResponse, resource);
+				logResponseBody(httpResponse);
+				httpGet.abort();
+				throw unexpectedStatus(httpResponse, resource);
+			}
+
+		} catch (ClientProtocolException cpe) {
+			logClientProtocolException(resource, cpe);
+			throw cpe;
+		} catch (IOException ioe) {
+			logger.error("Input Output Exception getting document "
+					+ resource + " " + ioe.getLocalizedMessage());
+			throw ioe;
+		} finally {
+			httpGet.releaseConnection();
+			closeBinaryStreams(bufferedInputStream, bufferedOutputStream, resource);
+		}
+	}
+
+	public ExitStatus postBody(final String authorityURI, final Map<String, String> params,
+			final StringBuffer response, final Map<String, String> responseHeaders) {
 		prepareHttpClient();
-		return getWithRetry(new RetryCallback<ExitStatus, Exception> () {
+		return getWithRetry(new RetryCallback<ExitStatus, Exception>() {
 
 			@Override
 			public ExitStatus doWithRetry(RetryContext context) throws Exception {
-				InputStreamReader reader = null;
-
-				var httpPost = new HttpPost(authorityURI.replace(" ", "%20"));
-
-				try {
-					HttpResponse httpResponse = httpClient.execute(httpPost);
-
-					switch(httpResponse.getStatusLine().getStatusCode()) {
-					case HttpURLConnection.HTTP_CREATED:
-					case HttpURLConnection.HTTP_OK:
-						for(Header header : httpResponse.getAllHeaders()) {
-							responseHeaders.put(header.getName(), header.getValue());
-						}
-						HttpEntity entity = httpResponse.getEntity();
-						if (entity != null) {
-							var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
-							reader = new InputStreamReader(bufferedEntity.getContent());
-
-							int count;
-							char[] content = new char[BUFFER];
-							while ((count = reader.read(content, 0, BUFFER)) != -1) {
-								response.append(content);
-							}
-						} else {
-							logger.warn("Server returned "
-									+ httpResponse.getStatusLine()
-									+ " but HttpEntity is null");
-							throw new IOException("Server returned "
-									+ httpResponse.getStatusLine()
-									+ " but HttpEntity is null");
-						}
-						return ExitStatus.COMPLETED;
-					default:
-						logger.warn("Server returned unexpected status code "
-								+ httpResponse.getStatusLine() + " for document "
-								+ authorityURI); // This is not an error in this
-						// application but a server side error
-						var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
-						reader = new InputStreamReader(bufferedEntity.getContent());
-						var stringBuffer = new StringBuffer();
-						int count;
-						char[] content = new char[BUFFER];
-						while ((count = reader.read(content, 0, BUFFER)) != -1) {
-							stringBuffer.append(content);
-						}
-						logger.warn("Server Response was: " + stringBuffer.toString());
-						httpPost.abort();
-						throw new IOException("Server returned unexpected status code "
-								+ httpResponse.getStatusLine() + " for document "
-								+ authorityURI);
-					}
-				} catch (ClientProtocolException cpe) {
-					if(cpe instanceof HttpResponseException) {
-						HttpResponseException hre = (HttpResponseException) cpe;
-						logger.error("HttpResponse Exception getting document "
-								+ authorityURI + " " + hre.getMessage()
-								+ " with status code " + hre.getStatusCode());
-					} else {
-						logger.error("Client Protocol Exception getting document "
-								+ authorityURI + " " + cpe.getMessage(), cpe);
-					}
-					throw cpe;
-				} catch (IOException ioe) {
-					logger.error("Input Output Exception getting document "
-							+ authorityURI + " " + ioe.getLocalizedMessage(), ioe);
-					throw ioe;
-				} finally {
-					httpPost.releaseConnection();
-					if (reader != null) {
-						try {
-							reader.close();
-						} catch (IOException ioe) {
-							logger.error(
-									"Input Output Exception closing inputStream for "
-											+ authorityURI + " " + ioe.getLocalizedMessage(), ioe);
-						}
-					}
-				}
+				return postBodyOnce(authorityURI, response, responseHeaders);
 			}
 		});
+	}
+
+	private ExitStatus postBodyOnce(final String authorityURI, final StringBuffer response,
+			final Map<String, String> responseHeaders) throws Exception {
+		InputStreamReader reader = null;
+
+		var httpPost = new HttpPost(authorityURI.replace(" ", "%20"));
+
+		try {
+			HttpResponse httpResponse = httpClient.execute(httpPost);
+
+			switch (httpResponse.getStatusLine().getStatusCode()) {
+			case HttpURLConnection.HTTP_CREATED:
+			case HttpURLConnection.HTTP_OK:
+				for (Header header : httpResponse.getAllHeaders()) {
+					responseHeaders.put(header.getName(), header.getValue());
+				}
+				HttpEntity entity = httpResponse.getEntity();
+				if (entity != null) {
+					var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
+					reader = new InputStreamReader(bufferedEntity.getContent());
+					readChars(reader, response);
+				} else {
+					throw nullEntity(httpResponse);
+				}
+				return ExitStatus.COMPLETED;
+			default:
+				logUnexpectedStatus(httpResponse, authorityURI);
+				logResponseBody(httpResponse);
+				httpPost.abort();
+				throw unexpectedStatus(httpResponse, authorityURI);
+			}
+		} catch (ClientProtocolException cpe) {
+			logClientProtocolException(authorityURI, cpe);
+			throw cpe;
+		} catch (IOException ioe) {
+			logger.error("Input Output Exception getting document "
+					+ authorityURI + " " + ioe.getLocalizedMessage(), ioe);
+			throw ioe;
+		} finally {
+			httpPost.releaseConnection();
+			closeReader(reader, authorityURI);
+		}
+	}
+
+	private void setIfModifiedSince(HttpGet httpGet, String ifModifiedSince) {
+		if (!Strings.isNullOrEmpty(ifModifiedSince)) {
+			httpGet.setHeader("If-Modified-Since",
+					DateUtils.formatDate(new Date(Long.parseLong(ifModifiedSince))));
+		}
+	}
+
+	private void copyChars(InputStreamReader reader, OutputStreamWriter writer) throws IOException {
+		int count;
+		char[] data = new char[BUFFER];
+		while ((count = reader.read(data, 0, BUFFER)) != -1) {
+			writer.write(data, 0, count);
+		}
+	}
+
+	private void readChars(InputStreamReader reader, StringBuffer buffer) throws IOException {
+		int count;
+		char[] content = new char[BUFFER];
+		while ((count = reader.read(content, 0, BUFFER)) != -1) {
+			buffer.append(content);
+		}
+	}
+
+	private void copyBytes(BufferedInputStream inputStream, BufferedOutputStream outputStream)
+			throws IOException {
+		int count;
+		byte[] data = new byte[BUFFER];
+		while ((count = inputStream.read(data, 0, BUFFER)) != -1) {
+			outputStream.write(data, 0, count);
+		}
+	}
+
+	private void closeCharStreams(InputStreamReader inputStreamReader,
+			OutputStreamWriter outputStreamWriter, String resource) {
+		if (inputStreamReader != null) {
+			try {
+				inputStreamReader.close();
+			} catch (IOException ioe) {
+				logger.error("Input Output Exception closing inputStream for "
+						+ resource + " " + ioe.getLocalizedMessage(), ioe);
+			}
+		}
+		if (outputStreamWriter != null) {
+			try {
+				outputStreamWriter.close();
+			} catch (IOException ioe) {
+				logger.error("Input Output Exception closing outputStream for "
+						+ resource + " " + ioe.getLocalizedMessage(), ioe);
+			}
+		}
+	}
+
+	private void closeBinaryStreams(BufferedInputStream inputStream, BufferedOutputStream outputStream,
+			String resource) {
+		if (inputStream != null) {
+			try {
+				inputStream.close();
+			} catch (IOException ioe) {
+				logger.error("Input Output Exception closing inputStream for "
+						+ resource + " " + ioe.getLocalizedMessage());
+			}
+		}
+		if (outputStream != null) {
+			try {
+				outputStream.close();
+			} catch (IOException ioe) {
+				logger.error("Input Output Exception closing outputStream for "
+						+ resource + " " + ioe.getLocalizedMessage());
+			}
+		}
+	}
+
+	private void closeReader(InputStreamReader reader, String authorityURI) {
+		if (reader != null) {
+			try {
+				reader.close();
+			} catch (IOException ioe) {
+				logger.error("Input Output Exception closing inputStream for "
+						+ authorityURI + " " + ioe.getLocalizedMessage(), ioe);
+			}
+		}
+	}
+
+	private IOException nullEntity(HttpResponse httpResponse) {
+		String message = "Server returned " + httpResponse.getStatusLine() + " but HttpEntity is null";
+		logger.warn(message);
+		return new IOException(message);
+	}
+
+	private void logUnexpectedStatus(HttpResponse httpResponse, String resource) {
+		logger.warn("Server returned unexpected status code "
+				+ httpResponse.getStatusLine() + " for document " + resource);
+		// This is not an error in this application but a server side error
+	}
+
+	private IOException unexpectedStatus(HttpResponse httpResponse, String resource) {
+		return new IOException("Server returned unexpected status code "
+				+ httpResponse.getStatusLine() + " for document " + resource);
+	}
+
+	private void logResponseBody(HttpResponse httpResponse) throws IOException {
+		var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
+		var reader = new InputStreamReader(bufferedEntity.getContent());
+		var stringBuffer = new StringBuffer();
+		readChars(reader, stringBuffer);
+		logger.warn("Server Response was: " + stringBuffer.toString());
+	}
+
+	private void logClientProtocolException(String resource, ClientProtocolException cpe) {
+		if (cpe instanceof HttpResponseException) {
+			HttpResponseException hre = (HttpResponseException) cpe;
+			logger.error("HttpResponse Exception getting document "
+					+ resource + " " + hre.getMessage()
+					+ " with status code " + hre.getStatusCode());
+		} else {
+			logger.error("Client Protocol Exception getting document "
+					+ resource + " " + cpe.getMessage());
+		}
 	}
 
 	public void prepareHttpClient() {
@@ -465,7 +472,7 @@ public class GetResourceClient {
 	public ExitStatus getWithRetry(RetryCallback<ExitStatus, Exception> callback) {
 		var retryTemplate = new RetryTemplate();
 		var backOffPolicy = new FixedBackOffPolicy();
-		var retryableExceptions = new HashMap<Class<? extends Throwable>,Boolean>();
+		var retryableExceptions = new HashMap<Class<? extends Throwable>, Boolean>();
 		retryableExceptions.put(ClientProtocolException.class, Boolean.TRUE);
 		retryableExceptions.put(IOException.class, Boolean.TRUE);
 

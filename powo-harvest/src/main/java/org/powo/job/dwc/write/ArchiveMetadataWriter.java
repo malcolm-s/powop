@@ -147,43 +147,24 @@ public class ArchiveMetadataWriter implements Tasklet {
 		Archive archive = new Archive();
 
 		archive.setCore(buildArchiveFile(taxonFields, taxonDefaultValues, DwcTerm.Taxon, DwcTerm.taxonID, "taxon.txt",
-				ignoreHeaderLines, "UTF-8", quoteCharacter, delimiter));
+				"UTF-8", quoteCharacter, delimiter));
 
-		if (descriptionFields != null) {
-			archive.addExtension(buildArchiveFile(descriptionFields, descriptionDefaultValues, GbifTerm.Description,
-					DwcTerm.taxonID, "description.txt", ignoreHeaderLines, "UTF-8", quoteCharacter, delimiter));
-		}
-		if (distributionFields != null) {
-			archive.addExtension(buildArchiveFile(distributionFields, distributionDefaultValues, GbifTerm.Distribution,
-					DwcTerm.taxonID, "distribution.txt", ignoreHeaderLines, "UTF-8", quoteCharacter, delimiter));
-		}
-		if (referenceFields != null) {
-			archive.addExtension(buildArchiveFile(referenceFields, referenceDefaultValues, GbifTerm.Reference,
-					DwcTerm.taxonID, "reference.txt", ignoreHeaderLines, "UTF-8", quoteCharacter, delimiter));
-		}
-		if (imageFields != null) {
-			archive.addExtension(buildArchiveFile(imageFields, imageDefaultValues, ExtendedAcTerm.Multimedia,
-					DwcTerm.taxonID, "image.txt", ignoreHeaderLines, "UTF-8", quoteCharacter, delimiter));
-		}
-		if (typeAndSpecimenFields != null) {
-			archive.addExtension(buildArchiveFile(typeAndSpecimenFields, typeAndSpecimenDefaultValues,
-					GbifTerm.TypesAndSpecimen, DwcTerm.taxonID, "typeAndSpecimen.txt", ignoreHeaderLines, "UTF-8",
-					quoteCharacter, delimiter));
-		}
-		if (measurementOrFactFields != null) {
-			archive.addExtension(buildArchiveFile(measurementOrFactFields, measurementOrFactDefaultValues,
-					DwcTerm.MeasurementOrFact, DwcTerm.taxonID, "measurementOrFact.txt", ignoreHeaderLines, "UTF-8",
-					quoteCharacter, delimiter));
-		}
-		if (vernacularNameFields != null) {
-			archive.addExtension(buildArchiveFile(vernacularNameFields, vernacularNameDefaultValues,
-					GbifTerm.VernacularName, DwcTerm.taxonID, "vernacularName.txt", ignoreHeaderLines, "UTF-8",
-					quoteCharacter, delimiter));
-		}
-		if (identifierFields != null) {
-			archive.addExtension(buildArchiveFile(identifierFields, identifierDefaultValues, GbifTerm.Identifier,
-					DwcTerm.taxonID, "identifier.txt", ignoreHeaderLines, "UTF-8", quoteCharacter, delimiter));
-		}
+		addExtension(archive, descriptionFields, descriptionDefaultValues, GbifTerm.Description,
+				"description.txt");
+		addExtension(archive, distributionFields, distributionDefaultValues, GbifTerm.Distribution,
+				"distribution.txt");
+		addExtension(archive, referenceFields, referenceDefaultValues, GbifTerm.Reference,
+				"reference.txt");
+		addExtension(archive, imageFields, imageDefaultValues, ExtendedAcTerm.Multimedia,
+				"image.txt");
+		addExtension(archive, typeAndSpecimenFields, typeAndSpecimenDefaultValues, GbifTerm.TypesAndSpecimen,
+				"typeAndSpecimen.txt");
+		addExtension(archive, measurementOrFactFields, measurementOrFactDefaultValues,
+				DwcTerm.MeasurementOrFact, "measurementOrFact.txt");
+		addExtension(archive, vernacularNameFields, vernacularNameDefaultValues, GbifTerm.VernacularName,
+				"vernacularName.txt");
+		addExtension(archive, identifierFields, identifierDefaultValues, GbifTerm.Identifier,
+				"identifier.txt");
 
 		archive.setMetadataLocation("eml.xml");
 		File workDirectory = new File(outputDirectory.getFile(), archiveFile);
@@ -237,8 +218,16 @@ public class ArchiveMetadataWriter implements Tasklet {
 		return eml;
 	}
 
+	private void addExtension(Archive archive, String[] fieldNames, Map<String, String> defaultValues,
+			Term rowType, String location) {
+		if (fieldNames != null) {
+			archive.addExtension(buildArchiveFile(fieldNames, defaultValues, rowType, DwcTerm.taxonID, location,
+					"UTF-8", quoteCharacter, delimiter));
+		}
+	}
+
 	private ArchiveFile buildArchiveFile(String[] fieldNames, Map<String, String> defaultValues, Term rowType,
-			Term idTerm, String location, Integer ignoreHeaderLines, String encoding, Character fieldsEnclosedBy,
+			Term idTerm, String location, String encoding, Character fieldsEnclosedBy,
 			String fieldsTerminatedBy) {
 		ArchiveFile archiveFile = new ArchiveFile();
 		ArchiveField idField = new ArchiveField();

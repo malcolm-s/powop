@@ -51,22 +51,17 @@ public class FetchProfileIntegrationTest extends AbstractPersistenceTest {
 		Reference reference = createReference("urn:lsid:example.com:reference:1", "Test title", "Test author");
 
 		Taxon taxon1 = createTaxon("Aus", "urn:lsid:example.com:taxon:1", null,
-				null, null, null, null, null, null, null,
-				organisation, new Location[] {}, null);
+				null, null, organisation, new Location[] {});
 		createDescription(taxon1, DescriptionType.associations, "Lorem ipsum", reference);
 		Taxon taxon2 = createTaxon("Aus bus", "urn:lsid:example.com:taxon:2",
-				taxon1, null, null, null, null, null, null, null,
-				null, new Location[] {Location.AUSTRALASIA,
-				Location.BRAZIL, Location.CARIBBEAN }, null);
+				taxon1, null, null, null, new Location[] {Location.AUSTRALASIA,
+				Location.BRAZIL, Location.CARIBBEAN });
 		Taxon taxon3 = createTaxon("Aus ceus", "urn:lsid:example.com:taxon:3",
-				taxon1, null, null, null, null, null, null, null,
-				null, new Location[] {Location.NEW_ZEALAND }, null);
+				taxon1, null, null, null, new Location[] {Location.NEW_ZEALAND });
 		Taxon taxon4 = createTaxon("Aus deus", "urn:lsid:example.com:taxon:4",
-				null, taxon2, null, null, null, null, null, null,
-				null, new Location[] {}, null);
+				null, taxon2, null, null, new Location[] {});
 		Taxon taxon5 = createTaxon("Aus eus", "urn:lsid:example.com:taxon:5",
-				null, taxon3, null, null, null, null, null, null,
-				null, new Location[] {}, null);
+				null, taxon3, null, null, new Location[] {});
 		Image image = createImage("Aus aus", "image1", null, taxon1, null);
 	}
 

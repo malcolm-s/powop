@@ -31,7 +31,8 @@ public class DateTimeDeserializer extends JsonDeserializer<DateTime> {
 	private static final DateTimeFormatter dateTimeFormatter = ISODateTimeFormat.dateTimeParser();
 
 	@Override
-	public final DateTime deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
+	public final DateTime deserialize(final JsonParser jsonParser,
+			final DeserializationContext deserializationContext) throws IOException {
 		String value = jsonParser.getText();
 		return dateTimeFormatter.parseDateTime(value);
 	}

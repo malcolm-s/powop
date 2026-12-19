@@ -52,7 +52,8 @@ public class TaxonResponse {
 			list.add(d.getLocation().getEnvelope());
 		}
 
-		GeometryCollection geometryCollection = new GeometryCollection(list.toArray(new Geometry[list.size()]), new GeometryFactory());
+		GeometryCollection geometryCollection = new GeometryCollection(
+				list.toArray(new Geometry[list.size()]), new GeometryFactory());
 		return geometryCollection.getEnvelope().getCoordinates();
 	}
 

@@ -1,6 +1,5 @@
 package org.powo.harvest.boot;
 
-import java.util.LinkedHashSet;
 import java.util.Properties;
 
 import javax.sql.DataSource;
@@ -24,30 +23,6 @@ import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.VernacularName;
-import org.powo.model.convert.DescriptionTypeConverter;
-import org.powo.model.convert.DescriptionTypeSetConverter;
-import org.powo.model.convert.EstablishmentMeansConverter;
-import org.powo.model.convert.FileConverter;
-import org.powo.model.convert.IsoDateTimeToStringConverter;
-import org.powo.model.convert.LocationToStringConverter;
-import org.powo.model.convert.MediaFormatConverter;
-import org.powo.model.convert.MultimediaToImageConverter;
-import org.powo.model.convert.NomenclaturalCodeConverter;
-import org.powo.model.convert.NomenclaturalCodeToStringConverter;
-import org.powo.model.convert.NomenclaturalStatusConverter;
-import org.powo.model.convert.NomenclaturalStatusToStringConverter;
-import org.powo.model.convert.OccurrenceStatusConverter;
-import org.powo.model.convert.RankConverter;
-import org.powo.model.convert.RankToStringConverter;
-import org.powo.model.convert.ReferenceToStringConverter;
-import org.powo.model.convert.ReferenceTypeConverter;
-import org.powo.model.convert.StringToConceptTermConverter;
-import org.powo.model.convert.StringToIsoDateTimeConverter;
-import org.powo.model.convert.StringToLocationConverter;
-import org.powo.model.convert.StringToMediaTypeConverter;
-import org.powo.model.convert.TaxonomicStatusConverter;
-import org.powo.model.convert.TaxonomicStatusToStringConverter;
-import org.powo.model.convert.TypeStatusConverter;
 import org.powo.model.marshall.json.CustomObjectMapperFactory;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
@@ -61,7 +36,6 @@ import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.annotation.PropertySources;
-import org.springframework.context.support.ConversionServiceFactoryBean;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
@@ -97,39 +71,6 @@ public class HarvestConfiguration {
 	@Bean
 	public SimpleClientHttpRequestFactory requestFactory() {
 		return new SimpleClientHttpRequestFactory();
-	}
-
-	@Bean
-	public ConversionServiceFactoryBean conversionService() {
-		var converters = new LinkedHashSet<>();
-		converters.add(new StringToIsoDateTimeConverter());
-		converters.add(new IsoDateTimeToStringConverter());
-		converters.add(new RankConverter());
-		converters.add(new RankToStringConverter());
-		converters.add(new EstablishmentMeansConverter());
-		converters.add(new OccurrenceStatusConverter());
-		converters.add(new NomenclaturalCodeConverter());
-		converters.add(new NomenclaturalCodeToStringConverter());
-		converters.add(new NomenclaturalStatusConverter());
-		converters.add(new NomenclaturalStatusToStringConverter());
-		converters.add(new ReferenceTypeConverter());
-		converters.add(new TaxonomicStatusConverter());
-		converters.add(new TaxonomicStatusToStringConverter());
-		converters.add(new StringToLocationConverter());
-		converters.add(new LocationToStringConverter());
-		converters.add(new DescriptionTypeConverter());
-		converters.add(new DescriptionTypeSetConverter());
-		converters.add(new MediaFormatConverter());
-		converters.add(new TypeStatusConverter());
-		converters.add(new StringToConceptTermConverter());
-		converters.add(new ReferenceToStringConverter());
-		converters.add(new MultimediaToImageConverter());
-		converters.add(new StringToMediaTypeConverter());
-		converters.add(new FileConverter());
-
-		var conversionService = new ConversionServiceFactoryBean();
-		conversionService.setConverters(converters);
-		return conversionService;
 	}
 
 	@Bean

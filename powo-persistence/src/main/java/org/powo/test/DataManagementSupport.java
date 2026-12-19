@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.Stack;
 import java.util.UUID;
 
-import org.gbif.ecat.voc.Rank;
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.Annotation;
 import org.powo.model.Base;
@@ -164,42 +163,24 @@ public abstract class DataManagementSupport {
 	 *            the accepted name
 	 * @param family
 	 *            the family
-	 * @param genus
-	 *            the genus
-	 * @param specificEpithet
-	 *            the specific epithet
-	 * @param datePublished
-	 *            set the date published
-	 * @param rank
-	 *            set the rank
-	 * @param status
-	 *            set the status
 	 * @param source  set the source
 	 * @param distributions
 	 *            the distribution of the taxon
-	 * @param sources TODO
 	 * @return a new taxon
 	 */
 	public Taxon createTaxon(String name,
 			String identifier,
 			Taxon parent, Taxon accepted, String family,
-			String genus, String specificEpithet,
-			String datePublished, Rank rank,
-			TaxonomicStatus status, Organisation source,
-			Location[] distributions, Organisation[] sources) {
+			Organisation source,
+			Location... distributions) {
 		Taxon taxon = new Taxon();
 		taxon.setScientificName(name);
 		taxon.setFamily(family);
-		taxon.setGenus(genus);
-		taxon.setSpecificEpithet(specificEpithet);
 		taxon.setIdentifier(identifier);
-		taxon.setTaxonomicStatus(status);
-		taxon.setTaxonRank(rank);
 		taxon.setAuthority(source);
 
 		Reference reference = new Reference();
 		reference.setIdentifier(UUID.randomUUID().toString());
-		reference.setDate(datePublished);
 		taxon.setNamePublishedIn(reference);
 		if (parent != null) {
 			taxon.setParentNameUsage(parent);

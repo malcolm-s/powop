@@ -18,7 +18,6 @@ package org.powo.persistence.dao.hibernate;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.List;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.hibernate.SessionFactory;

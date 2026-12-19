@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+  <!--
+    Location.java is a long enum of location constants and lookup data.
+    Keep the complexity and switch checks, but skip the file size and long
+    line checks for this one data file.
+  -->
+  <suppress checks="LineLength|FileLength" files=".*[/\\]constants[/\\]Location\.java$"/>
+  <!--
+    The Darwin Core archive job configuration classes define many Spring
+    beans and tasklet parameters in one place. This is a known hotspot and
+    will be split up later, so skip the size checks for now.
+  -->
+  <suppress checks="ClassFanOutComplexity|ParameterNumber"
+    files=".*[/\\]jobconfig[/\\]DarwinCoreArchiveCreatorJobConfiguration\.java$"/>
+  <suppress checks="ClassFanOutComplexity"
+    files=".*[/\\]jobconfig[/\\]DarwinCoreArchiveHarvestingJobConfiguration\.java$"/>
+</suppressions>

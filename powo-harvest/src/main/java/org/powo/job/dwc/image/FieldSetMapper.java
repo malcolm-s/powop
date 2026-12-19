@@ -62,159 +62,202 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public void mapField(final Image object, final String fieldName, final String value) throws BindException {
 		super.mapField(object, fieldName, value);
 		Term term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case audience:
-				object.setAudience(HtmlSanitizer.sanitize(value));
-				break;
-			case contributor:
-				object.setContributor(HtmlSanitizer.sanitize(value));
-				break;
-			case creator:
-				object.setCreator(HtmlSanitizer.sanitize(value));
-				break;
-			case description:
-				object.setDescription(HtmlSanitizer.sanitize(value));
-				break;
-			case format:
-				object.setFormat(conversionService.convert(value, MediaFormat.class));
-				break;
-			case identifier:
-				object.setIdentifier(value);
-				break;
-			case publisher:
-				object.setPublisher(HtmlSanitizer.sanitize(value));
-				break;
-			case references:
-				object.setReferences(value);
-				break;
-			case subject:
-				object.setSubject(HtmlSanitizer.sanitize(value));
-				break;
-			case title:
-				object.setTitle(HtmlSanitizer.sanitize(value));
-				break;
-			case type:
-				MediaType mediaType = conversionService.convert(value, MediaType.class);
-				object.setType(mediaType);
-				break;
-			}
+			mapDcTerm(object, (DcTerm) term, value);
 		}
-
 		if (term instanceof AcTerm) {
-			AcTerm AcTerm = (AcTerm)term;
-			switch (AcTerm) {
-			case associatedObservationReference:
-				object.setAssociatedObservationReference(HtmlSanitizer.sanitize(value));
-				break;
-			case associatedSpecimenReference:
-				object.setAssociatedObservationReference(HtmlSanitizer.sanitize(value));
-				break;
-			case caption:
-				object.setCaption(HtmlSanitizer.sanitize(value));
-				break;
-			case providerManagedID:
-				object.setProviderManagedId(HtmlSanitizer.sanitize(value));
-				break;
-			case subjectPart:
-				object.setSubjectPart((Set<DescriptionType>)conversionService.convert(value,
-						TypeDescriptor.valueOf(String.class),
-						TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))));
-				break;
-			case taxonCoverage:
-				if (value != null && value.trim().length() != 0) {
-					if(object.getTaxonCoverage() == null) {
-						var taxon = new Taxon();
-						object.setTaxonCoverage(taxon);
-					}
-					object.getTaxonCoverage().setIdentifier(value);
-				}
-				break;
-			case accessURI:
-				String uri;
-				if (imageServer == null) {
-					uri = value;
-				} else {
-					uri = imageServer + value;
-				}
-				object.setAccessUri(fixAccessUri(uri));
-				break;
-			case subtype:
-				object.setSubType(HtmlSanitizer.sanitize(value));
-				break;
-			case subjectCategoryVocabulary:
-				object.setSubjectCategoryVocabulary(HtmlSanitizer.sanitize(value));
-				break;
-			}
+			mapAcTerm(object, (AcTerm) term, value);
 		}
-		// WGS84 Terms
 		if (term instanceof Wgs84Term) {
-			Wgs84Term wgs84Term = (Wgs84Term)term;
-			switch (wgs84Term) {
-			case latitude:
-				object.setLatitude(conversionService.convert(value, Double.class));
-				break;
-			case longitude:
-				object.setLongitude(conversionService.convert(value, Double.class));
-				break;
-			}
+			mapWgs84Term(object, (Wgs84Term) term, value);
 		}
-
 		if (term instanceof XmpTerm) {
-			XmpTerm xmpTerm = (XmpTerm)term;
-			switch(xmpTerm) {
-			case Rating:
-				object.setRating(conversionService.convert(value, Double.class));
-				break;
-			}
+			mapXmpTerm(object, (XmpTerm) term, value);
 		}
-
 		if (term instanceof XmpRightsTerm) {
-			XmpRightsTerm xrt = (XmpRightsTerm)term;
-			switch(xrt) {
-			case Owner:
-				object.setOwner(value);
-				break;
-			}
+			mapXmpRightsTerm(object, (XmpRightsTerm) term, value);
 		}
-
 		if (term instanceof Iptc4xmpTerm) {
-			Iptc4xmpTerm iptc4xmpTerm = (Iptc4xmpTerm)term;
-			switch (iptc4xmpTerm) {
-			case WorldRegion:
-				object.setWorldRegion(HtmlSanitizer.sanitize(value));
-				break;
-			case CountryCode:
-				object.setCountryCode(HtmlSanitizer.sanitize(value));
-				break;
-			case CountryName:
-				object.setCountryName(HtmlSanitizer.sanitize(value));
-				break;
-			case ProvinceState:
-				object.setProvinceState(HtmlSanitizer.sanitize(value));
-				break;
-			case Sublocation:
-				object.setSublocation(HtmlSanitizer.sanitize(value));
-				break;
-			}
+			mapIptc4xmpTerm(object, (Iptc4xmpTerm) term, value);
 		}
-
 		if (term instanceof ExifTerm) {
-			ExifTerm exifTerm = (ExifTerm)term;
-			switch (exifTerm) {
-			case PixelXDimension:
-				object.setPixelXDimension(conversionService.convert(value, Integer.class));
-				break;
-			case PixelYDimension:
-				object.setPixelYDimension(conversionService.convert(value, Integer.class));
-				break;
+			mapExifTerm(object, (ExifTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(Image object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case audience:
+			object.setAudience(HtmlSanitizer.sanitize(value));
+			break;
+		case contributor:
+			object.setContributor(HtmlSanitizer.sanitize(value));
+			break;
+		case creator:
+			object.setCreator(HtmlSanitizer.sanitize(value));
+			break;
+		case description:
+			object.setDescription(HtmlSanitizer.sanitize(value));
+			break;
+		case format:
+			object.setFormat(conversionService.convert(value, MediaFormat.class));
+			break;
+		case identifier:
+			object.setIdentifier(value);
+			break;
+		case publisher:
+			object.setPublisher(HtmlSanitizer.sanitize(value));
+			break;
+		case references:
+			object.setReferences(value);
+			break;
+		default:
+			mapDcTermRemaining(object, dcTerm, value);
+		}
+	}
+
+	private void mapDcTermRemaining(Image object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case subject:
+			object.setSubject(HtmlSanitizer.sanitize(value));
+			break;
+		case title:
+			object.setTitle(HtmlSanitizer.sanitize(value));
+			break;
+		case type:
+			MediaType mediaType = conversionService.convert(value, MediaType.class);
+			object.setType(mediaType);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapAcTerm(Image object, AcTerm acTerm, String value) {
+		switch (acTerm) {
+		case associatedObservationReference:
+			object.setAssociatedObservationReference(HtmlSanitizer.sanitize(value));
+			break;
+		case associatedSpecimenReference:
+			object.setAssociatedObservationReference(HtmlSanitizer.sanitize(value));
+			break;
+		case caption:
+			object.setCaption(HtmlSanitizer.sanitize(value));
+			break;
+		case providerManagedID:
+			object.setProviderManagedId(HtmlSanitizer.sanitize(value));
+			break;
+		case subjectPart:
+			object.setSubjectPart((Set<DescriptionType>) conversionService.convert(value,
+					TypeDescriptor.valueOf(String.class),
+					TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))));
+			break;
+		default:
+			mapAcTermDetail(object, acTerm, value);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private void mapAcTermDetail(Image object, AcTerm acTerm, String value) {
+		switch (acTerm) {
+		case taxonCoverage:
+			if (value != null && value.trim().length() != 0) {
+				if (object.getTaxonCoverage() == null) {
+					var taxon = new Taxon();
+					object.setTaxonCoverage(taxon);
+				}
+				object.getTaxonCoverage().setIdentifier(value);
 			}
+			break;
+		case accessURI:
+			String uri;
+			if (imageServer == null) {
+				uri = value;
+			} else {
+				uri = imageServer + value;
+			}
+			object.setAccessUri(fixAccessUri(uri));
+			break;
+		case subtype:
+			object.setSubType(HtmlSanitizer.sanitize(value));
+			break;
+		case subjectCategoryVocabulary:
+			object.setSubjectCategoryVocabulary(HtmlSanitizer.sanitize(value));
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapWgs84Term(Image object, Wgs84Term wgs84Term, String value) {
+		switch (wgs84Term) {
+		case latitude:
+			object.setLatitude(conversionService.convert(value, Double.class));
+			break;
+		case longitude:
+			object.setLongitude(conversionService.convert(value, Double.class));
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapXmpTerm(Image object, XmpTerm xmpTerm, String value) {
+		switch (xmpTerm) {
+		case Rating:
+			object.setRating(conversionService.convert(value, Double.class));
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapXmpRightsTerm(Image object, XmpRightsTerm xmpRightsTerm, String value) {
+		switch (xmpRightsTerm) {
+		case Owner:
+			object.setOwner(value);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapIptc4xmpTerm(Image object, Iptc4xmpTerm iptc4xmpTerm, String value) {
+		switch (iptc4xmpTerm) {
+		case WorldRegion:
+			object.setWorldRegion(HtmlSanitizer.sanitize(value));
+			break;
+		case CountryCode:
+			object.setCountryCode(HtmlSanitizer.sanitize(value));
+			break;
+		case CountryName:
+			object.setCountryName(HtmlSanitizer.sanitize(value));
+			break;
+		case ProvinceState:
+			object.setProvinceState(HtmlSanitizer.sanitize(value));
+			break;
+		case Sublocation:
+			object.setSublocation(HtmlSanitizer.sanitize(value));
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapExifTerm(Image object, ExifTerm exifTerm, String value) {
+		switch (exifTerm) {
+		case PixelXDimension:
+			object.setPixelXDimension(conversionService.convert(value, Integer.class));
+			break;
+		case PixelYDimension:
+			object.setPixelYDimension(conversionService.convert(value, Integer.class));
+			break;
+		default:
+			break;
 		}
 	}
 

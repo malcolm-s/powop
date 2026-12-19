@@ -112,7 +112,8 @@ public class TaxonSolrInputDocument extends BaseSolrInputDocument {
 		if(taxon.getAcceptedNameUsage() != null) {
 			addField(sid, "taxon.accepted.identifier_s", taxon.getAcceptedNameUsage().getIdentifier());
 			addField(sid, "taxon.accepted.scientific_name_s_lower", taxon.getAcceptedNameUsage().getScientificName());
-			addField(sid, "taxon.accepted.scientific_name_authorship_t", taxon.getAcceptedNameUsage().getScientificNameAuthorship());
+			addField(sid, "taxon.accepted.scientific_name_authorship_t",
+					taxon.getAcceptedNameUsage().getScientificNameAuthorship());
 			addField(sid, "taxon.accepted.kingdom_s", taxon.getAcceptedNameUsage().getKingdom());
 		}
 
@@ -263,7 +264,8 @@ public class TaxonSolrInputDocument extends BaseSolrInputDocument {
 			String htmlStripped = HtmlSanitizer.strip(d.getDescription());
 			if(d.getType() != null) {
 				if(d.getType().hasSearchCategory()) {
-					sid.addField(String.format("taxon.description_%s_t", d.getType().getSearchCategory()), htmlStripped);
+					sid.addField(String.format("taxon.description_%s_t", d.getType().getSearchCategory()),
+							htmlStripped);
 				} else if(DescriptionType.getAll(DescriptionType.use).contains(d.getType())) {
 					sid.addField("taxon.description_use_t", htmlStripped);
 				} else if(d.getTypes().contains(DescriptionType.snippet)) {

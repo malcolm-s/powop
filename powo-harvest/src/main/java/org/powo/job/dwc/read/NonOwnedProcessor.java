@@ -30,15 +30,14 @@ import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.model.BaseData;
 import org.powo.model.NonOwned;
 import org.powo.model.Taxon;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.ChunkListener;
 import org.springframework.batch.core.scope.context.ChunkContext;
 
-public abstract class NonOwnedProcessor<T extends BaseData, TService extends Service<T>> extends DarwinCoreProcessor<T> implements ChunkListener {
+public abstract class NonOwnedProcessor<T extends BaseData, TService extends Service<T>>
+		extends DarwinCoreProcessor<T> implements ChunkListener {
 	private Logger logger = LoggerFactory.getLogger(NonOwnedProcessor.class);
 
 	protected Map<String, T> boundObjects = new HashMap<String, T>();
@@ -72,72 +71,85 @@ public abstract class NonOwnedProcessor<T extends BaseData, TService extends Ser
 
 		//TODO Simplify this lookup (abstract away whether it is retrieved from chuck of 'bound items' or DB)
 		T bound = lookupBound(entity);
-		if (bound == null) {
-			T persisted = null;
-			if(entity.getIdentifier() != null) {
-				persisted = retrieveBound(entity);
-			}
-
-			if (persisted == null) {
-				doPersist(entity);
-				validate(entity);
-				bind(entity);
-				entity.setAuthority(getSource());
-				entity.setResource(getResource());
-				logger.debug("Adding object " + entity.getIdentifier());
-				return entity;
-			} else {
-				checkAuthority(getRecordType(), entity, persisted.getAuthority());
-				// We've seen this object before, but not in this chunk
-				if (skipUnmodified && ((persisted.getModified() != null && entity.getModified() != null)
-						&& !persisted.getModified().isBefore(entity.getModified()))) {
-					// Assume the object hasn't changed, but maybe this taxon
-					// should be associated with it
-					if(taxon != null) {
-						if (((NonOwned)persisted).getTaxa().contains(taxon)) {
-							// do nothing
-						} else {
-							// Add the taxon to the list of taxa
-							bind(persisted);
-							logger.debug("Updating object " + entity.getIdentifier());
-							((NonOwned)persisted).getTaxa().add(taxon);
-						}
-					}
-					return persisted;
-				} else {
-					// Assume that this is the first of several times this object
-					// appears in the result set, and we'll use this version to
-					// overwrite the existing object
-
-					persisted.setAccessRights(entity.getAccessRights());
-					persisted.setCreated(entity.getCreated());
-					persisted.setLicense(entity.getLicense());
-					persisted.setModified(entity.getModified());
-					persisted.setRights(entity.getRights());
-					persisted.setRightsHolder(entity.getRightsHolder());
-					doUpdate(persisted, entity);
-
-					if(taxon != null) {
-						((NonOwned)persisted).getTaxa().add(taxon);
-					}
-					validate(entity);
-
-					bind(persisted);
-					logger.debug("Overwriting object " + entity.getIdentifier());
-					return persisted;
-				}
-			}
-		} else {
+		if (bound != null) {
 			// We've already seen this object within this chunk and we'll
 			// update it with this taxon but that's it, assuming that it
 			// isn't a more up to date version
-			if(taxon != null) {
-				((NonOwned)bound).getTaxa().add(taxon);
+			if (taxon != null) {
+				((NonOwned) bound).getTaxa().add(taxon);
 			}
 			// We've already returned this object once
 			logger.debug("Skipping object " + entity.getIdentifier());
 			return null;
 		}
+
+		T persisted = findPersisted(entity);
+		if (persisted == null) {
+			return createEntity(entity);
+		}
+
+		checkAuthority(getRecordType(), entity, persisted.getAuthority());
+		// We've seen this object before, but not in this chunk
+		if (isUnmodified(entity, persisted)) {
+			return handleUnmodified(persisted, entity, taxon);
+		}
+		// Assume that this is the first of several times this object
+		// appears in the result set, and we'll use this version to
+		// overwrite the existing object
+		return updatePersisted(persisted, entity, taxon);
+	}
+
+	private T findPersisted(T entity) {
+		if (entity.getIdentifier() != null) {
+			return retrieveBound(entity);
+		}
+		return null;
+	}
+
+	private T createEntity(T entity) {
+		doPersist(entity);
+		validate(entity);
+		bind(entity);
+		entity.setAuthority(getSource());
+		entity.setResource(getResource());
+		logger.debug("Adding object " + entity.getIdentifier());
+		return entity;
+	}
+
+	private boolean isUnmodified(T entity, T persisted) {
+		return skipUnmodified && persisted.getModified() != null && entity.getModified() != null
+				&& !persisted.getModified().isBefore(entity.getModified());
+	}
+
+	private T handleUnmodified(T persisted, T entity, Taxon taxon) {
+		// Assume the object hasn't changed, but maybe this taxon
+		// should be associated with it
+		if (taxon != null && !((NonOwned) persisted).getTaxa().contains(taxon)) {
+			// Add the taxon to the list of taxa
+			bind(persisted);
+			logger.debug("Updating object " + entity.getIdentifier());
+			((NonOwned) persisted).getTaxa().add(taxon);
+		}
+		return persisted;
+	}
+
+	private T updatePersisted(T persisted, T entity, Taxon taxon) {
+		persisted.setAccessRights(entity.getAccessRights());
+		persisted.setCreated(entity.getCreated());
+		persisted.setLicense(entity.getLicense());
+		persisted.setModified(entity.getModified());
+		persisted.setRights(entity.getRights());
+		persisted.setRightsHolder(entity.getRightsHolder());
+		doUpdate(persisted, entity);
+
+		if (taxon != null) {
+			((NonOwned) persisted).getTaxa().add(taxon);
+		}
+		validate(entity);
+
+		bind(persisted);
+		logger.debug("Overwriting object " + entity.getIdentifier());
+		return persisted;
 	}
 
 	/**

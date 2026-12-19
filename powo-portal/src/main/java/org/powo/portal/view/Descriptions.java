@@ -79,8 +79,12 @@ public class Descriptions {
 
 		@Override
 		public boolean equals(Object other) {
-			if(other == null) return false;
-			if(getClass() != other.getClass()) return false;
+			if(other == null) {
+				return false;
+			}
+			if(getClass() != other.getClass()) {
+				return false;
+			}
 			final DescriptionsBySource dbs = (DescriptionsBySource)other;
 			return Objects.equals(source, dbs.source)
 					&& Objects.equals(asTaxon, dbs.asTaxon);
@@ -185,7 +189,9 @@ public class Descriptions {
 				// set concept source unless it looks like a URL. We make the assumption that the source
 				// of every description for a given taxon is the same per organisation
 				String source = dbs.byType.get(0).descriptions.get(0).getSource();
-				if(!Strings.isNullOrEmpty(source) && !(source.startsWith("http://") || source.startsWith("https://") || source.startsWith("www."))) {
+				if(!Strings.isNullOrEmpty(source)
+						&& !(source.startsWith("http://") || source.startsWith("https://")
+								|| source.startsWith("www."))) {
 					dbs.conceptSource = source;
 				}
 
@@ -195,7 +201,8 @@ public class Descriptions {
 	}
 
 	// Blacklist of description types that should not show up in the taxon display
-	private static final ImmutableList<DescriptionType> doNotDisplay = ImmutableList.<DescriptionType>of(DescriptionType.summary, DescriptionType.snippet);
+	private static final ImmutableList<DescriptionType> doNotDisplay = ImmutableList.<DescriptionType>of(
+			DescriptionType.summary, DescriptionType.snippet);
 
 	// Descriptions with multiple types (e.g., morphology:general:flower|sex:female) should come
 	// after ones with a single type

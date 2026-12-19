@@ -17,6 +17,7 @@
 package org.powo.job.dwc;
 
 import java.util.List;
+import java.util.Map;
 
 import org.powo.api.AnnotationService;
 import org.powo.api.OrganisationService;
@@ -49,6 +50,19 @@ public class DwCProcessingExceptionProcessListener extends
 AbstractRecordAnnotator implements ItemProcessListener<Base, Base>,
 ItemReadListener<Base>, ItemWriteListener<Base> {
 
+	private static final Map<String, RecordType> STEP_RECORD_TYPES = Map.ofEntries(
+			Map.entry("processCoreFile", RecordType.Taxon),
+			Map.entry("processDescriptionFile", RecordType.Description),
+			Map.entry("processIdentifierFile", RecordType.Identifier),
+			Map.entry("processIdentificationFile", RecordType.Identification),
+			Map.entry("processImageFile", RecordType.Image),
+			Map.entry("handleBinaryImages", RecordType.Image),
+			Map.entry("processReferenceFile", RecordType.Reference),
+			Map.entry("processDistributionFile", RecordType.Distribution),
+			Map.entry("processMeasurementOrFactFile", RecordType.MeasurementOrFact),
+			Map.entry("processVernacularNameFile", RecordType.VernacularName),
+			Map.entry("processTypeAndSpecimenFile", RecordType.TypeAndSpecimen));
+
 	private Logger logger = LoggerFactory.getLogger(DwCProcessingExceptionProcessListener.class);
 
 	public DwCProcessingExceptionProcessListener(final OrganisationService organisationService,
@@ -66,28 +80,40 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 
 	public final void onProcessError(final Base item, final Exception e) {
 		var annotation = new Annotation();
-		try {
-			annotation.setRecordType(RecordType.valueOf(item.getClass().getSimpleName()));
-		} catch (Exception ex) {
-			annotation.setRecordType(getRecordType());
-		}
+		annotation.setRecordType(recordTypeFor(item));
 		annotation.setJobId(stepExecution.getJobExecutionId());
 		if (e instanceof DarwinCoreProcessingException) {
-			logger.error("DarwinCoreProcessing error " + e.getMessage());
-			DarwinCoreProcessingException dwcpe = (DarwinCoreProcessingException) e;
-			logger.debug(dwcpe.getCode() + " | " + dwcpe.getMessage());
-			annotation.setCode(dwcpe.getCode());
-			annotation.setValue(dwcpe.getValue());
-			annotation.setType(dwcpe.getType());
+			applyDarwinCoreProcessingException(annotation, (DarwinCoreProcessingException) e);
 		} else {
-			logger.error("Process error " + e.getMessage(), e);
-			annotation.setCode(AnnotationCode.BadData);//TODO Replace with generic 'Something went wrong'
-			annotation.setValue(stepExecution.getStepName() + " for " +
-					item == null ? " unparsed item" : item.getIdentifier());
-			annotation.setType(AnnotationType.Error);
+			applyGenericProcessError(annotation, item, e);
 		}
 		annotation.setText(e.getMessage());
 		super.annotate(annotation);
+	}
+
+	private RecordType recordTypeFor(final Base item) {
+		try {
+			return RecordType.valueOf(item.getClass().getSimpleName());
+		} catch (Exception ex) {
+			return getRecordType();
+		}
+	}
+
+	private void applyDarwinCoreProcessingException(final Annotation annotation,
+			final DarwinCoreProcessingException e) {
+		logger.error("DarwinCoreProcessing error " + e.getMessage());
+		logger.debug(e.getCode() + " | " + e.getMessage());
+		annotation.setCode(e.getCode());
+		annotation.setValue(e.getValue());
+		annotation.setType(e.getType());
+	}
+
+	private void applyGenericProcessError(final Annotation annotation, final Base item, final Exception e) {
+		logger.error("Process error " + e.getMessage(), e);
+		annotation.setCode(AnnotationCode.BadData);//TODO Replace with generic 'Something went wrong'
+		annotation.setValue(stepExecution.getStepName() + " for "
+				+ (item == null ? " unparsed item" : item.getIdentifier()));
+		annotation.setType(AnnotationType.Error);
 	}
 
 	private RecordType getRecordType() {
@@ -99,31 +125,7 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 	 * @return the record type we are currently processing
 	 */
 	public static RecordType stepNameToRecordType(String stepName) {
-		switch(stepName) {
-		case "processCoreFile":
-			return RecordType.Taxon;
-		case "processDescriptionFile":
-			return RecordType.Description;
-		case "processIdentifierFile":
-			return RecordType.Identifier;
-		case "processIdentificationFile":
-			return RecordType.Identification;
-		case "processImageFile":
-		case "handleBinaryImages":
-			return RecordType.Image;
-		case "processReferenceFile":
-			return RecordType.Reference;
-		case "processDistributionFile":
-			return RecordType.Distribution;
-		case "processMeasurementOrFactFile":
-			return RecordType.MeasurementOrFact;
-		case "processVernacularNameFile":
-			return RecordType.VernacularName;
-		case "processTypeAndSpecimenFile":
-			return RecordType.TypeAndSpecimen;
-		default:
-			return null;
-		}
+		return STEP_RECORD_TYPES.get(stepName);
 	}
 
 	public void afterRead(final Base base) {
@@ -139,7 +141,8 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 			var parseException = (FlatFileParseException) e;
 
 			if (parseException.getCause() != null) {
-				logger.error("Read error at line {} - {}", parseException.getLineNumber(), parseException.getCause().getMessage());
+				logger.error("Read error at line {} - {}", parseException.getLineNumber(),
+						parseException.getCause().getMessage());
 			} else {
 				logger.error(parseException.getMessage());
 			}
@@ -154,25 +157,12 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 
 		var message = new StringBuffer();
 		message.append(parseException.getMessage());
-		
+
 		if (parseException.getCause() != null) {
 			message.append(" " + parseException.getCause().getMessage());
 			logger.debug("FlatFileParseException | " + parseException.getMessage()
 					+ " Cause " + parseException.getCause().getMessage());
-			if (parseException.getCause().getClass()
-					.equals(CannotFindRecordException.class)) {
-				annotation.setCode(AnnotationCode.BadIdentifier);
-				CannotFindRecordException cfre = (CannotFindRecordException) parseException
-						.getCause();
-				annotation.setValue(cfre.getValue());
-			} else if (parseException.getCause().getClass()
-					.equals(BindException.class)) {
-				annotation.setCode(AnnotationCode.BadField);
-				BindException be = (BindException) parseException.getCause();
-				annotation.setValue(be.getFieldError().getField());
-			} else {
-				annotation.setCode(AnnotationCode.BadRecord);
-			}
+			applyParseExceptionCause(annotation, parseException);
 		}
 
 		annotation.setJobId(stepExecution.getJobExecutionId());
@@ -181,6 +171,20 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 		annotation.setText(message.toString());
 
 		return annotation;
+	}
+
+	private void applyParseExceptionCause(Annotation annotation, FlatFileParseException parseException) {
+		Throwable cause = parseException.getCause();
+		if (cause.getClass().equals(CannotFindRecordException.class)) {
+			annotation.setCode(AnnotationCode.BadIdentifier);
+			annotation.setValue(((CannotFindRecordException) cause).getValue());
+		} else if (cause.getClass().equals(BindException.class)) {
+			annotation.setCode(AnnotationCode.BadField);
+			BindException be = (BindException) cause;
+			annotation.setValue(be.getFieldError().getField());
+		} else {
+			annotation.setCode(AnnotationCode.BadRecord);
+		}
 	}
 
 	@Override

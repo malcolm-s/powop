@@ -27,8 +27,6 @@ import org.powo.api.TaxonService;
 import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.model.OwnedEntity;
 import org.powo.model.Taxon;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

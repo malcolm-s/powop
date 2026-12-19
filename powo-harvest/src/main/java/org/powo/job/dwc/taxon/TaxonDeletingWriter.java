@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 import org.powo.model.Image;
 import org.powo.model.Reference;
@@ -36,89 +37,80 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 	public void write(List<? extends Long> items) throws Exception {
 		List<Taxon> taxa = new ArrayList<Taxon>();
 		Comparator<Taxon> comparator = new RankBasedTaxonComparator();
-		for(Long id : items) {
+		for (Long id : items) {
 			Taxon taxon = getHibernateTemplate().load(Taxon.class, id);
 			taxon.setParentNameUsage(null);
 			taxon.setAcceptedNameUsage(null);
 			taxon.setOriginalNameUsage(null);
-			for(Reference r : taxon.getReferences()) {
-				Taxon taxonToRemove = null;
-				for(Taxon t : r.getTaxa()) {
-					if(t.getIdentifier().equals(taxon.getIdentifier())) {
-						taxonToRemove = t;
-						break;
-					}
-				}
-				if(taxonToRemove != null) {
-					r.getTaxa().remove(taxonToRemove);
-				}
-
-				getHibernateTemplate().update(r);
-
+			removeTaxonReferences(taxon);
+			removeTaxonImages(taxon, comparator);
+			removeTaxonTypesAndSpecimens(taxon);
+			for (Taxon child : taxon.getChildNameUsages()) {
+				child.setParentNameUsage(null);
 			}
-
-			for(Image i : taxon.getImages()) {
-				Taxon taxonToRemove = null;
-				for(Taxon t : i.getTaxa()) {
-					if(t.getIdentifier().equals(taxon.getIdentifier())) {
-						taxonToRemove = t;
-						break;
-					}
-				}
-				if(taxonToRemove != null) {
-					i.getTaxa().remove(taxonToRemove);
-				}
-				if(i.getTaxon().equals(taxon)) {
-					if(i.getTaxa().isEmpty()) {
-						i.setTaxon(null);
-					} else if(i.getTaxa().size() == 1) {
-						i.setTaxon(i.getTaxa().iterator().next());
-					} else {
-						List<Taxon> sorted = new ArrayList<Taxon>(i.getTaxa());
-						Collections.sort(sorted, comparator);
-						i.setTaxon(sorted.get(0));
-					}
-				}
-				getHibernateTemplate().update(i);
+			taxon.getChildNameUsages().clear();
+			for (Taxon synonym : taxon.getSynonymNameUsages()) {
+				synonym.setAcceptedNameUsage(null);
 			}
-
-			for(TypeAndSpecimen s : taxon.getTypesAndSpecimens()) {
-				Taxon taxonToRemove = null;
-				for(Taxon t : s.getTaxa()) {
-					if(t.getIdentifier().equals(taxon.getIdentifier())) {
-						taxonToRemove = t;
-						break;
-					}
-				}
-				if(taxonToRemove != null) {
-					s.getTaxa().remove(taxonToRemove);
-				}
-				getHibernateTemplate().update(s);
+			taxon.getSynonymNameUsages().clear();
+			for (Taxon subsequentNameUsage : taxon.getSubsequentNameUsages()) {
+				subsequentNameUsage.setOriginalNameUsage(null);
 			}
-
-			if (!taxon.getChildNameUsages().isEmpty()) {
-				for (Taxon child : taxon.getChildNameUsages()) {
-					child.setParentNameUsage(null);
-				}
-				taxon.getChildNameUsages().clear();
-			}
-			if (!taxon.getSynonymNameUsages().isEmpty()) {
-				for (Taxon synonym : taxon.getSynonymNameUsages()) {
-					synonym.setAcceptedNameUsage(null);
-				}
-				taxon.getSynonymNameUsages().clear();
-			}
-			if (!taxon.getSubsequentNameUsages().isEmpty()) {
-				for (Taxon subsequentNameUsage : taxon.getSubsequentNameUsages()) {
-					subsequentNameUsage.setOriginalNameUsage(null);
-				}
-				taxon.getSubsequentNameUsages().clear();
-			}
+			taxon.getSubsequentNameUsages().clear();
 			taxa.add(taxon);
 		}
 
 		getHibernateTemplate().deleteAll(taxa);
 		getHibernateTemplate().flush();
+	}
+
+	private void removeTaxonReferences(Taxon taxon) {
+		for (Reference r : taxon.getReferences()) {
+			removeTaxonFromTaxa(taxon, r.getTaxa());
+			getHibernateTemplate().update(r);
+		}
+	}
+
+	private void removeTaxonImages(Taxon taxon, Comparator<Taxon> comparator) {
+		for (Image i : taxon.getImages()) {
+			removeTaxonFromTaxa(taxon, i.getTaxa());
+			updateImageTaxon(i, taxon, comparator);
+			getHibernateTemplate().update(i);
+		}
+	}
+
+	private void updateImageTaxon(Image i, Taxon taxon, Comparator<Taxon> comparator) {
+		if (i.getTaxon().equals(taxon)) {
+			if (i.getTaxa().isEmpty()) {
+				i.setTaxon(null);
+			} else if (i.getTaxa().size() == 1) {
+				i.setTaxon(i.getTaxa().iterator().next());
+			} else {
+				List<Taxon> sorted = new ArrayList<Taxon>(i.getTaxa());
+				Collections.sort(sorted, comparator);
+				i.setTaxon(sorted.get(0));
+			}
+		}
+	}
+
+	private void removeTaxonTypesAndSpecimens(Taxon taxon) {
+		for (TypeAndSpecimen s : taxon.getTypesAndSpecimens()) {
+			removeTaxonFromTaxa(taxon, s.getTaxa());
+			getHibernateTemplate().update(s);
+		}
+	}
+
+	private void removeTaxonFromTaxa(Taxon taxon, Set<Taxon> taxa) {
+		Taxon taxonToRemove = null;
+		for (Taxon t : taxa) {
+			if (t.getIdentifier().equals(taxon.getIdentifier())) {
+				taxonToRemove = t;
+				break;
+			}
+		}
+		if (taxonToRemove != null) {
+			taxa.remove(taxonToRemove);
+		}
 	}
 
 }

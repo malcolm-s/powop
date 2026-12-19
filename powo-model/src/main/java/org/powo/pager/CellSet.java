@@ -22,7 +22,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.response.FacetField;
 import org.apache.solr.client.solrj.response.PivotField;
 import org.apache.solr.client.solrj.response.QueryResponse;
@@ -69,83 +68,103 @@ public class CellSet {
 	private FacetField totalRows;
 	private FacetField totalCols;
 
-	public CellSet(QueryResponse response, Map<String,String> selectedFacets, SolrQuery query, String rows, String columns, Integer firstRow, Integer maxRows, Integer firstCol, Integer maxCols,FacetField totalRows, FacetField totalCols, Cube cube) {
+	public static class Paging {
+		private final Integer firstRow;
+		private final Integer maxRows;
+		private final Integer firstCol;
+		private final Integer maxCols;
+
+		public Paging(Integer firstRow, Integer maxRows, Integer firstCol, Integer maxCols) {
+			this.firstRow = firstRow;
+			this.maxRows = maxRows;
+			this.firstCol = firstCol;
+			this.maxCols = maxCols;
+		}
+	}
+
+	public CellSet(QueryResponse response, Map<String,String> selectedFacets, String rows, String columns,
+			Paging paging, FacetField totalRows, FacetField totalCols, Cube cube) {
 		this.cube = cube;
 		this.totalRows = totalRows;
 		this.totalCols = totalCols;
-		this.firstCol = firstCol;
-		this.maxCols = maxCols;
-		this.firstRow = firstRow;
-		this.maxRows = maxRows;
+		this.firstCol = paging.firstCol;
+		this.maxCols = paging.maxCols;
+		this.firstRow = paging.firstRow;
+		this.maxRows = paging.maxRows;
 		this.queryResponse = response;
 		this.selectedFacets = selectedFacets;
 
 		this.rows = cube.getLevel(rows);
 		if(columns != null) {
-			this.columns = cube.getLevel(columns);
-			FacetField rowField = response.getFacetField(rows);
-			nRows = rowField.getValues().size();
-			for(int i = 0; i < nRows; i++) {
-				this.rows.addMember(i, rows, rowField.getValues().get(i).getName());
-			}
-			FacetField colField = response.getFacetField(columns);
-			if(colField.getValueCount() < firstCol) {
-				nCols = 0;
-			} else if(colField.getValueCount() < firstCol + maxCols) {
-				nCols = colField.getValueCount() - firstCol;
-			} else {
-				nCols = maxCols;
-			}
-			for(int i = 0; i < nCols; i++) {
-				this.columns.addMember(i, columns, colField.getValues().get(firstCol + i).getName());
-			}
-			cells = new Number[nRows][nCols];
-			for(PivotField rField : response.getFacetPivot().get(rows + "," + columns)) {
-				Member rMember = null;
-				if(rField.getValue() != null) {
-					rMember = this.rows.getMember(rField.getValue().toString());
-				} else {
-					rMember = this.rows.getMember((String)rField.getValue());
-				}
-				int i = rMember.getOrdinal();
-				for(PivotField cField : rField.getPivot()) {
-					Member cMember = null;
-					if(cField.getValue() != null) {
-						cMember = this.columns.getMember(cField.getValue().toString());
-					} else {
-						cMember = this.columns.getMember((String)cField.getValue());
-					}
-					if(cMember != null) {
-						int j = cMember.getOrdinal();
-						cells[i][j] = cField.getCount();
-					}
-				}
-			}
+			initColumns(rows, columns, response);
 		} else if(rows != null) {
-			this.columns = CellSet.count;
-			this.totalColsCount = 1;
-			// no cols, rows calculated through standard facet
-			FacetField rowField = response.getFacetField(rows);
-			nRows = rowField.getValues().size();
-			nCols = 1;
-			cells = new Number[nRows][nCols];
-			for(int i = 0; i < nRows; i++) {
-				this.rows.addMember(i, rows, rowField.getValues().get(i).getName());
-				cells[i][0] = rowField.getValues().get(i).getCount();
-			}
+			initRowsOnly(rows, response);
 		} else {
-			this.columns = CellSet.count;
-			this.totalColsCount = 1;
-			this.rows = cube.getLevel(cube.getDefaultLevel());
-			// no cols or rows rows calculated through default facet
-			FacetField rowField = response.getFacetField(cube.getDefaultLevel());
-			nRows = rowField.getValues().size();
-			nCols = 1;
-			cells = new Number[nRows][nCols];
-			for(int i = 0; i < nRows; i++) {
-				this.rows.addMember(i, rows, rowField.getValues().get(i).getName());
-				cells[i][0] = rowField.getValues().get(i).getCount();
+			initDefaultRows(rows, response);
+		}
+	}
+
+	private void initColumns(String rows, String columns, QueryResponse response) {
+		this.columns = cube.getLevel(columns);
+		FacetField rowField = response.getFacetField(rows);
+		nRows = rowField.getValues().size();
+		for(int i = 0; i < nRows; i++) {
+			this.rows.addMember(i, rows, rowField.getValues().get(i).getName());
+		}
+		FacetField colField = response.getFacetField(columns);
+		if(colField.getValueCount() < firstCol) {
+			nCols = 0;
+		} else if(colField.getValueCount() < firstCol + maxCols) {
+			nCols = colField.getValueCount() - firstCol;
+		} else {
+			nCols = maxCols;
+		}
+		for(int i = 0; i < nCols; i++) {
+			this.columns.addMember(i, columns, colField.getValues().get(firstCol + i).getName());
+		}
+		cells = new Number[nRows][nCols];
+		for(PivotField rField : response.getFacetPivot().get(rows + "," + columns)) {
+			Member rMember = getMember(this.rows, rField.getValue());
+			int i = rMember.getOrdinal();
+			for(PivotField cField : rField.getPivot()) {
+				Member cMember = getMember(this.columns, cField.getValue());
+				if(cMember != null) {
+					int j = cMember.getOrdinal();
+					cells[i][j] = cField.getCount();
+				}
 			}
+		}
+	}
+
+	private Member getMember(Level level, Object value) {
+		if (value != null) {
+			return level.getMember(value.toString());
+		}
+		return level.getMember((String) value);
+	}
+
+	private void initRowsOnly(String rows, QueryResponse response) {
+		this.columns = CellSet.count;
+		this.totalColsCount = 1;
+		// no cols, rows calculated through standard facet
+		fillRows(rows, response.getFacetField(rows));
+	}
+
+	private void initDefaultRows(String rows, QueryResponse response) {
+		this.columns = CellSet.count;
+		this.totalColsCount = 1;
+		this.rows = cube.getLevel(cube.getDefaultLevel());
+		// no cols or rows rows calculated through default facet
+		fillRows(rows, response.getFacetField(cube.getDefaultLevel()));
+	}
+
+	private void fillRows(String facetName, FacetField rowField) {
+		nRows = rowField.getValues().size();
+		nCols = 1;
+		cells = new Number[nRows][nCols];
+		for(int i = 0; i < nRows; i++) {
+			this.rows.addMember(i, facetName, rowField.getValues().get(i).getName());
+			cells[i][0] = rowField.getValues().get(i).getCount();
 		}
 	}
 
@@ -235,9 +254,7 @@ public class CellSet {
 	public List<String> getFacetNames() {
 		List<String> facetNames = new ArrayList<String>();
 		for(FacetField facetField : queryResponse.getFacetFields()) {
-			if(columns.isRelatedFacet(facetField.getName())) {
-			} else if(rows.isRelatedFacet(facetField.getName())) {
-			} else {
+			if(!columns.isRelatedFacet(facetField.getName()) && !rows.isRelatedFacet(facetField.getName())) {
 				facetNames.add(facetField.getName());
 			}
 		}
@@ -253,15 +270,9 @@ public class CellSet {
 	}
 
 	public boolean isFacetSelected(String facetName) {
-		if(selectedFacets != null && selectedFacets.containsKey(facetName)) {
-			return true;
-		} else if(columns.getFacet().equals(facetName)) {
-			return true;
-		} else if(rows.getFacet().equals(facetName)) {
-			return true;
-		} else {
-			return false;
-		}
+		return (selectedFacets != null && selectedFacets.containsKey(facetName))
+				|| columns.getFacet().equals(facetName)
+				|| rows.getFacet().equals(facetName);
 	}
 
 	public void setSelectedFacets(Map<String,String> selectedFacets) {

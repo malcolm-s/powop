@@ -105,7 +105,8 @@ public class Processor extends NonOwnedProcessor<Reference, ReferenceService> {
 	@Override
 	protected void doValidate(Reference t) throws Exception {
 		if (t.getBibliographicCitation() == null) {
-			throw new RequiredFieldException(t + " has no bibliographicCitation set", RecordType.Reference, getStepExecution().getReadCount());
+			throw new RequiredFieldException(t + " has no bibliographicCitation set", RecordType.Reference,
+					getStepExecution().getReadCount());
 		}
 	}
 

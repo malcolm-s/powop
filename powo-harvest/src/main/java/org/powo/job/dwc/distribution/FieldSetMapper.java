@@ -49,55 +49,65 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Distribution> {
 		Term term = TermFactory.findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
-			switch (dcTerm) {
-			case identifier:
-				object.setIdentifier(value);
-				break;
-			case source:
-				if (value.indexOf(",") != -1) {
-					String[] values = value.split(",");
-					for (String v : values) {
-						addReference(object, v);
-					}
-				} else {
-					addReference(object, value);
-				}
-			default:
-				break;
-			}
+			mapDcTerm(object, (DcTerm) term, value);
 		}
-
-		// DwcTerms
 		if (term instanceof DwcTerm) {
-			DwcTerm dwcTerm = (DwcTerm) term;
-			switch (dwcTerm) {
-			case establishmentMeans:
-				object.setEstablishmentMeans(conversionService.convert(value, EstablishmentMeans.class));
-				break;
-			case locality:
-				object.setLocality(value);
-				break;
-			case locationID:
-				object.setLocation(conversionService.convert(value, Location.class));
-				break;
-			case occurrenceRemarks:
-				object.setOccurrenceRemarks(value);
-				break;
-			case occurrenceStatus:
-				object.setOccurrenceStatus(conversionService.convert(value, OccurrenceStatus.class));
-				break;
-			default:
-				break;
-			}
+			mapDwcTerm(object, (DwcTerm) term, value);
 		}
-
 		if (term instanceof IucnTerm) {
-			IucnTerm iucnTerm = (IucnTerm) term;
-			switch (iucnTerm) {
-			case threatStatus:
-				object.setThreatStatus(conversionService.convert(value, ThreatStatus.class));
+			mapIucnTerm(object, (IucnTerm) term, value);
+		}
+	}
+
+	private void mapDcTerm(Distribution object, DcTerm dcTerm, String value) {
+		switch (dcTerm) {
+		case identifier:
+			object.setIdentifier(value);
+			break;
+		case source:
+			if (value.indexOf(",") != -1) {
+				String[] values = value.split(",");
+				for (String v : values) {
+					addReference(object, v);
+				}
+			} else {
+				addReference(object, value);
 			}
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapDwcTerm(Distribution object, DwcTerm dwcTerm, String value) {
+		switch (dwcTerm) {
+		case establishmentMeans:
+			object.setEstablishmentMeans(conversionService.convert(value, EstablishmentMeans.class));
+			break;
+		case locality:
+			object.setLocality(value);
+			break;
+		case locationID:
+			object.setLocation(conversionService.convert(value, Location.class));
+			break;
+		case occurrenceRemarks:
+			object.setOccurrenceRemarks(value);
+			break;
+		case occurrenceStatus:
+			object.setOccurrenceStatus(conversionService.convert(value, OccurrenceStatus.class));
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void mapIucnTerm(Distribution object, IucnTerm iucnTerm, String value) {
+		switch (iucnTerm) {
+		case threatStatus:
+			object.setThreatStatus(conversionService.convert(value, ThreatStatus.class));
+			break;
+		default:
+			break;
 		}
 	}
 

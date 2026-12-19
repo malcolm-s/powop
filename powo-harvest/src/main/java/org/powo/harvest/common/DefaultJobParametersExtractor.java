@@ -66,88 +66,123 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 			}
 		}
 		for (String key : keys) {
-			if (key.endsWith("(long)")) {
-				key = key.replace("(long)", "");
-				if (jobExecutionContext.containsKey(key)) {
-					builder.addLong(key, jobExecutionContext.getLong(key));
-				}
-				if (stepExecutionContext.containsKey(key)) {
-					builder.addLong(key, stepExecutionContext.getLong(key));
-				}
-				else if (jobParameters.containsKey(key)) {
-					builder.addLong(key, (Long) jobParameters.get(key).getValue());
-				}
-			}
-			else if (key.endsWith("(int)")) {
-				key = key.replace("(int)", "");
-				if (jobExecutionContext.containsKey(key)) {
-					builder.addLong(key, (long) jobExecutionContext.getInt(key));
-				}
-				if (stepExecutionContext.containsKey(key)) {
-					builder.addLong(key, (long) stepExecutionContext.getInt(key));
-				}
-				else if (jobParameters.containsKey(key)) {
-					builder.addLong(key, (Long) jobParameters.get(key).getValue());
-				}
-			}
-			else if (key.endsWith("(double)")) {
-				key = key.replace("(double)", "");
-				if (jobExecutionContext.containsKey(key)) {
-					builder.addDouble(key, jobExecutionContext.getDouble(key));
-				}
-				if (stepExecutionContext.containsKey(key)) {
-					builder.addDouble(key, stepExecutionContext.getDouble(key));
-				}
-				else if (jobParameters.containsKey(key)) {
-					builder.addDouble(key, (Double) jobParameters.get(key).getValue());
-				}
-			}
-			else if (key.endsWith("(string)")) {
-				key = key.replace("(string)", "");
-				if (jobExecutionContext.containsKey(key)) {
-					builder.addString(key, jobExecutionContext.getString(key));
-				}
-				if (stepExecutionContext.containsKey(key)) {
-					builder.addString(key, stepExecutionContext.getString(key));
-				}
-				else if (jobParameters.containsKey(key)) {
-					builder.addString(key, (String) jobParameters.get(key).getValue());
-				}
-			}
-			else if (key.endsWith("(date)")) {
-				key = key.replace("(date)", "");
-				if (jobExecutionContext.containsKey(key)) {
-					builder.addDate(key, (Date) jobExecutionContext.get(key));
-				}
-				if (stepExecutionContext.containsKey(key)) {
-					builder.addDate(key, (Date) stepExecutionContext.get(key));
-				}
-				else if (jobParameters.containsKey(key)) {
-					builder.addDate(key, (Date) jobParameters.get(key).getValue());
-				}
-			}
-			else if (key.endsWith("(array)")){
-				key = key.replace("(array)", "");
-				if (jobExecutionContext.containsKey(key)) {
-					builder.addString(key, Arrays.toString((String[])jobExecutionContext.get(key)));
-				}
-				if (stepExecutionContext.containsKey(key)) {
-					builder.addString(key, Arrays.toString((String[])stepExecutionContext.get(key)));
-				}
-			}
-			else {
-				if (jobExecutionContext.containsKey(key)) {
-					builder.addString(key, jobExecutionContext.get(key).toString());
-				}
-				if (stepExecutionContext.containsKey(key)) {
-					builder.addString(key, stepExecutionContext.get(key).toString());
-				}
-				else if (jobParameters.containsKey(key)) {
-					builder.addString(key, jobParameters.get(key).getValue().toString());
-				}
-			}
+			addParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
 		}
 		return builder.toJobParameters();
+	}
+
+	private void addParameter(JobParametersBuilder builder, String key,
+			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			ExecutionContext stepExecutionContext) {
+		if (key.endsWith("(long)")) {
+			addLongParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
+		} else if (key.endsWith("(int)")) {
+			addIntParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
+		} else if (key.endsWith("(double)")) {
+			addDoubleParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
+		} else if (key.endsWith("(string)")) {
+			addStringParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
+		} else if (key.endsWith("(date)")) {
+			addDateParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
+		} else if (key.endsWith("(array)")) {
+			addArrayParameter(builder, key, jobExecutionContext, stepExecutionContext);
+		} else {
+			addDefaultParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
+		}
+	}
+
+	private void addLongParameter(JobParametersBuilder builder, String key,
+			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			ExecutionContext stepExecutionContext) {
+		key = key.replace("(long)", "");
+		if (jobExecutionContext.containsKey(key)) {
+			builder.addLong(key, jobExecutionContext.getLong(key));
+		}
+		if (stepExecutionContext.containsKey(key)) {
+			builder.addLong(key, stepExecutionContext.getLong(key));
+		} else if (jobParameters.containsKey(key)) {
+			builder.addLong(key, (Long) jobParameters.get(key).getValue());
+		}
+	}
+
+	private void addIntParameter(JobParametersBuilder builder, String key,
+			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			ExecutionContext stepExecutionContext) {
+		key = key.replace("(int)", "");
+		if (jobExecutionContext.containsKey(key)) {
+			builder.addLong(key, (long) jobExecutionContext.getInt(key));
+		}
+		if (stepExecutionContext.containsKey(key)) {
+			builder.addLong(key, (long) stepExecutionContext.getInt(key));
+		} else if (jobParameters.containsKey(key)) {
+			builder.addLong(key, (Long) jobParameters.get(key).getValue());
+		}
+	}
+
+	private void addDoubleParameter(JobParametersBuilder builder, String key,
+			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			ExecutionContext stepExecutionContext) {
+		key = key.replace("(double)", "");
+		if (jobExecutionContext.containsKey(key)) {
+			builder.addDouble(key, jobExecutionContext.getDouble(key));
+		}
+		if (stepExecutionContext.containsKey(key)) {
+			builder.addDouble(key, stepExecutionContext.getDouble(key));
+		} else if (jobParameters.containsKey(key)) {
+			builder.addDouble(key, (Double) jobParameters.get(key).getValue());
+		}
+	}
+
+	private void addStringParameter(JobParametersBuilder builder, String key,
+			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			ExecutionContext stepExecutionContext) {
+		key = key.replace("(string)", "");
+		if (jobExecutionContext.containsKey(key)) {
+			builder.addString(key, jobExecutionContext.getString(key));
+		}
+		if (stepExecutionContext.containsKey(key)) {
+			builder.addString(key, stepExecutionContext.getString(key));
+		} else if (jobParameters.containsKey(key)) {
+			builder.addString(key, (String) jobParameters.get(key).getValue());
+		}
+	}
+
+	private void addDateParameter(JobParametersBuilder builder, String key,
+			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			ExecutionContext stepExecutionContext) {
+		key = key.replace("(date)", "");
+		if (jobExecutionContext.containsKey(key)) {
+			builder.addDate(key, (Date) jobExecutionContext.get(key));
+		}
+		if (stepExecutionContext.containsKey(key)) {
+			builder.addDate(key, (Date) stepExecutionContext.get(key));
+		} else if (jobParameters.containsKey(key)) {
+			builder.addDate(key, (Date) jobParameters.get(key).getValue());
+		}
+	}
+
+	private void addArrayParameter(JobParametersBuilder builder, String key,
+			ExecutionContext jobExecutionContext, ExecutionContext stepExecutionContext) {
+		key = key.replace("(array)", "");
+		if (jobExecutionContext.containsKey(key)) {
+			builder.addString(key, Arrays.toString((String[]) jobExecutionContext.get(key)));
+		}
+		if (stepExecutionContext.containsKey(key)) {
+			builder.addString(key, Arrays.toString((String[]) stepExecutionContext.get(key)));
+		}
+	}
+
+	private void addDefaultParameter(JobParametersBuilder builder, String key,
+			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			ExecutionContext stepExecutionContext) {
+		if (jobExecutionContext.containsKey(key)) {
+			builder.addString(key, jobExecutionContext.get(key).toString());
+		}
+		if (stepExecutionContext.containsKey(key)) {
+			builder.addString(key, stepExecutionContext.get(key).toString());
+		} else if (jobParameters.containsKey(key)) {
+			builder.addString(key, jobParameters.get(key).getValue().toString());
+		}
 	}
 
 }

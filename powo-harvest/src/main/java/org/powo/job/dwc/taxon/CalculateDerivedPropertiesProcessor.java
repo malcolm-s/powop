@@ -16,6 +16,7 @@
  */
 package org.powo.job.dwc.taxon;
 
+import org.gbif.ecat.voc.Rank;
 import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
@@ -41,76 +42,108 @@ ItemProcessor<Long, Taxon> {
 	public Taxon process(Long id) throws Exception {
 		Taxon taxon = taxonService.load(id, "taxon-page");
 
-		if(taxon.getTaxonRank() != null) {
-			switch (taxon.getTaxonRank()) {
-			case FAMILY:
-				if(taxon.getFamily() == null) {
-					taxon.setFamily(taxon.getScientificName());
-				}
-				break;
-			case ORDER:
-				if(taxon.getOrder() == null) {
-					taxon.setOrder(taxon.getScientificName());
-				}
-				break;
-			case Subfamily:
-				if(taxon.getSubfamily() == null) {
-					taxon.setSubfamily(taxon.getScientificName());
-				}
-				break;
-			case SUBGENUS:
-				if(taxon.getSubgenus() == null) {
-					taxon.setSubgenus(taxon.getScientificName());
-				}
-				break;
-			case Subtribe:
-				if(taxon.getSubtribe() == null) {
-					taxon.setSubtribe(taxon.getScientificName());
-				}
-				break;
-			case Tribe:
-				if(taxon.getTribe() == null) {
-					taxon.setTribe(taxon.getScientificName());
-				}
-				break;
-			default:
-				break;
-			}
-		}
-		for(Taxon higher : taxon.getHigherClassification()) {
-			if(higher.getTaxonRank() != null) {
-				switch (higher.getTaxonRank()) {
-				case FAMILY:
-					if(taxon.getFamily() == null) {
-						taxon.setFamily(higher.getScientificName());
-					}
-					break;
-				case ORDER:
-					if(taxon.getOrder() == null) {
-						taxon.setOrder(higher.getScientificName());
-					}
-					break;
-				case Subfamily:
-					if(taxon.getSubfamily() == null) {
-						taxon.setSubfamily(higher.getScientificName());
-					}
-					break;
-				case Subtribe:
-					if(taxon.getSubtribe() == null) {
-						taxon.setSubtribe(higher.getScientificName());
-					}
-					break;
-				case Tribe:
-					if(taxon.getTribe() == null) {
-						taxon.setTribe(higher.getScientificName());
-					}
-					break;
-				default:
-					break;
-				}
-			}
+		applyOwnRank(taxon, taxon.getTaxonRank(), taxon.getScientificName());
+		applyOwnRankRemaining(taxon, taxon.getTaxonRank(), taxon.getScientificName());
+		for (Taxon higher : taxon.getHigherClassification()) {
+			applyHigherRank(taxon, higher.getTaxonRank(), higher.getScientificName());
+			applyHigherRankRemaining(taxon, higher.getTaxonRank(), higher.getScientificName());
 		}
 		return taxon;
+	}
+
+	private void applyOwnRank(Taxon taxon, Rank rank, String scientificName) {
+		if (rank == null) {
+			return;
+		}
+		switch (rank) {
+		case FAMILY:
+			if (taxon.getFamily() == null) {
+				taxon.setFamily(scientificName);
+			}
+			break;
+		case ORDER:
+			if (taxon.getOrder() == null) {
+				taxon.setOrder(scientificName);
+			}
+			break;
+		case Subfamily:
+			if (taxon.getSubfamily() == null) {
+				taxon.setSubfamily(scientificName);
+			}
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void applyOwnRankRemaining(Taxon taxon, Rank rank, String scientificName) {
+		if (rank == null) {
+			return;
+		}
+		switch (rank) {
+		case SUBGENUS:
+			if (taxon.getSubgenus() == null) {
+				taxon.setSubgenus(scientificName);
+			}
+			break;
+		case Subtribe:
+			if (taxon.getSubtribe() == null) {
+				taxon.setSubtribe(scientificName);
+			}
+			break;
+		case Tribe:
+			if (taxon.getTribe() == null) {
+				taxon.setTribe(scientificName);
+			}
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void applyHigherRank(Taxon taxon, Rank rank, String scientificName) {
+		if (rank == null) {
+			return;
+		}
+		switch (rank) {
+		case FAMILY:
+			if (taxon.getFamily() == null) {
+				taxon.setFamily(scientificName);
+			}
+			break;
+		case ORDER:
+			if (taxon.getOrder() == null) {
+				taxon.setOrder(scientificName);
+			}
+			break;
+		case Subfamily:
+			if (taxon.getSubfamily() == null) {
+				taxon.setSubfamily(scientificName);
+			}
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void applyHigherRankRemaining(Taxon taxon, Rank rank, String scientificName) {
+		if (rank == null) {
+			return;
+		}
+		switch (rank) {
+		case Subtribe:
+			if (taxon.getSubtribe() == null) {
+				taxon.setSubtribe(scientificName);
+			}
+			break;
+		case Tribe:
+			if (taxon.getTribe() == null) {
+				taxon.setTribe(scientificName);
+			}
+			break;
+		default:
+			break;
+		}
 	}
 
 }

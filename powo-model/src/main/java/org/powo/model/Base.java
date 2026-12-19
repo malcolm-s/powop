@@ -47,31 +47,29 @@ public abstract class Base implements Serializable, Identifiable, SecuredObject 
 			return false;
 		}
 		// Only works when classes are instantiated
-		if ((other.getClass().equals(this.getClass()))) {
-
-			Base base = (Base) other;
-			if (this.getIdentifier() == null && base.getIdentifier() == null) {
-
-				if (this.getId() != null && base.getId() != null) {
-					return Objects.equals(this.getId(), base.getId());
-				} else {
-					return false;
-				}
-			} else {
-				return Objects.equals(this.identifier, base.identifier);
-			}
-		} else if (HibernateProxyHelper.getClassWithoutInitializingProxy(other).equals(this.getClass())) {
+		if (other.getClass().equals(this.getClass())) {
+			return equalsByBaseFields((Base) other);
+		}
+		if (HibernateProxyHelper.getClassWithoutInitializingProxy(other).equals(this.getClass())) {
 			// Case to check when proxies are involved
-			Identifiable base = (Identifiable) other;
+			return equalsByIdentifier((Identifiable) other);
+		}
+		return false;
+	}
 
-			if (this.getIdentifier() == null && base.getIdentifier() == null) {
-				return false;
-			} else {
-				return Objects.equals(this.identifier, base.getIdentifier());
-			}
-		} else {
+	private boolean equalsByBaseFields(Base base) {
+		if (this.getIdentifier() == null && base.getIdentifier() == null) {
+			return this.getId() != null && base.getId() != null
+					&& Objects.equals(this.getId(), base.getId());
+		}
+		return Objects.equals(this.identifier, base.identifier);
+	}
+
+	private boolean equalsByIdentifier(Identifiable base) {
+		if (this.getIdentifier() == null && base.getIdentifier() == null) {
 			return false;
 		}
+		return Objects.equals(this.identifier, base.getIdentifier());
 	}
 
 	@Override
