@@ -18,7 +18,6 @@ package org.powo.model.marshall.json;
 
 import org.powo.api.ConceptService;
 import org.powo.api.ImageService;
-import org.powo.api.JobInstanceService;
 import org.powo.api.OrganisationService;
 import org.powo.api.ReferenceService;
 import org.powo.api.TaxonService;
@@ -41,8 +40,6 @@ public class CustomObjectMapper extends ObjectMapper {
 
 	private OrganisationService organisationService;
 
-	private JobInstanceService jobInstanceService;
-
 	private ConceptService conceptService;
 
 	public void setReferenceService(ReferenceService referenceService) {
@@ -55,10 +52,6 @@ public class CustomObjectMapper extends ObjectMapper {
 
 	public void setImageService(ImageService imageService) {
 		this.imageService = imageService;
-	}
-
-	public void setJobInstanceService(JobInstanceService jobInstanceService) {
-		this.jobInstanceService = jobInstanceService;
 	}
 
 	public void setOrganisationService(OrganisationService organisationService) {

@@ -28,12 +28,10 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.powo.api.JobConfigurationService;
 import org.powo.api.job.JobExecutionException;
-import org.powo.api.job.JobLaunchRequest;
 import org.powo.api.job.JobLauncher;
-import org.powo.factories.JobConfigurationFactory;
-import org.powo.model.JobConfiguration;
+import org.powo.factories.JobRequestFactory;
+import org.powo.model.constants.TaxonMode;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.AbstractPersistenceTest;
@@ -41,6 +39,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
@@ -64,7 +65,7 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 	private JobLauncher jobLauncher;
 
 	@Autowired
-	private JobConfigurationService jobConfigurationService;
+	private JobExplorer jobExplorer;
 
 	private Organisation backbone;
 	private Organisation imgOrg;
@@ -99,9 +100,13 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 		descOrg = createSource("desc", "http://test.org", "desc");
 
 		names = createResource(backbone, "names", mockHttpUrl + "/sample-names.zip");
+		names.setTaxonMode(TaxonMode.NAMES);
 		taxa = createResource(backbone, "taxa", mockHttpUrl + "/sample-taxonomy.zip");
+		taxa.setTaxonMode(TaxonMode.TAXONOMY);
 		images = createResource(imgOrg, "images", mockHttpUrl + "/sample-images.zip");
+		images.setTaxonMode(TaxonMode.NONE);
 		descriptions = createResource(descOrg, "descriptions", mockHttpUrl + "/sample-descriptions.zip");
+		descriptions.setTaxonMode(TaxonMode.NONE);
 
 		doSetUp();
 	}
@@ -113,39 +118,40 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 
 	@Test
 	public final void testHarvesting() throws JobExecutionException, Exception {
-		JobConfiguration namesConf = JobConfigurationFactory.harvestNames(names);
-		JobConfiguration taxaConf = JobConfigurationFactory.harvestTaxonomy(taxa);
-		JobConfiguration imagesConf = JobConfigurationFactory.harvestImages(images, "");
-		JobConfiguration descriptionsConf = JobConfigurationFactory.harvest(descriptions);
-
-		jobConfigurationService.save(namesConf);
-		jobConfigurationService.save(taxaConf);
-		jobConfigurationService.save(imagesConf);
-		jobConfigurationService.save(descriptionsConf);
-
 		// Harvest names first
-		jobLauncher.launch(new JobLaunchRequest(namesConf));
-		assertTrue("Names didn't harvest successfully", harvestSuccessful(namesConf));
+		jobLauncher.launch(JobRequestFactory.harvest(names));
+		assertTrue("Names didn't harvest successfully", harvestSuccessful(names));
 
 		// ... then taxonomy. It has to be done in order
-		jobLauncher.launch(new JobLaunchRequest(taxaConf));
-		assertTrue("Taxa didn't harvest successfully", harvestSuccessful(taxaConf));
+		jobLauncher.launch(JobRequestFactory.harvest(taxa));
+		assertTrue("Taxa didn't harvest successfully", harvestSuccessful(taxa));
 
-		jobLauncher.launch(new JobLaunchRequest(imagesConf));
-		assertTrue("Images didn't harvest successfully", harvestSuccessful(imagesConf));
+		jobLauncher.launch(JobRequestFactory.harvest(images));
+		assertTrue("Images didn't harvest successfully", harvestSuccessful(images));
 
-		jobLauncher.launch(new JobLaunchRequest(descriptionsConf));
-		assertTrue("Descriptions didn't harvest successfully", harvestSuccessful(descriptionsConf));
+		jobLauncher.launch(JobRequestFactory.harvest(descriptions));
+		assertTrue("Descriptions didn't harvest successfully", harvestSuccessful(descriptions));
 	}
 
-	private boolean harvestSuccessful(JobConfiguration job) {
+	private boolean harvestSuccessful(Resource resource) {
 		DateTime start = DateTime.now();
 
 		while(new Period(start, DateTime.now()).getSeconds() < 20) {
-			jobConfigurationService.refresh(job);
-			if(BatchStatus.COMPLETED.equals(job.getJobStatus())) {
-				logger.info("Succesfully completed {}", job.getDescription());
-				return true;
+			for (JobInstance instance : jobExplorer.getJobInstances(JobRequestFactory.HARVEST_JOB, 0, 100)) {
+				for (JobExecution execution : jobExplorer.getJobExecutions(instance)) {
+					if (!resource.getIdentifier().equals(
+							execution.getJobParameters().getString("resource.identifier"))) {
+						continue;
+					}
+					if (BatchStatus.COMPLETED.equals(execution.getStatus())) {
+						logger.info("Successfully completed harvest of {}", resource.getIdentifier());
+						return true;
+					}
+					if (BatchStatus.FAILED.equals(execution.getStatus())
+							|| BatchStatus.ABANDONED.equals(execution.getStatus())) {
+						return false;
+					}
+				}
 			}
 
 			try {

@@ -16,8 +16,13 @@
  */
 package org.powo.model.registry;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
+import javax.persistence.CollectionTable;
+import javax.persistence.Column;
+import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
@@ -25,25 +30,25 @@ import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
-import javax.persistence.OneToOne;
 import javax.validation.constraints.NotNull;
 
-import org.hibernate.annotations.Cascade;
-import org.hibernate.annotations.CascadeType;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.NaturalId;
 import org.hibernate.validator.constraints.NotEmpty;
 import org.hibernate.validator.constraints.URL;
 import org.powo.model.Base;
-import org.powo.model.JobConfiguration;
-import org.powo.model.constants.ResourceType;
+import org.powo.model.constants.ContentType;
+import org.powo.model.constants.TaxonMode;
 import org.powo.model.marshall.json.OrganisationDeserialiser;
 import org.powo.model.marshall.json.OrganisationSerializer;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
@@ -53,6 +58,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+/**
+ * A harvest unit. A resource belongs to one organisation and defines the
+ * archive to harvest and the options for that harvest.
+ */
 @Entity
 @Getter
 @Setter
@@ -69,14 +78,11 @@ public class Resource extends Base {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE)
 	private Long id;
 
-	@NotNull
-	@Enumerated(value = EnumType.STRING)
-	private ResourceType resourceType;
-
 	@URL
 	@NotEmpty
 	private String uri;
 
+	@NotNull
 	@JsonSerialize(using = OrganisationSerializer.class)
 	@JsonDeserialize(using = OrganisationDeserialiser.class)
 	@ManyToOne(fetch = FetchType.LAZY)
@@ -85,11 +91,20 @@ public class Resource extends Base {
 	@NotEmpty
 	private String title;
 
-	private Long jobId;
+	@NotNull
+	@Enumerated(value = EnumType.STRING)
+	@Builder.Default
+	private TaxonMode taxonMode = TaxonMode.NONE;
 
-	@OneToOne
-	@Cascade(CascadeType.SAVE_UPDATE)
-	private JobConfiguration jobConfiguration;
+	private String imagePrefix;
+
+	@Builder.Default
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "resource_skipped_content_types", joinColumns = @JoinColumn(name = "resource_id"))
+	@Column(name = "content_type")
+	@Enumerated(value = EnumType.STRING)
+	@Fetch(FetchMode.SELECT)
+	private Set<ContentType> skippedContentTypes = new HashSet<>();
 
 	public Resource() {
 		setIdentifier(UUID.randomUUID().toString());

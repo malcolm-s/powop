@@ -38,7 +38,7 @@
       <v-dialog v-model="dialog" max-width="350">
         <v-card>
           <v-card-title class="headline">Really delete {{ active.title }}?</v-card-title>
-          <v-card-text>This is irriversible and will delete all associated resources, jobs, and data</v-card-text>
+          <v-card-text>This is irreversible and will delete all associated resources and data</v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="info" @click.native="dialog = false">Cancel</v-btn>

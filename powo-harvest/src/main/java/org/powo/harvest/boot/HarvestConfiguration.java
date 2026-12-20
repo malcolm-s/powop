@@ -15,8 +15,6 @@ import org.powo.model.Distribution;
 import org.powo.model.Identification;
 import org.powo.model.Identifier;
 import org.powo.model.Image;
-import org.powo.model.JobConfiguration;
-import org.powo.model.JobList;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.Place;
 import org.powo.model.Reference;
@@ -113,8 +111,6 @@ public class HarvestConfiguration {
 				Identification.class,
 				Identifier.class,
 				Image.class,
-				JobConfiguration.class,
-				JobList.class,
 				MeasurementOrFact.class,
 				Place.class,
 				Reference.class,

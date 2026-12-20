@@ -4,9 +4,7 @@ import java.io.File;
 import java.util.List;
 
 import org.powo.api.SearchableObjectService;
-import org.powo.harvest.common.JobStatusListener;
 import org.powo.harvest.common.SolrItemReader;
-import org.powo.harvest.common.StepStatusListener;
 import org.powo.job.dwc.write.DwcFieldExtractor;
 import org.powo.job.dwc.write.DwcHeaderWriter;
 import org.powo.job.dwc.write.NullLicenseTaxonFilter;
@@ -126,13 +124,11 @@ public class FlatFileCreatorJobConfiguration {
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
-			FlatFileItemWriter<Taxon> downloadTextFileWriter,
-			StepStatusListener stepStatusListener) {
+			FlatFileItemWriter<Taxon> downloadTextFileWriter) {
 		var builder = stepBuilderFactory.get("produceCoreFile").<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadTextFileWriter);
-		builder.listener((Object) stepStatusListener);
 		return builder.build();
 	}
 
@@ -141,24 +137,20 @@ public class FlatFileCreatorJobConfiguration {
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
-			FlatFileItemWriter<Taxon> downloadTextFileWriter,
-			StepStatusListener stepStatusListener) {
+			FlatFileItemWriter<Taxon> downloadTextFileWriter) {
 		var builder = stepBuilderFactory.get("createCoreFile").<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadTextFileWriter);
-		builder.listener((Object) stepStatusListener);
 		return builder.build();
 	}
 
 	@Bean
 	public Job flatFileCreationJob(
 			JobRepository jobRepository,
-			@Qualifier("createCoreFile") Step createCoreFile,
-			JobStatusListener jobStatusListener) {
+			@Qualifier("createCoreFile") Step createCoreFile) {
 		var job = new FlatFileCreationJob(createCoreFile);
 		job.setJobRepository(jobRepository);
-		job.registerJobExecutionListener(jobStatusListener);
 		return job;
 	}
 }

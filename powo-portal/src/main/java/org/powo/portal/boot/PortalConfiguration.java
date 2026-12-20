@@ -7,8 +7,6 @@ import javax.sql.DataSource;
 import org.apache.commons.dbcp2.BasicDataSource;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
-import org.powo.api.JobConfigurationService;
-import org.powo.api.JobListService;
 import org.powo.model.Annotation;
 import org.powo.model.Concept;
 import org.powo.model.Description;
@@ -16,8 +14,6 @@ import org.powo.model.Distribution;
 import org.powo.model.Identification;
 import org.powo.model.Identifier;
 import org.powo.model.Image;
-import org.powo.model.JobConfiguration;
-import org.powo.model.JobList;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.Place;
 import org.powo.model.Reference;
@@ -26,7 +22,6 @@ import org.powo.model.TypeAndSpecimen;
 import org.powo.model.VernacularName;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
-import org.powo.model.validators.JobListValidator;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,11 +47,6 @@ import liquibase.integration.spring.SpringLiquibase;
 @PropertySource(value = "classpath:META-INF/spring/application.properties", ignoreResourceNotFound = true)
 @ComponentScan(basePackages = "org.powo", excludeFilters = {
 		@ComponentScan.Filter(type = FilterType.ANNOTATION, classes = Controller.class),
-		@ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {
-				JobListService.class,
-				JobConfigurationService.class,
-				JobListValidator.class
-		}),
 		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "org\\.powo\\.portal\\.boot\\..*")
 })
 public class PortalConfiguration {
@@ -112,8 +102,6 @@ public class PortalConfiguration {
 				Distribution.class,
 				Description.class,
 				Image.class,
-				JobConfiguration.class,
-				JobList.class,
 				MeasurementOrFact.class,
 				Reference.class,
 				Taxon.class,

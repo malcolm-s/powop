@@ -2,8 +2,7 @@ import Vue from 'vue'
 import Router from 'vue-router'
 import Home from './views/Home.vue'
 import Organisation from './views/Organisation.vue'
-import Jobs from './views/Jobs.vue'
-import JobLists from './views/JobLists.vue'
+import Runs from './views/Runs.vue'
 
 Vue.use(Router)
 
@@ -25,14 +24,9 @@ export default new Router({
       component: Organisation
     },
     {
-      path: '/jobs',
-      name: 'jobs',
-      component: Jobs
-    },
-    {
-      path: '/lists',
-      name: 'lists',
-      component: JobLists
+      path: '/runs',
+      name: 'runs',
+      component: Runs
     }
   ]
 })

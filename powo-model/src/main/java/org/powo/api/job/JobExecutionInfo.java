@@ -23,17 +23,20 @@ import org.powo.model.marshall.json.DateTimeSerializer;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.StepExecution;
-import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import lombok.Data;
 
+/**
+ * Summary of a Spring Batch job execution for the API.
+ */
 @Data
-@Component
 public class JobExecutionInfo implements Serializable {
 
 	private static final long serialVersionUID = 7716817740821985536L;
+
+	private String job;
 
 	private String resource;
 
@@ -44,14 +47,12 @@ public class JobExecutionInfo implements Serializable {
 	@JsonSerialize(using = DateTimeSerializer.class)
 	private DateTime startTime;
 
-	private String exitCode;
-
 	@JsonSerialize(using = DateTimeSerializer.class)
 	private DateTime duration;
 
-	private String exitDescription;
+	private String exitCode;
 
-	private String jobInstance;
+	private String exitDescription;
 
 	private Integer recordsRead = 0;
 
@@ -63,24 +64,26 @@ public class JobExecutionInfo implements Serializable {
 
 	private Integer written = 0;
 
-	private String jobConfigurationId;
-
-	private Integer progress;
-
 	public JobExecutionInfo() { }
 
 	public JobExecutionInfo(JobExecution jobExecution) {
-		DateTime sTime = new DateTime(jobExecution.getStartTime());
-		DateTime eTime = new DateTime(jobExecution.getEndTime());
-		duration = eTime.minus(sTime.getMillis());
-		startTime = sTime;
-		exitDescription = jobExecution.getExitStatus().getExitDescription();
-		exitCode = jobExecution.getExitStatus().getExitCode();
-		id = jobExecution.getId();
-		status = jobExecution.getStatus();
-		jobConfigurationId = jobExecution.getJobParameters().getString("job.configuration.id");
-
-		Integer writeSkip = 0;
+		this.id = jobExecution.getId();
+		this.status = jobExecution.getStatus();
+		this.exitCode = jobExecution.getExitStatus().getExitCode();
+		this.exitDescription = jobExecution.getExitStatus().getExitDescription();
+		if (jobExecution.getJobInstance() != null) {
+			this.job = jobExecution.getJobInstance().getJobName();
+		}
+		if (jobExecution.getJobParameters() != null) {
+			this.resource = jobExecution.getJobParameters().getString("resource.identifier");
+		}
+		if (jobExecution.getStartTime() != null) {
+			var start = new DateTime(jobExecution.getStartTime());
+			this.startTime = start;
+			if (jobExecution.getEndTime() != null) {
+				this.duration = new DateTime(jobExecution.getEndTime()).minus(start.getMillis());
+			}
+		}
 		for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
 			recordsRead += stepExecution.getReadCount();
 			readSkip += stepExecution.getReadSkipCount();

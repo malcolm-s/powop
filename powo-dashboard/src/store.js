@@ -5,11 +5,15 @@ import api from './lib/Api'
 
 Vue.use(Vuex)
 
+function errorStatus(error) {
+  return error && error.response ? error.response.status : undefined
+}
+
 export default new Vuex.Store({
   state: {
     organisations: [],
-    jobs: [],
-    lists: [],
+    runs: [],
+    running: false,
     messages: [],
     credentials: {}
   },
@@ -34,19 +38,19 @@ export default new Vuex.Store({
       var index = _.findIndex(state.organisations, {'identifier': organisation.identifier})
       if (index > -1) {
         state.organisations.splice(index, 1)
-        _.each(organisation.resources, function(resource) {
-          this.deleteResource(resource)
-        })
       }
     },
 
     createResource (state, resource) {
       var organisation = this.getters.organisation(resource.organisation)
-      organisation.resources.push(resource)
+      if (organisation) {
+       organisation.resources.push(resource)
+      }
     },
 
     updateResource (state, resource) {
       var organisation = this.getters.organisation(resource.organisation)
+      if (!organisation) return
       var index = _.findIndex(organisation.resources, {'identifier': resource.identifier})
       if (index > -1) {
         organisation.resources.splice(index, 1, resource)
@@ -55,50 +59,19 @@ export default new Vuex.Store({
 
     deleteResource (state, resource) {
       var organisation = this.getters.organisation(resource.organisation)
+      if (!organisation) return
       var index = _.findIndex(organisation.resources, {'identifier': resource.identifier})
       if (index > -1) {
         organisation.resources.splice(index, 1)
       }
     },
 
-    loadJobs (state, jobs) {
-      state.jobs = jobs
+    loadRuns (state, runs) {
+      state.runs = runs
     },
 
-    updateJob (state, job) {
-      var index = _.findIndex(state.jobs, {'identifier': job.identifier})
-      if (index > -1) {
-        state.jobs.splice(index, 1, job)
-      }
-    },
-
-    deleteJob (state, job) {
-      var index = _.findIndex(state.jobs, {'identifier': job.identifier})
-      if (index > -1) {
-        state.jobs.splice(index, 1)
-      }
-    },
-
-    loadJobLists (state, lists) {
-      state.lists = lists
-    },
-
-    createJobList (state, list) {
-      state.lists.push(list)
-    },
-
-    updateJobList (state, list) {
-      var index = _.findIndex(state.lists, {'identifier': list.identifier})
-      if(index > -1) {
-        state.lists.splice(index, 1, list)
-      }
-    },
-
-    deleteJobList (state, list) {
-      var index = _.findIndex(state.lists, {'identifier': list.identifier})
-      if(index > -1) {
-        state.lists.splice(index, 1)
-      }
+    setRunning (state, running) {
+      state.running = running
     },
 
     addMessage (state, message) {
@@ -159,7 +132,7 @@ export default new Vuex.Store({
           return result
         })
         .catch(function(error) {
-          if(error.status === 401) {
+          if(errorStatus(error) === 401) {
             context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
           } else {
             context.commit('errorMessage', 'Error creating ' + organisation.title + '. ' + error.message)
@@ -176,11 +149,11 @@ export default new Vuex.Store({
           return result
         })
         .catch(function(error) {
-          if(error.status === 401) {
+          if(errorStatus(error) === 401) {
             context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
           } else {
-          context.commit('errorMessage', 'Error updating ' + organisation.title + '. ' + error.message)
-          throw error
+            context.commit('errorMessage', 'Error updating ' + organisation.title + '. ' + error.message)
+            throw error
           }
         })
     },
@@ -193,9 +166,11 @@ export default new Vuex.Store({
           return result
         })
         .catch(function(error) {
-            if(error.status === 401) {
-              context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
-            }
+          if(errorStatus(error) === 401) {
+            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
+          } else {
+            context.commit('errorMessage', 'Error deleting ' + organisation.title + '. ' + error.message)
+          }
         })
     },
 
@@ -207,9 +182,12 @@ export default new Vuex.Store({
           return result
         })
         .catch(function(error) {
-            if(error.status === 401) {
-              context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
-            }
+          if(errorStatus(error) === 401) {
+            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
+          } else {
+            context.commit('errorMessage', 'Error creating ' + resource.title + '. ' + error.message)
+            throw error
+          }
         })
     },
 
@@ -221,9 +199,12 @@ export default new Vuex.Store({
           return result
         })
         .catch(function(error) {
-            if(error.status === 401) {
-              context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
-            }
+          if(errorStatus(error) === 401) {
+            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
+          } else {
+            context.commit('errorMessage', 'Error updating ' + resource.title + '. ' + error.message)
+            throw error
+          }
         })
     },
 
@@ -235,92 +216,71 @@ export default new Vuex.Store({
           return result
         })
         .catch(function(error) {
-          if(error.status === 401) {
+          if(errorStatus(error) === 401) {
             context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
           } else {
             context.commit('errorMessage', 'Error deleting ' + resource.title + '. ' + error.message)
-          throw error
-          }
-        })
-    },
-
-    loadJobs (context) {
-      return api.jobs()
-        .then(function(result) {
-          context.commit('loadJobs', result.data.results)
-          return result
-        })
-    },
-
-    updateJob (context, job) {
-      return api.updateJob(job, context.state.credentials)
-        .then(function(result) {
-          context.commit('updateJob', result.data)
-          context.commit('successMessage', 'Updated job ' + job.title)
-          return result
-        })
-        .catch(function(error) {
-          if(error.status === 401) {
-            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
-          }
-        })
-    },
-
-    loadJobLists (context) {
-      return api.joblists()
-        .then(function(result) {
-          context.commit('loadJobLists', result.data.results)
-          return result
-        })
-    },
-
-    createJobList (context, list) {
-      return api.createJobList(list, context.state.credentials)
-        .then(function(result) {
-          context.commit('createJobList', result.data)
-          context.commit('successMessage', 'Created job list ' + list.description)
-          return result
-        })
-        .catch(function(error) {
-            if(error.status === 401) {
-              context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
-            } else {
-              context.commit('errorMessage', 'Error creating ' + list.description + '. ' + error.message)
-              throw error
-            }
-        })
-    },
-
-    updateJobList (context, list) {
-      return api.updateJobList(list, context.state.credentials)
-        .then(function(result) {
-          context.commit('updateJobList', result.data)
-          context.commit('successMessage', 'Updated job list ' + list.description)
-          return result
-        })
-        .catch(function(error) {
-            if(error.status === 401) {
-              context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
-            } else {
-              context.commit('errorMessage', 'Error updating ' + list.description + '. ' + error.message)
-              throw error
-            }
-        })
-    },
-
-    deleteJobList (context, list) {
-      return api.deleteJobList(list.identifier, context.state.credentials)
-        .then(function(result) {
-          context.commit('deleteJobList', list)
-          context.commit('successMessage', 'Deleted ' + list.description)
-          return result
-        })
-        .catch(function(error) {
-          if(error.status === 401) {
-            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
-          } else {
-            context.commit('errorMessage', 'Error deleting ' + list.description + '. ' + error.message)
             throw error
+          }
+        })
+    },
+
+    loadRuns (context) {
+      return Promise.all([api.runs(), api.running()])
+        .then(function(results) {
+          context.commit('loadRuns', results[0].data)
+          context.commit('setRunning', results[1].data)
+          return results
+        })
+    },
+
+    runResource (context, resource) {
+      return api.runResource(resource.identifier, context.state.credentials)
+        .then(function() {
+          context.commit('successMessage', 'Started harvesting ' + resource.title)
+          return context.dispatch('loadRuns')
+        })
+        .catch(function(error) {
+          if(errorStatus(error) === 401) {
+            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
+          } else if(errorStatus(error) === 409) {
+            context.commit('errorMessage', 'A harvest is already running.')
+          } else {
+            context.commit('errorMessage', 'Error running ' + resource.title + '. ' + error.message)
+          }
+        })
+    },
+
+    runAll (context) {
+      return api.runAll(context.state.credentials)
+        .then(function() {
+          context.commit('successMessage', 'Started harvesting all resources')
+          return context.dispatch('loadRuns')
+        })
+        .catch(function(error) {
+          if(errorStatus(error) === 401) {
+            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
+          } else if(errorStatus(error) === 409) {
+            context.commit('errorMessage', 'A harvest is already running.')
+          } else {
+            context.commit('errorMessage', 'Error starting harvest. ' + error.message)
+          }
+        })
+    },
+
+    reindex (context) {
+      return api.reindex(context.state.credentials)
+        .then(function() {
+          context.commit('successMessage', 'Started reindexing taxa')
+          return context.dispatch('loadRuns')
+        })
+        .catch(function(error) {
+          if(errorStatus(error) === 401) {
+            context.commit('errorMessage', 'Unauthorised. Please check your username and password.')
+          } else if(errorStatus(error) === 409) {
+            context.commit('errorMessage', 'A harvest is already running.')
+          } else {
+            context.commit('errorMessage', 'Error starting reindex. ' + error.message)
           }
         })
     },
@@ -332,7 +292,7 @@ export default new Vuex.Store({
         context.commit('successMessage', 'Login Successful')
       })
       .catch(function(error) {
-        if(error.status === 401) {
+        if(errorStatus(error) === 401) {
           context.commit('errorMessage', 'Login unsuccessful. Please check your username and password.')
         } else {
           context.commit('errorMessage', 'Something went wrong with your login attempt. Please try again, or contact powop_support@kew.org if this error persists')
@@ -355,7 +315,7 @@ export default new Vuex.Store({
         }
       })
       .catch(function(error) {
-        if(error.status === 401) {
+        if(errorStatus(error) === 401) {
           context.commit('errorMessage', 'Login unsuccessful. Please check your username and password.')
         } else {
           context.commit('errorMessage', 'Error loading configuration: ' + error)
@@ -365,21 +325,11 @@ export default new Vuex.Store({
   },
 
   getters: {
-    job: (state) => (identifier) => {
-      return state.jobs.find(job => job.identifier === identifier)
-    },
-
-    jobList: (state) => (identifier) => {
-      return _.find(state.lists, list => list.identifier == identifier)
-    },
-
     organisation: (state) => (identifier) => {
       return _.find(state.organisations, org => org.identifier === identifier)
     },
 
-    running: (state) => {
-      return _.filter(state.jobs, job => job.jobStatus && job.jobStatus != 'COMPLETED')
-    },
+    isRunning: (state) => state.running,
 
     visibleMessages: (state) => {
       return _.filter(state.messages, 'visible')
@@ -388,6 +338,5 @@ export default new Vuex.Store({
     isAuthenticated: (state) => {
       return !_.isEmpty(state.credentials)
     }
-
   }
 })

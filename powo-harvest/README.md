@@ -13,17 +13,19 @@ The `DarwinCoreArchiveHarvesting` job downloads an archive specified in the job 
 1. What files the DWCA contains (e.g. an archive may not contain any distributions)
 2. What the job parameters are (e.g. the job can specify to import only the names and not the taxonomy)
 
-> Configuration for the job can be found at [powo-harvest/src/main/resources/META-INF/spring/batch/jobs/darwinCoreArchiveHarvesting.xml](./src/main/resources/META-INF/spring/batch/jobs/darwinCoreArchiveHarvesting.xml)
+> Configuration for the job can be found in [DarwinCoreArchiveHarvestingJobConfiguration](./src/main/java/org/powo/harvest/jobconfig/DarwinCoreArchiveHarvestingJobConfiguration.java).
 
 ### `Reindex` job
 
 The `Reindex` job uses the data from the database to populate a Solr index.
 
-> Configuration for the job can be found at [powo-harvest/src/main/resources/META-INF/spring/batch/jobs/reindex.xml](./src/main/resources/META-INF/spring/batch/jobs/reindex.xml)
+> Configuration for the job can be found in [ReindexJobConfiguration](./src/main/java/org/powo/harvest/jobconfig/ReindexJobConfiguration.java).
 
 ## Managing jobs
 
-What jobs are run and in which order is determined by the `JobConfiguration` and `JobList` entities in the database. This is most often loaded at harvest time by the `powo-builder` but can also be managed on the dashboard at `localhost:10081/admin/#/jobs`.
+A resource is the only harvest unit. Each resource stores its organisation, archive URL and harvest options. A full run builds the order from the resources: names first, then taxonomy, then content only, then a reindex. Operators start a full run from the dashboard at `localhost:10081/admin/#/runs`.
+
+See [Data Model](./doc/DataModel.md) for the model, order rules and API.
 
 ## Performance
 

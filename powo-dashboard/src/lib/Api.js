@@ -26,16 +26,8 @@ const deleteOrganisation = function(identifier, credentials) {
   return api.delete('organisation/' + identifier, {}, credentials)
 }
 
-const resources = function () {
-  return api.get('resources')
-}
-
-const resource = function(identifier) {
-  return api.get('resources/' + identifier)
-}
-
 const createResource = function(resource, credentials) {
-  return api.post('resource/', resource, credentials)
+  return api.post('resource', resource, credentials)
 }
 
 const updateResource = function(resource, credentials) {
@@ -46,48 +38,24 @@ const deleteResource = function(identifier, credentials) {
   return api.delete('resource/' + identifier, {}, credentials)
 }
 
-const jobs = function() {
-  return api.get('job/configuration')
+const runResource = function(identifier, credentials) {
+  return api.post('resource/' + identifier + '/run', {}, credentials)
 }
 
-const job = function(identifier) {
-  return api.get('job/configuration/' + identifier)
+const runAll = function(credentials) {
+  return api.post('job/run', {}, credentials)
 }
 
-const updateJob = function(job, credentials) {
-  return api.post('job/configuration/' + job.identifier, job, credentials)
+const reindex = function(credentials) {
+  return api.post('job/reindex', {}, credentials)
 }
 
-const deleteJob = function(identifier, credentials) {
-  return api.delete('job/configuration/' + identifier, credentials)
+const runs = function() {
+  return api.get('job/runs')
 }
 
-const run = function(identifier, credentials) {
-  return api.post('job/configuration/' + identifier + '/run', {}, credentials)
-}
-
-const joblists = function() {
-  return api.get('job/list')
-}
-
-const joblist = function(identifier) {
-  return api.get('job/list/' + identifier)
-}
-
-const createJobList = function(job, credentials) {
-  return api.post('job/list', job, credentials)
-}
-
-const updateJobList = function(jobList, credentials) {
-  return api.post('job/list/' + jobList.identifier, jobList, credentials)
-}
-
-const deleteJobList = function(identifier, credentials) {
-  return api.delete('job/list/' + identifier, credentials)
-}
-
-const runJobList = function(identifier, credentials) {
-  return api.post('job/list/' + identifier + '/run', credentials)
+const running = function() {
+  return api.get('job/running')
 }
 
 const checkCredentials = function(cred) {
@@ -109,22 +77,14 @@ export default {
   createOrganisation,
   updateOrganisation,
   deleteOrganisation,
-  resources,
-  resource,
   createResource,
   updateResource,
   deleteResource,
-  jobs,
-  job,
-  updateJob,
-  deleteJob,
-  run,
-  joblists,
-  joblist,
-  createJobList,
-  updateJobList,
-  deleteJobList,
-  runJobList,
+  runResource,
+  runAll,
+  reindex,
+  runs,
+  running,
   checkCredentials,
   exportConfiguration,
   importConfiguration

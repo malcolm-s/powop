@@ -20,7 +20,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.joda.time.DateTime;
-import org.powo.model.JobConfiguration;
 
 import lombok.Data;
 
@@ -29,26 +28,12 @@ public class JobLaunchRequest {
 
 	private String job;
 
-	private Map<String,String> parameters;
+	private Map<String, String> parameters;
 
-	private JobExecutionInfo execution;
-
-	private JobExecutionException exception;
-
-	public JobLaunchRequest() { }
-
-	public JobLaunchRequest(JobConfiguration conf) {
-		this.job = conf.getJobName();
-		this.parameters = new HashMap<>();
-		this.parameters.putAll(conf.getParameters());
-		this.parameters.put("job.configuration.id", Long.toString(conf.getId()));
+	public JobLaunchRequest(String job, Map<String, String> parameters) {
+		this.job = job;
+		this.parameters = new HashMap<>(parameters);
+		// Every launch must create a new job instance.
 		this.parameters.put("attempt", DateTime.now().toString());
-	}
-
-	public void addParameter(String key, String value) {
-		if(parameters == null) {
-			parameters = new HashMap<>();
-		}
-		parameters.put(key, value);
 	}
 }

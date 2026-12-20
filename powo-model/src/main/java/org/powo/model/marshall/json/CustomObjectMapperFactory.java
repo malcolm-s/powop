@@ -18,7 +18,6 @@ package org.powo.model.marshall.json;
 
 import org.powo.api.ConceptService;
 import org.powo.api.ImageService;
-import org.powo.api.JobInstanceService;
 import org.powo.api.OrganisationService;
 import org.powo.api.ReferenceService;
 import org.powo.api.TaxonService;
@@ -41,8 +40,6 @@ public class CustomObjectMapperFactory implements FactoryBean<ObjectMapper> {
 
 	private CustomObjectMapper objectMapper;
 
-	private JobInstanceService jobInstanceService;
-
 	private ConceptService conceptService;
 
 	public void setReferenceService(ReferenceService referenceService) {
@@ -61,10 +58,6 @@ public class CustomObjectMapperFactory implements FactoryBean<ObjectMapper> {
 		this.organisationService = organisationService;
 	}
 
-	public void setJobInstanceService(JobInstanceService jobInstanceService) {
-		this.jobInstanceService = jobInstanceService;
-	}
-
 	public void setConceptService(ConceptService conceptService) {
 		this.conceptService = conceptService;
 	}
@@ -81,7 +74,6 @@ public class CustomObjectMapperFactory implements FactoryBean<ObjectMapper> {
 			objectMapper.setReferenceService(referenceService);
 			objectMapper.setImageService(imageService);
 			objectMapper.setOrganisationService(organisationService);
-			objectMapper.setJobInstanceService(jobInstanceService);
 			objectMapper.setConceptService(conceptService);
 			objectMapper.init();
 		}

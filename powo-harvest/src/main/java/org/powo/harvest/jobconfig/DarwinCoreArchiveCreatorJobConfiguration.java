@@ -3,10 +3,8 @@ package org.powo.harvest.jobconfig;
 import java.util.Map;
 
 import org.powo.api.SearchableObjectService;
-import org.powo.harvest.common.JobStatusListener;
 import org.powo.harvest.common.MultiResourceDeletingTasklet;
 import org.powo.harvest.common.SolrItemReader;
-import org.powo.harvest.common.StepStatusListener;
 import org.powo.job.dwc.write.ArchiveMetadataWriter;
 import org.powo.job.dwc.write.ArchivePackager;
 import org.powo.job.dwc.write.DwcFieldExtractor;
@@ -244,13 +242,11 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
-			FlatFileItemWriter<Taxon> downloadFileWriter,
-			StepStatusListener stepStatusListener) {
+			FlatFileItemWriter<Taxon> downloadFileWriter) {
 		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadFileWriter);
-		builder.listener((Object) stepStatusListener);
 		return builder.build();
 	}
 
@@ -258,12 +254,10 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			String name,
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			OneToManyWriter downloadOneToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			OneToManyWriter downloadOneToManyFileWriter) {
 		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.writer((ItemWriter) downloadOneToManyFileWriter);
-		builder.listener((Object) stepStatusListener);
 		return builder.build();
 	}
 
@@ -271,12 +265,10 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			String name,
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			ManyToManyWriter downloadManyToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			ManyToManyWriter downloadManyToManyFileWriter) {
 		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.writer((ItemWriter) downloadManyToManyFileWriter);
-		builder.listener((Object) stepStatusListener);
 		return builder.build();
 	}
 
@@ -285,30 +277,27 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
-			FlatFileItemWriter<Taxon> downloadFileWriter,
-			StepStatusListener stepStatusListener) {
+			FlatFileItemWriter<Taxon> downloadFileWriter) {
 		return buildCoreFileStep("produceCoreFile", stepBuilderFactory, downloadItemsReader,
-				nullLicenseTaxonFilter, downloadFileWriter, stepStatusListener);
+				nullLicenseTaxonFilter, downloadFileWriter);
 	}
 
 	@Bean
 	public Step produceOneToManyFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			OneToManyWriter downloadOneToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("produceOneToManyFile", stepBuilderFactory, downloadItemsReader,
-				downloadOneToManyFileWriter, stepStatusListener);
+				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step produceManyToManyFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			ManyToManyWriter downloadManyToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("produceManyToManyFile", stepBuilderFactory, downloadItemsReader,
-				downloadManyToManyFileWriter, stepStatusListener);
+				downloadManyToManyFileWriter);
 	}
 
 	@Bean
@@ -316,90 +305,81 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
-			FlatFileItemWriter<Taxon> downloadFileWriter,
-			StepStatusListener stepStatusListener) {
+			FlatFileItemWriter<Taxon> downloadFileWriter) {
 		return buildCoreFileStep("createTaxonFile", stepBuilderFactory, downloadItemsReader,
-				nullLicenseTaxonFilter, downloadFileWriter, stepStatusListener);
+				nullLicenseTaxonFilter, downloadFileWriter);
 	}
 
 	@Bean
 	public Step createDescriptionFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			OneToManyWriter downloadOneToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createDescriptionFile", stepBuilderFactory, downloadItemsReader,
-				downloadOneToManyFileWriter, stepStatusListener);
+				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createDistributionFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			OneToManyWriter downloadOneToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createDistributionFile", stepBuilderFactory, downloadItemsReader,
-				downloadOneToManyFileWriter, stepStatusListener);
+				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createVernacularNameFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			OneToManyWriter downloadOneToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createVernacularNameFile", stepBuilderFactory, downloadItemsReader,
-				downloadOneToManyFileWriter, stepStatusListener);
+				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createIdentifierFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			OneToManyWriter downloadOneToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createIdentifierFile", stepBuilderFactory, downloadItemsReader,
-				downloadOneToManyFileWriter, stepStatusListener);
+				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createMeasurementOrFactFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			OneToManyWriter downloadOneToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createMeasurementOrFactFile", stepBuilderFactory, downloadItemsReader,
-				downloadOneToManyFileWriter, stepStatusListener);
+				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createImageFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			ManyToManyWriter downloadManyToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("createImageFile", stepBuilderFactory, downloadItemsReader,
-				downloadManyToManyFileWriter, stepStatusListener);
+				downloadManyToManyFileWriter);
 	}
 
 	@Bean
 	public Step createReferenceFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			ManyToManyWriter downloadManyToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("createReferenceFile", stepBuilderFactory, downloadItemsReader,
-				downloadManyToManyFileWriter, stepStatusListener);
+				downloadManyToManyFileWriter);
 	}
 
 	@Bean
 	public Step createTypeAndSpecimenFile(
 			StepBuilderFactory stepBuilderFactory,
 			SolrItemReader<SearchableObject> downloadItemsReader,
-			ManyToManyWriter downloadManyToManyFileWriter,
-			StepStatusListener stepStatusListener) {
+			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("createTypeAndSpecimenFile", stepBuilderFactory, downloadItemsReader,
-				downloadManyToManyFileWriter, stepStatusListener);
+				downloadManyToManyFileWriter);
 	}
 
 	@Bean
@@ -423,11 +403,9 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	@Bean
 	public Step cleanupResources(
 			StepBuilderFactory stepBuilderFactory,
-			MultiResourceDeletingTasklet workingDirectoryResourceDeletingTasklet,
-			StepStatusListener stepStatusListener) {
+			MultiResourceDeletingTasklet workingDirectoryResourceDeletingTasklet) {
 		return stepBuilderFactory.get("cleanupResources")
 				.tasklet(workingDirectoryResourceDeletingTasklet)
-				.listener(stepStatusListener)
 				.build();
 	}
 
@@ -435,11 +413,9 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Job darwinCoreArchiveCreationJob(
 			JobRepository jobRepository,
 			@Value("${harvester.output.directory}") String outputDirectory,
-			Map<String, Step> steps,
-			JobStatusListener jobStatusListener) {
+			Map<String, Step> steps) {
 		var job = new DarwinCoreArchiveCreatorJob(outputDirectory, steps);
 		job.setJobRepository(jobRepository);
-		job.registerJobExecutionListener(jobStatusListener);
 		return job;
 	}
 }

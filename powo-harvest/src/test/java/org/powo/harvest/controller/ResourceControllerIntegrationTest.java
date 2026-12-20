@@ -6,12 +6,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Arrays;
+import java.util.HashSet;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.powo.factories.JobConfigurationFactory;
-import org.powo.model.JobConfiguration;
-import org.powo.model.constants.ResourceType;
+import org.powo.model.constants.ContentType;
+import org.powo.model.constants.TaxonMode;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.slf4j.Logger;
@@ -51,30 +53,13 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 
 	@Test
 	public void getResource() throws Exception {
-		mvc.perform(get("/api/1/resource/" + resource.getId()).accept(MediaType.APPLICATION_JSON_UTF8))
+		mvc.perform(get("/api/1/resource/" + resource.getIdentifier()).accept(MediaType.APPLICATION_JSON_UTF8))
 		.andExpect(status().isOk())
 		.andExpect(jsonPath("$.identifier").value(resource.getIdentifier()))
-		.andExpect(jsonPath("$.resourceType").value(resource.getResourceType().toString()))
+		.andExpect(jsonPath("$.taxonMode").value("NONE"))
 		.andExpect(jsonPath("$.uri").value(resource.getUri()))
 		.andExpect(jsonPath("$.title").value(resource.getTitle()))
 		.andExpect(jsonPath("$.organisation").value(org.getIdentifier()));
-	}
-
-	@Test
-	public void getResourceWithJob() throws Exception {
-		JobConfiguration jc = JobConfigurationFactory.harvest(resource);
-		jobConfigurationDao.save(jc);
-
-		resource.setJobConfiguration(jc);
-		resourceDao.saveOrUpdate(resource);
-
-		mvc.perform(get("/api/1/resource/" + resource.getId()).accept(MediaType.APPLICATION_JSON_UTF8))
-		.andExpect(status().isOk())
-		.andExpect(jsonPath("$.jobConfiguration.jobName").value("DarwinCoreArchiveHarvesting"))
-		.andExpect(jsonPath("$.jobConfiguration.description").value("Harvest " + resource.getIdentifier()))
-		.andExpect(jsonPath("$.jobConfiguration.parameters['authority.name']").value(org.getIdentifier()))
-		.andExpect(jsonPath("$.jobConfiguration.parameters['authority.uri']").value(resource.getUri()))
-		.andExpect(jsonPath("$.jobConfiguration.parameters['resource.id']").value(resource.getId()));
 	}
 
 	@Test
@@ -86,9 +71,16 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 	}
 
 	@Test
+	public void runUnknownResource() throws Exception {
+		mvc.perform(post("/api/1/resource/unknown/run"))
+		.andExpect(status().isNotFound())
+		.andExpect(jsonPath("$.error").value("NotFound"));
+	}
+
+	@Test
 	public void createResource() throws Exception {
 		Resource resource = Resource.builder()
-				.resourceType(ResourceType.DwC_Archive)
+				.taxonMode(TaxonMode.NAMES)
 				.uri("http://blargedy.org/test.zip")
 				.title("Creation Test")
 				.organisation(org)
@@ -99,14 +91,14 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 				.contentType(MediaType.APPLICATION_JSON_UTF8)
 				.content(objectToJsonString(resource)))
 		.andExpect(status().isCreated())
+		.andExpect(jsonPath("$.identifier").value("creation-test"))
 		.andExpect(jsonPath("$.uri").value(resource.getUri()))
-		.andExpect(jsonPath("$.jobConfiguration.parameters['authority.uri']").value(resource.getUri()));
+		.andExpect(jsonPath("$.taxonMode").value("NAMES"));
 	}
 
 	@Test
 	public void invalidUri() throws Exception {
 		Resource resource = Resource.builder()
-				.resourceType(ResourceType.DwC_Archive)
 				.title("Creation Test")
 				.organisation(org)
 				.build();
@@ -119,7 +111,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 		.andExpect(status().isBadRequest())
 		.andExpect(jsonPath("$.validationErrors['resource.uri']").value("may not be empty"));
 
-		// missing organisation identifier
+		// missing organisation
 		resource.setUri("http://blarg.org");
 		resource.setOrganisation(null);
 
@@ -128,37 +120,28 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 				.content(objectToJsonString(resource)))
 		.andExpect(status().isBadRequest())
 		.andExpect(jsonPath("$.validationErrors['resource.organisation']").value("may not be null"));
-
-		// Unknown organisation identifier
-		Organisation missing = createSource("missing", "http://missing.org", "Missing title");
-		resource.setOrganisation(missing);
-		mvc.perform(post("/api/1/resource")
-				.contentType(MediaType.APPLICATION_JSON_UTF8)
-				.content(objectToJsonString(resource)))
-		.andExpect(status().isBadRequest())
-		.andExpect(jsonPath("$.validationErrors['resource.organisation']").value("Organisation[" + missing.getIdentifier() + "] not found"));
 	}
 
 	@Test
-	public void updatingResourceUpdatesAssociatedJobConfiguration() throws Exception {
-		JobConfiguration jc = JobConfigurationFactory.harvest(resource);
-		jobConfigurationDao.save(jc);
+	public void updateResourceKeepsIdentifierAndSavesOptions() throws Exception {
+		Resource update = new Resource();
+		update.setIdentifier("a-different-identifier");
+		update.setTitle("Updated title");
+		update.setUri("http://foogleboogle.org/blargedy.zip");
+		update.setOrganisation(org);
+		update.setTaxonMode(TaxonMode.TAXONOMY);
+		update.setImagePrefix("https://images.example.org/");
+		update.setSkippedContentTypes(new HashSet<>(Arrays.asList(ContentType.Image, ContentType.Reference)));
 
-		resource.setJobConfiguration(jc);
-		resourceDao.saveOrUpdate(resource);
-
-		mvc.perform(get("/api/1/resource/" + resource.getId()).accept(MediaType.APPLICATION_JSON_UTF8))
-		.andExpect(status().isOk())
-		.andExpect(jsonPath("$.jobConfiguration.parameters['authority.uri']").value(resource.getUri()));
-
-		resource.setUri("http://foogleboogle.org/blargedy.zip");
-
-		mvc.perform(post("/api/1/resource/" + resource.getId())
+		mvc.perform(post("/api/1/resource/" + resource.getIdentifier())
 				.contentType(MediaType.APPLICATION_JSON_UTF8)
-				.content(objectToJsonString(resource)))
+				.content(objectToJsonString(update)))
 		.andExpect(status().isOk())
-		.andExpect(jsonPath("$.uri").value(resource.getUri()))
-		.andExpect(jsonPath("$.jobConfiguration.id").value(jc.getId()))
-		.andExpect(jsonPath("$.jobConfiguration.parameters['authority.uri']").value(resource.getUri()));
+		.andExpect(jsonPath("$.identifier").value(resource.getIdentifier()))
+		.andExpect(jsonPath("$.title").value("Updated title"))
+		.andExpect(jsonPath("$.uri").value("http://foogleboogle.org/blargedy.zip"))
+		.andExpect(jsonPath("$.taxonMode").value("TAXONOMY"))
+		.andExpect(jsonPath("$.imagePrefix").value("https://images.example.org/"))
+		.andExpect(jsonPath("$.skippedContentTypes.length()").value(2));
 	}
 }

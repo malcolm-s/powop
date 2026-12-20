@@ -9,22 +9,20 @@
               <v-text-field label="Title" v-model="resource.title"></v-text-field>
             </v-flex>
             <v-flex xs12>
-              <v-text-field label="URL" v-model="url"></v-text-field>
+              <v-text-field label="URL" v-model="resource.uri"></v-text-field>
             </v-flex>
             <v-flex xs12>
-              <v-text-field v-model="prefix" label="Image prefix"></v-text-field>
+              <v-text-field v-model="resource.imagePrefix" label="Image prefix"></v-text-field>
             </v-flex>
-            <v-flex xs4>
-              <v-checkbox v-model="skipIndex" label="Skip indexing"></v-checkbox>
-            </v-flex>
-            <v-flex xs8>
-              <v-radio-group v-model="processingMode" row class="pt-0">
-                <v-radio label="Harvest names" value="IMPORT_NAMES"></v-radio>
-                <v-radio label="Harvest taxonomy" value="IMPORT_TAXONOMY"></v-radio>
+            <v-flex xs12>
+              <v-radio-group v-model="resource.taxonMode" row class="pt-0">
+                <v-radio label="Content only" value="NONE"></v-radio>
+                <v-radio label="Import names" value="NAMES"></v-radio>
+                <v-radio label="Import taxonomy" value="TAXONOMY"></v-radio>
               </v-radio-group>
             </v-flex>
             <v-flex xs12>
-              <v-autocomplete label="Skip Resources" chips deletable-chips multiple :items="resourceTypes" v-model="skipped">
+              <v-autocomplete label="Skipped content" chips deletable-chips multiple :items="contentTypes" v-model="resource.skippedContentTypes">
               </v-autocomplete>
             </v-flex>
             <v-flex>
@@ -47,115 +45,46 @@ export default {
       editing: false,
       resource: {
         newInstance: true,
-        jobConfiguration: {
-          parameters: { }
-        }
+        taxonMode: 'NONE',
+        skippedContentTypes: []
       },
 
-      resourceTypes: [
-        'Common Names',
-        'Descriptions',
-        'Distributions',
-        'Images',
-        'References',
-      ],
-
-      skipParameters: {
-        'Common Names': ['vernacularName.processing.mode', 'SKIP_VERNACULAR_NAME'],
-        'Descriptions': ['description.processing.mode', 'SKIP_DESCRIPTIONS'],
-        'Distributions': ['distribution.processing.mode', 'SKIP_DISTRIBUTION'],
-        'Images': ['image.processing.mode', 'SKIP_IMAGES'],
-        'References': ['reference.processing.mode', 'SKIP_REFERENCES'],
-      },
+      contentTypes: [
+        'Concept',
+        'Description',
+        'Distribution',
+        'Identification',
+        'Identifier',
+        'Image',
+        'MeasurementOrFact',
+        'Reference',
+        'TypeAndSpecimen',
+        'VernacularName'
+      ]
     }
-  },
-
-  computed: {
-    skipped: {
-      // should only show the resourceType associated with any SKIP_* parameters set
-      get: function() {
-        var vm = this
-        return _.keys(
-          _.pickBy(vm.skipParameters, function(param) {
-            return param[0] in vm.resource.jobConfiguration.parameters
-          })
-        )
-      },
-
-      // sets the processing mode job configuration param associated with a given resourceType
-      set: function (skip) {
-        var vm = this
-        _.map(this.skipParameters, function(param, key) {
-          if (_.find(skip, function(item) { return item == key })) {
-            vm.$set(vm.resource.jobConfiguration.parameters, param[0], param[1])
-          } else {
-            vm.$delete(vm.resource.jobConfiguration.parameters, param[0])
-          }
-        })
-      }
-    },
-
-    prefix: {
-      get: function() {
-        return this.resource.jobConfiguration.parameters.prefix
-      },
-      set: function(prefix) {
-        this.$set(this.resource.jobConfiguration.parameters, 'prefix', prefix)
-      }
-    },
-
-    url: {
-      get: function() {
-        return this.resource.jobConfiguration.parameters['authority.uri']
-      },
-      set: function(url) {
-        this.$set(this.resource, 'uri', url)
-        this.$set(this.resource.jobConfiguration.parameters, 'authority.uri', url)
-      }
-    },
-
-    skipIndex: {
-      get: function() {
-        return this.resource.jobConfiguration.parameters['skip.indexing'] == 'true'
-      },
-      set: function(val) {
-        this.$set(this.resource.jobConfiguration.parameters, 'skip.indexing', val)
-      }
-    },
-
-    processingMode: {
-      get: function() {
-        return this.resource.jobConfiguration.parameters['taxon.processing.mode']
-      },
-      set: function (val) {
-        this.$set(this.resource.jobConfiguration.parameters, 'taxon.processing.mode', val)
-      }
-    },
   },
 
   methods: {
     update () {
       var action = this.resource.newInstance ? 'createResource' : 'updateResource'
-      this.$store.dispatch(action, this.resource)
+      this.$store.dispatch(action, _.omit(this.resource, ['newInstance']))
         .then(this.editing = false)
     },
 
     show (resource) {
       this.resource = _.cloneDeep(resource)
+      if (!this.resource.taxonMode) this.resource.taxonMode = 'NONE'
+      if (!this.resource.skippedContentTypes) this.$set(this.resource, 'skippedContentTypes', [])
       this.editing = true
     },
   },
 
   watch: {
     'resource.title': function(title) {
-      if (title) {
-        this.resource.identifier = title.replace(/\W+/g, '-')
-        this.resource.jobConfiguration.description = 'Harvest ' + title
-        this.resource.jobConfiguration.identifier = 'Harvest-' + this.resource.identifier
-        this.resource.jobConfiguration.parameters['resource.identifier'] = this.resource.identifier
+      if (title && this.resource.newInstance) {
+        this.$set(this.resource, 'identifier', title.replace(/\W+/g, '-'))
       }
     }
   }
 }
 </script>
-

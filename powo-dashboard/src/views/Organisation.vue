@@ -27,7 +27,12 @@
           <template slot="items" slot-scope="props">
             <td><h4>{{ props.item.title }}</h4></td>
             <td>{{ props.item.uri }}</td>
+            <td>{{ taxonModeLabel(props.item.taxonMode) }}</td>
+            <td>{{ skippedLabel(props.item.skippedContentTypes) }}</td>
             <td class="justify-center layout">
+              <v-btn class="py-0" :disabled=!isAuthenticated || isRunning icon @click.native.stop="runResource(props.item)">
+                <v-icon color="green">play_circle_outline</v-icon>
+              </v-btn>
               <v-btn class="py-0" :disabled=!isAuthenticated icon @click.native.stop="editResource(props.item)">
                 <v-icon color="blue">edit</v-icon>
               </v-btn>
@@ -46,7 +51,7 @@
       <v-dialog v-model="dialog" max-width="350">
         <v-card>
           <v-card-title class="headline">Really delete {{ active.title }}?</v-card-title>
-          <v-card-text>This is irriversible and will delete all associated jobs, and data</v-card-text>
+          <v-card-text>This is irreversible and will delete all associated data</v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="info" @click.native="dialog = false">Cancel</v-btn>
@@ -74,6 +79,8 @@ export default {
       headers: [
         { text: 'Title', value: 'title', sortable: false },
         { text: 'URL', value: 'uri', sortable: false },
+        { text: 'Taxon handling', value: 'taxonMode', sortable: false },
+        { text: 'Skipped content', value: 'skippedContentTypes', sortable: false },
         { text: 'Actions', value: '', sortable: false }
       ]
     }
@@ -100,14 +107,22 @@ export default {
     },
 
     resources () {
-      return this.organisation.resources
+      return this.organisation.resources || []
     },
-    ...mapGetters(['isAuthenticated',])
+    ...mapGetters(['isAuthenticated', 'isRunning'])
   },
 
   methods: {
     notEmpty (str) {
       return !_.isEmpty(str)
+    },
+
+    taxonModeLabel (mode) {
+      return { NAMES: 'Import names', TAXONOMY: 'Import taxonomy', NONE: 'Content only' }[mode] || 'Content only'
+    },
+
+    skippedLabel (skipped) {
+      return skipped && skipped.length ? skipped.join(', ') : 'None'
     },
 
     editResource (resource) {
@@ -122,17 +137,15 @@ export default {
       var template = {
         newInstance: true,
         organisation: organisation.identifier,
-        resourceType: 'DwC_Archive',
-        jobConfiguration: {
-          jobName: 'DarwinCoreArchiveHarvesting',
-          parameters: {
-            'authority.name': organisation.identifier,
-            'skip.indexing': false,
-          }
-        }
+        taxonMode: 'NONE',
+        skippedContentTypes: []
       }
 
-      this.$refs.resourceForm.show(template);
+      this.$refs.resourceForm.show(template)
+    },
+
+    runResource (resource) {
+      this.$store.dispatch('runResource', resource)
     },
 
     confirmDelete (resource) {

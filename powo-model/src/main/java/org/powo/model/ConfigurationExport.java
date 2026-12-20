@@ -22,6 +22,4 @@ import lombok.ToString;
 @JsonPropertyOrder(alphabetic=true)
 public class ConfigurationExport {
 	List<Organisation> organisations;
-	List<JobConfiguration> jobConfigurations;
-	List<JobList> jobLists;
 }

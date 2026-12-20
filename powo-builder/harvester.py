@@ -2,7 +2,6 @@ import datetime
 import requests
 import time
 import os
-import os.path
 
 import logging as log
 
@@ -38,48 +37,50 @@ def get_data_config():
     r.raise_for_status()
     return r.json()
 
-def run_joblist(identifier):
-    r = requests.post(_api('/job/list/' + identifier + '/run'), auth=(API_USERNAME, API_PASSWORD))
-    log.info("Running job list with identifier %s" % identifier)
+def get_runs(limit):
+    r = requests.get(_api('/job/runs'), params={'limit': limit})
     r.raise_for_status()
     return r.json()
 
-def joblist_running(identifier):
-    r = requests.get(_api('/job/list/' + identifier))
+def run_all():
+    runs = get_runs(1)
+    baseline = runs[0]['id'] if runs else 0
+    r = requests.post(_api('/job/run'), auth=(API_USERNAME, API_PASSWORD))
     r.raise_for_status()
-    status = r.json().get('status')
-    return status == None or status != 'Completed'
+    log.info("Running all resources")
+    return baseline
+
+def harvest_running():
+    r = requests.get(_api('/job/running'))
+    r.raise_for_status()
+    return r.json()
 
 def load_data():
     load_data_config()
-    # assume the job list that loads everything has identifier 1
-    run_joblist("1")
-    return wait_until_data_loded("1", timeout=datetime.timedelta(hours=48))
+    baseline = run_all()
+    return wait_until_data_loaded(baseline, timeout=datetime.timedelta(hours=48))
 
-# Checks for any jobs in the given joblist for ERROR exit codes.
-# If any job failed and STRICT_ERROR_CHECKING environment variable is
-# set to true, raises a RuntimeError
-def check_job_statuses(joblist_identifier):
-    r = requests.get(_api('/job/list/' + joblist_identifier))
-    r.raise_for_status()
-    json = r.json()
-    jc = [jc for jc in json.get('jobConfigurations')]
+def check_job_statuses(baseline):
+    runs = [run for run in get_runs(1000) if run.get('id', 0) > baseline]
+    if not runs:
+        log.error("No harvest jobs were started")
+        return False
 
-    statuses = set([j.get('jobExitCode') for j in jc])
-    error_jobs = [j.get('description') for j in jc if j.get('jobExitCode') == 'ERROR']
-
-    if 'ERROR' in statuses :
-        msg = "Harvester jobs had errors: [%s]" % ', '.join(error_jobs)
+    failed = [run for run in runs if run.get('status') in ('FAILED', 'ABANDONED', 'STOPPED')]
+    if failed:
+        descriptions = [run.get('resource') or run.get('job') or str(run.get('id')) for run in failed]
+        msg = "Harvester jobs had errors: [%s]" % ', '.join(descriptions)
         if STRICT_ERROR_CHECKING:
             log.critical(msg)
             raise RuntimeError(msg)
         log.error(msg)
+    return True
 
-def wait_until_data_loded(joblist, timeout=None):
+def wait_until_data_loaded(baseline, timeout=None):
     wait = 60
     start = datetime.datetime.now()
-    while joblist_running(joblist):
-        log.info("Waiting for job list %s to complete" % joblist)
+    while harvest_running():
+        log.info("Waiting for harvest to complete")
         time.sleep(wait)
 
         delta = datetime.datetime.now() - start
@@ -87,7 +88,8 @@ def wait_until_data_loded(joblist, timeout=None):
             log.error("Not ready after %ds. Timed out" % delta.seconds)
             return False
 
-    check_job_statuses(joblist)
+    if not check_job_statuses(baseline):
+        return False
 
-    log.info("Job list [%s] complete" % joblist)
+    log.info("Harvest complete")
     return True

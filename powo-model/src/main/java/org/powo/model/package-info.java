@@ -28,7 +28,6 @@
 			@org.hibernate.annotations.MetaValue(targetEntity = VernacularName.class, value = "VernacularName"),
 			@org.hibernate.annotations.MetaValue(targetEntity = MeasurementOrFact.class, value = "MeasurementOrFact"),
 			@org.hibernate.annotations.MetaValue(targetEntity = Identifier.class, value = "Identifier"),
-			@org.hibernate.annotations.MetaValue(targetEntity = JobConfiguration.class, value = "JobConfiguration"),
 			@org.hibernate.annotations.MetaValue(targetEntity = TypeAndSpecimen.class, value = "TypeAndSpecimen"),
 			@org.hibernate.annotations.MetaValue(targetEntity = Description.class, value = "Description"),
 			@org.hibernate.annotations.MetaValue(targetEntity = Image.class, value = "Image"),

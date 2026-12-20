@@ -14,8 +14,7 @@
       <v-spacer />
       <v-toolbar-items>
         <v-btn flat ripple @click="$router.push('/organisations')">Organisations</v-btn>
-        <v-btn flat ripple @click="$router.push('/jobs')">Jobs</v-btn>
-        <v-btn flat ripple @click="$router.push('/lists')">Job Lists</v-btn>
+        <v-btn flat ripple @click="$router.push('/runs')">Runs</v-btn>
         <config></config>
       </v-toolbar-items>
     </v-toolbar>
@@ -31,7 +30,7 @@ export default {
   name: 'App',
   components:  { Config },
 
-  beforeMount: function() {
+  beforeMount: function () {
     this.$store.dispatch('initialize')
   },
 

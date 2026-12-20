@@ -2,7 +2,6 @@ package org.powo.job;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.powo.model.constants.ResourceType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
@@ -46,7 +45,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 		resource.setUri("http://storage.googleapis.com/powop-content/backbone/if_species_name.zip");
 		resource.setTitle("IF-Species-Names");
 		resource.setIdentifier("IF-Species-Names");
-		resource.setResourceType(ResourceType.DwC_Archive);
 		resource = resources.save(resource);
 		
 		var params = new JobParametersBuilder()
@@ -54,7 +52,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 			.addString("authority.name", org.getIdentifier())
 			.addString("authority.uri", resource.getUri())
 			.addString("resource.identifier", resource.getIdentifier())
-			.addString("skip.indexing", "true")
 			.addString("taxon.processing.mode", "IMPORT_NAMES")
 			.toJobParameters();
 		jobLauncher.launchJob(params);
@@ -74,7 +71,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 		resource.setUri("https://storage.googleapis.com/powop-content/test-data/20211022_colfungi_names_1.zip");
 		resource.setTitle("ColFungi-Taxonomy");
 		resource.setIdentifier("ColFungi-Taxonomy");
-		resource.setResourceType(ResourceType.DwC_Archive);
 		resource = resources.save(resource);
 		
 		var params = new JobParametersBuilder()
@@ -82,7 +78,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 			.addString("authority.name", org.getIdentifier())
 			.addString("authority.uri", resource.getUri())
 			.addString("resource.identifier", resource.getIdentifier())
-			.addString("skip.indexing", "true")
 			.addString("taxon.processing.mode", "IMPORT_NAMES")
 			.toJobParameters();
 		jobLauncher.launchJob(params);
@@ -92,7 +87,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 			.addString("authority.name", org.getIdentifier())
 			.addString("authority.uri", resource.getUri())
 			.addString("resource.identifier", resource.getIdentifier())
-			.addString("skip.indexing", "true")
 			.addString("taxon.processing.mode", "IMPORT_TAXONOMY")
 			.toJobParameters();
 		jobLauncher.launchJob(params);
@@ -111,7 +105,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 		namesResource.setUri("https://storage.googleapis.com/powop-content/test-data/20211022_colfungi_names_1.zip");
 		namesResource.setTitle("ColFungi-Names");
 		namesResource.setIdentifier("ColFungi-Names");
-		namesResource.setResourceType(ResourceType.DwC_Archive);
 		namesResource = resources.save(namesResource);
 
 		var params = new JobParametersBuilder()
@@ -119,7 +112,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 			.addString("authority.name", org.getIdentifier())
 			.addString("authority.uri", namesResource.getUri())
 			.addString("resource.identifier", namesResource.getIdentifier())
-			.addString("skip.indexing", "true")
 			.addString("taxon.processing.mode", "IMPORT_NAMES")
 			.toJobParameters();
 		jobLauncher.launchJob(params);
@@ -129,7 +121,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 		distributionsResource.setUri("https://storage.googleapis.com/powop-content/test-data/colfungi_distribution_safe_1.zip");
 		distributionsResource.setTitle("ColFungi-Distributions");
 		distributionsResource.setIdentifier("ColFungi-Distributions");
-		distributionsResource.setResourceType(ResourceType.DwC_Archive);
 		distributionsResource = resources.save(distributionsResource);
 
 		params = new JobParametersBuilder()
@@ -137,7 +128,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 			.addString("authority.name", org.getIdentifier())
 			.addString("authority.uri", distributionsResource.getUri())
 			.addString("resource.identifier", distributionsResource.getIdentifier())
-			.addString("skip.indexing", "true")
 			.toJobParameters();
 		jobLauncher.launchJob(params);
 	}
@@ -155,7 +145,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 		namesResource.setUri("https://storage.googleapis.com/powop-content/test-data/20211022_colfungi_names_1.zip");
 		namesResource.setTitle("ColFungi-Names");
 		namesResource.setIdentifier("ColFungi-Names");
-		namesResource.setResourceType(ResourceType.DwC_Archive);
 		namesResource = resources.save(namesResource);
 
 		var params = new JobParametersBuilder()
@@ -163,7 +152,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 			.addString("authority.name", org.getIdentifier())
 			.addString("authority.uri", namesResource.getUri())
 			.addString("resource.identifier", namesResource.getIdentifier())
-			.addString("skip.indexing", "true")
 			.addString("taxon.processing.mode", "IMPORT_NAMES")
 			.toJobParameters();
 		jobLauncher.launchJob(params);
@@ -173,7 +161,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 		imagesResource.setUri("https://storage.googleapis.com/powop-content/test-data/colfungi_images_safe_1.zip");
 		imagesResource.setTitle("ColFungi-Images");
 		imagesResource.setIdentifier("ColFungi-Images");
-		imagesResource.setResourceType(ResourceType.DwC_Archive);
 		imagesResource = resources.save(imagesResource);
 
 		params = new JobParametersBuilder()
@@ -181,7 +168,6 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 			.addString("authority.name", org.getIdentifier())
 			.addString("authority.uri", imagesResource.getUri())
 			.addString("resource.identifier", imagesResource.getIdentifier())
-			.addString("skip.indexing", "true")
 			.toJobParameters();
 		jobLauncher.launchJob(params);
 	}

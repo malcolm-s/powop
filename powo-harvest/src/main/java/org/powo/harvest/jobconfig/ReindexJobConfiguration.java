@@ -6,11 +6,9 @@ import javax.sql.DataSource;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.common.SolrInputDocument;
 import org.powo.harvest.common.ChunkPerformanceLoggingListener;
-import org.powo.harvest.common.CompositeJobStatusListener;
-import org.powo.harvest.common.JobSequenceListener;
+import org.powo.harvest.common.HarvestRunListener;
 import org.powo.harvest.common.SolrOptimizingTasklet;
 import org.powo.harvest.common.SolrSuggesterIndexingTasklet;
-import org.powo.harvest.common.StepStatusListener;
 import org.powo.job.reindex.ReindexTaxaQueryProvider;
 import org.powo.job.reindex.SolrDocumentWriter;
 import org.powo.job.reindex.TaxonToSolrInputDocumentProcessor;
@@ -74,14 +72,12 @@ public class ReindexJobConfiguration {
 			JpaPagingItemReader<Taxon> taxonItemReader,
 			TaxonToSolrInputDocumentProcessor reindexTaxonToSolrInputDocumentProcessor,
 			SolrDocumentWriter reindexSolrDocumentWriter,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return stepBuilderFactory.get("reIndex")
 				.<Taxon, SolrInputDocument>chunk(1000)
 				.reader(taxonItemReader)
 				.processor(reindexTaxonToSolrInputDocumentProcessor)
 				.writer(reindexSolrDocumentWriter)
-				.listener((Object) stepStatusListener)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
@@ -138,16 +134,14 @@ public class ReindexJobConfiguration {
 			@Qualifier("indexNamesSuggester") Step indexNamesSuggester,
 			@Qualifier("indexCommonNamesSuggester") Step indexCommonNamesSuggester,
 			@Qualifier("indexDescriptionSuggester") Step indexDescriptionSuggester,
-			CompositeJobStatusListener compositeJobListener,
-			JobSequenceListener jobSequenceListener) {
+			HarvestRunListener harvestRunListener) {
 		return jobBuilderFactory.get("ReIndex")
 				.start(reIndex)
 				.next(optimizeIndex)
 				.next(indexNamesSuggester)
 				.next(indexCommonNamesSuggester)
 				.next(indexDescriptionSuggester)
-				.listener(compositeJobListener)
-				.listener(jobSequenceListener)
+				.listener(harvestRunListener)
 				.build();
 	}
 }

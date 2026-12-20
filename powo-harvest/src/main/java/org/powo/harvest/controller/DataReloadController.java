@@ -1,22 +1,13 @@
 package org.powo.harvest.controller;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletResponse;
 
-import org.powo.api.JobConfigurationService;
-import org.powo.api.JobListService;
 import org.powo.api.OrganisationService;
-import org.powo.harvest.export.mixins.JobConfigurationExportMixin;
-import org.powo.harvest.export.mixins.JobListExportMixin;
 import org.powo.harvest.export.mixins.OrganisationExportMixin;
 import org.powo.harvest.export.mixins.ResourceExportMixin;
 import org.powo.model.ConfigurationExport;
-import org.powo.model.JobConfiguration;
-import org.powo.model.JobList;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,32 +37,20 @@ public class DataReloadController {
 			.withoutSpacesInObjectEntries();
 
 	private final ObjectMapper mapper = new ObjectMapper()
-			.addMixIn(JobConfiguration.class, JobConfigurationExportMixin.class)
-			.addMixIn(JobList.class, JobListExportMixin.class)
 			.addMixIn(Organisation.class, OrganisationExportMixin.class)
 			.addMixIn(Resource.class, ResourceExportMixin.class)
 			.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS , true);
 
 	private final OrganisationService organisationService;
 
-	private final JobConfigurationService jobService;
-
-	private final JobListService jobListService;
-
-	public DataReloadController(final OrganisationService organisationService,
-			final JobConfigurationService jobService,
-			final JobListService jobListService) {
+	public DataReloadController(final OrganisationService organisationService) {
 		this.organisationService = organisationService;
-		this.jobService = jobService;
-		this.jobListService = jobListService;
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public void exportConfiguration(HttpServletResponse response) throws IOException {
 		ConfigurationExport export = ConfigurationExport.builder()
 				.organisations(organisationService.list())
-				.jobConfigurations(jobService.list())
-				.jobLists(jobListService.list())
 				.build();
 
 		String conf = mapper.writer(printer).writeValueAsString(export);
@@ -89,19 +68,10 @@ public class DataReloadController {
 		try {
 			for(Organisation organisation : conf.getOrganisations()) {
 				// jackson doesn't set back references when deserialising so it must be done manually
-				organisation.getResources().forEach(resource -> resource.setOrganisation(organisation));
+				if (organisation.getResources() != null) {
+					organisation.getResources().forEach(resource -> resource.setOrganisation(organisation));
+				}
 				organisationService.save(organisation);
-			}
-
-			conf.getJobConfigurations().forEach(jobService::save);
-
-			for(JobList jobList : conf.getJobLists()) {
-				List<JobConfiguration> jobConfigurations = jobList.getJobConfigurations().stream()
-						.filter(Objects::nonNull)
-						.map(jc -> jobService.find(jc.getIdentifier()))
-						.collect(Collectors.toList());
-				jobList.setJobConfigurations(jobConfigurations);
-				jobListService.save(jobList);
 			}
 
 			return new ResponseEntity<>(mapper.writeValueAsString(conf), HttpStatus.CREATED);

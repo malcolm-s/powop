@@ -32,15 +32,12 @@ import org.hibernate.SessionFactory;
 import org.junit.runner.RunWith;
 import org.powo.model.Annotation;
 import org.powo.model.Image;
-import org.powo.model.JobConfiguration;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.dao.AnnotationDao;
 import org.powo.persistence.dao.ImageDao;
-import org.powo.persistence.dao.JobConfigurationDao;
-import org.powo.persistence.dao.JobListDao;
 import org.powo.persistence.dao.OrganisationDao;
 import org.powo.persistence.dao.ReferenceDao;
 import org.powo.persistence.dao.ResourceDao;
@@ -96,12 +93,6 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 	protected SearchableObjectDao searchableObjectDao;
 
 	@Autowired
-	protected JobConfigurationDao jobConfigurationDao;
-
-	@Autowired
-	protected JobListDao jobListDao;
-
-	@Autowired
 	private SolrClient solrServer;
 
 	@Autowired
@@ -142,8 +133,6 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 						referenceDao.saveOrUpdate((Reference) obj);
 					} else if (obj.getClass().equals(Resource.class)) {
 						resourceDao.save(((Resource) obj));
-					} else if (obj.getClass().equals(JobConfiguration.class)) {
-						jobConfigurationDao.save((JobConfiguration) obj);
 					} else {
 						logger.error("WHAT is a " + obj.toString());
 						throw new IllegalArgumentException("Unknown class. Unable to save object:" + obj);

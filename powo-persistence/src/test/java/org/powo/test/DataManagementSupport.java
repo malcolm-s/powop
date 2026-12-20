@@ -36,7 +36,6 @@ import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
 import org.powo.model.constants.RecordType;
-import org.powo.model.constants.ResourceType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.springframework.batch.core.JobExecution;
@@ -319,7 +318,6 @@ public abstract class DataManagementSupport {
 		resource.setUri(url);
 		resource.setIdentifier(identifier);
 		resource.setTitle(identifier);
-		resource.setResourceType(ResourceType.DwC_Archive);
 		setUp.add(resource);
 		tearDown.push(resource);
 

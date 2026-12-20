@@ -21,16 +21,10 @@ import java.util.HashMap;
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLaunchRequest;
 import org.powo.api.job.JobLauncher;
-import org.powo.api.job.JobStatusNotifier;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobParameter;
 import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersInvalidException;
 import org.springframework.batch.core.configuration.JobLocator;
-import org.springframework.batch.core.launch.NoSuchJobException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -41,36 +35,27 @@ public class JobLauncherImpl implements JobLauncher {
 
 	private final JobLocator jobLocator;
 
-	private final JobStatusNotifier jobStatusNotifier;
-
 	public JobLauncherImpl(
 			@Qualifier("asynchronousJobLauncher") final org.springframework.batch.core.launch.JobLauncher jobLauncher,
-			final JobStatusNotifier jobStatusNotifier,
 			final JobLocator jobLocator) {
 		this.jobLauncher = jobLauncher;
-		this.jobStatusNotifier = jobStatusNotifier;
 		this.jobLocator = jobLocator;
 	}
 
 	@Override
-	public void launch(JobLaunchRequest request) {
-		Job job;
+	public void launch(JobLaunchRequest request) throws JobExecutionException {
 		try {
-			job = jobLocator.getJob(request.getJob());
+			Job job = jobLocator.getJob(request.getJob());
 			var jobParameterMap = new HashMap<String, JobParameter>();
-			for(String parameterName : request.getParameters().keySet()) {
+			for (String parameterName : request.getParameters().keySet()) {
 				jobParameterMap.put(parameterName, new JobParameter(request.getParameters().get(parameterName)));
 			}
 
 			var jobParameters = new JobParameters(jobParameterMap);
 			jobLauncher.run(job, jobParameters);
-		} catch (NoSuchJobException 
-				| JobExecutionAlreadyRunningException
-				| JobRestartException
-				| JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException exception) {
-				jobStatusNotifier.notify(new JobExecutionException(exception.getLocalizedMessage()),
-						request.getParameters().get("job.configuration.id"));
+		} catch (Exception exception) {
+			throw new JobExecutionException("Could not launch " + request.getJob() + ": "
+					+ exception.getLocalizedMessage());
 		}
 	}
 }

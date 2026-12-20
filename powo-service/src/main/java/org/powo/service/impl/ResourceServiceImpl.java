@@ -16,9 +16,6 @@
  */
 package org.powo.service.impl;
 
-import java.util.List;
-
-import org.joda.time.DateTime;
 import org.powo.api.ResourceService;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.dao.ResourceDao;
@@ -30,56 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ResourceServiceImpl extends SearchableServiceImpl<Resource, ResourceDao> implements ResourceService {
 
-	public ResourceServiceImpl(ResourceDao newJobDao, SolrIndexingInterceptor solrIndexingInterceptor) {
-		super(newJobDao, solrIndexingInterceptor);
-	}
-
-	/**
-	 * @param sourceId Set the source identifier
-	 * @return the total number of jobs for a given source
-	 */
-	@Transactional(readOnly = true)
-	public final Long count(final String sourceId) {
-		return dao.count(sourceId);
-	}
-
-	/**
-	 * @param sourceId
-	 *            Set the source identifier
-	 * @param page
-	 *            Set the offset (in size chunks, 0-based), optional
-	 * @param size
-	 *            Set the page size
-	 * @return A list of jobs
-	 */
-	@Transactional(readOnly = true)
-	public final List<Resource> list(final String sourceId, final Integer page,
-			final Integer size) {
-		return dao.list(sourceId, page, size);
-	}
-
-	/**
-	 * @param id Set the job id
-	 * @return the job
-	 */
-	@Transactional(readOnly = true)
-	public final Resource findByJobId(final Long id) {
-		return dao.findByJobId(id);
-	}
-
-	@Transactional(readOnly = true)
-	public boolean isHarvesting() {
-		return dao.isHarvesting();
-	}
-
-	@Transactional(readOnly = true)
-	public List<Resource> listResourcesToHarvest(Integer limit, DateTime now, String fetch) {
-		return dao.listResourcesToHarvest(limit,now,fetch);
-	}
-
-	@Transactional(readOnly = true)
-	public Resource findByResourceUri(String identifier) {
-		return dao.findResourceByUri(identifier);
+	public ResourceServiceImpl(ResourceDao resourceDao, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(resourceDao, solrIndexingInterceptor);
 	}
 
 	@Override
@@ -89,7 +38,6 @@ public class ResourceServiceImpl extends SearchableServiceImpl<Resource, Resourc
 		super.deleteById(id);
 	}
 
-	
 	@Override
 	@PreAuthorize("hasRole('PERMISSION_ADMINISTRATE')")
 	@Transactional(readOnly = false)

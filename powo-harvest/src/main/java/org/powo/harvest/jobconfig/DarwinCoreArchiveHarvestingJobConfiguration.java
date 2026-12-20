@@ -4,11 +4,9 @@ import java.util.Map;
 
 import org.hibernate.SessionFactory;
 import org.powo.harvest.common.ChunkPerformanceLoggingListener;
-import org.powo.harvest.common.CompositeJobStatusListener;
 import org.powo.harvest.common.GetResourceClient;
-import org.powo.harvest.common.JobSequenceListener;
+import org.powo.harvest.common.HarvestRunListener;
 import org.powo.harvest.common.MultiResourceDeletingTasklet;
-import org.powo.harvest.common.StepStatusListener;
 import org.powo.job.dwc.DwCProcessingExceptionProcessListener;
 import org.powo.job.dwc.SetTemporaryFilenamesTasklet;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
@@ -688,11 +686,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step setTemporaryFilenames(
 			StepBuilderFactory stepBuilderFactory,
 			SetTemporaryFilenamesTasklet setTemporaryFilenamesTasklet,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return stepBuilderFactory.get("setTemporaryFilenames")
 				.tasklet(setTemporaryFilenamesTasklet)
-				.listener((Object) stepStatusListener)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
@@ -701,11 +697,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step getDWCArchive(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("getDWCArchiveTasklet") MethodInvokingTaskletAdapter getDWCArchiveTasklet,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return stepBuilderFactory.get("getDWCArchive")
 				.tasklet(getDWCArchiveTasklet)
-				.listener((Object) stepStatusListener)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
@@ -714,11 +708,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step cleanupResourcesNotModified(
 			StepBuilderFactory stepBuilderFactory,
 			MultiResourceDeletingTasklet dwcArchiveResourceDeletingTasklet,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return stepBuilderFactory.get("cleanupResourcesNotModified")
 				.tasklet(dwcArchiveResourceDeletingTasklet)
-				.listener((Object) stepStatusListener)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
@@ -727,11 +719,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step unpackDWCArchive(
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("unpackDWCArchiveTasklet") MethodInvokingTaskletAdapter unpackDWCArchiveTasklet,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return stepBuilderFactory.get("unpackDWCArchive")
 				.tasklet(unpackDWCArchiveTasklet)
-				.listener((Object) stepStatusListener)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
@@ -741,12 +731,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			StepBuilderFactory stepBuilderFactory,
 			@Qualifier("readDWCArchiveMetadataTasklet") MethodInvokingTaskletAdapter readDWCArchiveMetadataTasklet,
 			ArchiveMetadataReader dwcArchiveMetadataReader,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return stepBuilderFactory.get("readArchiveMetadata")
 				.tasklet(readDWCArchiveMetadataTasklet)
 				.listener((Object) dwcArchiveMetadataReader)
-				.listener((Object) stepStatusListener)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
@@ -759,11 +747,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("importCoreFile", stepBuilderFactory, taxonReader, taxonImportingProcessor, itemWriter, 10000,
 				processingExceptionProcessListener, taxonFieldSetMapper, taxonImportingProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -774,11 +761,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("importLinksOnly", stepBuilderFactory, taxonReader, taxonLinkingProcessor, itemWriter, 10000,
 				processingExceptionProcessListener, taxonFieldSetMapper,
-				stepStatusListener, chunkPerformanceLoggingListener);
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -789,11 +775,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("descriptionFieldSetMapper") FieldSetMapper descriptionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processDescriptionFile", stepBuilderFactory, descriptionReader,
 				descriptionProcessor, itemWriter, 50000, descriptionFieldSetMapper, descriptionProcessor,
-				processingExceptionProcessListener, stepStatusListener, chunkPerformanceLoggingListener);
+				processingExceptionProcessListener, chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -804,11 +789,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("termFieldSetMapper") FieldSetMapper termFieldSetMapper,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processTermFile", stepBuilderFactory, termReader, termProcessor, itemWriter, 10000,
 				processingExceptionProcessListener, termFieldSetMapper, termProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -819,11 +803,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("imageFieldSetMapper") FieldSetMapper imageFieldSetMapper,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processImageFile", stepBuilderFactory, imageReader, imageProcessor, itemWriter, 10000,
 				processingExceptionProcessListener, imageFieldSetMapper, imageProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -834,11 +817,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("referenceFieldSetMapper") FieldSetMapper referenceFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processReferenceFile", stepBuilderFactory, referenceReader, referenceProcessor, itemWriter, 10000,
 				referenceFieldSetMapper, processingExceptionProcessListener, referenceProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -849,11 +831,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("identifierFieldSetMapper") FieldSetMapper identifierFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processIdentifierFile", stepBuilderFactory, identifierReader, identifierProcessor, itemWriter, 10000,
 				identifierFieldSetMapper, processingExceptionProcessListener, identifierProcessor,
-				stepStatusListener, chunkPerformanceLoggingListener);
+				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
@@ -864,11 +845,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("identificationFieldSetMapper") FieldSetMapper identificationFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processIdentificationFile", stepBuilderFactory, identificationReader,
 				identificationProcessor, itemWriter, 10000, identificationFieldSetMapper,
-				processingExceptionProcessListener, identificationProcessor, stepStatusListener,
+				processingExceptionProcessListener, identificationProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
@@ -880,11 +860,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("distributionFieldSetMapper") FieldSetMapper distributionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processDistributionFile", stepBuilderFactory, distributionReader,
 				distributionProcessor, itemWriter, 10000, distributionFieldSetMapper,
-				processingExceptionProcessListener, distributionProcessor, stepStatusListener,
+				processingExceptionProcessListener, distributionProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
@@ -896,11 +875,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("measurementOrFactFieldSetMapper") FieldSetMapper measurementOrFactFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processMeasurementOrFactFile", stepBuilderFactory, measurementOrFactReader,
 				measurementOrFactProcessor, itemWriter, 10000, measurementOrFactFieldSetMapper,
-				processingExceptionProcessListener, measurementOrFactProcessor, stepStatusListener,
+				processingExceptionProcessListener, measurementOrFactProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
@@ -912,11 +890,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("vernacularNameFieldSetMapper") FieldSetMapper vernacularNameFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processVernacularNameFile", stepBuilderFactory, vernacularNameReader,
 				vernacularNameProcessor, itemWriter, 10000, vernacularNameFieldSetMapper,
-				processingExceptionProcessListener, vernacularNameProcessor, stepStatusListener,
+				processingExceptionProcessListener, vernacularNameProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
@@ -928,11 +905,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			HibernateItemWriter itemWriter,
 			@Qualifier("typeAndSpecimenFieldSetMapper") FieldSetMapper typeAndSpecimenFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return buildChunkStep("processTypeAndSpecimenFile", stepBuilderFactory, typeAndSpecimenReader,
 				typeAndSpecimenProcessor, itemWriter, 10000, typeAndSpecimenFieldSetMapper,
-				processingExceptionProcessListener, typeAndSpecimenProcessor, stepStatusListener,
+				processingExceptionProcessListener, typeAndSpecimenProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
@@ -940,11 +916,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Step cleanupResources(
 			StepBuilderFactory stepBuilderFactory,
 			MultiResourceDeletingTasklet dwcArchiveResourceDeletingTasklet,
-			StepStatusListener stepStatusListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return stepBuilderFactory.get("cleanupResources")
 				.tasklet(dwcArchiveResourceDeletingTasklet)
-				.listener((Object) stepStatusListener)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
@@ -953,12 +927,10 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	public Job darwinCoreArchiveHarvestingJob(
 			JobRepository jobRepository,
 			Map<String, Step> steps,
-			CompositeJobStatusListener compositeJobListener,
-			JobSequenceListener jobSequenceListener) {
+			HarvestRunListener harvestRunListener) {
 		var job = new DarwinCoreArchiveHarvestingJob(steps);
 		job.setJobRepository(jobRepository);
-		job.registerJobExecutionListener(compositeJobListener);
-		job.registerJobExecutionListener(jobSequenceListener);
+		job.registerJobExecutionListener(harvestRunListener);
 		return job;
 	}
 }

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-2.0.xsd">
+
+  <changeSet id="2026-12-20_1" author="powo">
+    <comment>Add harvest options to resource</comment>
+    <addColumn tableName="resource">
+      <column name="taxonMode" type="varchar(255)" defaultValue="NONE">
+        <constraints nullable="false"/>
+      </column>
+      <column name="imagePrefix" type="varchar(255)"/>
+    </addColumn>
+    <createTable tableName="resource_skipped_content_types">
+      <column name="resource_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="content_type" type="varchar(255)">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <createIndex indexName="resource_skipped_content_types_idx" tableName="resource_skipped_content_types">
+      <column name="resource_id"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet id="2026-12-20_2" author="powo">
+    <comment>Copy job options from job configurations onto resources</comment>
+    <sql>
+      UPDATE resource r
+      JOIN jobconfiguration_parameters p
+        ON p.jobconfiguration_id = r.jobConfiguration_id
+        AND p.parameters_key = 'taxon.processing.mode'
+      SET r.taxonMode = CASE p.parameters
+        WHEN 'IMPORT_NAMES' THEN 'NAMES'
+        WHEN 'IMPORT_TAXONOMY' THEN 'TAXONOMY'
+        ELSE 'NONE'
+      END;
+    </sql>
+    <sql>
+      UPDATE resource r
+      JOIN jobconfiguration_parameters p
+        ON p.jobconfiguration_id = r.jobConfiguration_id
+        AND p.parameters_key = 'prefix'
+      SET r.imagePrefix = p.parameters;
+    </sql>
+    <sql>
+      INSERT INTO resource_skipped_content_types (resource_id, content_type)
+      SELECT r.id,
+        CASE p.parameters_key
+          WHEN 'description.processing.mode' THEN 'Description'
+          WHEN 'term.processing.mode' THEN 'Concept'
+          WHEN 'image.processing.mode' THEN 'Image'
+          WHEN 'reference.processing.mode' THEN 'Reference'
+          WHEN 'identifier.processing.mode' THEN 'Identifier'
+          WHEN 'identification.processing.mode' THEN 'Identification'
+          WHEN 'distribution.processing.mode' THEN 'Distribution'
+          WHEN 'measurementOrFact.processing.mode' THEN 'MeasurementOrFact'
+          WHEN 'vernacularName.processing.mode' THEN 'VernacularName'
+          WHEN 'typeAndSpecimen.processing.mode' THEN 'TypeAndSpecimen'
+        END
+      FROM resource r
+      JOIN jobconfiguration_parameters p
+        ON p.jobconfiguration_id = r.jobConfiguration_id
+      WHERE p.parameters_key IN (
+          'description.processing.mode',
+          'term.processing.mode',
+          'image.processing.mode',
+          'reference.processing.mode',
+          'identifier.processing.mode',
+          'identification.processing.mode',
+          'distribution.processing.mode',
+          'measurementOrFact.processing.mode',
+          'vernacularName.processing.mode',
+          'typeAndSpecimen.processing.mode')
+        AND p.parameters LIKE 'SKIP_%';
+    </sql>
+  </changeSet>
+
+  <changeSet id="2026-12-20_3" author="powo">
+    <comment>Remove job configuration and job list tables and resource columns</comment>
+    <dropColumn tableName="resource" columnName="jobConfiguration_id"/>
+    <dropColumn tableName="resource" columnName="jobId"/>
+    <dropColumn tableName="resource" columnName="resourceType"/>
+    <dropTable tableName="joblist_jobconfiguration"/>
+    <dropTable tableName="joblist"/>
+    <dropTable tableName="jobconfiguration_parameters"/>
+    <dropTable tableName="jobconfiguration"/>
+  </changeSet>
+</databaseChangeLog>

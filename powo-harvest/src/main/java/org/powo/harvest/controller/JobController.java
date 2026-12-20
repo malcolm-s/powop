@@ -1,33 +1,22 @@
 package org.powo.harvest.controller;
 
-import org.powo.api.JobConfigurationService;
-import org.powo.api.job.JobExecutionException;
-import org.powo.api.job.JobLaunchRequest;
-import org.powo.api.job.JobLauncher;
-import org.powo.factories.JobConfigurationFactory;
-import org.powo.model.JobConfiguration;
-import org.powo.model.constants.JobType;
-import org.powo.model.constants.SchedulingPeriod;
-import org.powo.model.exception.InvalidEntityException;
-import org.powo.model.marshall.json.JobWithParams;
-import org.powo.pager.Page;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import javax.validation.Valid;
-
-import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.StepExecution;
+import org.powo.api.job.JobExecutionInfo;
+import org.powo.harvest.service.HarvestRunService;
+import org.powo.model.StepExecution;
+import org.powo.model.marshall.json.ApiErrorResponse;
+import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.JobInstance;
 import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,91 +28,71 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @RequestMapping(path = "/api/1/job", produces = "application/json")
 public class JobController {
 
-	Logger logger = LoggerFactory.getLogger(JobController.class);
-
-	private final JobConfigurationService jobConfigurationService;
-
-	private final JobLauncher jobLauncher;
+	private final HarvestRunService harvestRunService;
 
 	private final JobExplorer jobExplorer;
 
-	public JobController(final JobConfigurationService jobConfigurationService,
-			final JobLauncher jobLauncher, final JobExplorer jobExplorer) {
-		this.jobConfigurationService = jobConfigurationService;
-		this.jobLauncher = jobLauncher;
+	private final ObjectMapper jobExecutionMapper = new ObjectMapper()
+			.addMixIn(org.springframework.batch.core.StepExecution.class, StepExecution.class);
+
+	public JobController(final HarvestRunService harvestRunService, final JobExplorer jobExplorer) {
+		this.harvestRunService = harvestRunService;
 		this.jobExplorer = jobExplorer;
 	}
 
-	private final ObjectMapper jobExecutionMapper = new ObjectMapper()
-			.addMixIn(StepExecution.class, org.powo.model.StepExecution.class);
-
-	@GetMapping(path = "/types")
-	public ResponseEntity<JobType[]> jobTypes() {
-		return new ResponseEntity<>(JobType.values(), HttpStatus.OK);
-	}
-
-	@GetMapping(path = "/schedulingPeriods")
-	public ResponseEntity<SchedulingPeriod[]> schedulingPeriods() {
-		return new ResponseEntity<>(SchedulingPeriod.values(), HttpStatus.OK);
-	}
-
-	@GetMapping(path = "/configuration")
-	public ResponseEntity<Page<JobConfiguration>> listJobConfigurations(
-			@RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-			@RequestParam(value = "perPage", required = false, defaultValue = "300") Integer perPage) {
-		return new ResponseEntity<>(jobConfigurationService.list(page, perPage), HttpStatus.OK);
-	}
-
-	@PostMapping(path = "/configuration")
-	public ResponseEntity<JobConfiguration> createJobConfiguration(
-			@Valid @RequestBody JobWithParams jobWithParams,
-			BindingResult result) {
-
-		if (result.hasErrors()) {
-			throw new InvalidEntityException(JobWithParams.class, result);
+	@PostMapping(path = "/run")
+	public ResponseEntity<ApiErrorResponse> runAll() {
+		try {
+			harvestRunService.runAll();
+			return new ResponseEntity<>(HttpStatus.ACCEPTED);
+		} catch (IllegalStateException e) {
+			return conflict(e);
 		}
-
-		JobConfiguration job = JobConfigurationFactory.buildJob(jobWithParams);
-		jobConfigurationService.save(job);
-
-		return new ResponseEntity<>(job, HttpStatus.OK);
 	}
 
-	@GetMapping(path = "/configuration/{id}")
-	public ResponseEntity<JobConfiguration> getJobConfiguration(@PathVariable Long id) {
-		return new ResponseEntity<>(jobConfigurationService.find(id), HttpStatus.OK);
-	}
-
-	@GetMapping(path = "/configuration/byType/{name}")
-	public ResponseEntity<List<JobConfiguration>> getJobConfigurationsByType(@PathVariable String name) {
-		return new ResponseEntity<>(jobConfigurationService.listByName(name), HttpStatus.OK);
-	}
-
-	/**
-	 *  Get the job execution details for the last run of the given job configuration  
-	 *  
-	 * @param id Id of job configuration
-	 */
-	@GetMapping(path = "/configuration/{id}/execution")
-	public ResponseEntity<String> getJobExecution(@PathVariable Long id) throws JsonProcessingException {
-		JobConfiguration job = jobConfigurationService.find(id);
-		String response;
-		if(job.getLastJobExecution() != null) {
-			response = jobExecutionMapper.writeValueAsString(jobExplorer.getJobExecution(job.getLastJobExecution()));
-		} else {
-			response = "{}";
+	@PostMapping(path = "/reindex")
+	public ResponseEntity<ApiErrorResponse> runReindex() {
+		try {
+			harvestRunService.runReindex();
+			return new ResponseEntity<>(HttpStatus.ACCEPTED);
+		} catch (IllegalStateException e) {
+			return conflict(e);
 		}
-
-		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	@PostMapping(path = "/configuration/{id}/run")
-	public ResponseEntity<JobConfiguration> runJobConfiguration(@PathVariable Long id) throws JobExecutionException {
-		JobConfiguration jobConfiguration = jobConfigurationService.find(id);
-		jobLauncher.launch(new JobLaunchRequest(jobConfiguration));
-		logger.info("Running {}", jobConfiguration);
-		jobConfiguration.setJobStatus(BatchStatus.STARTING);
+	@GetMapping(path = "/running")
+	public ResponseEntity<Boolean> isRunning() {
+		return new ResponseEntity<>(harvestRunService.isRunning(), HttpStatus.OK);
+	}
 
-		return new ResponseEntity<>(jobConfiguration, HttpStatus.OK);
+	@GetMapping(path = "/runs")
+	public ResponseEntity<List<JobExecutionInfo>> listRuns(
+			@RequestParam(value = "limit", required = false, defaultValue = "100") Integer limit) {
+		List<JobExecutionInfo> runs = new ArrayList<>();
+		for (String jobName : jobExplorer.getJobNames()) {
+			for (JobInstance instance : jobExplorer.getJobInstances(jobName, 0, limit)) {
+				for (JobExecution execution : jobExplorer.getJobExecutions(instance)) {
+					runs.add(new JobExecutionInfo(execution));
+				}
+			}
+		}
+		runs.sort(Comparator.comparing(JobExecutionInfo::getId, Comparator.<Long>reverseOrder()));
+		return new ResponseEntity<>(runs.stream().limit(limit).collect(Collectors.toList()), HttpStatus.OK);
+	}
+
+	@GetMapping(path = "/runs/{id}")
+	public ResponseEntity<String> getRun(@PathVariable Long id) throws JsonProcessingException {
+		JobExecution execution = jobExplorer.getJobExecution(id);
+		if (execution == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		return new ResponseEntity<>(jobExecutionMapper.writeValueAsString(execution), HttpStatus.OK);
+	}
+
+	private static ResponseEntity<ApiErrorResponse> conflict(IllegalStateException e) {
+		return new ResponseEntity<>(ApiErrorResponse.builder()
+				.error("Conflict")
+				.message(e.getMessage())
+				.build(), HttpStatus.CONFLICT);
 	}
 }

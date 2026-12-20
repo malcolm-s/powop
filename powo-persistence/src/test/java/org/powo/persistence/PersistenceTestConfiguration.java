@@ -7,9 +7,6 @@ import javax.sql.DataSource;
 import org.apache.commons.dbcp2.BasicDataSource;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
-import org.powo.api.JobConfigurationService;
-import org.powo.api.JobListService;
-import org.powo.model.validators.JobListValidator;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.batch.core.repository.dao.JdbcJobExecutionDao;
 import org.springframework.batch.core.repository.dao.JdbcJobInstanceDao;
@@ -40,9 +37,6 @@ import liquibase.integration.spring.SpringLiquibase;
 @PropertySource(value = "classpath:test.properties", ignoreResourceNotFound = true)
 @ComponentScan(basePackages = "org.powo", excludeFilters = {
 		@ComponentScan.Filter(type = FilterType.ANNOTATION, classes = Controller.class),
-		@ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = JobListService.class),
-		@ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = JobConfigurationService.class),
-		@ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = JobListValidator.class),
 		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "org\\.powo\\.persistence\\..*TestConfiguration")
 })
 public class PersistenceTestConfiguration {
@@ -152,8 +146,6 @@ public class PersistenceTestConfiguration {
 				org.powo.model.Identification.class,
 				org.powo.model.Identifier.class,
 				org.powo.model.Image.class,
-				org.powo.model.JobConfiguration.class,
-				org.powo.model.JobList.class,
 				org.powo.model.MeasurementOrFact.class,
 				org.powo.model.Place.class,
 				org.powo.model.Reference.class,

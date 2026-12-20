@@ -16,11 +16,14 @@
  */
 package org.powo.harvest.controller;
 
+import java.util.HashSet;
 import java.util.List;
 
 import javax.validation.Valid;
 
 import org.powo.api.ResourceService;
+import org.powo.harvest.service.HarvestRunService;
+import org.powo.model.constants.TaxonMode;
 import org.powo.model.exception.InvalidEntityException;
 import org.powo.model.registry.Resource;
 import org.slf4j.Logger;
@@ -45,8 +48,11 @@ public class ResourceController {
 
 	private final ResourceService resourceService;
 
-	public ResourceController(final ResourceService resourceService) {
+	private final HarvestRunService harvestRunService;
+
+	public ResourceController(final ResourceService resourceService, final HarvestRunService harvestRunService) {
 		this.resourceService = resourceService;
+		this.harvestRunService = harvestRunService;
 	}
 
 	@RequestMapping(method = RequestMethod.GET)
@@ -84,9 +90,18 @@ public class ResourceController {
 			throw new InvalidEntityException(Resource.class, result);
 		}
 
-		logger.debug("Updating " + resource);
-		resourceService.saveOrUpdate(resource);
-		return new ResponseEntity<>(resource, HttpStatus.OK);
+		Resource existing = resourceService.load(identifier);
+		existing.setTitle(resource.getTitle());
+		existing.setUri(resource.getUri());
+		existing.setOrganisation(resource.getOrganisation());
+		existing.setTaxonMode(resource.getTaxonMode() == null ? TaxonMode.NONE : resource.getTaxonMode());
+		existing.setImagePrefix(resource.getImagePrefix());
+		existing.setSkippedContentTypes(resource.getSkippedContentTypes() == null
+				? new HashSet<>() : resource.getSkippedContentTypes());
+
+		logger.debug("Updating " + existing);
+		resourceService.saveOrUpdate(existing);
+		return new ResponseEntity<>(existing, HttpStatus.OK);
 	}
 
 	@DeleteMapping("/{identifier}")
@@ -94,5 +109,15 @@ public class ResourceController {
 		Resource resource = resourceService.find(identifier);
 		resourceService.delete(identifier);
 		return new ResponseEntity<>(resource, HttpStatus.OK);
+	}
+
+	@PostMapping("/{identifier}/run")
+	public ResponseEntity<Void> run(@PathVariable String identifier) {
+		try {
+			harvestRunService.runResource(identifier);
+			return new ResponseEntity<>(HttpStatus.ACCEPTED);
+		} catch (IllegalStateException e) {
+			return new ResponseEntity<>(HttpStatus.CONFLICT);
+		}
 	}
 }
