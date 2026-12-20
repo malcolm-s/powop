@@ -21,8 +21,6 @@ import java.util.Map;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.hibernate.SessionFactory;
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Restrictions;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.hibernate.Fetch;
 import org.powo.persistence.dao.TypeAndSpecimenDao;
@@ -49,8 +47,7 @@ TypeAndSpecimenDao {
 
 	@Override
 	public TypeAndSpecimen findByCatalogNumber(String catalogNumber) {
-		Criteria criteria = getSession().createCriteria(type).add(Restrictions.eq("catalogNumber", catalogNumber));
-		return (TypeAndSpecimen) criteria.uniqueResult();
+		return findOneByProperty("catalogNumber", catalogNumber);
 	}
 
 	@Override

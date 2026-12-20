@@ -1,19 +1,23 @@
 package org.powo.harvest.jobconfig;
 
+import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
+import org.powo.harvest.common.HibernateSessionItemWriter;
 import org.powo.job.dwc.taxon.CalculateDerivedPropertiesProcessor;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
-import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.batch.item.database.HibernateCursorItemReader;
-import org.springframework.batch.item.database.HibernateItemWriter;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.item.database.JpaCursorItemReader;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @PropertySource(value = "classpath:META-INF/spring/application.properties", ignoreResourceNotFound = true)
@@ -21,30 +25,32 @@ public class CalculateDerivedPropertiesJobConfiguration {
 
 	@Bean
 	@StepScope
-	public HibernateCursorItemReader<Long> itemReader(
-			SessionFactory sessionFactory,
+	public JpaCursorItemReader<Long> itemReader(
+			@Qualifier("sessionFactory") EntityManagerFactory entityManagerFactory,
 			@Value("#{jobParameters['query.string']}") String queryString) {
-		var reader = new HibernateCursorItemReader<Long>();
-		reader.setSessionFactory(sessionFactory);
+		var reader = new JpaCursorItemReader<Long>();
+		reader.setEntityManagerFactory(entityManagerFactory);
 		reader.setQueryString(queryString);
 		return reader;
 	}
 
 	@Bean
-	public HibernateItemWriter<Taxon> itemWriter(SessionFactory sessionFactory) {
-		var writer = new HibernateItemWriter<Taxon>();
+	public HibernateSessionItemWriter<Taxon> itemWriter(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
+		var writer = new HibernateSessionItemWriter<Taxon>();
 		writer.setSessionFactory(sessionFactory);
+		writer.setClearSession(true);
 		return writer;
 	}
 
 	@Bean
 	public Step calculateDerived(
-			StepBuilderFactory stepBuilderFactory,
-			HibernateCursorItemReader<Long> itemReader,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
+			JpaCursorItemReader<Long> itemReader,
 			CalculateDerivedPropertiesProcessor itemProcessor,
-			HibernateItemWriter<Taxon> itemWriter) {
-		return stepBuilderFactory.get("calculateDerived")
-				.<Long, Taxon>chunk(10)
+			HibernateSessionItemWriter<Taxon> itemWriter) {
+		return new StepBuilder("calculateDerived", jobRepository)
+				.<Long, Taxon>chunk(10, transactionManager)
 				.reader(itemReader)
 				.processor(itemProcessor)
 				.writer(itemWriter)
@@ -53,9 +59,9 @@ public class CalculateDerivedPropertiesJobConfiguration {
 
 	@Bean
 	public Job calculateDerivedPropertiesJob(
-			JobBuilderFactory jobBuilderFactory,
+			JobRepository jobRepository,
 			Step calculateDerived) {
-		return jobBuilderFactory.get("CalculateDerivedProperties")
+		return new JobBuilder("CalculateDerivedProperties", jobRepository)
 				.start(calculateDerived)
 				.build();
 	}

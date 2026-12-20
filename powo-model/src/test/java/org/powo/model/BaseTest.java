@@ -86,9 +86,13 @@ public class BaseTest {
 		b1.setIdentifier("test");
 		b1.setId(1L);
 
+		Annotation implementation = new Annotation();
+		implementation.setIdentifier("test");
+		implementation.setId(1L);
+
 		LazyInitializer initializer = EasyMock.createMock(LazyInitializer.class);
-		EasyMock.expect(initializer.getPersistentClass())
-				.andReturn(Annotation.class);
+		EasyMock.expect(initializer.getImplementation())
+				.andReturn(implementation);
 		EasyMock.replay(initializer);
 
 		ProxyAnnotation proxy = new ProxyAnnotation(initializer);

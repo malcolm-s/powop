@@ -16,13 +16,11 @@
  */
 package org.powo.persistence.dao.hibernate;
 
-import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.hibernate.SessionFactory;
 import org.hibernate.FetchMode;
-import org.hibernate.Query;
 import org.powo.model.Description;
 import org.powo.model.hibernate.Fetch;
 import org.powo.persistence.dao.DescriptionDao;
@@ -52,8 +50,8 @@ public class DescriptionDaoImpl extends DaoImpl<Description> implements Descript
 
 	@Override
 	public long countAccounts() {
-		Query q = getSession().createSQLQuery(
+		var q = getSession().createNativeQuery(
 				"select count(*) from (select count(*) from description group by taxon_id, authority_id) a");
-		return ((BigInteger)q.uniqueResult()).longValue();
+		return ((Number) q.getSingleResult()).longValue();
 	}
 }

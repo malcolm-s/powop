@@ -16,10 +16,9 @@
  */
 package org.powo.harvest.common;
 
-import java.util.List;
-
 import org.powo.model.Searchable;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
 
 /**
@@ -38,7 +37,7 @@ public class SolrObjectIndexingWriter implements ItemWriter<Searchable> {
 		this.solrIndexingInterceptor = solrIndexingInterceptor;
 	}
 
-	public void write(List<? extends Searchable> searchables) throws Exception {
-		solrIndexingInterceptor.indexObjects(searchables);
+	public void write(Chunk<? extends Searchable> chunk) throws Exception {
+		solrIndexingInterceptor.indexObjects(chunk.getItems());
 	}
 }

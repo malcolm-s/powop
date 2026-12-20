@@ -93,7 +93,6 @@ public class HarvestConfiguration {
 
 		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
-		hibernateProperties.setProperty("hibernate.validator.autoregister_listeners", "false");
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
 		hibernateProperties.setProperty("hibernate.generate_statistics", "false");
 		hibernateProperties.setProperty("hibernate.jdbc.time_zone", "UTC");

@@ -19,7 +19,7 @@ package org.powo.job.dwc.read;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.validation.Validator;
+import jakarta.validation.Validator;
 
 import org.powo.api.OrganisationService;
 import org.powo.api.ResourceService;

@@ -18,7 +18,7 @@ package org.powo.job.dwc.image;
 
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.stereotype.Component;
-import javax.validation.Validator;
+import jakarta.validation.Validator;
 import org.powo.api.ImageService;
 import org.powo.harvest.service.TaxonPersistedService;
 import org.powo.api.TaxonService;

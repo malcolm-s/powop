@@ -18,7 +18,7 @@ package org.powo.job.dwc.taxon;
 
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.stereotype.Component;
-import javax.validation.Validator;
+import jakarta.validation.Validator;
 import org.powo.harvest.service.TaxonPersistedService;
 import org.powo.api.TaxonService;
 import org.powo.api.ResourceService;

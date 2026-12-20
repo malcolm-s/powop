@@ -96,10 +96,10 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	NoSuchJobException, JobExecutionAlreadyRunningException,
 	JobRestartException, JobInstanceAlreadyCompleteException,
 	JobParametersInvalidException {
-		Map<String, JobParameter> parameters =
-				new HashMap<String, JobParameter>();
-		parameters.put("query.string", new JobParameter(
-				"select t.id from Taxon t join t.parentNameUsage"));
+		Map<String, JobParameter<?>> parameters =
+				new HashMap<>();
+		parameters.put("query.string", new JobParameter<>(
+				"select t.id from Taxon t join t.parentNameUsage", String.class));
 
 		JobParameters jobParameters = new JobParameters(parameters);
 

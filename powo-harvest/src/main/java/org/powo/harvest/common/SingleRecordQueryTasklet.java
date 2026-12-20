@@ -17,7 +17,7 @@
 package org.powo.harvest.common;
 
 
-import javax.persistence.NoResultException;
+import jakarta.persistence.NoResultException;
 
 import org.hibernate.query.Query;
 import org.springframework.batch.core.ExitStatus;

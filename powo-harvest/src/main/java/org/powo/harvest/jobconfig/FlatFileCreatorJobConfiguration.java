@@ -12,8 +12,8 @@ import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
@@ -30,7 +30,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @PropertySource(value = "classpath:META-INF/spring/application.properties", ignoreResourceNotFound = true)
@@ -64,7 +64,7 @@ public class FlatFileCreatorJobConfiguration {
 	@Bean
 	@StepScope
 	public FlatFileItemWriter<Taxon> downloadTextFileWriter(
-			@Qualifier("downloadFile") Resource resource,
+			@Qualifier("downloadFile") FileSystemResource resource,
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
 		var writer = new FlatFileItemWriter<Taxon>();
@@ -121,11 +121,12 @@ public class FlatFileCreatorJobConfiguration {
 
 	@Bean
 	public Step produceCoreFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadTextFileWriter) {
-		var builder = stepBuilderFactory.get("produceCoreFile").<Object, Object>chunk(10);
+		var builder = new StepBuilder("produceCoreFile", jobRepository).<Object, Object>chunk(10, transactionManager);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadTextFileWriter);
@@ -134,11 +135,12 @@ public class FlatFileCreatorJobConfiguration {
 
 	@Bean
 	public Step createCoreFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadTextFileWriter) {
-		var builder = stepBuilderFactory.get("createCoreFile").<Object, Object>chunk(10);
+		var builder = new StepBuilder("createCoreFile", jobRepository).<Object, Object>chunk(10, transactionManager);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadTextFileWriter);

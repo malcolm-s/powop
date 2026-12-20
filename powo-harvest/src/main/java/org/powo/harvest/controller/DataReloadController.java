@@ -2,7 +2,7 @@ package org.powo.harvest.controller;
 
 import java.io.IOException;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.powo.api.OrganisationService;
 import org.powo.harvest.export.mixins.OrganisationExportMixin;

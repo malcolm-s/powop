@@ -27,6 +27,7 @@ import org.powo.model.Identifier;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.Taxon;
 import org.powo.model.VernacularName;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.file.FlatFileItemWriter;
 
 public class OneToManyWriter extends FlatFileItemWriter<Taxon> {
@@ -38,9 +39,9 @@ public class OneToManyWriter extends FlatFileItemWriter<Taxon> {
 	}
 
 	@Override
-	public void write(List<? extends Taxon> taxa) throws Exception {
+	public void write(Chunk<? extends Taxon> chunk) throws Exception {
 		List items = new ArrayList();
-		for (Taxon t : taxa) {
+		for (Taxon t : chunk.getItems()) {
 			if (type.equals(Description.class)) {
 				addItems(items, t.getDescriptions());
 			} else if (type.equals(Distribution.class)) {
@@ -54,7 +55,7 @@ public class OneToManyWriter extends FlatFileItemWriter<Taxon> {
 			}
 		}
 
-		super.write(items);
+		super.write(new Chunk(items));
 	}
 
 	private void addItems(List items, Set<? extends BaseData> baseDatas) {

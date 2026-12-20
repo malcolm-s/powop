@@ -16,18 +16,16 @@
  */
 package org.powo.model.convert;
 
-import java.text.ParseException;
 import java.util.Locale;
 
 import org.joda.time.DateTime;
+import org.joda.time.format.DateTimeFormatter;
 import org.joda.time.format.ISODateTimeFormat;
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.format.Parser;
-import org.springframework.format.datetime.joda.DateTimeParser;
 
 public class StringToIsoDateTimeConverter implements Converter<String, DateTime> {
 
-	protected Parser<DateTime> dateTimeParser = new DateTimeParser(ISODateTimeFormat.dateOptionalTimeParser());
+	private static final DateTimeFormatter dateTimeParser = ISODateTimeFormat.dateOptionalTimeParser().withLocale(Locale.ROOT);
 
 	@Override
 	public DateTime convert(String source) {
@@ -35,9 +33,9 @@ public class StringToIsoDateTimeConverter implements Converter<String, DateTime>
 			return null;
 		} else {
 			try {
-				return dateTimeParser.parse(source, Locale.ROOT);
-			} catch (ParseException pe) {
-				throw new IllegalArgumentException("Could not convert " + source + " to an ISO date time",pe);
+				return dateTimeParser.parseDateTime(source);
+			} catch (IllegalArgumentException iae) {
+				throw new IllegalArgumentException("Could not convert " + source + " to an ISO date time", iae);
 			}
 		}
 	}

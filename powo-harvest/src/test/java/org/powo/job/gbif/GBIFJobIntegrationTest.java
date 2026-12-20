@@ -137,12 +137,12 @@ public class GBIFJobIntegrationTest {
 		solrIndexingInterceptor.indexObjects(taxa);
 		tx.commit();
 
-		Map<String, JobParameter> parameters = new HashMap<String, JobParameter>();
-		parameters.put("family", new JobParameter("Araceae"));
-		parameters.put("authority.name", new JobParameter("test"));
-		parameters.put("authority.uri", new JobParameter(mockHttpUrl + "/list.xml"));
-		parameters.put("resource.id", new JobParameter("123"));
-		parameters.put("authority.last.harvested", new JobParameter(Long.toString((GBIFJobIntegrationTest.PAST_DATETIME.getMillis()))));
+		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		parameters.put("family", new JobParameter<>("Araceae", String.class));
+		parameters.put("authority.name", new JobParameter<>("test", String.class));
+		parameters.put("authority.uri", new JobParameter<>(mockHttpUrl + "/list.xml", String.class));
+		parameters.put("resource.id", new JobParameter<>("123", String.class));
+		parameters.put("authority.last.harvested", new JobParameter<>(Long.toString((GBIFJobIntegrationTest.PAST_DATETIME.getMillis())), String.class));
 
 
 		JobParameters jobParameters = new JobParameters(parameters);

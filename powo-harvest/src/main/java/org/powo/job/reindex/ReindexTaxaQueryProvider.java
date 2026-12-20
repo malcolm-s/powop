@@ -1,8 +1,8 @@
 package org.powo.job.reindex;
 
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 
 import org.hibernate.FlushMode;
 import org.hibernate.Session;

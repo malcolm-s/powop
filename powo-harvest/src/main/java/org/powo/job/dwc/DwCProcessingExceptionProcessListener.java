@@ -16,7 +16,6 @@
  */
 package org.powo.job.dwc;
 
-import java.util.List;
 import java.util.Map;
 
 import org.powo.api.AnnotationService;
@@ -35,6 +34,7 @@ import org.springframework.batch.core.ItemProcessListener;
 import org.springframework.batch.core.ItemReadListener;
 import org.springframework.batch.core.ItemWriteListener;
 import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.file.FlatFileParseException;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.BindException;
@@ -191,17 +191,17 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 	}
 
 	@Override
-	public void beforeWrite(List<? extends Base> items) {
+	public void beforeWrite(Chunk<? extends Base> items) {
 
 	}
 
 	@Override
-	public void afterWrite(List<? extends Base> items) {
+	public void afterWrite(Chunk<? extends Base> items) {
 
 	}
 
 	@Override
-	public void onWriteError(Exception exception, List<? extends Base> items) {
+	public void onWriteError(Exception exception, Chunk<? extends Base> items) {
 		logger.error(exception.getLocalizedMessage());
 	}
 

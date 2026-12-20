@@ -16,19 +16,28 @@
  */
 package org.powo.persistence.dao.hibernate;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+
 import org.hibernate.SessionFactory;
 import org.gbif.ecat.voc.Rank;
 import org.powo.model.constants.TaxonomicStatus;
-import org.hibernate.Criteria;
 import org.hibernate.FetchMode;
-import org.hibernate.criterion.Example;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.powo.model.Taxon;
 import org.powo.model.hibernate.Fetch;
 import org.powo.pager.DefaultPageImpl;
@@ -164,29 +173,33 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 	 */
 	public final List<Taxon> loadChildren(final String identifier,
 			final Integer pageSize, final Integer pageNumber, final String fetch) {
-		Criteria criteria = getSession().createCriteria(Taxon.class);
+		CriteriaBuilder builder = getSession().getCriteriaBuilder();
+		CriteriaQuery<Taxon> criteria = builder.createQuery(Taxon.class);
+		Root<Taxon> root = criteria.from(Taxon.class);
+		List<Predicate> predicates = new ArrayList<>();
 		if (identifier == null) {
 			// return the root taxa
-			criteria.add(Restrictions.isNull("parentNameUsage"));
-			criteria.add(Restrictions.isNotNull("scientificName"));
-			criteria.add(Restrictions.eq("taxonomicStatus", TaxonomicStatus.Accepted));
+			predicates.add(builder.isNull(root.get("parentNameUsage")));
+			predicates.add(builder.isNotNull(root.get("scientificName")));
+			predicates.add(builder.equal(root.get("taxonomicStatus"), TaxonomicStatus.Accepted));
 			if (rootRank != null) {
-				criteria.add(Restrictions.eq("taxonRank", rootRank));
+				predicates.add(builder.equal(root.get("taxonRank"), rootRank));
 			}
 		} else {
-			criteria.createAlias("parentNameUsage", "p");
-			criteria.add(Restrictions.eq("p.identifier", identifier));
+			Join<Taxon, Taxon> parent = root.join("parentNameUsage");
+			predicates.add(builder.equal(parent.get("identifier"), identifier));
 		}
-
+		criteria.where(predicates.toArray(new Predicate[0]));
+		criteria.orderBy(builder.asc(root.get("scientificName")));
+		enableProfilePreQuery(root, criteria, fetch);
+		TypedQuery<Taxon> query = getSession().createQuery(criteria);
 		if (pageSize != null) {
-			criteria.setMaxResults(pageSize);
+			query.setMaxResults(pageSize);
 			if (pageNumber != null) {
-				criteria.setFirstResult(pageSize * pageNumber);
+				query.setFirstResult(pageSize * pageNumber);
 			}
 		}
-		criteria.addOrder(Order.asc("scientificName"));
-		enableProfilePreQuery(criteria, fetch);
-		List<Taxon> results = (List<Taxon>) criteria.list();
+		List<Taxon> results = query.getResultList();
 
 		for (Taxon t : results) {
 			enableProfilePostQuery(t, fetch);
@@ -194,19 +207,63 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 		return results;
 	}
 
+	@SuppressWarnings("unchecked")
 	public Page<Taxon> searchByExample(Taxon example, boolean ignoreCase, boolean useLike) {
-		Example criterion = Example.create(example);
-		if(ignoreCase) {
-			criterion.ignoreCase();
+		CriteriaBuilder builder = getSession().getCriteriaBuilder();
+		CriteriaQuery<Taxon> criteria = builder.createQuery(Taxon.class);
+		Root<Taxon> root = criteria.from(Taxon.class);
+		List<Predicate> predicates = buildExamplePredicates(builder, root, example, ignoreCase, useLike);
+		criteria.where(predicates.toArray(new Predicate[0]));
+		List<Taxon> results = getSession().createQuery(criteria).getResultList();
+		return new DefaultPageImpl<Taxon>(results, 0, results.size());
+	}
+
+	private List<Predicate> buildExamplePredicates(CriteriaBuilder builder, Root<Taxon> root,
+			Taxon example, boolean ignoreCase, boolean useLike) {
+		List<Predicate> predicates = new ArrayList<>();
+		for (Class<?> current = Taxon.class; current != null && current != Object.class; current = current.getSuperclass()) {
+			for (Field field : current.getDeclaredFields()) {
+				addFieldPredicate(builder, root, example, field, ignoreCase, useLike, predicates);
+			}
 		}
-		if(useLike) {
-			criterion.enableLike();
+		return predicates;
+	}
+
+	private void addFieldPredicate(CriteriaBuilder builder, Root<Taxon> root, Taxon example,
+			Field field, boolean ignoreCase, boolean useLike, List<Predicate> predicates) {
+		if (Modifier.isStatic(field.getModifiers()) || "id".equals(field.getName())) {
+			return;
 		}
-		Criteria criteria = getSession().createCriteria(Taxon.class);
-		criteria.add(criterion);
-		List<Taxon> results = (List<Taxon>) criteria.list();
-		var page = new DefaultPageImpl<Taxon>(results, 0, results.size());
-		return page;
+		field.setAccessible(true);
+		Object value = readField(example, field);
+		if (value == null || value instanceof Collection || value instanceof Map) {
+			return;
+		}
+		Path<Object> path = root.get(field.getName());
+		if (value instanceof String && (ignoreCase || useLike)) {
+			predicates.add(buildStringPredicate(builder, path, (String) value, ignoreCase, useLike));
+		} else {
+			predicates.add(builder.equal(path, value));
+		}
+	}
+
+	private Object readField(Taxon example, Field field) {
+		try {
+			return field.get(example);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException("Could not read property " + field.getName(), e);
+		}
+	}
+
+	private Predicate buildStringPredicate(CriteriaBuilder builder, Path<Object> path,
+			String value, boolean ignoreCase, boolean useLike) {
+		Expression<String> stringPath = path.as(String.class);
+		String stringValue = value;
+		if (ignoreCase) {
+			stringPath = builder.lower(stringPath);
+			stringValue = stringValue.toLowerCase();
+		}
+		return useLike ? builder.like(stringPath, stringValue) : builder.equal(stringPath, stringValue);
 	}
 
 

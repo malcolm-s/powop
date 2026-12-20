@@ -10,14 +10,12 @@ import org.powo.harvest.jobconfig.DarwinCoreArchiveHarvestingJobConfiguration;
 import org.powo.harvest.jobconfig.FlatFileCreatorJobConfiguration;
 import org.powo.harvest.jobconfig.ReindexJobConfiguration;
 import org.springframework.batch.core.configuration.JobRegistry;
-import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
-import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.support.AutomaticJobRegistrar;
 import org.springframework.batch.core.configuration.support.DefaultJobLoader;
 import org.springframework.batch.core.configuration.support.GenericApplicationContextFactory;
 import org.springframework.batch.core.configuration.support.MapJobRegistry;
 import org.springframework.batch.core.explore.support.JobExplorerFactoryBean;
-import org.springframework.batch.core.launch.support.SimpleJobLauncher;
+import org.springframework.batch.core.launch.support.TaskExecutorJobLauncher;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.repository.support.JobRepositoryFactoryBean;
 import org.springframework.batch.core.scope.StepScope;
@@ -40,10 +38,10 @@ public class HarvestBatchConfiguration {
 	}
 
 	@Bean
-	public SimpleJobLauncher asynchronousJobLauncher(
+	public TaskExecutorJobLauncher asynchronousJobLauncher(
 			JobRepository jobRepository,
 			@Qualifier("poolTaskExecutor") TaskExecutor taskExecutor) {
-		var jobLauncher = new SimpleJobLauncher();
+		var jobLauncher = new TaskExecutorJobLauncher();
 		jobLauncher.setJobRepository(jobRepository);
 		jobLauncher.setTaskExecutor(taskExecutor);
 		return jobLauncher;
@@ -102,17 +100,5 @@ public class HarvestBatchConfiguration {
 		jobLoader.setApplicationContextFactories(factories);
 		jobLoader.setJobLoader(defaultJobLoader);
 		return jobLoader;
-	}
-
-	@Bean
-	public JobBuilderFactory jobBuilderFactory(JobRepository jobRepository) {
-		return new JobBuilderFactory(jobRepository);
-	}
-
-	@Bean
-	public StepBuilderFactory stepBuilderFactory(
-			JobRepository jobRepository,
-			PlatformTransactionManager transactionManager) {
-		return new StepBuilderFactory(jobRepository, transactionManager);
 	}
 }

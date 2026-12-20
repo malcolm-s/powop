@@ -1,6 +1,6 @@
 package org.powo.portal.controller;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.powo.site.Site;
 import org.springframework.beans.factory.annotation.Qualifier;

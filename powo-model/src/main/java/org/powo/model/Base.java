@@ -19,9 +19,9 @@ package org.powo.model;
 import java.io.Serializable;
 import java.util.Objects;
 
-import javax.persistence.MappedSuperclass;
+import jakarta.persistence.MappedSuperclass;
 
-import org.hibernate.proxy.HibernateProxyHelper;
+import org.hibernate.Hibernate;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -50,7 +50,7 @@ public abstract class Base implements Serializable, Identifiable, SecuredObject 
 		if (other.getClass().equals(this.getClass())) {
 			return equalsByBaseFields((Base) other);
 		}
-		if (HibernateProxyHelper.getClassWithoutInitializingProxy(other).equals(this.getClass())) {
+		if (Hibernate.getClass(other).equals(this.getClass())) {
 			// Case to check when proxies are involved
 			return equalsByIdentifier((Identifiable) other);
 		}

@@ -27,8 +27,8 @@ public class InvalidValuesException extends DarwinCoreProcessingException {
 	 */
 	private static final long serialVersionUID = -7264927553122083298L;
 
-	public InvalidValuesException(String msg, RecordType recordType, Integer lineNumber) {
-		super(msg, AnnotationCode.BadField, recordType, lineNumber.toString());
+	public InvalidValuesException(String msg, RecordType recordType, long lineNumber) {
+		super(msg, AnnotationCode.BadField, recordType, Long.toString(lineNumber));
 	}
 
 	@Override

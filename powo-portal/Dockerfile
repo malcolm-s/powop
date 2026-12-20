@@ -1,4 +1,4 @@
-FROM tomcat:9-jre11-slim
+FROM tomcat:10.1-jdk17-temurin
 
 COPY docker/bin/ bin/
 COPY docker/conf/ conf/

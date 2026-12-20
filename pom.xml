@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>2.7.18</version>
+		<version>3.5.16</version>
 		<relativePath/>
 	</parent>
 	<groupId>org.powo</groupId>
@@ -50,11 +50,14 @@
 
 	<properties>
 		<docker.registry>eu.gcr.io/powop-1349/</docker.registry>
-		<geotools.version>17.1</geotools.version>
-		<guava.version>23.5-jre</guava.version>
-		<handlebars.version>4.1.2</handlebars.version>
-		<java.version>11</java.version>
+		<geotools.version>35.3</geotools.version>
+		<guava.version>33.3.1-jre</guava.version>
+		<handlebars.version>4.6.1</handlebars.version>
+		<java.version>17</java.version>
 		<joda-time.version>2.10.14</joda-time.version>
+		<jts.version>1.20.0</jts.version>
+		<httpclient.version>4.5.14</httpclient.version>
+		<solr.version>8.11.2</solr.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<skip.global.tests>false</skip.global.tests>
 		<checkstyle.version>10.26.1</checkstyle.version>
@@ -185,10 +188,25 @@
 			<dependency>
 				<groupId>com.mattbertolini</groupId>
 				<artifactId>liquibase-slf4j</artifactId>
-				<version>2.0.0</version>
+				<version>5.1.0</version>
 			</dependency>
 
 			<!-- Solr -->
+			<dependency>
+				<groupId>org.apache.solr</groupId>
+				<artifactId>solr-solrj</artifactId>
+				<version>${solr.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.httpcomponents</groupId>
+				<artifactId>httpclient</artifactId>
+				<version>${httpclient.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-text</artifactId>
+				<version>1.13.1</version>
+			</dependency>
 			<dependency>
 				<groupId>org.apache.lucene</groupId>
 				<artifactId>lucene-core</artifactId>
@@ -203,11 +221,6 @@
 				<groupId>org.apache.lucene</groupId>
 				<artifactId>lucene-analyzers-common</artifactId>
 				<version>${solr.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.jadira.usertype</groupId>
-				<artifactId>usertype.core</artifactId>
-				<version>6.0.1.GA</version>
 			</dependency>
 			<dependency>
 				<groupId>commons-beanutils</groupId>
@@ -250,7 +263,7 @@
 			<dependency>
 				<groupId>org.easymock</groupId>
 				<artifactId>easymock</artifactId>
-				<version>3.0</version>
+				<version>5.2.0</version>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -271,9 +284,9 @@
 				</exclusions>
 			</dependency>
 			<dependency>
-				<groupId>com.vividsolutions</groupId>
-				<artifactId>jts</artifactId>
-				<version>1.13</version>
+				<groupId>org.locationtech.jts</groupId>
+				<artifactId>jts-core</artifactId>
+				<version>${jts.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.geotools</groupId>
@@ -320,9 +333,9 @@
 				</exclusions>
 			</dependency>
 			<dependency>
-				<groupId>com.spatial4j</groupId>
+				<groupId>org.locationtech.spatial4j</groupId>
 				<artifactId>spatial4j</artifactId>
-				<version>0.5</version>
+				<version>0.8</version>
 			</dependency>
 			<dependency>
 				<groupId>org.gbif</groupId>
@@ -348,7 +361,7 @@
 			<dependency>
 				<groupId>com.github.eirslett</groupId>
 				<artifactId>frontend-maven-plugin</artifactId>
-				<version>1.6</version>
+				<version>1.15.1</version>
 				<scope>provided</scope>
 			</dependency>
 			<dependency>
@@ -388,7 +401,7 @@
 				<plugin>
 					<groupId>com.github.eirslett</groupId>
 					<artifactId>frontend-maven-plugin</artifactId>
-					<version>1.6</version>
+					<version>1.15.1</version>
 				</plugin>
 				<plugin>
 					<groupId>com.spotify</groupId>
@@ -524,7 +537,6 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.8.0</version>
 				<configuration>
 					<release>${java.version}</release>
 					<fork>true</fork>
@@ -536,7 +548,6 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
-				<version>2.2</version>
 				<executions>
 					<execution>
 						<goals>
@@ -549,7 +560,6 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<version>2.8.1</version>
 				<configuration>
 					<skip>${skip.global.tests}</skip>
 					<excludes>
@@ -562,7 +572,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-release-plugin</artifactId>
-				<version>2.2.1</version>
+				<version>3.1.1</version>
 				<configuration>
 					<preparationGoals>clean install</preparationGoals>
 					<goals>deploy</goals>
@@ -572,7 +582,7 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>buildnumber-maven-plugin</artifactId>
-				<version>1.4</version>
+				<version>3.2.1</version>
 				<executions>
 					<execution>
 						<phase>validate</phase>
@@ -591,7 +601,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-deploy-plugin</artifactId>
-				<version>2.7</version>
+				<version>3.1.3</version>
 				<configuration>
 					<skip>true</skip>
 				</configuration>
@@ -655,7 +665,6 @@
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-surefire-plugin</artifactId>
-						<version>2.8.1</version>
 						<executions>
 							<execution>
 								<id>unit-tests</id>
@@ -695,7 +704,6 @@
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-surefire-plugin</artifactId>
-						<version>2.8.1</version>
 						<executions>
 							<execution>
 								<id>integration-tests</id>

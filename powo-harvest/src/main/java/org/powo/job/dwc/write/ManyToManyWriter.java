@@ -25,6 +25,7 @@ import org.powo.model.Image;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.TypeAndSpecimen;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.file.FlatFileItemWriter;
 
 public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
@@ -36,10 +37,10 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 	}
 
 	@Override
-	public void write(List<? extends Taxon> taxa) throws Exception {
+	public void write(Chunk<? extends Taxon> chunk) throws Exception {
 		List items = new ArrayList();
 
-		for (Taxon t : taxa) {
+		for (Taxon t : chunk.getItems()) {
 			if (type.equals(Reference.class)) {
 				collectReferences(t, items);
 			} else if (type.equals(Image.class)) {
@@ -49,7 +50,7 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 			}
 		}
 
-		super.write(items);
+		super.write(new Chunk(items));
 	}
 
 	private void collectReferences(Taxon t, List items) {

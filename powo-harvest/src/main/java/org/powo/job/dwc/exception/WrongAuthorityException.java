@@ -27,8 +27,8 @@ public class WrongAuthorityException extends DarwinCoreProcessingException {
 	 */
 	private static final long serialVersionUID = -1014545909015139552L;
 
-	public WrongAuthorityException(String msg, RecordType recordType,Integer lineNumber) {
-		super(msg, AnnotationCode.WrongAuthority, recordType, lineNumber.toString());
+	public WrongAuthorityException(String msg, RecordType recordType, long lineNumber) {
+		super(msg, AnnotationCode.WrongAuthority, recordType, Long.toString(lineNumber));
 	}
 
 	@Override

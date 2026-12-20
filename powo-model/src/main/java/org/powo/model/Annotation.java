@@ -19,24 +19,30 @@ package org.powo.model;
 import java.util.Objects;
 import java.util.UUID;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Transient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Transient;
 
 import org.apache.solr.common.SolrInputDocument;
 import org.hibernate.annotations.Any;
-import org.hibernate.annotations.Type;
+import org.hibernate.annotations.AnyDiscriminator;
+import org.hibernate.annotations.AnyDiscriminatorValue;
+import org.hibernate.annotations.AnyDiscriminatorValues;
+import org.hibernate.annotations.AnyKeyJavaClass;
 import org.joda.time.DateTime;
+import org.powo.model.hibernate.JodaDateTimeConverter;
 import org.powo.model.constants.AnnotationCode;
 import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
@@ -125,7 +131,23 @@ public class Annotation extends Base implements Searchable {
 		this.type = type;
 	}
 
-	@Any(metaColumn = @Column(name = "annotatedObjType"), optional = true, fetch = FetchType.LAZY,metaDef = "AnnotationMetaDef")
+	@Any(optional = true, fetch = FetchType.LAZY)
+	@AnyKeyJavaClass(Long.class)
+	@AnyDiscriminator(DiscriminatorType.STRING)
+	@AnyDiscriminatorValues({
+		@AnyDiscriminatorValue(discriminator = "Taxon", entity = Taxon.class),
+		@AnyDiscriminatorValue(discriminator = "Distribution", entity = Distribution.class),
+		@AnyDiscriminatorValue(discriminator = "VernacularName", entity = VernacularName.class),
+		@AnyDiscriminatorValue(discriminator = "MeasurementOrFact", entity = MeasurementOrFact.class),
+		@AnyDiscriminatorValue(discriminator = "Identifier", entity = Identifier.class),
+		@AnyDiscriminatorValue(discriminator = "TypeAndSpecimen", entity = TypeAndSpecimen.class),
+		@AnyDiscriminatorValue(discriminator = "Description", entity = Description.class),
+		@AnyDiscriminatorValue(discriminator = "Image", entity = Image.class),
+		@AnyDiscriminatorValue(discriminator = "Reference", entity = Reference.class),
+		@AnyDiscriminatorValue(discriminator = "Organisation", entity = Organisation.class),
+		@AnyDiscriminatorValue(discriminator = "Concept", entity = Concept.class)
+	})
+	@Column(name = "annotatedObjType")
 	@JoinColumn(name = "annotatedObjId", nullable = true)
 	@JsonSerialize(using = AnnotatableObjectSerializer.class)
 	public Base getAnnotatedObj() {
@@ -172,7 +194,7 @@ public class Annotation extends Base implements Searchable {
 		this.recordType = recordType;
 	}
 
-	@Type(type="dateTimeUserType")
+	@Convert(converter = JodaDateTimeConverter.class)
 	@JsonSerialize(using = DateTimeSerializer.class)
 	public DateTime getDateTime() {
 		return dateTime;

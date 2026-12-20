@@ -83,15 +83,12 @@ public class PortalConfiguration {
 	public LocalSessionFactoryBean sessionFactory(
 			DataSource dataSource,
 			SolrIndexingInterceptor solrIndexingInterceptor,
-			@Value("${ehcache.config.location}") String ehcacheConfigLocation,
 			@Value("${liquibase.default.schema.name}") String defaultSchema) {
 		var sessionFactory = new LocalSessionFactoryBean();
 		sessionFactory.setDataSource(dataSource);
 
 		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
-		hibernateProperties.setProperty("hibernate.validator.autoregister_listeners", "false");
-		hibernateProperties.setProperty("hibernate.cache.provider_configuration_file_resource_path", ehcacheConfigLocation);
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
 		sessionFactory.setHibernateProperties(hibernateProperties);
 

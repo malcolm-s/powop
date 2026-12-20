@@ -118,15 +118,15 @@ public class FlatFileCreatorIntegrationTest {
 	 */
 	@Test
 	public void testWriteTaxonFile() throws Exception {
-		Map<String, JobParameter> parameters = new HashMap<String, JobParameter>();
-		parameters.put("query", new JobParameter(""));
-		parameters.put("selected.facets", new JobParameter("taxon.family_ss=Araceae"));
-		parameters.put("download.taxon", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon))));
-		parameters.put("download.file", new JobParameter(UUID.randomUUID().toString() + ".txt"));
-		parameters.put("download.limit", new JobParameter(new Integer(Integer.MAX_VALUE).toString()));
-		parameters.put("download.fieldsTerminatedBy", new JobParameter("\t"));
-		parameters.put("download.fieldsEnclosedBy", new JobParameter("\""));
-		parameters.put("download.format", new JobParameter("taxon"));
+		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		parameters.put("query", new JobParameter<>("", String.class));
+		parameters.put("selected.facets", new JobParameter<>("taxon.family_ss=Araceae", String.class));
+		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
+		parameters.put("download.file", new JobParameter<>(UUID.randomUUID().toString() + ".txt", String.class));
+		parameters.put("download.limit", new JobParameter<>(new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("\t", String.class));
+		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("\"", String.class));
+		parameters.put("download.format", new JobParameter<>("taxon", String.class));
 
 		JobParameters jobParameters = new JobParameters(parameters);
 		Job archiveCreatorJob = jobLocator.getJob("FlatFileCreation");
@@ -140,17 +140,17 @@ public class FlatFileCreatorIntegrationTest {
 
 	@Test
 	public void testWriteChecklistPdf() throws Exception {
-		Map<String, JobParameter> parameters = new HashMap<String, JobParameter>();
-		parameters.put("query", new JobParameter(""));
-		parameters.put("selected.facets", new JobParameter("taxon.family_ss=Araceae"));
-		parameters.put("download.taxon", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon))));
-		parameters.put("download.file", new JobParameter(UUID.randomUUID().toString() + ".pdf"));
-		parameters.put("download.limit", new JobParameter(new Integer(Integer.MAX_VALUE).toString()));
-		parameters.put("download.fieldsTerminatedBy", new JobParameter("\t"));
-		parameters.put("download.fieldsEnclosedBy", new JobParameter("\""));
-		parameters.put("download.sort", new JobParameter("searchable.label_sort_asc"));
-		parameters.put("download.format", new JobParameter("hierarchicalChecklist"));
-		parameters.put("download.template.filepath", new JobParameter("org/emonocot/job/download/reports/name_report1.jrxml"));
+		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		parameters.put("query", new JobParameter<>("", String.class));
+		parameters.put("selected.facets", new JobParameter<>("taxon.family_ss=Araceae", String.class));
+		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
+		parameters.put("download.file", new JobParameter<>(UUID.randomUUID().toString() + ".pdf", String.class));
+		parameters.put("download.limit", new JobParameter<>(new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("\t", String.class));
+		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("\"", String.class));
+		parameters.put("download.sort", new JobParameter<>("searchable.label_sort_asc", String.class));
+		parameters.put("download.format", new JobParameter<>("hierarchicalChecklist", String.class));
+		parameters.put("download.template.filepath", new JobParameter<>("org/emonocot/job/download/reports/name_report1.jrxml", String.class));
 
 		JobParameters jobParameters = new JobParameters(parameters);
 		Job archiveCreatorJob = jobLocator.getJob("FlatFileCreation");

@@ -3,21 +3,22 @@ package org.powo.model;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.SequenceGenerator;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
 
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Where;
 import org.joda.time.DateTime;
+import org.powo.model.hibernate.JodaDateTimeConverter;
 
 /**
  * @see http://tdwg.github.io/dwc/terms/index.htm#Identification
@@ -56,7 +57,7 @@ public class Identification extends OwnedEntity {
 		return annotations;
 	}
 
-	@Type(type="dateTimeUserType")
+	@Convert(converter = JodaDateTimeConverter.class)
 	public DateTime getDateIdentified() {
 		return dateIdentified;
 	}

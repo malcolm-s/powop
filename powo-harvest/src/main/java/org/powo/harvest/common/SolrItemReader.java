@@ -86,11 +86,4 @@ public class SolrItemReader<T extends SearchableObject> extends AbstractPagingIt
 		+ " (results");
 	}
 
-	/* (non-Javadoc)
-	 * @see org.springframework.batch.item.database.AbstractPagingItemReader#doJumpToPage(int)
-	 */
-	@Override
-	protected void doJumpToPage(int itemIndex) {
-	}
-
 }

@@ -41,12 +41,6 @@
     </addColumn>
   </changeSet>
   
-  <changeSet id="2016-12-19_01" author="ji10kg">
-    <addColumn tableName="batch_job_execution">
-      <column name="job_configuration_location" type="varchar(255)" />
-    </addColumn>
-  </changeSet>
-
   <changeSet id="2017-03-10_01" author="ji10kg">
     <comment>Add index to family and genus field of Taxon</comment>
     <createIndex tableName="taxon" indexName="Taxon_family_IDX">

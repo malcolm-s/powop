@@ -39,8 +39,8 @@ public class OutOfScopeTaxonException extends DarwinCoreProcessingException {
 	 * @param lineNumber the record number with a missing taxon identifier
 	 */
 	public OutOfScopeTaxonException(final String msg, final RecordType recordType,
-			final Integer lineNumber) {
-		super(msg, AnnotationCode.BadField, recordType, lineNumber.toString());
+			final long lineNumber) {
+		super(msg, AnnotationCode.BadField, recordType, Long.toString(lineNumber));
 	}
 
 	@Override

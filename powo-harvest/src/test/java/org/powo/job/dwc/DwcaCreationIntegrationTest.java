@@ -120,18 +120,18 @@ public class DwcaCreationIntegrationTest {
 	@Test
 	@Ignore
 	public void testWriteSubsetArchive() throws Exception {
-		Map<String, JobParameter> parameters = new HashMap<String, JobParameter>();
-		parameters.put("download.query", new JobParameter(""));
-		parameters.put("download.selectedFacets", new JobParameter("taxon.family_ss=Araceae,base.class_s=org.powo.model.Taxon"));
-		parameters.put("download.taxon", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon))));
-		parameters.put("download.description", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description))));
-		parameters.put("download.image", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image))));
-		parameters.put("download.distribution", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution))));
-		parameters.put("download.reference", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference))));
-		parameters.put("download.limit", new JobParameter(new Integer(Integer.MAX_VALUE).toString()));
-		parameters.put("download.file",new JobParameter(UUID.randomUUID().toString()));
-		parameters.put("download.fieldsEnclosedBy", new JobParameter("\""));
-		parameters.put("download.fieldsTerminatedBy", new JobParameter("\t"));
+		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		parameters.put("download.query", new JobParameter<>("", String.class));
+		parameters.put("download.selectedFacets", new JobParameter<>("taxon.family_ss=Araceae,base.class_s=org.powo.model.Taxon", String.class));
+		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
+		parameters.put("download.description", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
+		parameters.put("download.image", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
+		parameters.put("download.distribution", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
+		parameters.put("download.reference", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
+		parameters.put("download.limit", new JobParameter<>(new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.file",new JobParameter<>(UUID.randomUUID().toString(), String.class));
+		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("\"", String.class));
+		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("\t", String.class));
 
 		JobParameters jobParameters = new JobParameters(parameters);
 		Job archiveCreatorJob = jobLocator.getJob("DarwinCoreArchiveCreation");
@@ -157,19 +157,19 @@ public class DwcaCreationIntegrationTest {
 	@Test
 	@Ignore
 	public void testWriteAllArchive() throws Exception {
-		Map<String, JobParameter> parameters = new HashMap<String, JobParameter>();
+		Map<String, JobParameter<?>> parameters = new HashMap<>();
 
-		parameters.put("download.query", new JobParameter(""));
-		parameters.put("download.selectedFacets", new JobParameter("base.class_s=org.powo.model.Taxon"));
-		parameters.put("download.taxon", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon))));
-		parameters.put("download.description", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description))));
-		parameters.put("download.image", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image))));
-		parameters.put("download.distribution", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution))));
-		parameters.put("download.reference", new JobParameter(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference))));
-		parameters.put("download.file",new JobParameter(UUID.randomUUID().toString()));
-		parameters.put("download.limit", new JobParameter(new Integer(Integer.MAX_VALUE).toString()));
-		parameters.put("download.fieldsEnclosedBy", new JobParameter("\""));
-		parameters.put("download.fieldsTerminatedBy", new JobParameter("\t"));
+		parameters.put("download.query", new JobParameter<>("", String.class));
+		parameters.put("download.selectedFacets", new JobParameter<>("base.class_s=org.powo.model.Taxon", String.class));
+		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
+		parameters.put("download.description", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
+		parameters.put("download.image", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
+		parameters.put("download.distribution", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
+		parameters.put("download.reference", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
+		parameters.put("download.file",new JobParameter<>(UUID.randomUUID().toString(), String.class));
+		parameters.put("download.limit", new JobParameter<>(new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("\"", String.class));
+		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("\t", String.class));
 
 		JobParameters jobParameters = new JobParameters(parameters);
 		Job archiveCreatorJob = jobLocator.getJob("DarwinCoreArchiveCreation");

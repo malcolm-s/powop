@@ -19,22 +19,21 @@ package org.powo.model.convert;
 import java.util.Locale;
 
 import org.joda.time.ReadableInstant;
+import org.joda.time.format.DateTimeFormatter;
 import org.joda.time.format.ISODateTimeFormat;
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.format.Printer;
-import org.springframework.format.datetime.joda.ReadableInstantPrinter;
 
 public class IsoDateTimeToStringConverter implements
 Converter<ReadableInstant, String> {
 
-	Printer<ReadableInstant> printer = new ReadableInstantPrinter(ISODateTimeFormat.dateTimeNoMillis());
+	private static final DateTimeFormatter formatter = ISODateTimeFormat.dateTimeNoMillis().withLocale(Locale.ROOT);
 
 	@Override
 	public String convert(ReadableInstant source) {
 		if(source == null) {
 			return null;
 		} else {
-			return printer.print(source, Locale.ROOT);
+			return formatter.print(source);
 		}
 	}
 

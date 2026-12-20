@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver;
 import org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver;
@@ -39,11 +38,6 @@ import com.github.jknack.handlebars.springmvc.HandlebarsViewResolver;
 		@ComponentScan.Filter(type = FilterType.ANNOTATION, classes = ControllerAdvice.class)
 })
 public class PortalWebMvcConfiguration implements WebMvcConfigurer {
-
-	@Override
-	public void configurePathMatch(PathMatchConfigurer configurer) {
-		configurer.setUseSuffixPatternMatch(false);
-	}
 
 	@Override
 	public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {

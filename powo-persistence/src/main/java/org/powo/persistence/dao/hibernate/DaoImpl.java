@@ -22,17 +22,19 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.NonUniqueResultException;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.FetchParent;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Root;
 
 import org.hibernate.SessionFactory;
 import org.apache.commons.beanutils.PropertyUtils;
-import org.hibernate.Criteria;
 import org.hibernate.FetchMode;
 import org.hibernate.Session;
 import org.hibernate.collection.spi.PersistentCollection;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.proxy.HibernateProxy;
 import org.hibernate.proxy.LazyInitializer;
 import org.powo.model.Base;
@@ -73,17 +75,30 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 *            Set the name of the fetch profile
 	 * @return true if the criteria have been set, false otherwise
 	 */
-	protected boolean enableProfilePreQuery(final Criteria criteria, final String fetch) {
+	protected boolean enableProfilePreQuery(final Root<T> root, final CriteriaQuery<T> criteria, final String fetch) {
 		boolean setCriteria = false;
 		if (fetch != null) {
-			for (Fetch f : getProfile(fetch)) {
-				if (f.getMode().equals(FetchMode.JOIN)) {
-					criteria.setFetchMode(f.getAssociation(), f.getMode());
-					setCriteria = true;
+			Fetch[] profile = getProfile(fetch);
+			if (profile != null) {
+				for (Fetch f : profile) {
+					if (f.getMode().equals(FetchMode.JOIN)) {
+						applyFetch(root, f.getAssociation().split("\\."), 0);
+						setCriteria = true;
+					}
 				}
 			}
 		}
+		if (setCriteria) {
+			criteria.distinct(true);
+		}
 		return setCriteria;
+	}
+
+	private void applyFetch(final FetchParent<?, ?> parent, final String[] associations, final int index) {
+		var fetch = parent.fetch(associations[index], JoinType.LEFT);
+		if (index + 1 < associations.length) {
+			applyFetch(fetch, associations, index + 1);
+		}
 	}
 
 	/**
@@ -244,19 +259,10 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @return the loaded object
 	 */
 	public T load(final Long id, final String fetch) {
-
-		Criteria criteria = getSession().createCriteria(type).add(
-				Restrictions.idEq(id));
-
-		enableProfilePreQuery(criteria, fetch);
-
-		T t = (T) criteria.uniqueResult();
-
+		T t = find(id, fetch);
 		if (t == null) {
 			throw new NotFoundException(type, id);
 		}
-
-		enableProfilePostQuery(t, fetch);
 		return t;
 	}
 
@@ -268,18 +274,10 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @return the loaded object
 	 */
 	public T load(final String identifier, final String fetch) {
-
-		Criteria criteria = getSession().createCriteria(type).add(
-				Restrictions.eq("identifier", identifier));
-
-		enableProfilePreQuery(criteria, fetch);
-
-		T t = (T) criteria.uniqueResult();
-
+		T t = find(identifier, fetch);
 		if (t == null) {
 			throw new NotFoundException(type, identifier);
 		}
-		enableProfilePostQuery(t, fetch);
 		return t;
 	}
 
@@ -291,13 +289,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @return the object or null if it cannot be found
 	 */
 	public T find(final String identifier, final String fetch) {
-		Criteria criteria = getSession().createCriteria(type).add(
-				Restrictions.eq("identifier", identifier));
-		enableProfilePreQuery(criteria, fetch);
-		T t = (T) criteria.uniqueResult();
-		enableProfilePostQuery(t, fetch);
-
-		return t;
+		return uniqueResult("identifier", identifier, fetch);
 	}
 
 	/**
@@ -308,12 +300,26 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @return the object or null if it cannot be found
 	 */
 	public T find(final Long id, final String fetch) {
-		Criteria criteria = getSession().createCriteria(type).add(
-				Restrictions.idEq(id));
-		enableProfilePreQuery(criteria, fetch);
-		T t = (T) criteria.uniqueResult();
-		enableProfilePostQuery(t, fetch);
+		return uniqueResult("id", id, fetch);
+	}
 
+	protected T findOneByProperty(final String property, final Object value) {
+		return uniqueResult(property, value, null);
+	}
+
+	private T uniqueResult(final String property, final Object value, final String fetch) {
+		CriteriaBuilder builder = getSession().getCriteriaBuilder();
+		CriteriaQuery<T> criteria = builder.createQuery(type);
+		Root<T> root = criteria.from(type);
+		criteria.select(root);
+		criteria.where(builder.equal(root.get(property), value));
+		enableProfilePreQuery(root, criteria, fetch);
+		List<T> results = getSession().createQuery(criteria).setMaxResults(2).getResultList();
+		if (results.size() > 1) {
+			throw new NonUniqueResultException();
+		}
+		T t = results.isEmpty() ? null : results.get(0);
+		enableProfilePostQuery(t, fetch);
 		return t;
 	}
 

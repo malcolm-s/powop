@@ -16,11 +16,10 @@
  */
 package org.powo.job.dwc.read;
 
-import java.util.List;
 import java.util.Set;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validator;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 
 import org.powo.api.OrganisationService;
 import org.powo.api.ResourceService;
@@ -37,6 +36,7 @@ import org.powo.model.registry.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.ChunkListener;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.core.ItemWriteListener;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.scope.context.ChunkContext;
@@ -92,7 +92,7 @@ ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 
 	@Override
 	public void beforeChunk(ChunkContext context) {
-		itemsRead = super.getStepExecution().getReadCount() + super.getStepExecution().getReadSkipCount();
+		itemsRead = Math.toIntExact(super.getStepExecution().getReadCount() + super.getStepExecution().getReadSkipCount());
 	}
 
 	@Override
@@ -137,12 +137,12 @@ ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 	public abstract T doProcess(T t) throws Exception;
 
 	@Override
-	public void beforeWrite(List<? extends T> items) { }
+	public void beforeWrite(Chunk<? extends T> items) { }
 
 	@Override
-	public void afterWrite(List<? extends T> items) {
+	public void afterWrite(Chunk<? extends T> items) {
 	}
 
 	@Override
-	public void onWriteError(Exception exception, List<? extends T> items) { }
+	public void onWriteError(Exception exception, Chunk<? extends T> items) { }
 }

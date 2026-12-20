@@ -54,15 +54,15 @@ public class JobExecutionInfo implements Serializable {
 
 	private String exitDescription;
 
-	private Integer recordsRead = 0;
+	private Long recordsRead = 0L;
 
-	private Integer readSkip = 0;
+	private Long readSkip = 0L;
 
-	private Integer processSkip = 0;
+	private Long processSkip = 0L;
 
-	private Integer writeSkip = 0;
+	private Long writeSkip = 0L;
 
-	private Integer written = 0;
+	private Long written = 0L;
 
 	public JobExecutionInfo() { }
 

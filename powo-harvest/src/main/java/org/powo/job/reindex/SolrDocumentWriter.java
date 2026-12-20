@@ -2,13 +2,14 @@ package org.powo.job.reindex;
 
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import java.io.IOException;
-import java.util.List;
+import java.util.ArrayList;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.common.SolrInputDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
 import org.springframework.stereotype.Component;
 
@@ -24,10 +25,9 @@ public class SolrDocumentWriter implements ItemWriter<SolrInputDocument> {
   }
 
   @Override
-  @SuppressWarnings("unchecked") // Java complains about the cast to List<SolrInputDocument> below but it is safe
-  public void write(List<? extends SolrInputDocument> documents) throws Exception {
+  public void write(Chunk<? extends SolrInputDocument> chunk) throws Exception {
     try {
-      var updateResponse = solrClient.add((List<SolrInputDocument>) documents);
+      var updateResponse = solrClient.add(new ArrayList<SolrInputDocument>(chunk.getItems()));
       	      if (updateResponse.getStatus() != 0) {
 	        log.error("Exception adding solr documents " + updateResponse.toString());
 	        solrClient.rollback();

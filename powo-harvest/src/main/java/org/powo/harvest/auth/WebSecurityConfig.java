@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -30,15 +31,14 @@ public class WebSecurityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
-		.csrf().disable()
-		.exceptionHandling()
-		.authenticationEntryPoint(entryPoint)
-		.and().authorizeHttpRequests(authorize -> authorize
-			.antMatchers(HttpMethod.POST, "/api/1/**").authenticated()
-			.antMatchers(HttpMethod.DELETE, "/api/1/**").authenticated()
+		.csrf(csrf -> csrf.disable())
+		.exceptionHandling(exception -> exception.authenticationEntryPoint(entryPoint))
+		.authorizeHttpRequests(authorize -> authorize
+			.requestMatchers(HttpMethod.POST, "/api/1/**").authenticated()
+			.requestMatchers(HttpMethod.DELETE, "/api/1/**").authenticated()
 			.anyRequest().permitAll())
-		.httpBasic()
-		.and().logout();
+		.httpBasic(Customizer.withDefaults())
+		.logout(Customizer.withDefaults());
 		return http.build();
 	}
 

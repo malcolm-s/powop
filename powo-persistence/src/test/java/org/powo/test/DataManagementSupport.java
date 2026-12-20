@@ -272,7 +272,7 @@ public abstract class DataManagementSupport {
 	 *            Set the job instance
 	 * @return a job execution
 	 */
-	public JobExecution createJobExecution(JobInstance jobInstance, Map<String, JobParameter> jobParameters) {
+	public JobExecution createJobExecution(JobInstance jobInstance, Map<String, JobParameter<?>> jobParameters) {
 		JobExecution jobExecution = new JobExecution(jobInstance, new JobParameters(jobParameters));
 		setUp.add(jobExecution);
 		tearDown.push(jobExecution);

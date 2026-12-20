@@ -16,17 +16,18 @@
  */
 package org.powo.model;
 
-import javax.persistence.FetchType;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.MappedSuperclass;
-import javax.validation.constraints.Size;
+import jakarta.persistence.Convert;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.validation.constraints.Size;
 
 import org.hibernate.annotations.NaturalId;
-import org.hibernate.annotations.Type;
-import org.hibernate.validator.constraints.NotEmpty;
+import jakarta.validation.constraints.NotEmpty;
 import org.hibernate.validator.constraints.URL;
 import org.joda.time.DateTime;
+import org.powo.model.hibernate.JodaDateTimeConverter;
 import org.powo.model.marshall.json.DateTimeDeserializer;
 import org.powo.model.marshall.json.DateTimeSerializer;
 import org.powo.model.registry.Organisation;
@@ -114,7 +115,7 @@ public abstract class BaseData extends Base implements Annotated {
 	 *
 	 * @return Get the time this object was created.
 	 */
-	@Type(type="dateTimeUserType")
+	@Convert(converter = JodaDateTimeConverter.class)
 	@JsonSerialize(using = DateTimeSerializer.class)
 	public DateTime getCreated() {
 		return created;
@@ -124,7 +125,7 @@ public abstract class BaseData extends Base implements Annotated {
 	 *
 	 * @return Get the time this object was last modified.
 	 */
-	@Type(type="dateTimeUserType")
+	@Convert(converter = JodaDateTimeConverter.class)
 	@JsonSerialize(using = DateTimeSerializer.class)
 	public DateTime getModified() {
 		return modified;

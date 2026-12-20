@@ -16,9 +16,10 @@
  */
 package org.powo.harvest.common;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import org.apache.solr.client.solrj.SolrClient;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
 
 public class SolrDeletingWriter implements ItemWriter<String> {
@@ -29,10 +30,10 @@ public class SolrDeletingWriter implements ItemWriter<String> {
 		this.solrClient = solrClient;
 	}
 
-	public void write(List<? extends String> documentIdentifiers) throws Exception {
-		if (!documentIdentifiers.isEmpty()) {
+	public void write(Chunk<? extends String> chunk) throws Exception {
+		if (!chunk.isEmpty()) {
 			try {
-				solrClient.deleteById((List) documentIdentifiers);
+				solrClient.deleteById(new ArrayList<>(chunk.getItems()));
 				solrClient.commit(true,true);
 			} catch (Exception e) {
 				throw new RuntimeException(e);

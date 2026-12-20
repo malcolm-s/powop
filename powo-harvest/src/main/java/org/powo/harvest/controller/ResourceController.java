@@ -19,7 +19,7 @@ package org.powo.harvest.controller;
 import java.util.HashSet;
 import java.util.List;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.powo.api.ResourceService;
 import org.powo.harvest.service.HarvestRunService;

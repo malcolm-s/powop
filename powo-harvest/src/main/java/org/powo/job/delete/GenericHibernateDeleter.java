@@ -1,14 +1,13 @@
 package org.powo.job.delete;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.util.List;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.hibernate.Query;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.query.Query;
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,12 +35,12 @@ public class GenericHibernateDeleter<T>{
 		while(listsize > 0){
 			Session session = sessionFactory.openSession();
 			org.hibernate.Transaction tx = session.beginTransaction();
-			Query query = session.createSQLQuery("select " + "id from " + type + " where resource_id = " + resource_id);
+			Query query = session.createNativeQuery("select " + "id from " + type + " where resource_id = " + resource_id);
 			@SuppressWarnings("unchecked")
-			List<BigInteger> list = query.list();
+			List<Number> list = query.getResultList();
 			listsize = list.size();
 			logger.debug("there are " + listsize + " items found for delete in " + type);
-			for(BigInteger item : list){
+			for(Number item : list){
 				
 				if(clazz == Taxon.class){
 					logger.trace("unlinking taxa");
@@ -64,10 +63,10 @@ public class GenericHibernateDeleter<T>{
 			session.close();
 		}
 		if(sessionFactory.getCache() != null){
-        sessionFactory.getCache().evictEntityRegions();
+        sessionFactory.getCache().evictEntityData();
 		}
 		if(sessionFactory.getCache() != null){
-			sessionFactory.getCache().evictCollectionRegions();
+			sessionFactory.getCache().evictCollectionData();
 			}
 		if(sessionFactory.getCache() != null){
 			sessionFactory.getCache().evictDefaultQueryRegion();

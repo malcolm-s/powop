@@ -19,29 +19,31 @@ package org.powo.model;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Transient;
-import javax.validation.constraints.Size;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Transient;
+import jakarta.validation.constraints.Size;
 
 import org.gbif.dwc.terms.Term;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Where;
 import org.joda.time.DateTime;
 import org.powo.model.constants.MeasurementUnit;
 import org.powo.model.marshall.json.DateTimeDeserializer;
 import org.powo.model.marshall.json.DateTimeSerializer;
+import org.powo.model.hibernate.JodaDateTimeConverter;
+import org.powo.model.hibernate.TermAttributeConverter;
 import org.powo.model.marshall.json.TermDeserializer;
 import org.powo.model.marshall.json.TermSerializer;
 
@@ -98,7 +100,7 @@ public class MeasurementOrFact extends OwnedEntity {
 	}
 
 	@JsonSerialize(using = TermSerializer.class)
-	@Type(type="termUserType")
+	@Convert(converter = TermAttributeConverter.class)
 	public Term getMeasurementType() {
 		return measurementType;
 	}
@@ -135,7 +137,7 @@ public class MeasurementOrFact extends OwnedEntity {
 		this.measurementUnit = measurementUnit;
 	}
 
-	@Type(type="dateTimeUserType")
+	@Convert(converter = JodaDateTimeConverter.class)
 	@JsonSerialize(using = DateTimeSerializer.class)
 	public DateTime getMeasurementDeterminedDate() {
 		return measurementDeterminedDate;

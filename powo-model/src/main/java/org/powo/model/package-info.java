@@ -14,29 +14,4 @@
  * The complete text of the GNU Affero General Public License is in the source repository as the file
  * ‘COPYING’.  It is also available from <http://www.gnu.org/licenses/>.
  */
-@org.hibernate.annotations.TypeDefs({
-	@org.hibernate.annotations.TypeDef(name = "dateTimeUserType",
-			typeClass = org.jadira.usertype.dateandtime.joda.PersistentDateTime.class),
-	@org.hibernate.annotations.TypeDef(name = "durationUserType",
-			typeClass = org.jadira.usertype.dateandtime.joda.PersistentDurationAsString.class),
-	@org.hibernate.annotations.TypeDef(name = "termUserType", typeClass = org.powo.model.hibernate.TermUserType.class) })
-
-@org.hibernate.annotations.AnyMetaDefs({
-	@org.hibernate.annotations.AnyMetaDef(name ="AnnotationMetaDef", idType = "long", metaType = "string", metaValues = {
-			@org.hibernate.annotations.MetaValue(targetEntity = Taxon.class, value = "Taxon"),
-			@org.hibernate.annotations.MetaValue(targetEntity = Distribution.class, value = "Distribution"),
-			@org.hibernate.annotations.MetaValue(targetEntity = VernacularName.class, value = "VernacularName"),
-			@org.hibernate.annotations.MetaValue(targetEntity = MeasurementOrFact.class, value = "MeasurementOrFact"),
-			@org.hibernate.annotations.MetaValue(targetEntity = Identifier.class, value = "Identifier"),
-			@org.hibernate.annotations.MetaValue(targetEntity = TypeAndSpecimen.class, value = "TypeAndSpecimen"),
-			@org.hibernate.annotations.MetaValue(targetEntity = Description.class, value = "Description"),
-			@org.hibernate.annotations.MetaValue(targetEntity = Image.class, value = "Image"),
-			@org.hibernate.annotations.MetaValue(targetEntity = Reference.class, value = "Reference"),
-			@org.hibernate.annotations.MetaValue(targetEntity = Organisation.class, value = "Organisation"),
-			@org.hibernate.annotations.MetaValue(targetEntity = Concept.class, value = "Concept")
-	})
-})
 package org.powo.model;
-
-import org.powo.model.registry.Organisation;
-

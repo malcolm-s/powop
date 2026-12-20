@@ -82,8 +82,4 @@ public class SolrDocumentItemReader extends AbstractPagingItemReader<SolrDocumen
 				+ " (results");
 	}
 
-	@Override
-	protected void doJumpToPage(int itemIndex) {
-	}
-
 }

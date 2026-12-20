@@ -28,6 +28,7 @@ import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.compare.RankBasedTaxonComparator;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
 import org.springframework.orm.hibernate5.HibernateTemplate;
 import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
@@ -35,10 +36,10 @@ import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
 public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWriter<Long> {
 
 	@Override
-	public void write(List<? extends Long> items) throws Exception {
+	public void write(Chunk<? extends Long> chunk) throws Exception {
 		List<Taxon> taxa = new ArrayList<Taxon>();
 		Comparator<Taxon> comparator = new RankBasedTaxonComparator();
-		for (Long id : items) {
+		for (Long id : chunk.getItems()) {
 			Taxon taxon = getRequiredHibernateTemplate().load(Taxon.class, id);
 			taxon.setParentNameUsage(null);
 			taxon.setAcceptedNameUsage(null);

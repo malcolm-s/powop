@@ -16,9 +16,8 @@
  */
 package org.powo.harvest.common;
 
-import java.util.List;
-
 import org.powo.model.Base;
+import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
 import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
 
@@ -26,12 +25,12 @@ public class HibernateDeletingWriter<T extends Base> extends HibernateDaoSupport
 ItemWriter<T> {
 
 	@Override
-	public void write(List<? extends T> items) throws Exception {
+	public void write(Chunk<? extends T> chunk) throws Exception {
 		var template = getHibernateTemplate();
 		if (template == null) {
 			throw new IllegalStateException("No HibernateTemplate configured");
 		}
-		template.deleteAll(items);
+		template.deleteAll(chunk.getItems());
 	}
 
 }

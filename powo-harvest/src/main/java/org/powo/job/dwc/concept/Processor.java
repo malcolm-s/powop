@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.validation.Validator;
+import jakarta.validation.Validator;
 import org.powo.api.ReferenceService;
 import org.powo.api.ImageService;
 import org.powo.api.ConceptService;

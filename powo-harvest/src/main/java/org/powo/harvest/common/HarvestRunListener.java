@@ -2,7 +2,7 @@ package org.powo.harvest.common;
 
 import org.powo.harvest.service.HarvestRunService;
 import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.listener.JobExecutionListenerSupport;
+import org.springframework.batch.core.JobExecutionListener;
 import org.springframework.stereotype.Component;
 
 /**
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  * can start.
  */
 @Component
-public class HarvestRunListener extends JobExecutionListenerSupport {
+public class HarvestRunListener implements JobExecutionListener {
 
 	private final HarvestRunService harvestRunService;
 

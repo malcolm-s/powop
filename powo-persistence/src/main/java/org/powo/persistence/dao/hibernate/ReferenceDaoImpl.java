@@ -20,9 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.hibernate.SessionFactory;
-import org.hibernate.Criteria;
 import org.hibernate.FetchMode;
-import org.hibernate.criterion.Restrictions;
 import org.powo.model.Reference;
 import org.powo.model.hibernate.Fetch;
 import org.powo.persistence.dao.ReferenceDao;
@@ -70,7 +68,6 @@ ReferenceDao {
 	 * @return a reference or null if it does not exist
 	 */
 	public final Reference findByBibliographicCitation(final String bibliographicCitation) {
-		Criteria criteria = getSession().createCriteria(type).add(Restrictions.eq("bibliographicCitation", bibliographicCitation));
-		return (Reference) criteria.uniqueResult();
+		return findOneByProperty("bibliographicCitation", bibliographicCitation);
 	}
 }

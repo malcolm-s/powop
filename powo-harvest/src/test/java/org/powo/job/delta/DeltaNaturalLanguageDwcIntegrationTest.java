@@ -74,21 +74,21 @@ public class DeltaNaturalLanguageDwcIntegrationTest {
 	public void testCreateGenericArchive() throws NoSuchJobException,
 	JobExecutionAlreadyRunningException, JobRestartException,
 	JobInstanceAlreadyCompleteException, JobParametersInvalidException, IOException {
-		Map<String, JobParameter> parameters =
-				new HashMap<String, JobParameter>();
-		parameters.put("specs.file", new JobParameter(specsFile.getFile().getAbsolutePath()));
-		parameters.put("items.file", new JobParameter(itemsFile.getFile().getAbsolutePath()));
-		parameters.put("taxon.file", new JobParameter(taxonFile.getFile().getAbsolutePath()));
-		parameters.put("fields.terminated.by", new JobParameter(","));
-		parameters.put("fields.enclosed.by", new JobParameter("\""));
-		parameters.put("output.fields",new JobParameter("taxonID,description,language,license"));
-		parameters.put("taxon.file.skip.lines", new JobParameter("1"));
-		parameters.put("taxon.file.field.names", new JobParameter("taxonID,subfamily,subtribe,tribe,accessRights,bibliographicCitation,created,license,modified,references,rights,rightsHolder,acceptedNameUsage,acceptedNameUsageID,class,datasetID,datasetName,family,genus,infraspecificEpithet,kingdom,nameAccordingTo,namePublishedIn,namePublishedInID,namePublishedInYear,nomenclaturalCode,nomenclaturalStatus,order,originalNameUsage,originalNameUsageID,parentNameUsage,parentNameUsageID,phylum,scientificName,scientificNameAuthorship,scientificNameID,specificEpithet,subgenus,taxonRank,taxonRemarks,taxonomicStatus,verbatimTaxonRank"));
-		parameters.put("taxon.file.delimiter", new JobParameter("\t"));
-		parameters.put("taxon.file.quote.character", new JobParameter("\""));
-		parameters.put("description.file.field.names", new JobParameter("taxonID,description,license,language,type,rights"));
-		parameters.put("description.default.values", new JobParameter("license=http://creativecommons.org/licenses/by-nc-sa/3.0,language=EN,type=general,rights=© Copyright The Board of Trustees\\, Royal Botanic Gardens\\, Kew."));
-		parameters.put("archive.file", new JobParameter(UUID.randomUUID().toString()));
+		Map<String, JobParameter<?>> parameters =
+				new HashMap<>();
+		parameters.put("specs.file", new JobParameter<>(specsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("items.file", new JobParameter<>(itemsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("taxon.file", new JobParameter<>(taxonFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("fields.terminated.by", new JobParameter<>(",", String.class));
+		parameters.put("fields.enclosed.by", new JobParameter<>("\"", String.class));
+		parameters.put("output.fields",new JobParameter<>("taxonID,description,language,license", String.class));
+		parameters.put("taxon.file.skip.lines", new JobParameter<>("1", String.class));
+		parameters.put("taxon.file.field.names", new JobParameter<>("taxonID,subfamily,subtribe,tribe,accessRights,bibliographicCitation,created,license,modified,references,rights,rightsHolder,acceptedNameUsage,acceptedNameUsageID,class,datasetID,datasetName,family,genus,infraspecificEpithet,kingdom,nameAccordingTo,namePublishedIn,namePublishedInID,namePublishedInYear,nomenclaturalCode,nomenclaturalStatus,order,originalNameUsage,originalNameUsageID,parentNameUsage,parentNameUsageID,phylum,scientificName,scientificNameAuthorship,scientificNameID,specificEpithet,subgenus,taxonRank,taxonRemarks,taxonomicStatus,verbatimTaxonRank", String.class));
+		parameters.put("taxon.file.delimiter", new JobParameter<>("\t", String.class));
+		parameters.put("taxon.file.quote.character", new JobParameter<>("\"", String.class));
+		parameters.put("description.file.field.names", new JobParameter<>("taxonID,description,license,language,type,rights", String.class));
+		parameters.put("description.default.values", new JobParameter<>("license=http://creativecommons.org/licenses/by-nc-sa/3.0,language=EN,type=general,rights=© Copyright The Board of Trustees\\, Royal Botanic Gardens\\, Kew.", String.class));
+		parameters.put("archive.file", new JobParameter<>(UUID.randomUUID().toString(), String.class));
 
 		JobParameters jobParameters = new JobParameters(parameters);
 

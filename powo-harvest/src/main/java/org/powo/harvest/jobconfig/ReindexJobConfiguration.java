@@ -1,7 +1,6 @@
 package org.powo.harvest.jobconfig;
 
-import javax.persistence.EntityManagerFactory;
-import javax.sql.DataSource;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.common.SolrInputDocument;
@@ -15,34 +14,26 @@ import org.powo.job.reindex.TaxonToSolrInputDocumentProcessor;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
-import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.item.database.JpaPagingItemReader;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
-import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @PropertySource(value = "classpath:META-INF/spring/application.properties", ignoreResourceNotFound = true)
 public class ReindexJobConfiguration {
 
-	@Bean
-	public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
-		var entityManagerFactory = new LocalContainerEntityManagerFactoryBean();
-		entityManagerFactory.setDataSource(dataSource);
-		entityManagerFactory.setPackagesToScan("org.powo.model");
-		entityManagerFactory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
-		return entityManagerFactory;
-	}
 
 	@Bean
 	@StepScope
 	public JpaPagingItemReader<Taxon> taxonItemReader(
-			@Qualifier("entityManagerFactory") EntityManagerFactory entityManagerFactory,
+			@Qualifier("sessionFactory") EntityManagerFactory entityManagerFactory,
 			ReindexTaxaQueryProvider queryProvider) {
 		var reader = new JpaPagingItemReader<Taxon>();
 		reader.setEntityManagerFactory(entityManagerFactory);
@@ -68,13 +59,14 @@ public class ReindexJobConfiguration {
 
 	@Bean
 	public Step reIndex(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			JpaPagingItemReader<Taxon> taxonItemReader,
 			TaxonToSolrInputDocumentProcessor reindexTaxonToSolrInputDocumentProcessor,
 			SolrDocumentWriter reindexSolrDocumentWriter,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("reIndex")
-				.<Taxon, SolrInputDocument>chunk(1000)
+		return new StepBuilder("reIndex", jobRepository)
+				.<Taxon, SolrInputDocument>chunk(1000, transactionManager)
 				.reader(taxonItemReader)
 				.processor(reindexTaxonToSolrInputDocumentProcessor)
 				.writer(reindexSolrDocumentWriter)
@@ -84,58 +76,62 @@ public class ReindexJobConfiguration {
 
 	@Bean
 	public Step optimizeIndex(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrOptimizingTasklet solrOptimizingTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("optimizeIndex")
-				.tasklet(solrOptimizingTasklet)
+		return new StepBuilder("optimizeIndex", jobRepository)
+				.tasklet(solrOptimizingTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Step indexNamesSuggester(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("nameSuggesterIndexingTasklet") SolrSuggesterIndexingTasklet nameSuggesterIndexingTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("indexNamesSuggester")
-				.tasklet(nameSuggesterIndexingTasklet)
+		return new StepBuilder("indexNamesSuggester", jobRepository)
+				.tasklet(nameSuggesterIndexingTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Step indexCommonNamesSuggester(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("commonNameSuggesterIndexingTasklet") SolrSuggesterIndexingTasklet commonNameSuggesterIndexingTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("indexCommonNamesSuggester")
-				.tasklet(commonNameSuggesterIndexingTasklet)
+		return new StepBuilder("indexCommonNamesSuggester", jobRepository)
+				.tasklet(commonNameSuggesterIndexingTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Step indexDescriptionSuggester(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("descriptionSuggesterIndexingTasklet") SolrSuggesterIndexingTasklet descriptionSuggesterIndexingTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("indexDescriptionSuggester")
-				.tasklet(descriptionSuggesterIndexingTasklet)
+		return new StepBuilder("indexDescriptionSuggester", jobRepository)
+				.tasklet(descriptionSuggesterIndexingTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Job reIndexJob(
-			JobBuilderFactory jobBuilderFactory,
+			JobRepository jobRepository,
 			@Qualifier("reIndex") Step reIndex,
 			@Qualifier("optimizeIndex") Step optimizeIndex,
 			@Qualifier("indexNamesSuggester") Step indexNamesSuggester,
 			@Qualifier("indexCommonNamesSuggester") Step indexCommonNamesSuggester,
 			@Qualifier("indexDescriptionSuggester") Step indexDescriptionSuggester,
 			HarvestRunListener harvestRunListener) {
-		return jobBuilderFactory.get("ReIndex")
+		return new JobBuilder("ReIndex", jobRepository)
 				.start(reIndex)
 				.next(optimizeIndex)
 				.next(indexNamesSuggester)

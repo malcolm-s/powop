@@ -18,7 +18,7 @@ package org.powo.job.dwc.reference;
 
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.stereotype.Component;
-import javax.validation.Validator;
+import jakarta.validation.Validator;
 import org.powo.harvest.service.ReferencePersistedService;
 import org.powo.api.ReferenceService;
 import org.powo.harvest.service.TaxonPersistedService;

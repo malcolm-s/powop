@@ -57,12 +57,12 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	@Override
 	public JobParameters getJobParameters(Job job, StepExecution stepExecution) {
 		JobParametersBuilder builder = new JobParametersBuilder();
-		Map<String, JobParameter> jobParameters = stepExecution.getJobParameters().getParameters();
+		Map<String, JobParameter<?>> jobParameters = stepExecution.getJobParameters().getParameters();
 		ExecutionContext stepExecutionContext = stepExecution.getExecutionContext();
 		ExecutionContext jobExecutionContext = stepExecution.getJobExecution().getExecutionContext();
 		if (useAllParentParameters) {
-			for (Map.Entry<String, JobParameter> entry : jobParameters.entrySet()) {
-				builder.addParameter(entry.getKey(), entry.getValue());
+			for (Map.Entry<String, JobParameter<?>> entry : jobParameters.entrySet()) {
+				builder.addJobParameter(entry.getKey(), entry.getValue());
 			}
 		}
 		for (String key : keys) {
@@ -72,7 +72,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		if (key.endsWith("(long)")) {
 			addLongParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
@@ -92,7 +92,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addLongParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(long)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -106,7 +106,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addIntParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(int)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -120,7 +120,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addDoubleParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(double)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -134,7 +134,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addStringParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(string)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -148,7 +148,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addDateParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(date)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -179,7 +179,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addDefaultParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter> jobParameters, ExecutionContext jobExecutionContext,
+			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		if (jobExecutionContext.containsKey(key)) {
 			Object value = jobExecutionContext.get(key);

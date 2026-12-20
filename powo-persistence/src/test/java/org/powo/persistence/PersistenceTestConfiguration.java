@@ -135,7 +135,6 @@ public class PersistenceTestConfiguration {
 		sessionFactory.setDataSource(dataSource);
 		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
-		hibernateProperties.setProperty("hibernate.validator.autoregister_listeners", "false");
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
 		sessionFactory.setHibernateProperties(hibernateProperties);
 		sessionFactory.setAnnotatedClasses(

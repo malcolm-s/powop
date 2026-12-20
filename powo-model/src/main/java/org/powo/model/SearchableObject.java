@@ -16,8 +16,8 @@
  */
 package org.powo.model;
 
-import javax.persistence.MappedSuperclass;
-import javax.persistence.Transient;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Transient;
 
 import org.apache.solr.common.SolrInputDocument;
 import org.powo.model.solr.BaseSolrInputDocument;

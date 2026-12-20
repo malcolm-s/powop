@@ -16,14 +16,11 @@
  */
 package org.powo.harvest.service;
 
-import java.util.HashMap;
-
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLaunchRequest;
 import org.powo.api.job.JobLauncher;
 import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.configuration.JobLocator;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -46,13 +43,12 @@ public class JobLauncherImpl implements JobLauncher {
 	public void launch(JobLaunchRequest request) throws JobExecutionException {
 		try {
 			Job job = jobLocator.getJob(request.getJob());
-			var jobParameterMap = new HashMap<String, JobParameter>();
-			for (String parameterName : request.getParameters().keySet()) {
-				jobParameterMap.put(parameterName, new JobParameter(request.getParameters().get(parameterName)));
+			var jobParameters = new JobParametersBuilder();
+			for (var entry : request.getParameters().entrySet()) {
+				jobParameters.addString(entry.getKey(), entry.getValue());
 			}
 
-			var jobParameters = new JobParameters(jobParameterMap);
-			jobLauncher.run(job, jobParameters);
+			jobLauncher.run(job, jobParameters.toJobParameters());
 		} catch (Exception exception) {
 			throw new JobExecutionException("Could not launch " + request.getJob() + ": "
 					+ exception.getLocalizedMessage());

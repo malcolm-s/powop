@@ -4,6 +4,7 @@ import java.util.Map;
 
 import org.hibernate.SessionFactory;
 import org.powo.harvest.common.ChunkPerformanceLoggingListener;
+import org.powo.harvest.common.HibernateSessionItemWriter;
 import org.powo.harvest.common.GetResourceClient;
 import org.powo.harvest.common.HarvestRunListener;
 import org.powo.harvest.common.MultiResourceDeletingTasklet;
@@ -14,14 +15,13 @@ import org.powo.job.dwc.read.ArchiveMetadataReader;
 import org.powo.job.dwc.read.ArchiveUnpacker;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.step.tasklet.MethodInvokingTaskletAdapter;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
 import org.springframework.batch.item.ItemWriter;
-import org.springframework.batch.item.database.HibernateItemWriter;
 import org.springframework.batch.item.file.BufferedReaderFactory;
 import org.springframework.batch.item.file.FlatFileItemReader;
 import org.springframework.batch.item.file.FlatFileParseException;
@@ -40,6 +40,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @PropertySource(value = "classpath:META-INF/spring/application.properties", ignoreResourceNotFound = true)
@@ -86,14 +87,15 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	private Step buildChunkStep(
 			String name,
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			FlatFileItemReader reader,
 			ItemProcessor processor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			int skipLimit,
 			Object... listeners) {
-		var builder = stepBuilderFactory.get(name)
-				.<Object, Object>chunk(100)
+		var builder = new StepBuilder(name, jobRepository)
+				.<Object, Object>chunk(100, transactionManager)
 				.reader((ItemReader) reader)
 				.processor((ItemProcessor) processor)
 				.writer((ItemWriter) itemWriter)
@@ -673,8 +675,8 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 
 	@Bean
-	public HibernateItemWriter itemWriter(SessionFactory sessionFactory) {
-		var writer = new HibernateItemWriter();
+	public HibernateSessionItemWriter itemWriter(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
+		var writer = new HibernateSessionItemWriter();
 		writer.setSessionFactory(sessionFactory);
 		writer.setClearSession(true);
 		return writer;
@@ -684,56 +686,61 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Step setTemporaryFilenames(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SetTemporaryFilenamesTasklet setTemporaryFilenamesTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("setTemporaryFilenames")
-				.tasklet(setTemporaryFilenamesTasklet)
+		return new StepBuilder("setTemporaryFilenames", jobRepository)
+				.tasklet(setTemporaryFilenamesTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Step getDWCArchive(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("getDWCArchiveTasklet") MethodInvokingTaskletAdapter getDWCArchiveTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("getDWCArchive")
-				.tasklet(getDWCArchiveTasklet)
+		return new StepBuilder("getDWCArchive", jobRepository)
+				.tasklet(getDWCArchiveTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Step cleanupResourcesNotModified(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			MultiResourceDeletingTasklet dwcArchiveResourceDeletingTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("cleanupResourcesNotModified")
-				.tasklet(dwcArchiveResourceDeletingTasklet)
+		return new StepBuilder("cleanupResourcesNotModified", jobRepository)
+				.tasklet(dwcArchiveResourceDeletingTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Step unpackDWCArchive(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("unpackDWCArchiveTasklet") MethodInvokingTaskletAdapter unpackDWCArchiveTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("unpackDWCArchive")
-				.tasklet(unpackDWCArchiveTasklet)
+		return new StepBuilder("unpackDWCArchive", jobRepository)
+				.tasklet(unpackDWCArchiveTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}
 
 	@Bean
 	public Step readArchiveMetadata(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("readDWCArchiveMetadataTasklet") MethodInvokingTaskletAdapter readDWCArchiveMetadataTasklet,
 			ArchiveMetadataReader dwcArchiveMetadataReader,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("readArchiveMetadata")
-				.tasklet(readDWCArchiveMetadataTasklet)
+		return new StepBuilder("readArchiveMetadata", jobRepository)
+				.tasklet(readDWCArchiveMetadataTasklet, transactionManager)
 				.listener((Object) dwcArchiveMetadataReader)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
@@ -741,112 +748,120 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Step importCoreFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("taxonReader") FlatFileItemReader taxonReader,
 			@Qualifier("taxonImportingProcessor") ItemProcessor taxonImportingProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("importCoreFile", stepBuilderFactory, taxonReader, taxonImportingProcessor, itemWriter, 10000,
-				processingExceptionProcessListener, taxonFieldSetMapper, taxonImportingProcessor,
+		return buildChunkStep("importCoreFile", jobRepository, transactionManager, taxonReader, taxonImportingProcessor,
+				itemWriter, 10000, processingExceptionProcessListener, taxonFieldSetMapper, taxonImportingProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
 	public Step importLinksOnly(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("taxonReader") FlatFileItemReader taxonReader,
 			@Qualifier("taxonLinkingProcessor") ItemProcessor taxonLinkingProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("importLinksOnly", stepBuilderFactory, taxonReader, taxonLinkingProcessor, itemWriter, 10000,
-				processingExceptionProcessListener, taxonFieldSetMapper,
+		return buildChunkStep("importLinksOnly", jobRepository, transactionManager, taxonReader, taxonLinkingProcessor,
+				itemWriter, 10000, processingExceptionProcessListener, taxonFieldSetMapper,
 				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
 	public Step processDescriptionFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("descriptionReader") FlatFileItemReader descriptionReader,
 			@Qualifier("descriptionProcessor") ItemProcessor descriptionProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("descriptionFieldSetMapper") FieldSetMapper descriptionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processDescriptionFile", stepBuilderFactory, descriptionReader,
+		return buildChunkStep("processDescriptionFile", jobRepository, transactionManager, descriptionReader,
 				descriptionProcessor, itemWriter, 50000, descriptionFieldSetMapper, descriptionProcessor,
 				processingExceptionProcessListener, chunkPerformanceLoggingListener);
 	}
 
 	@Bean
 	public Step processTermFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("termReader") FlatFileItemReader termReader,
 			@Qualifier("termProcessor") ItemProcessor termProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("termFieldSetMapper") FieldSetMapper termFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processTermFile", stepBuilderFactory, termReader, termProcessor, itemWriter, 10000,
+		return buildChunkStep("processTermFile", jobRepository, transactionManager, termReader, termProcessor, itemWriter, 10000,
 				processingExceptionProcessListener, termFieldSetMapper, termProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
 	public Step processImageFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("imageReader") FlatFileItemReader imageReader,
 			@Qualifier("imageProcessor") ItemProcessor imageProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("imageFieldSetMapper") FieldSetMapper imageFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processImageFile", stepBuilderFactory, imageReader, imageProcessor, itemWriter, 10000,
+		return buildChunkStep("processImageFile", jobRepository, transactionManager, imageReader, imageProcessor, itemWriter, 10000,
 				processingExceptionProcessListener, imageFieldSetMapper, imageProcessor,
 				chunkPerformanceLoggingListener);
 	}
 
 	@Bean
 	public Step processReferenceFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("referenceReader") FlatFileItemReader referenceReader,
 			@Qualifier("referenceProcessor") ItemProcessor referenceProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("referenceFieldSetMapper") FieldSetMapper referenceFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processReferenceFile", stepBuilderFactory, referenceReader, referenceProcessor, itemWriter, 10000,
-				referenceFieldSetMapper, processingExceptionProcessListener, referenceProcessor,
-				chunkPerformanceLoggingListener);
+		return buildChunkStep("processReferenceFile", jobRepository, transactionManager, referenceReader,
+				referenceProcessor, itemWriter, 10000, referenceFieldSetMapper, processingExceptionProcessListener,
+				referenceProcessor, chunkPerformanceLoggingListener);
 	}
 
 	@Bean
 	public Step processIdentifierFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("identifierReader") FlatFileItemReader identifierReader,
 			@Qualifier("identifierProcessor") ItemProcessor identifierProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("identifierFieldSetMapper") FieldSetMapper identifierFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processIdentifierFile", stepBuilderFactory, identifierReader, identifierProcessor, itemWriter, 10000,
-				identifierFieldSetMapper, processingExceptionProcessListener, identifierProcessor,
-				chunkPerformanceLoggingListener);
+		return buildChunkStep("processIdentifierFile", jobRepository, transactionManager, identifierReader,
+				identifierProcessor, itemWriter, 10000, identifierFieldSetMapper, processingExceptionProcessListener,
+				identifierProcessor, chunkPerformanceLoggingListener);
 	}
 
 	@Bean
 	public Step processIdentificationFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("identificationReader") FlatFileItemReader identificationReader,
 			@Qualifier("identificationProcessor") ItemProcessor identificationProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("identificationFieldSetMapper") FieldSetMapper identificationFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processIdentificationFile", stepBuilderFactory, identificationReader,
+		return buildChunkStep("processIdentificationFile", jobRepository, transactionManager, identificationReader,
 				identificationProcessor, itemWriter, 10000, identificationFieldSetMapper,
 				processingExceptionProcessListener, identificationProcessor,
 				chunkPerformanceLoggingListener);
@@ -854,14 +869,15 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Step processDistributionFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("distributionReader") FlatFileItemReader distributionReader,
 			@Qualifier("distributionProcessor") ItemProcessor distributionProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("distributionFieldSetMapper") FieldSetMapper distributionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processDistributionFile", stepBuilderFactory, distributionReader,
+		return buildChunkStep("processDistributionFile", jobRepository, transactionManager, distributionReader,
 				distributionProcessor, itemWriter, 10000, distributionFieldSetMapper,
 				processingExceptionProcessListener, distributionProcessor,
 				chunkPerformanceLoggingListener);
@@ -869,14 +885,15 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Step processMeasurementOrFactFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("measurementOrFactReader") FlatFileItemReader measurementOrFactReader,
 			@Qualifier("measurementOrFactProcessor") ItemProcessor measurementOrFactProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("measurementOrFactFieldSetMapper") FieldSetMapper measurementOrFactFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processMeasurementOrFactFile", stepBuilderFactory, measurementOrFactReader,
+		return buildChunkStep("processMeasurementOrFactFile", jobRepository, transactionManager, measurementOrFactReader,
 				measurementOrFactProcessor, itemWriter, 10000, measurementOrFactFieldSetMapper,
 				processingExceptionProcessListener, measurementOrFactProcessor,
 				chunkPerformanceLoggingListener);
@@ -884,14 +901,15 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Step processVernacularNameFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("vernacularNameReader") FlatFileItemReader vernacularNameReader,
 			@Qualifier("vernacularNameProcessor") ItemProcessor vernacularNameProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("vernacularNameFieldSetMapper") FieldSetMapper vernacularNameFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processVernacularNameFile", stepBuilderFactory, vernacularNameReader,
+		return buildChunkStep("processVernacularNameFile", jobRepository, transactionManager, vernacularNameReader,
 				vernacularNameProcessor, itemWriter, 10000, vernacularNameFieldSetMapper,
 				processingExceptionProcessListener, vernacularNameProcessor,
 				chunkPerformanceLoggingListener);
@@ -899,14 +917,15 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Step processTypeAndSpecimenFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			@Qualifier("typeAndSpecimenReader") FlatFileItemReader typeAndSpecimenReader,
 			@Qualifier("typeAndSpecimenProcessor") ItemProcessor typeAndSpecimenProcessor,
-			HibernateItemWriter itemWriter,
+			HibernateSessionItemWriter itemWriter,
 			@Qualifier("typeAndSpecimenFieldSetMapper") FieldSetMapper typeAndSpecimenFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return buildChunkStep("processTypeAndSpecimenFile", stepBuilderFactory, typeAndSpecimenReader,
+		return buildChunkStep("processTypeAndSpecimenFile", jobRepository, transactionManager, typeAndSpecimenReader,
 				typeAndSpecimenProcessor, itemWriter, 10000, typeAndSpecimenFieldSetMapper,
 				processingExceptionProcessListener, typeAndSpecimenProcessor,
 				chunkPerformanceLoggingListener);
@@ -914,11 +933,12 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	public Step cleanupResources(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			MultiResourceDeletingTasklet dwcArchiveResourceDeletingTasklet,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
-		return stepBuilderFactory.get("cleanupResources")
-				.tasklet(dwcArchiveResourceDeletingTasklet)
+		return new StepBuilder("cleanupResources", jobRepository)
+				.tasklet(dwcArchiveResourceDeletingTasklet, transactionManager)
 				.listener((Object) chunkPerformanceLoggingListener)
 				.build();
 	}

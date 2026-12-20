@@ -16,8 +16,8 @@ import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
@@ -34,6 +34,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @PropertySource(value = "classpath:META-INF/spring/application.properties", ignoreResourceNotFound = true)
@@ -127,7 +128,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	@Bean
 	@StepScope
 	public OneToManyWriter downloadOneToManyFileWriter(
-			@Qualifier("downloadFile") Resource resource,
+			@Qualifier("downloadFile") FileSystemResource resource,
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Value("#{jobExecutionContext['download.type']}") Class<?> type,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
@@ -142,7 +143,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	@Bean
 	@StepScope
 	public ManyToManyWriter downloadManyToManyFileWriter(
-			@Qualifier("downloadFile") Resource resource,
+			@Qualifier("downloadFile") FileSystemResource resource,
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Value("#{jobExecutionContext['download.type']}") Class<?> type,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
@@ -175,7 +176,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	@Bean
 	@StepScope
 	public FlatFileItemWriter<Taxon> downloadFileWriter(
-			@Qualifier("downloadFile") Resource resource,
+			@Qualifier("downloadFile") FileSystemResource resource,
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
 		var writer = new FlatFileItemWriter<Taxon>();
@@ -239,11 +240,12 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 
 	private Step buildCoreFileStep(
 			String name,
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadFileWriter) {
-		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
+		var builder = new StepBuilder(name, jobRepository).<Object, Object>chunk(10, transactionManager);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.processor((ItemProcessor) nullLicenseTaxonFilter);
 		builder.writer((ItemWriter) downloadFileWriter);
@@ -252,10 +254,11 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 
 	private Step buildOneToManyFileStep(
 			String name,
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
-		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
+		var builder = new StepBuilder(name, jobRepository).<Object, Object>chunk(10, transactionManager);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.writer((ItemWriter) downloadOneToManyFileWriter);
 		return builder.build();
@@ -263,10 +266,11 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 
 	private Step buildManyToManyFileStep(
 			String name,
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
-		var builder = stepBuilderFactory.get(name).<Object, Object>chunk(10);
+		var builder = new StepBuilder(name, jobRepository).<Object, Object>chunk(10, transactionManager);
 		builder.reader((ItemReader) downloadItemsReader);
 		builder.writer((ItemWriter) downloadManyToManyFileWriter);
 		return builder.build();
@@ -274,138 +278,153 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 
 	@Bean
 	public Step produceCoreFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadFileWriter) {
-		return buildCoreFileStep("produceCoreFile", stepBuilderFactory, downloadItemsReader,
+		return buildCoreFileStep("produceCoreFile", jobRepository, transactionManager, downloadItemsReader,
 				nullLicenseTaxonFilter, downloadFileWriter);
 	}
 
 	@Bean
 	public Step produceOneToManyFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
-		return buildOneToManyFileStep("produceOneToManyFile", stepBuilderFactory, downloadItemsReader,
+		return buildOneToManyFileStep("produceOneToManyFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step produceManyToManyFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
-		return buildManyToManyFileStep("produceManyToManyFile", stepBuilderFactory, downloadItemsReader,
+		return buildManyToManyFileStep("produceManyToManyFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);
 	}
 
 	@Bean
 	public Step createTaxonFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadFileWriter) {
-		return buildCoreFileStep("createTaxonFile", stepBuilderFactory, downloadItemsReader,
+		return buildCoreFileStep("createTaxonFile", jobRepository, transactionManager, downloadItemsReader,
 				nullLicenseTaxonFilter, downloadFileWriter);
 	}
 
 	@Bean
 	public Step createDescriptionFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
-		return buildOneToManyFileStep("createDescriptionFile", stepBuilderFactory, downloadItemsReader,
+		return buildOneToManyFileStep("createDescriptionFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createDistributionFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
-		return buildOneToManyFileStep("createDistributionFile", stepBuilderFactory, downloadItemsReader,
+		return buildOneToManyFileStep("createDistributionFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createVernacularNameFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
-		return buildOneToManyFileStep("createVernacularNameFile", stepBuilderFactory, downloadItemsReader,
+		return buildOneToManyFileStep("createVernacularNameFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createIdentifierFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
-		return buildOneToManyFileStep("createIdentifierFile", stepBuilderFactory, downloadItemsReader,
+		return buildOneToManyFileStep("createIdentifierFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createMeasurementOrFactFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
-		return buildOneToManyFileStep("createMeasurementOrFactFile", stepBuilderFactory, downloadItemsReader,
+		return buildOneToManyFileStep("createMeasurementOrFactFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
 	}
 
 	@Bean
 	public Step createImageFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
-		return buildManyToManyFileStep("createImageFile", stepBuilderFactory, downloadItemsReader,
+		return buildManyToManyFileStep("createImageFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);
 	}
 
 	@Bean
 	public Step createReferenceFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
-		return buildManyToManyFileStep("createReferenceFile", stepBuilderFactory, downloadItemsReader,
+		return buildManyToManyFileStep("createReferenceFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);
 	}
 
 	@Bean
 	public Step createTypeAndSpecimenFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			SolrItemReader<SearchableObject> downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
-		return buildManyToManyFileStep("createTypeAndSpecimenFile", stepBuilderFactory, downloadItemsReader,
+		return buildManyToManyFileStep("createTypeAndSpecimenFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);
 	}
 
 	@Bean
 	public Step createMetadataFile(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			ArchiveMetadataWriter writeMetadataTasklet) {
-		return stepBuilderFactory.get("createMetadataFile")
-				.tasklet(writeMetadataTasklet)
+		return new StepBuilder("createMetadataFile", jobRepository)
+				.tasklet(writeMetadataTasklet, transactionManager)
 				.build();
 	}
 
 	@Bean
 	public Step packageArchive(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			ArchivePackager packageArchiveTasklet) {
-		return stepBuilderFactory.get("packageArchive")
-				.tasklet(packageArchiveTasklet)
+		return new StepBuilder("packageArchive", jobRepository)
+				.tasklet(packageArchiveTasklet, transactionManager)
 				.build();
 	}
 
 	@Bean
 	public Step cleanupResources(
-			StepBuilderFactory stepBuilderFactory,
+			JobRepository jobRepository,
+			PlatformTransactionManager transactionManager,
 			MultiResourceDeletingTasklet workingDirectoryResourceDeletingTasklet) {
-		return stepBuilderFactory.get("cleanupResources")
-				.tasklet(workingDirectoryResourceDeletingTasklet)
+		return new StepBuilder("cleanupResources", jobRepository)
+				.tasklet(workingDirectoryResourceDeletingTasklet, transactionManager)
 				.build();
 	}
 
