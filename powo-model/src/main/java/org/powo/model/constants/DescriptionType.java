@@ -727,9 +727,9 @@ public enum DescriptionType {
 	}
 
 	public String getSearchCategory() {
-		for(String category : searchCategories.keySet()) {
-			if(searchCategories.get(category).contains(this)) {
-				return category;
+		for (var entry : searchCategories.entrySet()) {
+			if (entry.getValue().contains(this)) {
+				return entry.getKey();
 			}
 		}
 
