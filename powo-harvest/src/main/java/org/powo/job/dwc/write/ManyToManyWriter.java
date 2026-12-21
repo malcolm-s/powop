@@ -40,7 +40,7 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 	public void write(Chunk<? extends Taxon> chunk) throws Exception {
 		List items = new ArrayList();
 
-		for (Taxon t : chunk.getItems()) {
+		for (var t : chunk.getItems()) {
 			if (type.equals(Reference.class)) {
 				collectReferences(t, items);
 			} else if (type.equals(Image.class)) {

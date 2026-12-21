@@ -24,7 +24,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 
 import org.hibernate.Session;
@@ -140,7 +139,7 @@ public class GBIFJobIntegrationTest {
 		solrIndexingInterceptor.indexObjects(taxa);
 		tx.commit();
 
-		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("family", new JobParameter<>("Araceae", String.class));
 		parameters.put("authority.name", new JobParameter<>("test", String.class));
 		parameters.put("authority.uri", new JobParameter<>(mockHttpUrl + "/list.xml", String.class));

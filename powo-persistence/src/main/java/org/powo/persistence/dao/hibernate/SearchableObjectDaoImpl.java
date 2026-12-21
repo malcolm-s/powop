@@ -16,15 +16,13 @@
  */
 package org.powo.persistence.dao.hibernate;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import jakarta.persistence.NonUniqueResultException;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
-import jakarta.persistence.metamodel.EntityType;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.hibernate.SessionFactory;
@@ -68,36 +66,36 @@ SearchableDaoImpl<SearchableObject> implements SearchableObjectDao {
 
 	@Override
 	public SearchableObject find(final String identifier, final String fetch) {
-		SearchableObject match = null;
-		for (EntityType<?> entity : getSession().getMetamodel().getEntities()) {
-			Class<?> javaType = entity.getJavaType();
+		var matches = new ArrayList<SearchableObject>();
+		for (var entity : getSession().getMetamodel().getEntities()) {
+			var javaType = entity.getJavaType();
 			if (SearchableObject.class.isAssignableFrom(javaType)) {
-				Class<? extends SearchableObject> searchableType = javaType.asSubclass(SearchableObject.class);
-				SearchableObject candidate = findByType(searchableType, identifier, fetch);
+				var searchableType = javaType.asSubclass(SearchableObject.class);
+				var candidate = findByType(searchableType, identifier, fetch);
 				if (candidate != null) {
-					if (match != null) {
-						throw new NonUniqueResultException();
-					}
-					match = candidate;
+					matches.add(candidate);
 				}
 			}
 		}
-		return match;
+		if (matches.size() > 1) {
+			throw new NonUniqueResultException();
+		}
+		return matches.isEmpty() ? null : matches.get(0);
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private <E extends SearchableObject> E findByType(final Class<E> type, final String identifier, final String fetch) {
-		CriteriaBuilder builder = getSession().getCriteriaBuilder();
-		CriteriaQuery<E> criteria = builder.createQuery(type);
-		Root<E> root = criteria.from(type);
+		var builder = getSession().getCriteriaBuilder();
+		var criteria = builder.createQuery(type);
+		var root = criteria.from(type);
 		criteria.select(root);
 		criteria.where(builder.equal(root.get("identifier"), identifier));
 		enableProfilePreQuery((Root) root, (CriteriaQuery) criteria, fetch);
-		List<E> results = getSession().createQuery(criteria).setMaxResults(2).getResultList();
+		var results = getSession().createQuery(criteria).setMaxResults(2).getResultList();
 		if (results.size() > 1) {
 			throw new NonUniqueResultException();
 		}
-		E t = results.isEmpty() ? null : results.get(0);
+		var t = results.isEmpty() ? null : results.get(0);
 		enableProfilePostQuery(t, fetch);
 		return t;
 	}

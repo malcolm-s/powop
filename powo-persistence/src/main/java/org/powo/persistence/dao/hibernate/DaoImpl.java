@@ -78,9 +78,9 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	protected boolean enableProfilePreQuery(final Root<T> root, final CriteriaQuery<T> criteria, final String fetch) {
 		boolean setCriteria = false;
 		if (fetch != null) {
-			Fetch[] profile = getProfile(fetch);
+			var profile = getProfile(fetch);
 			if (profile != null) {
-				for (Fetch f : profile) {
+				for (var f : profile) {
 					if (f.getMode().equals(FetchMode.JOIN)) {
 						applyFetch(root, f.getAssociation().split("\\."), 0);
 						setCriteria = true;
@@ -259,7 +259,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @return the loaded object
 	 */
 	public T load(final Long id, final String fetch) {
-		T t = find(id, fetch);
+		var t = find(id, fetch);
 		if (t == null) {
 			throw new NotFoundException(type, id);
 		}
@@ -274,7 +274,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @return the loaded object
 	 */
 	public T load(final String identifier, final String fetch) {
-		T t = find(identifier, fetch);
+		var t = find(identifier, fetch);
 		if (t == null) {
 			throw new NotFoundException(type, identifier);
 		}
@@ -308,17 +308,17 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	}
 
 	private T uniqueResult(final String property, final Object value, final String fetch) {
-		CriteriaBuilder builder = getSession().getCriteriaBuilder();
-		CriteriaQuery<T> criteria = builder.createQuery(type);
-		Root<T> root = criteria.from(type);
+		var builder = getSession().getCriteriaBuilder();
+		var criteria = builder.createQuery(type);
+		var root = criteria.from(type);
 		criteria.select(root);
 		criteria.where(builder.equal(root.get(property), value));
 		enableProfilePreQuery(root, criteria, fetch);
-		List<T> results = getSession().createQuery(criteria).setMaxResults(2).getResultList();
+		var results = getSession().createQuery(criteria).setMaxResults(2).getResultList();
 		if (results.size() > 1) {
 			throw new NonUniqueResultException();
 		}
-		T t = results.isEmpty() ? null : results.get(0);
+		var t = results.isEmpty() ? null : results.get(0);
 		enableProfilePostQuery(t, fetch);
 		return t;
 	}

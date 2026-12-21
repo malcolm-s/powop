@@ -8,6 +8,7 @@ import org.powo.harvest.boot.HarvestWebMvcConfiguration;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.persistence.AbstractPersistenceTest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.hibernate5.support.OpenSessionInViewFilter;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -30,7 +31,9 @@ public abstract class AbstractControllerTest extends AbstractPersistenceTest {
 
 	@Before
 	public void setUpMVC() throws Exception {
-		this.mvc = MockMvcBuilders.webAppContextSetup(wac).build();
+		this.mvc = MockMvcBuilders.webAppContextSetup(wac)
+				.addFilters(wac.getBean(OpenSessionInViewFilter.class))
+				.build();
 	}
 
 	protected String objectToJsonString(Object obj) throws IOException {

@@ -21,7 +21,6 @@ import static org.junit.Assert.assertNotNull;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Map;
 
 import org.junit.Ignore;
 import org.junit.Test;
@@ -81,8 +80,7 @@ public class GrassbaseIntegrationTest {
 	public void testCreateGenericArchive() throws NoSuchJobException,
 	JobExecutionAlreadyRunningException, JobRestartException,
 	JobInstanceAlreadyCompleteException, JobParametersInvalidException, IOException {
-		Map<String, JobParameter<?>> parameters =
-				new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("species.specs.file", new JobParameter<>(speciesSpecsFile.getFile().getAbsolutePath(), String.class));
 		parameters.put("species.items.file", new JobParameter<>(speciesItemsFile.getFile().getAbsolutePath(), String.class));
 		parameters.put("species.taxon.file", new JobParameter<>(speciesTaxonFile.getFile().getAbsolutePath(), String.class));

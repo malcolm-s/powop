@@ -21,7 +21,6 @@ import static org.junit.Assert.assertNotNull;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 import org.junit.Ignore;
@@ -74,8 +73,7 @@ public class DeltaNaturalLanguageDwcIntegrationTest {
 	public void testCreateGenericArchive() throws NoSuchJobException,
 	JobExecutionAlreadyRunningException, JobRestartException,
 	JobInstanceAlreadyCompleteException, JobParametersInvalidException, IOException {
-		Map<String, JobParameter<?>> parameters =
-				new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("specs.file", new JobParameter<>(specsFile.getFile().getAbsolutePath(), String.class));
 		parameters.put("items.file", new JobParameter<>(itemsFile.getFile().getAbsolutePath(), String.class));
 		parameters.put("taxon.file", new JobParameter<>(taxonFile.getFile().getAbsolutePath(), String.class));

@@ -20,7 +20,6 @@ package org.powo.harvest.common;
 import jakarta.persistence.NoResultException;
 
 import org.hibernate.SessionFactory;
-import org.hibernate.query.Query;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
@@ -54,7 +53,7 @@ public class SingleRecordQueryTasklet implements Tasklet {
 		if (sessionFactory == null) {
 			throw new IllegalStateException("No SessionFactory configured");
 		}
-		Query<String> query = sessionFactory.getCurrentSession().createQuery(queryString, String.class);
+		var query = sessionFactory.getCurrentSession().createQuery(queryString, String.class);
 		query.setMaxResults(1);
 		query.setFirstResult(0);
 

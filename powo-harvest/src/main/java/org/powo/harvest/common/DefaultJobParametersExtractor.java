@@ -57,11 +57,11 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	@Override
 	public JobParameters getJobParameters(Job job, StepExecution stepExecution) {
 		JobParametersBuilder builder = new JobParametersBuilder();
-		Map<String, JobParameter<?>> jobParameters = stepExecution.getJobParameters().getParameters();
+		var jobParameters = stepExecution.getJobParameters().getParameters();
 		ExecutionContext stepExecutionContext = stepExecution.getExecutionContext();
 		ExecutionContext jobExecutionContext = stepExecution.getJobExecution().getExecutionContext();
 		if (useAllParentParameters) {
-			for (Map.Entry<String, JobParameter<?>> entry : jobParameters.entrySet()) {
+			for (var entry : jobParameters.entrySet()) {
 				builder.addJobParameter(entry.getKey(), entry.getValue());
 			}
 		}

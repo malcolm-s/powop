@@ -85,7 +85,7 @@ public class Resource extends Base {
 	@NotNull
 	@JsonSerialize(using = OrganisationSerializer.class)
 	@JsonDeserialize(using = OrganisationDeserialiser.class)
-	@ManyToOne(fetch = FetchType.EAGER)
+	@ManyToOne(fetch = FetchType.LAZY)
 	private Organisation organisation;
 
 	@NotEmpty

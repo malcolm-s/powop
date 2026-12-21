@@ -25,11 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Expression;
-import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -173,10 +169,10 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 	 */
 	public final List<Taxon> loadChildren(final String identifier,
 			final Integer pageSize, final Integer pageNumber, final String fetch) {
-		CriteriaBuilder builder = getSession().getCriteriaBuilder();
-		CriteriaQuery<Taxon> criteria = builder.createQuery(Taxon.class);
-		Root<Taxon> root = criteria.from(Taxon.class);
-		List<Predicate> predicates = new ArrayList<>();
+		var builder = getSession().getCriteriaBuilder();
+		var criteria = builder.createQuery(Taxon.class);
+		var root = criteria.from(Taxon.class);
+		var predicates = new ArrayList<Predicate>();
 		if (identifier == null) {
 			// return the root taxa
 			predicates.add(builder.isNull(root.get("parentNameUsage")));
@@ -186,20 +182,20 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 				predicates.add(builder.equal(root.get("taxonRank"), rootRank));
 			}
 		} else {
-			Join<Taxon, Taxon> parent = root.join("parentNameUsage");
+			var parent = root.join("parentNameUsage");
 			predicates.add(builder.equal(parent.get("identifier"), identifier));
 		}
 		criteria.where(predicates.toArray(new Predicate[0]));
 		criteria.orderBy(builder.asc(root.get("scientificName")));
 		enableProfilePreQuery(root, criteria, fetch);
-		TypedQuery<Taxon> query = getSession().createQuery(criteria);
+		var query = getSession().createQuery(criteria);
 		if (pageSize != null) {
 			query.setMaxResults(pageSize);
 			if (pageNumber != null) {
 				query.setFirstResult(pageSize * pageNumber);
 			}
 		}
-		List<Taxon> results = query.getResultList();
+		var results = query.getResultList();
 
 		for (Taxon t : results) {
 			enableProfilePostQuery(t, fetch);
@@ -209,20 +205,20 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 
 	@SuppressWarnings("unchecked")
 	public Page<Taxon> searchByExample(Taxon example, boolean ignoreCase, boolean useLike) {
-		CriteriaBuilder builder = getSession().getCriteriaBuilder();
-		CriteriaQuery<Taxon> criteria = builder.createQuery(Taxon.class);
-		Root<Taxon> root = criteria.from(Taxon.class);
-		List<Predicate> predicates = buildExamplePredicates(builder, root, example, ignoreCase, useLike);
+		var builder = getSession().getCriteriaBuilder();
+		var criteria = builder.createQuery(Taxon.class);
+		var root = criteria.from(Taxon.class);
+		var predicates = buildExamplePredicates(builder, root, example, ignoreCase, useLike);
 		criteria.where(predicates.toArray(new Predicate[0]));
-		List<Taxon> results = getSession().createQuery(criteria).getResultList();
+		var results = getSession().createQuery(criteria).getResultList();
 		return new DefaultPageImpl<Taxon>(results, 0, results.size());
 	}
 
 	private List<Predicate> buildExamplePredicates(CriteriaBuilder builder, Root<Taxon> root,
 			Taxon example, boolean ignoreCase, boolean useLike) {
-		List<Predicate> predicates = new ArrayList<>();
+		var predicates = new ArrayList<Predicate>();
 		for (Class<?> current = Taxon.class; current != null && current != Object.class; current = current.getSuperclass()) {
-			for (Field field : current.getDeclaredFields()) {
+			for (var field : current.getDeclaredFields()) {
 				addFieldPredicate(builder, root, example, field, ignoreCase, useLike, predicates);
 			}
 		}
@@ -235,11 +231,11 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 			return;
 		}
 		field.setAccessible(true);
-		Object value = readField(example, field);
+		var value = readField(example, field);
 		if (value == null || value instanceof Collection || value instanceof Map) {
 			return;
 		}
-		Path<Object> path = root.get(field.getName());
+		var path = root.get(field.getName());
 		if (value instanceof String && (ignoreCase || useLike)) {
 			predicates.add(buildStringPredicate(builder, path, (String) value, ignoreCase, useLike));
 		} else {
@@ -257,8 +253,8 @@ public class TaxonDaoImpl extends DaoImpl<Taxon> implements TaxonDao {
 
 	private Predicate buildStringPredicate(CriteriaBuilder builder, Path<Object> path,
 			String value, boolean ignoreCase, boolean useLike) {
-		Expression<String> stringPath = path.as(String.class);
-		String stringValue = value;
+		var stringPath = path.as(String.class);
+		var stringValue = value;
 		if (ignoreCase) {
 			stringPath = builder.lower(stringPath);
 			stringValue = stringValue.toLowerCase();

@@ -24,7 +24,6 @@ import org.junit.Test;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
-import org.powo.pager.Page;
 import org.springframework.test.context.ContextConfiguration;
 
 @ContextConfiguration(classes = PersistenceTestConfiguration.class)
@@ -42,11 +41,11 @@ public class TaxonDaoIntegrationTest extends AbstractPersistenceTest {
 
 	@Override
 	public final void setUpTestData() {
-		Taxon taxon1 = createTaxon("Aus", "1", null, null, "Aaceae", null, new Location[] {});
+		var taxon1 = createTaxon("Aus", "1", null, null, "Aaceae", null, new Location[] {});
 		createDescription(taxon1, DescriptionType.habitat, "Lorem ipsum", null);
-		Taxon taxon2 = createTaxon("Aus bus", "2", taxon1, null, "Aaceae", null,
+		var taxon2 = createTaxon("Aus bus", "2", taxon1, null, "Aaceae", null,
 				new Location[] {Location.AUSTRALASIA, Location.BRAZIL, Location.CARIBBEAN });
-		Taxon taxon3 = createTaxon("Aus ceus", "3", taxon1, null, "Aaceae", null,
+		var taxon3 = createTaxon("Aus ceus", "3", taxon1, null, "Aaceae", null,
 				new Location[] {Location.NEW_ZEALAND });
 		createTaxon("Aus deus", "4", null, taxon2, "Aaceae", null, new Location[] {});
 		createTaxon("Aus eus", "5", null, taxon3, null, null, new Location[] {});
@@ -60,9 +59,9 @@ public class TaxonDaoIntegrationTest extends AbstractPersistenceTest {
 	 */
 	@Test
 	public void testFindByExample() {
-		Taxon example = new Taxon();
+		var example = new Taxon();
 		example.setFamily("Aaceae");
-		Page<Taxon> results = getTaxonDao().searchByExample(example, false, false);
+		var results = getTaxonDao().searchByExample(example, false, false);
 		assertEquals("There should be 4 results", new Integer(4), results.getTotalResults());
 	}
 }

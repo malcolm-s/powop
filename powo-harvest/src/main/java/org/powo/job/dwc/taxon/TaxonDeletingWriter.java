@@ -45,8 +45,8 @@ public class TaxonDeletingWriter implements ItemWriter<Long> {
 	public void write(Chunk<? extends Long> chunk) throws Exception {
 		List<Taxon> taxa = new ArrayList<Taxon>();
 		Comparator<Taxon> comparator = new RankBasedTaxonComparator();
-		for (Long id : chunk.getItems()) {
-			Taxon taxon = getRequiredSession().load(Taxon.class, id);
+		for (var id : chunk.getItems()) {
+			var taxon = getRequiredSession().load(Taxon.class, id);
 			taxon.setParentNameUsage(null);
 			taxon.setAcceptedNameUsage(null);
 			taxon.setOriginalNameUsage(null);
@@ -69,7 +69,7 @@ public class TaxonDeletingWriter implements ItemWriter<Long> {
 		}
 
 		var session = getRequiredSession();
-		for (Taxon taxon : taxa) {
+		for (var taxon : taxa) {
 			session.remove(taxon);
 		}
 		session.flush();

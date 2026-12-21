@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import org.apache.solr.client.solrj.SolrClient;
@@ -121,7 +120,7 @@ public class FlatFileCreatorIntegrationTest {
 	 */
 	@Test
 	public void testWriteTaxonFile() throws Exception {
-		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("query", new JobParameter<>("", String.class));
 		parameters.put("selected.facets", new JobParameter<>("taxon.family_ss=Araceae", String.class));
 		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
@@ -143,7 +142,7 @@ public class FlatFileCreatorIntegrationTest {
 
 	@Test
 	public void testWriteChecklistPdf() throws Exception {
-		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("query", new JobParameter<>("", String.class));
 		parameters.put("selected.facets", new JobParameter<>("taxon.family_ss=Araceae", String.class));
 		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));

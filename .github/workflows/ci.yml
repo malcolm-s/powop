@@ -17,6 +17,30 @@ env:
   YARN_INSTALL_ARGS: "install --cache-folder ${{ github.workspace }}/.cache/yarn --pure-lockfile"
 
 jobs:
+  code_style:
+    name: Check new Java code uses var
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check var usage
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin production:refs/remotes/origin/production
+            BASE=origin/production
+          fi
+          python3 config/checkstyle/check-var.py "$BASE"
+
   build_and_test:
     name: Build, test and build Docker images
     runs-on: ubuntu-latest

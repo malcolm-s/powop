@@ -21,7 +21,6 @@ import static org.junit.Assert.assertNotNull;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Map;
 
 import org.junit.Ignore;
 import org.junit.Test;
@@ -96,8 +95,7 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	NoSuchJobException, JobExecutionAlreadyRunningException,
 	JobRestartException, JobInstanceAlreadyCompleteException,
 	JobParametersInvalidException {
-		Map<String, JobParameter<?>> parameters =
-				new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("query.string", new JobParameter<>(
 				"select t.id from Taxon t join t.parentNameUsage", String.class));
 

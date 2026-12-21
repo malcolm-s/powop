@@ -35,12 +35,12 @@ public class GenericHibernateDeleter<T>{
 		while(listsize > 0){
 			Session session = sessionFactory.openSession();
 			org.hibernate.Transaction tx = session.beginTransaction();
-			Query query = session.createNativeQuery("select " + "id from " + type + " where resource_id = " + resource_id);
+			var query = session.createNativeQuery("select " + "id from " + type + " where resource_id = " + resource_id);
 			@SuppressWarnings("unchecked")
-			List<Number> list = query.getResultList();
+			var list = (List<Number>) query.getResultList();
 			listsize = list.size();
 			logger.debug("there are " + listsize + " items found for delete in " + type);
-			for(Number item : list){
+			for (var item : list) {
 				
 				if(clazz == Taxon.class){
 					logger.trace("unlinking taxa");

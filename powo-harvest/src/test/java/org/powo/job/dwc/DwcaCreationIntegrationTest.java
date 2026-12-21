@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -123,7 +122,7 @@ public class DwcaCreationIntegrationTest {
 	@Test
 	@Ignore
 	public void testWriteSubsetArchive() throws Exception {
-		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("download.query", new JobParameter<>("", String.class));
 		parameters.put("download.selectedFacets", new JobParameter<>("taxon.family_ss=Araceae,base.class_s=org.powo.model.Taxon", String.class));
 		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
@@ -160,7 +159,7 @@ public class DwcaCreationIntegrationTest {
 	@Test
 	@Ignore
 	public void testWriteAllArchive() throws Exception {
-		Map<String, JobParameter<?>> parameters = new HashMap<>();
+		var parameters = new HashMap<String, JobParameter<?>>();
 
 		parameters.put("download.query", new JobParameter<>("", String.class));
 		parameters.put("download.selectedFacets", new JobParameter<>("base.class_s=org.powo.model.Taxon", String.class));

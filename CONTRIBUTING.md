@@ -1,3 +1,11 @@
+## Java style
+
+- Use `var` for local variables when the right side shows the type.
+  Do not write the type twice.
+- Keep an explicit type only when `var` cannot work, for example `var x = null`.
+- Run `python3 config/checkstyle/check-var.py` before you push.
+  CI runs the same check on new and changed Java lines.
+
 ## Code Formatting
 
 In an effort to keep formatting consistent across the code base, please

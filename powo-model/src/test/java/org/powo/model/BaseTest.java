@@ -86,7 +86,7 @@ public class BaseTest {
 		b1.setIdentifier("test");
 		b1.setId(1L);
 
-		Annotation implementation = new Annotation();
+		var implementation = new Annotation();
 		implementation.setIdentifier("test");
 		implementation.setId(1L);
 

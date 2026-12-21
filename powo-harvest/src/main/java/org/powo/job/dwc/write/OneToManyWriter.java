@@ -41,7 +41,7 @@ public class OneToManyWriter extends FlatFileItemWriter<Taxon> {
 	@Override
 	public void write(Chunk<? extends Taxon> chunk) throws Exception {
 		List items = new ArrayList();
-		for (Taxon t : chunk.getItems()) {
+		for (var t : chunk.getItems()) {
 			if (type.equals(Description.class)) {
 				addItems(items, t.getDescriptions());
 			} else if (type.equals(Distribution.class)) {

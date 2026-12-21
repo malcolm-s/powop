@@ -33,7 +33,6 @@ import org.junit.runner.RunWith;
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLauncher;
 import org.powo.factories.JobRequestFactory;
-import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonMode;
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.registry.Organisation;
@@ -126,7 +125,7 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 		jobLauncher.launch(JobRequestFactory.harvest(names));
 		assertTrue("Names didn't harvest successfully", harvestSuccessful(names));
 
-		Taxon name = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
+		var name = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
 		assertNotNull("Name harvest did not save the taxon", name);
 		assertEquals("Aa", name.getScientificName());
 
@@ -134,7 +133,7 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 		jobLauncher.launch(JobRequestFactory.harvest(taxa));
 		assertTrue("Taxa didn't harvest successfully", harvestSuccessful(taxa));
 
-		Taxon taxon = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
+		var taxon = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
 		assertNotNull("Taxonomy harvest did not keep the taxon", taxon);
 		assertEquals(TaxonomicStatus.Accepted, taxon.getTaxonomicStatus());
 		assertEquals("Orchidaceae", taxon.getFamily());
