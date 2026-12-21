@@ -1,6 +1,10 @@
 package org.powo.job.common;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
 import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.solrj.SolrQuery;
 import org.gbif.ecat.voc.Rank;
 import org.junit.After;
 import org.junit.Before;
@@ -17,6 +21,8 @@ import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.registry.Organisation;
 import org.powo.persistence.AbstractPersistenceTest;
 import org.powo.harvest.boot.HarvestTestConfiguration;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
@@ -34,6 +40,9 @@ public class ReIndexingJobIntegrationTest extends AbstractPersistenceTest {
 
 	@Autowired
 	private SolrClient solrServer;
+
+	@Autowired
+	private JobExplorer jobExplorer;
 
 	@Before
 	public void setUp() throws Exception {
@@ -58,5 +67,28 @@ public class ReIndexingJobIntegrationTest extends AbstractPersistenceTest {
 	@Test
 	public final void testReindex() throws Exception, JobExecutionException {
 		jobLauncher.launch(JobRequestFactory.reindex());
+		assertTrue("Reindex job did not complete successfully", reindexSuccessful());
+
+		var results = solrServer.query(new SolrQuery("*:*")).getResults();
+		assertEquals("There should be 2 indexed taxa", 2L, results.getNumFound());
+	}
+
+	private boolean reindexSuccessful() throws InterruptedException {
+		var deadline = System.currentTimeMillis() + 20_000;
+		while (System.currentTimeMillis() < deadline) {
+			for (var instance : jobExplorer.getJobInstances(JobRequestFactory.REINDEX_JOB, 0, 100)) {
+				for (var execution : jobExplorer.getJobExecutions(instance)) {
+					if (BatchStatus.COMPLETED.equals(execution.getStatus())) {
+						return true;
+					}
+					if (BatchStatus.FAILED.equals(execution.getStatus())
+							|| BatchStatus.ABANDONED.equals(execution.getStatus())) {
+						return false;
+					}
+				}
+			}
+			Thread.sleep(1000);
+		}
+		return false;
 	}
 }

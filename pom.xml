@@ -723,6 +723,43 @@
 
 			</build>
 		</profile>
+
+		<profile>
+			<id>solr</id>
+			<properties>
+				<skip.global.tests>true</skip.global.tests>
+				<jacoco.skip>true</jacoco.skip>
+			</properties>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>solr-tests</id>
+								<phase>integration-test</phase>
+								<goals>
+									<goal>test</goal>
+								</goals>
+								<configuration>
+									<skip>false</skip>
+									<includes>
+										<include>**/*IntegrationTest.java</include>
+									</includes>
+									<excludes>
+										<exclude>**/*FunctionalTest.java</exclude>
+									</excludes>
+									<groups>org.powo.test.SolrTest</groups>
+									<failIfNoTests>false</failIfNoTests>
+									<testFailureIgnore>false</testFailureIgnore>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 	</profiles>
 	<dependencies>
 		<dependency>

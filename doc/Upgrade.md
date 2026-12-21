@@ -230,16 +230,20 @@ Still open:
 
 ## Verification in this change
 
-Checked on 21 December 2026 with Java 17 and MariaDB 10.11.6:
+Checked on 21 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 
 - Checkstyle passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
 - SpotBugs passes for `powo-model`, `powo-persistence`, `powo-service` and `powo-harvest`.
 - Unit tests pass: 84 model, 8 persistence, 22 harvest and 58 portal tests.
 - Portal JavaScript tests pass: 12 tests.
-- MariaDB integration tests pass with `-Pintegration`: 3 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. Solr tests are excluded by the `org.powo.test.SolrTest` category.
+- MariaDB integration tests pass with `-Pintegration`: 3 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
+- Solr integration tests pass with `-Psolr` against Solr 7.5.0: 7 persistence tests pass. Harvest runs 5 tests: 1 passes and 4 are skipped by `@Ignore`.
+  - The persistence test context has no service layer, so `TaxonSolrInputDocument` gets `ImageService` and `CDNImageHelper` only when they exist. Without them it indexes the taxon without images and logs a warning.
+  - `ReIndexingJobIntegrationTest` now waits for the asynchronous job and checks that it completes and indexes 2 taxa. Before, it deleted the batch job tables while the job was still running.
+- CI starts the MariaDB 10.3.5 and Solr 7.5 containers for the integration test jobs.
 - The harvest WAR packages successfully.
 - Portal Java compilation and tests pass. Portal WAR packaging stopped in the Gulp image step because this VM lacks `libfontconfig` for PhantomJS. CI installs the needed PhantomJS libraries.
-- Functional tests, Solr queries, the MariaDB 10.3.5 container in Docker and Tomcat deployment were not run in this VM.
+- Functional tests, the Docker containers and Tomcat deployment were not run in this VM. CI runs the MariaDB and Solr containers.
 
 ## Future work
 
@@ -250,6 +254,11 @@ Checked on 21 December 2026 with Java 17 and MariaDB 10.11.6:
 - If an upgrade needs a custom class or workaround, record it in this section.
   Include the Spring alternative and the reason it was not used yet.
   This makes it easier to remove the custom code later without a full code review.
+
+### Review the ignored Solr integration tests
+
+- `FlatFileCreatorIntegrationTest`, `GBIFJobIntegrationTest` and both `DwcaCreationIntegrationTest` tests stay `@Ignore`.
+- They were ignored before the upgrade. The Solr CI job runs them when the `@Ignore` marks are removed.
 
 ### Replace the custom Hibernate session writer with Spring Batch JPA support
 

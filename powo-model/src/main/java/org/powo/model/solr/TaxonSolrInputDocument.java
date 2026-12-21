@@ -68,8 +68,8 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 		this.taxon = taxon;
 		this.sources = taxon.getAcceptedNameAuthorities().stream().map(o -> o.getIdentifier()).collect(Collectors.toSet());
 		if(ctx != null) {
-			this.imageService = ctx.getBean(ImageService.class);
-			this.cdn = ctx.getBean(CDNImageHelper.class);
+			this.imageService = ctx.getBeanProvider(ImageService.class).getIfAvailable();
+			this.cdn = ctx.getBeanProvider(CDNImageHelper.class).getIfAvailable();
 		}
 	}
 

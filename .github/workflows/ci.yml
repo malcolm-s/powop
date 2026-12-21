@@ -149,3 +149,88 @@ jobs:
               echo "::error title=Maven integration test::${line}"
             done
           fi
+
+  solr_integration_tests:
+    name: Solr integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17 and Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: "**/pom.xml"
+
+      - name: Start MariaDB
+        run: |
+          docker run -d --name mariadb \
+            --publish 13306:3306 \
+            --volume "${{ github.workspace }}/powo-db/powop.cnf:/etc/mysql/conf.d/powop.cnf:ro" \
+            --env MYSQL_ROOT_PASSWORD=mysql \
+            --env MYSQL_DATABASE=powo \
+            --env MYSQL_USER=powo \
+            --env MYSQL_PASSWORD=powo \
+            mariadb:10.3.5
+
+          for attempt in $(seq 1 60); do
+            if docker exec mariadb mysqladmin ping --user=root --password=mysql --silent; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "::error title=MariaDB::MariaDB did not start"
+          docker logs mariadb
+          exit 1
+
+      - name: Build and start Solr
+        run: |
+          if ! docker build --tag powo-solr:test "${GITHUB_WORKSPACE}/powo-solr" > "${RUNNER_TEMP}/solr-build.log" 2>&1; then
+            tail -20 "${RUNNER_TEMP}/solr-build.log" | while IFS= read -r line; do
+              line="${line//%/%25}"
+              line="${line//$'\r'/}"
+              echo "::error title=Solr image build::${line}"
+            done
+            exit 1
+          fi
+          docker run -d --name solr --publish 18983:8983 powo-solr:test
+
+          for attempt in $(seq 1 60); do
+            if curl -fsS "http://127.0.0.1:18983/solr/powop/select?q=*:*&wt=json" > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "::error title=Solr::Solr did not start"
+          docker logs solr 2>&1 | tail -20 | while IFS= read -r line; do
+            line="${line//%/%25}"
+            line="${line//$'\r'/}"
+            echo "::error title=Solr log::${line}"
+          done
+          exit 1
+
+      - name: Run Solr integration tests
+        run: |
+          set -o pipefail
+          mvn -B -pl powo-persistence,powo-harvest -am verify -Psolr \
+            -Dspotbugs.skip=true -Ddockerfile.skip=true -Ddockerfile.push.skip=true \
+            2>&1 | tee "${{ runner.temp }}/mvn-solr.log"
+
+      - name: Report Solr test errors
+        if: failure()
+        run: |
+          LOG="${{ runner.temp }}/mvn-solr.log"
+          if [ -f "$LOG" ]; then
+            grep -E '^\[ERROR\]|^ERROR|BUILD FAILURE|Failed to execute goal' "$LOG" | tail -30 | while IFS= read -r line; do
+              line="${line//%/%25}"
+              line="${line//$'\r'/}"
+              echo "::error title=Maven Solr test::${line}"
+            done
+          fi
