@@ -220,7 +220,7 @@ The platform should compile and run before the admin pages are added.
 - SolrJ 8.11.2 and Solr 7.5 stay together for now.
 - The portal keeps Handlebars 4.6.1 and its templates for now.
 - Batch history does not need migration; the deployer starts with a clean database.
-- The harvest keeps `HibernateTransactionManager`. A small Hibernate session item writer replaces the removed Batch 4 `HibernateItemWriter`, so writers use the same transactional session as the DAOs. JPA readers are used where they open their own entity manager.
+- The harvest keeps `HibernateTransactionManager`. A small Hibernate session item writer replaces the removed Batch 4 `HibernateItemWriter`, so writers use the same transactional session as the DAOs. JPA readers are used where they open their own entity manager. This is a temporary bridge; see [Future work](#future-work).
 
 Still open:
 
@@ -235,3 +235,21 @@ Still open:
 - The harvest WAR packages successfully.
 - Portal Java compilation and tests pass. Portal WAR packaging stopped in the Gulp image step because this VM lacks `libfontconfig` for PhantomJS. CI installs the needed PhantomJS libraries.
 - Integration and functional tests, Liquibase on MariaDB, Solr queries and Tomcat deployment were not run because MariaDB, Solr and Docker are not available in this VM.
+
+## Future work
+
+### Prefer Spring libraries over custom code
+
+- Use a Spring-provided class when it already does the job.
+  Use Spring Batch readers and writers, and Spring transaction management, instead of custom Hibernate session code.
+- If an upgrade needs a custom class or workaround, record it in this section.
+  Include the Spring alternative and the reason it was not used yet.
+  This makes it easier to remove the custom code later without a full code review.
+
+### Replace the custom Hibernate session writer with Spring Batch JPA support
+
+- Replace `HibernateSessionItemWriter` with Spring Batch `JpaItemWriter`.
+- Replace the harvest `HibernateTransactionManager` with `JpaTransactionManager`, and provide a transactional `EntityManager` to the JPA writer.
+- Keep the current chunk behavior: save or update entities, flush after each chunk, and clear the session after each chunk.
+- This change is not needed for the Boot 3 upgrade.
+  It needs a separate change and real database job tests, because the current transaction manager binds a Hibernate `Session`, not a transactional `EntityManager`.
