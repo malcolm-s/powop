@@ -85,7 +85,7 @@ jobs:
         run: |
           LOG="${{ runner.temp }}/mvn-build.log"
           if [ -f "$LOG" ]; then
-            grep -E '\[ERROR\]|^ERROR|error:|Error:|FAIL' "$LOG" | tail -30 | while IFS= read -r line; do
+            grep -E '^\[ERROR\]|^ERROR|BUILD FAILURE|Failed to execute goal' "$LOG" | tail -30 | while IFS= read -r line; do
               line="${line//%/%25}"
               line="${line//$'\r'/}"
               echo "::error title=Maven build::${line}"
@@ -143,7 +143,7 @@ jobs:
         run: |
           LOG="${{ runner.temp }}/mvn-integration.log"
           if [ -f "$LOG" ]; then
-            grep -E '\[ERROR\]|^ERROR|error:|Error:|FAIL' "$LOG" | tail -30 | while IFS= read -r line; do
+            grep -E '^\[ERROR\]|^ERROR|BUILD FAILURE|Failed to execute goal' "$LOG" | tail -30 | while IFS= read -r line; do
               line="${line//%/%25}"
               line="${line//$'\r'/}"
               echo "::error title=Maven integration test::${line}"
