@@ -13,8 +13,13 @@ import org.powo.job.dwc.SetTemporaryFilenamesTasklet;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.read.ArchiveMetadataReader;
 import org.powo.job.dwc.read.ArchiveUnpacker;
+import org.springframework.batch.core.ChunkListener;
+import org.springframework.batch.core.ItemProcessListener;
+import org.springframework.batch.core.ItemReadListener;
+import org.springframework.batch.core.ItemWriteListener;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
+import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.step.tasklet.MethodInvokingTaskletAdapter;
@@ -85,6 +90,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 		return policy;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private Step buildChunkStep(
 			String name,
 			JobRepository jobRepository,
@@ -104,7 +110,21 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 				.skip(DarwinCoreProcessingException.class)
 				.skip(FlatFileParseException.class);
 		for (var listener : listeners) {
-			builder.listener(listener);
+			if (listener instanceof StepExecutionListener stepListener) {
+				builder.listener(stepListener);
+			}
+			if (listener instanceof ChunkListener chunkListener) {
+				builder.listener(chunkListener);
+			}
+			if (listener instanceof ItemReadListener readListener) {
+				builder.listener(readListener);
+			}
+			if (listener instanceof ItemProcessListener processListener) {
+				builder.listener(processListener);
+			}
+			if (listener instanceof ItemWriteListener writeListener) {
+				builder.listener(writeListener);
+			}
 		}
 		return builder.build();
 	}
@@ -692,7 +712,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("setTemporaryFilenames", jobRepository)
 				.tasklet(setTemporaryFilenamesTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -704,7 +724,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("getDWCArchive", jobRepository)
 				.tasklet(getDWCArchiveTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -716,7 +736,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("cleanupResourcesNotModified", jobRepository)
 				.tasklet(dwcArchiveResourceDeletingTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -728,7 +748,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("unpackDWCArchive", jobRepository)
 				.tasklet(unpackDWCArchiveTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -741,8 +761,8 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("readArchiveMetadata", jobRepository)
 				.tasklet(readDWCArchiveMetadataTasklet, transactionManager)
-				.listener((Object) dwcArchiveMetadataReader)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener(dwcArchiveMetadataReader)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -939,7 +959,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("cleanupResources", jobRepository)
 				.tasklet(dwcArchiveResourceDeletingTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 

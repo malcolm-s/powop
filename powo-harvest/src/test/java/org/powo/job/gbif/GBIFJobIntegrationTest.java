@@ -36,7 +36,9 @@ import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
+import org.powo.test.SolrTest;
 import org.powo.model.Taxon;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.slf4j.Logger;
@@ -66,6 +68,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 
 @Ignore
+@Category(SolrTest.class)
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(
@@ -107,7 +110,7 @@ public class GBIFJobIntegrationTest {
 		File spoolDirectory = new File("./target/spool");
 		spoolDirectory.mkdirs();
 		spoolDirectory.deleteOnExit();
-		stubFor(get(urlEqualTo("/list.xml")).willReturn(aResponse().withStatus(200).withBodyFile("/list.xml")));
+		stubFor(get(urlEqualTo("/list.xml")).willReturn(aResponse().withStatus(200).withBodyFile("list.xml")));
 	}
 
 	/**

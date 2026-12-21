@@ -1,13 +1,17 @@
 package org.powo.harvest.common;
 
+import org.hibernate.SessionFactory;
 import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
-import org.springframework.orm.hibernate5.HibernateCallback;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
 
-public class HibernateSessionItemWriter<T> extends HibernateDaoSupport implements ItemWriter<T> {
+public class HibernateSessionItemWriter<T> implements ItemWriter<T> {
 
+	private SessionFactory sessionFactory;
 	private boolean clearSession = true;
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
 
 	public void setClearSession(boolean clearSession) {
 		this.clearSession = clearSession;
@@ -15,23 +19,20 @@ public class HibernateSessionItemWriter<T> extends HibernateDaoSupport implement
 
 	@Override
 	public void write(Chunk<? extends T> chunk) {
-		var template = getHibernateTemplate();
-		if (template == null) {
-			throw new IllegalStateException("No HibernateTemplate configured");
+		if (sessionFactory == null) {
+			throw new IllegalStateException("No SessionFactory configured");
 		}
-		template.execute((HibernateCallback<Void>) session -> {
-			for (T item : chunk.getItems()) {
-				if (session.contains(item)) {
-					session.update(item);
-				} else {
-					session.saveOrUpdate(item);
-				}
+		var session = sessionFactory.getCurrentSession();
+		for (T item : chunk.getItems()) {
+			if (session.contains(item)) {
+				session.update(item);
+			} else {
+				session.saveOrUpdate(item);
 			}
-			session.flush();
-			if (clearSession) {
-				session.clear();
-			}
-			return null;
-		});
+		}
+		session.flush();
+		if (clearSession) {
+			session.clear();
+		}
 	}
 }

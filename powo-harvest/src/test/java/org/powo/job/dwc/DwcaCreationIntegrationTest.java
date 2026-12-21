@@ -44,7 +44,9 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
+import org.powo.test.SolrTest;
 import org.powo.api.job.DarwinCorePropertyMap;
 import org.powo.model.Taxon;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
@@ -65,6 +67,7 @@ import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
+@Category(SolrTest.class)
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)

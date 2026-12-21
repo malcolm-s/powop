@@ -52,7 +52,8 @@ import liquibase.integration.spring.SpringLiquibase;
 })
 @ComponentScan(basePackages = "org.powo", excludeFilters = {
 		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "org\\.powo\\.harvest\\.boot\\..*"),
-		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "org\\.powo\\.harvest\\.jobconfig\\..*")
+		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "org\\.powo\\.harvest\\.jobconfig\\..*"),
+		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "org\\.powo\\..*TestConfiguration")
 })
 public class HarvestConfiguration {
 
@@ -94,6 +95,7 @@ public class HarvestConfiguration {
 		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
+		hibernateProperties.setProperty("hibernate.id.db_structure_naming_strategy", "legacy");
 		hibernateProperties.setProperty("hibernate.generate_statistics", "false");
 		hibernateProperties.setProperty("hibernate.jdbc.time_zone", "UTC");
 		hibernateProperties.setProperty("hibernate.jdbc.batch_size", "5000");

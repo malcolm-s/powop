@@ -16,21 +16,28 @@
  */
 package org.powo.harvest.common;
 
+import org.hibernate.SessionFactory;
 import org.powo.model.Base;
 import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
 
-public class HibernateDeletingWriter<T extends Base> extends HibernateDaoSupport implements
-ItemWriter<T> {
+public class HibernateDeletingWriter<T extends Base> implements ItemWriter<T> {
+
+	private SessionFactory sessionFactory;
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
 
 	@Override
 	public void write(Chunk<? extends T> chunk) throws Exception {
-		var template = getHibernateTemplate();
-		if (template == null) {
-			throw new IllegalStateException("No HibernateTemplate configured");
+		if (sessionFactory == null) {
+			throw new IllegalStateException("No SessionFactory configured");
 		}
-		template.deleteAll(chunk.getItems());
+		var session = sessionFactory.getCurrentSession();
+		for (T item : chunk.getItems()) {
+			session.remove(item);
+		}
 	}
 
 }

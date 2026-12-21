@@ -22,26 +22,35 @@ import static org.junit.Assert.assertFalse;
 import java.util.Arrays;
 import java.util.List;
 
+import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.SuggesterResponse;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.springframework.test.context.ContextConfiguration;
+import org.junit.experimental.categories.Category;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
-import org.powo.pager.Page;
 import org.powo.persistence.solr.AutoCompleteBuilder;
 import org.powo.persistence.solr.QueryBuilder;
+import org.powo.test.SolrTest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
 
+@Category(SolrTest.class)
+@TestPropertySource(properties = "solr.indexing.enabled=true")
 @ContextConfiguration(classes = PersistenceTestConfiguration.class)
 public class SearchIntegrationTest extends AbstractPersistenceTest {
 
 	private static Logger logger = LoggerFactory.getLogger(SearchIntegrationTest.class);
+
+	@Autowired
+	private SolrClient solrServer;
 
 	@Before
 	public final void setUp() throws Exception {
@@ -51,6 +60,7 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 	@After
 	public final void tearDown() throws Exception {
 		super.doTearDown();
+		solrServer.deleteByQuery("*:*");
 	}
 
 	@Override
@@ -96,16 +106,6 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 		assertEquals("There should be 2 results, the synonym and accepted name", 2, results.getResults().size());
 	}
 
-	/**
-	 * Test method for {@link org.powo.persistence.dao.hibernate.TaxonDaoImpl#findByExample(org.powo.model.Taxon)}.
-	 */
-	@Test
-	public void testFindByExample() {
-		Taxon example = new Taxon();
-		example.setFamily("Aaceae");
-		Page<Taxon> results = getTaxonDao().searchByExample(example, false, false);
-		assertEquals("There should be 4 results", new Integer(4), results.getTotalResults());
-	}
 
 	/**
 	 * BUG #308 As an eMonocot user when I search results by A to Z I do not

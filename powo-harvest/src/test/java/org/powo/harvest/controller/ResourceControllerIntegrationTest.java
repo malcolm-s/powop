@@ -48,7 +48,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 		mvc.perform(get("/api/1/resource").accept(MediaType.APPLICATION_JSON_UTF8))
 		.andExpect(status().isOk())
 		.andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
-		.andExpect(jsonPath("$.totalResults").value(3));
+		.andExpect(jsonPath("$.length()").value(3));
 	}
 
 	@Test
@@ -109,7 +109,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 				.contentType(MediaType.APPLICATION_JSON_UTF8)
 				.content(objectToJsonString(resource)))
 		.andExpect(status().isBadRequest())
-		.andExpect(jsonPath("$.validationErrors['resource.uri']").value("may not be empty"));
+		.andExpect(jsonPath("$.validationErrors.uri").value("must not be empty"));
 
 		// missing organisation
 		resource.setUri("http://blarg.org");
@@ -119,7 +119,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 				.contentType(MediaType.APPLICATION_JSON_UTF8)
 				.content(objectToJsonString(resource)))
 		.andExpect(status().isBadRequest())
-		.andExpect(jsonPath("$.validationErrors['resource.organisation']").value("may not be null"));
+		.andExpect(jsonPath("$.validationErrors.organisation").value("must not be null"));
 	}
 
 	@Test

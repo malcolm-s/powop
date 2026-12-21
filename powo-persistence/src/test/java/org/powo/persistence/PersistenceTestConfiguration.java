@@ -8,8 +8,6 @@ import org.apache.commons.dbcp2.BasicDataSource;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
-import org.springframework.batch.core.repository.dao.JdbcJobExecutionDao;
-import org.springframework.batch.core.repository.dao.JdbcJobInstanceDao;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
@@ -22,8 +20,6 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.hibernate.SessionFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementer;
-import org.springframework.jdbc.support.incrementer.MySQLMaxValueIncrementer;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
 import org.springframework.stereotype.Controller;
@@ -54,7 +50,6 @@ public class PersistenceTestConfiguration {
 	}
 
 	@Bean
-	@DependsOn("springLiquibase")
 	public BasicDataSource dataSource(
 			@Value("${jdbc.driver.classname}") String driverClassName,
 			@Value("${jdbc.driver.url}") String url,
@@ -86,56 +81,29 @@ public class PersistenceTestConfiguration {
 	}
 
 	@Bean
-	public MySQLMaxValueIncrementer jobExecutionIncrementer(DataSource dataSource) {
-		return new MySQLMaxValueIncrementer(dataSource, "BATCH_JOB_EXECUTION_SEQ", "ID");
-	}
-
-	@Bean
-	public MySQLMaxValueIncrementer jobIncrementer(DataSource dataSource) {
-		return new MySQLMaxValueIncrementer(dataSource, "BATCH_JOB_SEQ", "ID");
-	}
-
-	@Bean
-	public JdbcJobInstanceDao jdbcJobInstanceDao(
-			@Qualifier("simpleJdbcTemplate") JdbcTemplate simpleJdbcTemplate,
-			@Qualifier("jobIncrementer") DataFieldMaxValueIncrementer jobIncrementer) {
-		var dao = new JdbcJobInstanceDao();
-		dao.setJdbcTemplate(simpleJdbcTemplate);
-		dao.setJobIncrementer(jobIncrementer);
-		return dao;
-	}
-
-	@Bean
-	public JdbcJobExecutionDao jdbcJobExecutionDao(
-			@Qualifier("simpleJdbcTemplate") JdbcTemplate simpleJdbcTemplate,
-			@Qualifier("jobExecutionIncrementer") DataFieldMaxValueIncrementer jobExecutionIncrementer) {
-		var dao = new JdbcJobExecutionDao();
-		dao.setJdbcTemplate(simpleJdbcTemplate);
-		dao.setJobExecutionIncrementer(jobExecutionIncrementer);
-		return dao;
-	}
-
-	@Bean
 	public SolrIndexingInterceptor solrIndexingInterceptor(@Qualifier("solrClient") SolrClient solrClient,
 			ApplicationContext applicationContext) {
 		return new SolrIndexingInterceptor(solrClient, applicationContext);
 	}
 
 	@Bean
-	public HttpSolrClient solrClient() {
-		return new HttpSolrClient.Builder("http://127.0.0.1:18983/solr/powop").build();
+	public HttpSolrClient solrClient(@Value("${solr.url}") String solrUrl) {
+		return new HttpSolrClient.Builder(solrUrl).build();
 	}
 
 	@Bean
+	@DependsOn("springLiquibase")
 	public LocalSessionFactoryBean sessionFactory(
 			DataSource dataSource,
 			@Qualifier("solrIndexingInterceptor") SolrIndexingInterceptor solrIndexingInterceptor,
-			@Value("${liquibase.default.schema.name}") String defaultSchema) {
+			@Value("${liquibase.default.schema.name}") String defaultSchema,
+			@Value("${solr.indexing.enabled:false}") boolean solrIndexingEnabled) {
 		var sessionFactory = new LocalSessionFactoryBean();
 		sessionFactory.setDataSource(dataSource);
 		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
+		hibernateProperties.setProperty("hibernate.id.db_structure_naming_strategy", "legacy");
 		sessionFactory.setHibernateProperties(hibernateProperties);
 		sessionFactory.setAnnotatedClasses(
 				org.powo.model.Annotation.class,
@@ -154,7 +122,9 @@ public class PersistenceTestConfiguration {
 				org.powo.model.registry.Organisation.class,
 				org.powo.model.registry.Resource.class);
 		sessionFactory.setAnnotatedPackages("org.powo.model");
-		sessionFactory.setEntityInterceptor(solrIndexingInterceptor);
+		if (solrIndexingEnabled) {
+			sessionFactory.setEntityInterceptor(solrIndexingInterceptor);
+		}
 		return sessionFactory;
 	}
 

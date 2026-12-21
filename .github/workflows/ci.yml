@@ -67,3 +67,61 @@ jobs:
               echo "::error title=Maven build::${line}"
             done
           fi
+
+  database_integration_tests:
+    name: MariaDB integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17 and Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: "**/pom.xml"
+
+      - name: Start MariaDB
+        run: |
+          docker run -d --name mariadb \
+            --publish 13306:3306 \
+            --volume "${{ github.workspace }}/powo-db/powop.cnf:/etc/mysql/conf.d/powop.cnf:ro" \
+            --env MYSQL_ROOT_PASSWORD=mysql \
+            --env MYSQL_DATABASE=powo \
+            --env MYSQL_USER=powo \
+            --env MYSQL_PASSWORD=powo \
+            mariadb:10.3.5
+
+          for attempt in $(seq 1 60); do
+            if docker exec mariadb mysqladmin ping --user=root --password=mysql --silent; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "MariaDB did not start" >&2
+          docker logs mariadb
+          exit 1
+
+      - name: Run MariaDB integration tests
+        run: |
+          set -o pipefail
+          mvn -B -pl powo-persistence,powo-harvest -am verify -Pintegration \
+            -Dspotbugs.skip=true -Ddockerfile.skip=true -Ddockerfile.push.skip=true \
+            2>&1 | tee "${{ runner.temp }}/mvn-integration.log"
+
+      - name: Report integration test errors
+        if: failure()
+        run: |
+          LOG="${{ runner.temp }}/mvn-integration.log"
+          if [ -f "$LOG" ]; then
+            grep -E '\[ERROR\]|^ERROR|error:|Error:|FAIL' "$LOG" | tail -30 | while IFS= read -r line; do
+              line="${line//%/%25}"
+              line="${line//$'\r'/}"
+              echo "::error title=Maven integration test::${line}"
+            done
+          fi

@@ -90,6 +90,7 @@ public class PortalConfiguration {
 		var hibernateProperties = new Properties();
 		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
 		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
+		hibernateProperties.setProperty("hibernate.id.db_structure_naming_strategy", "legacy");
 		sessionFactory.setHibernateProperties(hibernateProperties);
 
 		sessionFactory.setAnnotatedClasses(

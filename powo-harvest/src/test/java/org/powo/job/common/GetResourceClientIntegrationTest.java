@@ -63,7 +63,7 @@ public class GetResourceClientIntegrationTest {
 		stubFor(get(urlEqualTo("/dwc.zip"))
 				.willReturn(aResponse()
 						.withStatus(200)
-						.withBodyFile("/dwc.zip")));
+						.withBodyFile("dwc.zip")));
 	}
 
 	/**

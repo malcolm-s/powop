@@ -12,8 +12,10 @@ import org.powo.job.reindex.ReindexTaxaQueryProvider;
 import org.powo.job.reindex.SolrDocumentWriter;
 import org.powo.job.reindex.TaxonToSolrInputDocumentProcessor;
 import org.powo.model.Taxon;
+import org.springframework.batch.core.ChunkListener;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
+import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
@@ -70,7 +72,8 @@ public class ReindexJobConfiguration {
 				.reader(taxonItemReader)
 				.processor(reindexTaxonToSolrInputDocumentProcessor)
 				.writer(reindexSolrDocumentWriter)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
+				.listener((ChunkListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -82,7 +85,7 @@ public class ReindexJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("optimizeIndex", jobRepository)
 				.tasklet(solrOptimizingTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -94,7 +97,7 @@ public class ReindexJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("indexNamesSuggester", jobRepository)
 				.tasklet(nameSuggesterIndexingTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -106,7 +109,7 @@ public class ReindexJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("indexCommonNamesSuggester", jobRepository)
 				.tasklet(commonNameSuggesterIndexingTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 
@@ -118,7 +121,7 @@ public class ReindexJobConfiguration {
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
 		return new StepBuilder("indexDescriptionSuggester", jobRepository)
 				.tasklet(descriptionSuggesterIndexingTasklet, transactionManager)
-				.listener((Object) chunkPerformanceLoggingListener)
+				.listener((StepExecutionListener) chunkPerformanceLoggingListener)
 				.build();
 	}
 

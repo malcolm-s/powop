@@ -17,6 +17,8 @@
 package org.powo.job.dwc;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -31,7 +33,9 @@ import org.junit.runner.RunWith;
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLauncher;
 import org.powo.factories.JobRequestFactory;
+import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonMode;
+import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.persistence.AbstractPersistenceTest;
@@ -92,7 +96,7 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 			stubFor(get(urlEqualTo(archive))
 					.willReturn(aResponse()
 							.withStatus(200)
-							.withBodyFile(archive)));
+							.withBodyFile(archive.substring(1))));
 		}
 
 		backbone = createSource("test", "http://test.org", "test");
@@ -122,9 +126,18 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 		jobLauncher.launch(JobRequestFactory.harvest(names));
 		assertTrue("Names didn't harvest successfully", harvestSuccessful(names));
 
+		Taxon name = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
+		assertNotNull("Name harvest did not save the taxon", name);
+		assertEquals("Aa", name.getScientificName());
+
 		// ... then taxonomy. It has to be done in order
 		jobLauncher.launch(JobRequestFactory.harvest(taxa));
 		assertTrue("Taxa didn't harvest successfully", harvestSuccessful(taxa));
+
+		Taxon taxon = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
+		assertNotNull("Taxonomy harvest did not keep the taxon", taxon);
+		assertEquals(TaxonomicStatus.Accepted, taxon.getTaxonomicStatus());
+		assertEquals("Orchidaceae", taxon.getFamily());
 
 		jobLauncher.launch(JobRequestFactory.harvest(images));
 		assertTrue("Images didn't harvest successfully", harvestSuccessful(images));

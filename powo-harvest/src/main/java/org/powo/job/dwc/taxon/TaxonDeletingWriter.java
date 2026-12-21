@@ -23,6 +23,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.powo.model.Image;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
@@ -30,17 +32,21 @@ import org.powo.model.TypeAndSpecimen;
 import org.powo.model.compare.RankBasedTaxonComparator;
 import org.springframework.batch.item.Chunk;
 import org.springframework.batch.item.ItemWriter;
-import org.springframework.orm.hibernate5.HibernateTemplate;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
 
-public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWriter<Long> {
+public class TaxonDeletingWriter implements ItemWriter<Long> {
+
+	private SessionFactory sessionFactory;
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
 
 	@Override
 	public void write(Chunk<? extends Long> chunk) throws Exception {
 		List<Taxon> taxa = new ArrayList<Taxon>();
 		Comparator<Taxon> comparator = new RankBasedTaxonComparator();
 		for (Long id : chunk.getItems()) {
-			Taxon taxon = getRequiredHibernateTemplate().load(Taxon.class, id);
+			Taxon taxon = getRequiredSession().load(Taxon.class, id);
 			taxon.setParentNameUsage(null);
 			taxon.setAcceptedNameUsage(null);
 			taxon.setOriginalNameUsage(null);
@@ -62,14 +68,17 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 			taxa.add(taxon);
 		}
 
-		getRequiredHibernateTemplate().deleteAll(taxa);
-		getRequiredHibernateTemplate().flush();
+		var session = getRequiredSession();
+		for (Taxon taxon : taxa) {
+			session.remove(taxon);
+		}
+		session.flush();
 	}
 
 	private void removeTaxonReferences(Taxon taxon) {
 		for (Reference r : taxon.getReferences()) {
 			removeTaxonFromTaxa(taxon, r.getTaxa());
-			getRequiredHibernateTemplate().update(r);
+			getRequiredSession().update(r);
 		}
 	}
 
@@ -77,7 +86,7 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 		for (Image i : taxon.getImages()) {
 			removeTaxonFromTaxa(taxon, i.getTaxa());
 			updateImageTaxon(i, taxon, comparator);
-			getRequiredHibernateTemplate().update(i);
+			getRequiredSession().update(i);
 		}
 	}
 
@@ -98,7 +107,7 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 	private void removeTaxonTypesAndSpecimens(Taxon taxon) {
 		for (TypeAndSpecimen s : taxon.getTypesAndSpecimens()) {
 			removeTaxonFromTaxa(taxon, s.getTaxa());
-			getRequiredHibernateTemplate().update(s);
+			getRequiredSession().update(s);
 		}
 	}
 
@@ -116,12 +125,11 @@ public class TaxonDeletingWriter extends HibernateDaoSupport implements ItemWrit
 	}
 
 
-	private HibernateTemplate getRequiredHibernateTemplate() {
-		HibernateTemplate template = getHibernateTemplate();
-		if (template == null) {
-			throw new IllegalStateException("No HibernateTemplate configured");
+	private Session getRequiredSession() {
+		if (sessionFactory == null) {
+			throw new IllegalStateException("No SessionFactory configured");
 		}
-		return template;
+		return sessionFactory.getCurrentSession();
 	}
 
 }

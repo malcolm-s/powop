@@ -16,7 +16,6 @@
  */
 package org.powo.persistence;
 
-import java.io.IOException;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -25,8 +24,6 @@ import java.util.Set;
 
 import javax.sql.DataSource;
 
-import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrServerException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.junit.runner.RunWith;
@@ -93,9 +90,6 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 	protected SearchableObjectDao searchableObjectDao;
 
 	@Autowired
-	private SolrClient solrServer;
-
-	@Autowired
 	private JdbcTemplate jdbc;
 
 	@Autowired
@@ -143,13 +137,7 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 	}
 
 	public final void doTearDown() {
-		try {
-			solrServer.deleteByQuery("*:*");
-			JdbcTestUtils.deleteFromTables(jdbc, tableNames());
-		} catch (SolrServerException | IOException e) {
-			logger.error("Error tearing down test data");
-			e.printStackTrace();
-		}
+		JdbcTestUtils.deleteFromTables(jdbc, tableNames());
 	}
 
 	public final TaxonDao getTaxonDao() {
@@ -168,7 +156,8 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 		return searchableObjectDao;
 	}
 
-	private static final Set<String> blacklist = ImmutableSet.<String>of("databasechangelog", "databasechangeloglock", "hibernate_sequences");
+	private static final Set<String> blacklist = ImmutableSet.<String>of("databasechangelog", "databasechangeloglock",
+			"batch_job_seq", "batch_job_execution_seq", "batch_step_execution_seq");
 	private String[] tableNames()  {
 		if(tableNames == null) {
 			final ArrayList<String> tables = new ArrayList<>();

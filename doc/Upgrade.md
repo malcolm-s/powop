@@ -230,11 +230,16 @@ Still open:
 
 ## Verification in this change
 
+Checked on 21 December 2026 with Java 17 and MariaDB 10.11.6:
+
 - Checkstyle passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
+- SpotBugs passes for `powo-model`, `powo-persistence`, `powo-service` and `powo-harvest`.
 - Unit tests pass: 84 model, 8 persistence, 22 harvest and 58 portal tests.
+- Portal JavaScript tests pass: 12 tests.
+- MariaDB integration tests pass with `-Pintegration`: 3 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. Solr tests are excluded by the `org.powo.test.SolrTest` category.
 - The harvest WAR packages successfully.
 - Portal Java compilation and tests pass. Portal WAR packaging stopped in the Gulp image step because this VM lacks `libfontconfig` for PhantomJS. CI installs the needed PhantomJS libraries.
-- Integration and functional tests, Liquibase on MariaDB, Solr queries and Tomcat deployment were not run because MariaDB, Solr and Docker are not available in this VM.
+- Functional tests, Solr queries, the MariaDB 10.3.5 container in Docker and Tomcat deployment were not run in this VM.
 
 ## Future work
 
@@ -251,5 +256,23 @@ Still open:
 - Replace `HibernateSessionItemWriter` with Spring Batch `JpaItemWriter`.
 - Replace the harvest `HibernateTransactionManager` with `JpaTransactionManager`, and provide a transactional `EntityManager` to the JPA writer.
 - Keep the current chunk behavior: save or update entities, flush after each chunk, and clear the session after each chunk.
+- `HibernateDeletingWriter`, `SingleRecordQueryTasklet` and `TaxonDeletingWriter` also use a Hibernate `Session` directly, because Spring 6 removed `HibernateTemplate` support for Hibernate 6. Move them to JPA or Spring Data in the same change.
 - This change is not needed for the Boot 3 upgrade.
   It needs a separate change and real database job tests, because the current transaction manager binds a Hibernate `Session`, not a transactional `EntityManager`.
+
+### Replace the custom SearchableObject lookup with Spring Data
+
+- `SearchableObject` is a `@MappedSuperclass`, so Hibernate 6 cannot query it directly.
+- `SearchableObjectDaoImpl.find(String, String)` walks the JPA metamodel, searches each concrete `SearchableObject` entity and checks that the result is unique.
+- This is a custom workaround. Move to Spring Data repositories or a different mapping when the data layer moves to Spring Data.
+
+### Align the Batch metadata schema with Spring Batch 5
+
+- `HarvestBatchConfiguration` sets `setDatabaseType("MySQL")`, and the Liquibase schema keeps the old table-based `BATCH_JOB_SEQ`, `BATCH_JOB_EXECUTION_SEQ` and `BATCH_STEP_EXECUTION_SEQ` tables with one `ID` row.
+- This works with `MySQLMaxValueIncrementer` on MariaDB, but it differs from the Spring Batch 5 MariaDB schema, which uses sequences, and from the MySQL schema, which adds a `UNIQUE_KEY` column.
+- Before changing the batch database type to `MariaDB`, update the Liquibase schema and data to the Spring Batch 5 MariaDB sequence layout.
+
+### Remove the legacy Hibernate sequence naming setting
+
+- `hibernate.id.db_structure_naming_strategy=legacy` is set in the persistence, harvest and portal session factories to keep the existing `hibernate_sequence`.
+- Remove it when a database migration renames the Hibernate sequence to the Hibernate 6 default.

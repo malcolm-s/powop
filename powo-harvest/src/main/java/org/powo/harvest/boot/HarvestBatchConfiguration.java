@@ -69,9 +69,10 @@ public class HarvestBatchConfiguration {
 	}
 
 	@Bean
-	public JobExplorerFactoryBean jobExplorer(DataSource dataSource) {
+	public JobExplorerFactoryBean jobExplorer(DataSource dataSource, PlatformTransactionManager transactionManager) {
 		var jobExplorer = new JobExplorerFactoryBean();
 		jobExplorer.setDataSource(dataSource);
+		jobExplorer.setTransactionManager(transactionManager);
 		return jobExplorer;
 	}
 

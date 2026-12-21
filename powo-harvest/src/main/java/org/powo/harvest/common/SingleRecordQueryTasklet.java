@@ -19,18 +19,27 @@ package org.powo.harvest.common;
 
 import jakarta.persistence.NoResultException;
 
+import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.repeat.RepeatStatus;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
 import org.springframework.transaction.annotation.Transactional;
 
-public class SingleRecordQueryTasklet extends HibernateDaoSupport implements Tasklet {
+public class SingleRecordQueryTasklet implements Tasklet {
 
+	private SessionFactory sessionFactory;
 	private String queryString;
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+
+	public SessionFactory getSessionFactory() {
+		return sessionFactory;
+	}
 
 	/**
 	 * @param queryString Set the query string
@@ -42,7 +51,10 @@ public class SingleRecordQueryTasklet extends HibernateDaoSupport implements Tas
 	@Override
 	@Transactional
 	public RepeatStatus execute(StepContribution contribution, ChunkContext chunkContext) throws Exception {
-		Query<String> query = currentSession().createQuery(queryString, String.class);
+		if (sessionFactory == null) {
+			throw new IllegalStateException("No SessionFactory configured");
+		}
+		Query<String> query = sessionFactory.getCurrentSession().createQuery(queryString, String.class);
 		query.setMaxResults(1);
 		query.setFirstResult(0);
 

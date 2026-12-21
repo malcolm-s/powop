@@ -85,7 +85,7 @@ public class Resource extends Base {
 	@NotNull
 	@JsonSerialize(using = OrganisationSerializer.class)
 	@JsonDeserialize(using = OrganisationDeserialiser.class)
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	private Organisation organisation;
 
 	@NotEmpty
@@ -108,6 +108,8 @@ public class Resource extends Base {
 
 	public Resource() {
 		setIdentifier(UUID.randomUUID().toString());
+		setTaxonMode(TaxonMode.NONE);
+		setSkippedContentTypes(new HashSet<>());
 	}
 
 	@Override

@@ -343,9 +343,9 @@
 				<version>1.16</version>
 			</dependency>
 			<dependency>
-				<groupId>com.github.tomakehurst</groupId>
-				<artifactId>wiremock</artifactId>
-				<version>2.6.0</version>
+				<groupId>org.wiremock</groupId>
+				<artifactId>wiremock-standalone</artifactId>
+				<version>3.13.3</version>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -689,15 +689,8 @@
 		<profile>
 			<id>integration</id>
 			<properties>
-				<jdbc.driver.classname>org.mariadb.jdbc.Driver</jdbc.driver.classname>
-				<jdbc.driver.username>powo</jdbc.driver.username>
-				<jdbc.driver.password>powo</jdbc.driver.password>
-				<jdbc.driver.url>jdbc:mysql://localhost:23306/powo</jdbc.driver.url>
 				<skip.global.tests>true</skip.global.tests>
-				<test.container>powop-unit-test-db</test.container>
-				<test.db.port>23306</test.db.port>
-				<test.db>powo</test.db>
-				<test.db.conf>${project.parent.basedir}/src/test/resources/mysql</test.db.conf>
+				<jacoco.skip>true</jacoco.skip>
 			</properties>
 			<build>
 				<plugins>
@@ -719,6 +712,8 @@
 									<excludes>
 										<exclude>**/*FunctionalTest.java</exclude>
 									</excludes>
+									<excludedGroups>org.powo.test.SolrTest</excludedGroups>
+									<failIfNoTests>false</failIfNoTests>
 									<testFailureIgnore>false</testFailureIgnore>
 								</configuration>
 							</execution>
@@ -731,8 +726,8 @@
 	</profiles>
 	<dependencies>
 		<dependency>
-			<groupId>com.github.tomakehurst</groupId>
-			<artifactId>wiremock</artifactId>
+			<groupId>org.wiremock</groupId>
+			<artifactId>wiremock-standalone</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

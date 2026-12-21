@@ -50,7 +50,7 @@ public class MultiResourceDeletingTasklet implements Tasklet {
 	 *
 	 * @param aResources The resources to delete
 	 */
-	public final void setResources(final Resource[] aResources) {
+	public void setResources(final Resource[] aResources) {
 		resources = aResources;
 	}
 
@@ -61,7 +61,7 @@ public class MultiResourceDeletingTasklet implements Tasklet {
 	 * </p>
 	 *
 	 */
-	public final void afterPropertiesSet() {
+	public void afterPropertiesSet() {
 		Assert.notNull(resources, "resources must be set");
 		for (Resource lResource : resources) {
 			Assert.isInstanceOf(
@@ -78,7 +78,7 @@ public class MultiResourceDeletingTasklet implements Tasklet {
 	 * @return the repeat status
 	 * @throws Exception if there is a problem deleting the resources
 	 */
-	public final RepeatStatus execute(final StepContribution contribution,
+	public RepeatStatus execute(final StepContribution contribution,
 			final ChunkContext chunkContext) throws Exception {
 		for (Resource lResource : resources) {
 			FileSystemResource lFileSystemResource
