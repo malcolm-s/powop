@@ -22,7 +22,7 @@ import org.powo.model.registry.Organisation;
 import org.powo.persistence.AbstractPersistenceTest;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.explore.JobExplorer;
+import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;

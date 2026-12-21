@@ -41,7 +41,6 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 
 	@Override
 	public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
-		configurer.favorPathExtension(false);
 		configurer.favorParameter(true);
 		configurer.ignoreAcceptHeader(true);
 		configurer.defaultContentType(MediaType.APPLICATION_JSON);

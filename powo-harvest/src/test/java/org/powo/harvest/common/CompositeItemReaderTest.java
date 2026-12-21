@@ -28,7 +28,7 @@ import org.springframework.core.convert.support.DefaultConversionService;
 import org.junit.Before;
 import org.junit.Test;
 import org.powo.harvest.common.CompositeItemReader;
-import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemReader;
 
 /**
  * @author jk00kg

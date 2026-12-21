@@ -5,12 +5,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.powo.harvest.common.StepRunner;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobExecutionException;
-import org.springframework.batch.core.Step;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobExecutionException;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.job.AbstractJob;
-import org.springframework.batch.item.ExecutionContext;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
 
 public final class DarwinCoreArchiveHarvestingJob extends AbstractJob {
 
@@ -151,7 +151,7 @@ public final class DarwinCoreArchiveHarvestingJob extends AbstractJob {
 			return executionContext.getString(key);
 		}
 		var jobParameters = execution.getJobParameters();
-		if (jobParameters.getParameters().containsKey(key)) {
+		if (jobParameters.getParameter(key) != null) {
 			return jobParameters.getString(key);
 		}
 		return defaultMode;

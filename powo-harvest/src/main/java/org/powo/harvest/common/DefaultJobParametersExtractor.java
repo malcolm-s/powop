@@ -19,16 +19,14 @@ package org.powo.harvest.common;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.step.job.JobParametersExtractor;
-import org.springframework.batch.item.ExecutionContext;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
 
 public class DefaultJobParametersExtractor implements JobParametersExtractor {
 
@@ -57,12 +55,12 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	@Override
 	public JobParameters getJobParameters(Job job, StepExecution stepExecution) {
 		JobParametersBuilder builder = new JobParametersBuilder();
-		var jobParameters = stepExecution.getJobParameters().getParameters();
+		var jobParameters = stepExecution.getJobExecution().getJobParameters();
 		ExecutionContext stepExecutionContext = stepExecution.getExecutionContext();
 		ExecutionContext jobExecutionContext = stepExecution.getJobExecution().getExecutionContext();
 		if (useAllParentParameters) {
-			for (var entry : jobParameters.entrySet()) {
-				builder.addJobParameter(entry.getKey(), entry.getValue());
+			for (var parameter : jobParameters) {
+				builder.addJobParameter(parameter);
 			}
 		}
 		for (String key : keys) {
@@ -72,7 +70,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
+			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		if (key.endsWith("(long)")) {
 			addLongParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
@@ -92,7 +90,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addLongParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
+			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(long)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -100,13 +98,16 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 		}
 		if (stepExecutionContext.containsKey(key)) {
 			builder.addLong(key, stepExecutionContext.getLong(key));
-		} else if (jobParameters.containsKey(key)) {
-			builder.addLong(key, (Long) jobParameters.get(key).getValue());
+		} else {
+			var parameter = jobParameters.getParameter(key);
+			if (parameter != null) {
+				builder.addLong(key, (Long) parameter.value());
+			}
 		}
 	}
 
 	private void addIntParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
+			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(int)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -114,13 +115,16 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 		}
 		if (stepExecutionContext.containsKey(key)) {
 			builder.addLong(key, (long) stepExecutionContext.getInt(key));
-		} else if (jobParameters.containsKey(key)) {
-			builder.addLong(key, (Long) jobParameters.get(key).getValue());
+		} else {
+			var parameter = jobParameters.getParameter(key);
+			if (parameter != null) {
+				builder.addLong(key, (Long) parameter.value());
+			}
 		}
 	}
 
 	private void addDoubleParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
+			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(double)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -128,13 +132,16 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 		}
 		if (stepExecutionContext.containsKey(key)) {
 			builder.addDouble(key, stepExecutionContext.getDouble(key));
-		} else if (jobParameters.containsKey(key)) {
-			builder.addDouble(key, (Double) jobParameters.get(key).getValue());
+		} else {
+			var parameter = jobParameters.getParameter(key);
+			if (parameter != null) {
+				builder.addDouble(key, (Double) parameter.value());
+			}
 		}
 	}
 
 	private void addStringParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
+			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(string)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -142,13 +149,16 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 		}
 		if (stepExecutionContext.containsKey(key)) {
 			builder.addString(key, stepExecutionContext.getString(key));
-		} else if (jobParameters.containsKey(key)) {
-			builder.addString(key, (String) jobParameters.get(key).getValue());
+		} else {
+			var parameter = jobParameters.getParameter(key);
+			if (parameter != null) {
+				builder.addString(key, (String) parameter.value());
+			}
 		}
 	}
 
 	private void addDateParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
+			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(date)", "");
 		if (jobExecutionContext.containsKey(key)) {
@@ -162,8 +172,11 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 			if (value != null) {
 				builder.addDate(key, value);
 			}
-		} else if (jobParameters.containsKey(key)) {
-			builder.addDate(key, (Date) jobParameters.get(key).getValue());
+		} else {
+			var parameter = jobParameters.getParameter(key);
+			if (parameter != null) {
+				builder.addDate(key, (Date) parameter.value());
+			}
 		}
 	}
 
@@ -179,7 +192,7 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 	}
 
 	private void addDefaultParameter(JobParametersBuilder builder, String key,
-			Map<String, JobParameter<?>> jobParameters, ExecutionContext jobExecutionContext,
+			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		if (jobExecutionContext.containsKey(key)) {
 			Object value = jobExecutionContext.get(key);
@@ -192,8 +205,11 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 			if (value != null) {
 				builder.addString(key, value.toString());
 			}
-		} else if (jobParameters.containsKey(key)) {
-			builder.addString(key, jobParameters.get(key).getValue().toString());
+		} else {
+			var parameter = jobParameters.getParameter(key);
+			if (parameter != null && parameter.value() != null) {
+				builder.addString(key, parameter.value().toString());
+			}
 		}
 	}
 

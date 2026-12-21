@@ -16,7 +16,7 @@ import jakarta.persistence.SequenceGenerator;
 
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.joda.time.DateTime;
 import org.powo.model.hibernate.JodaDateTimeConverter;
 
@@ -51,8 +51,8 @@ public class Identification extends OwnedEntity {
 	@Override
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'Identification'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'Identification'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	public Set<Annotation> getAnnotations() {
 		return annotations;
 	}

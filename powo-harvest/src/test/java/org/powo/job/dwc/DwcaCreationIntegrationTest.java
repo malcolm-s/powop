@@ -53,11 +53,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.configuration.JobLocator;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -75,7 +74,7 @@ public class DwcaCreationIntegrationTest {
 	Logger logger = LoggerFactory.getLogger(DwcaCreationIntegrationTest.class);
 
 	@Autowired
-	private JobLocator jobLocator;
+	private JobRegistry jobRegistry;
 
 	@Autowired
 	private JobLauncher jobLauncher;
@@ -123,27 +122,26 @@ public class DwcaCreationIntegrationTest {
 	@Ignore
 	public void testWriteSubsetArchive() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
-		parameters.put("download.query", new JobParameter<>("", String.class));
-		parameters.put("download.selectedFacets", new JobParameter<>("taxon.family_ss=Araceae,base.class_s=org.powo.model.Taxon", String.class));
-		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
-		parameters.put("download.description", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
-		parameters.put("download.image", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
-		parameters.put("download.distribution", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
-		parameters.put("download.reference", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
-		parameters.put("download.limit", new JobParameter<>(new Integer(Integer.MAX_VALUE).toString(), String.class));
-		parameters.put("download.file",new JobParameter<>(UUID.randomUUID().toString(), String.class));
-		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("\"", String.class));
-		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("\t", String.class));
+		parameters.put("download.query", new JobParameter<>("download.query", "", String.class));
+		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "taxon.family_ss=Araceae,base.class_s=org.powo.model.Taxon", String.class));
+		parameters.put("download.taxon", new JobParameter<>("download.taxon", toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
+		parameters.put("download.description", new JobParameter<>("download.description", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
+		parameters.put("download.image", new JobParameter<>("download.image", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
+		parameters.put("download.distribution", new JobParameter<>("download.distribution", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
+		parameters.put("download.reference", new JobParameter<>("download.reference", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
+		parameters.put("download.limit", new JobParameter<>("download.limit", new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.file", new JobParameter<>("download.file", UUID.randomUUID().toString(), String.class));
+		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("download.fieldsEnclosedBy", "\"", String.class));
+		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("download.fieldsTerminatedBy", "\t", String.class));
 
-		JobParameters jobParameters = new JobParameters(parameters);
-		Job archiveCreatorJob = jobLocator.getJob("DarwinCoreArchiveCreation");
+		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
+		var archiveCreatorJob = jobRegistry.getJob("DarwinCoreArchiveCreation");
 		assertNotNull("archiveCreatorJob must exist", archiveCreatorJob);
 		JobExecution jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
 
 		assertEquals("The Job should be sucessful", ExitStatus.COMPLETED, jobExecution.getExitStatus());
 		File workingDirectory = new File("target/output");
-		File outputFile = new File(workingDirectory,jobParameters.getParameters()
-				.get("download.file").getValue().toString() + ".zip");
+		var outputFile = new File(workingDirectory,jobParameters.getString("download.file") + ".zip");
 		ZipInputStream zipStream = new ZipInputStream(new FileInputStream(outputFile));
 		assertNotNull("There should be an output file", outputFile);
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
@@ -161,28 +159,27 @@ public class DwcaCreationIntegrationTest {
 	public void testWriteAllArchive() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
 
-		parameters.put("download.query", new JobParameter<>("", String.class));
-		parameters.put("download.selectedFacets", new JobParameter<>("base.class_s=org.powo.model.Taxon", String.class));
-		parameters.put("download.taxon", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
-		parameters.put("download.description", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
-		parameters.put("download.image", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
-		parameters.put("download.distribution", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
-		parameters.put("download.reference", new JobParameter<>(toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
-		parameters.put("download.file",new JobParameter<>(UUID.randomUUID().toString(), String.class));
-		parameters.put("download.limit", new JobParameter<>(new Integer(Integer.MAX_VALUE).toString(), String.class));
-		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("\"", String.class));
-		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("\t", String.class));
+		parameters.put("download.query", new JobParameter<>("download.query", "", String.class));
+		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "base.class_s=org.powo.model.Taxon", String.class));
+		parameters.put("download.taxon", new JobParameter<>("download.taxon", toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
+		parameters.put("download.description", new JobParameter<>("download.description", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
+		parameters.put("download.image", new JobParameter<>("download.image", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
+		parameters.put("download.distribution", new JobParameter<>("download.distribution", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
+		parameters.put("download.reference", new JobParameter<>("download.reference", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
+		parameters.put("download.file", new JobParameter<>("download.file", UUID.randomUUID().toString(), String.class));
+		parameters.put("download.limit", new JobParameter<>("download.limit", new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("download.fieldsEnclosedBy", "\"", String.class));
+		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("download.fieldsTerminatedBy", "\t", String.class));
 
-		JobParameters jobParameters = new JobParameters(parameters);
-		Job archiveCreatorJob = jobLocator.getJob("DarwinCoreArchiveCreation");
+		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
+		var archiveCreatorJob = jobRegistry.getJob("DarwinCoreArchiveCreation");
 		assertNotNull("archiveCreatorJob must exist", archiveCreatorJob);
 		JobExecution jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
 
 		assertEquals("The Job should be sucessful", ExitStatus.COMPLETED, jobExecution.getExitStatus());
 
 		File workingDirectory = new File("target/output");
-		File outputFile = new File(workingDirectory,jobParameters.getParameters()
-				.get("download.file").getValue().toString() + ".zip");
+		var outputFile = new File(workingDirectory,jobParameters.getString("download.file") + ".zip");
 		ZipInputStream zipStream = new ZipInputStream(new FileInputStream(outputFile));
 		assertNotNull("There should be an output file", outputFile);
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());

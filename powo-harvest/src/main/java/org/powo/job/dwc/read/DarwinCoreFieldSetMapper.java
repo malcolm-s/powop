@@ -23,8 +23,8 @@ import java.util.Map;
 import org.powo.model.Base;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.item.file.mapping.FieldSetMapper;
-import org.springframework.batch.item.file.transform.FieldSet;
+import org.springframework.batch.infrastructure.item.file.mapping.FieldSetMapper;
+import org.springframework.batch.infrastructure.item.file.transform.FieldSet;
 import org.springframework.validation.BindException;
 
 /**
@@ -111,7 +111,7 @@ public abstract class DarwinCoreFieldSetMapper<T extends Base> implements FieldS
 					String fieldName = fieldNames[i].substring(0, fieldNames[i].indexOf(" "));
 					String defaultValue = fieldNames[i].substring(fieldNames[i].indexOf(" ") + 1);
 					String value = fieldSet.readString(i);
-					if(value.isEmpty()) {
+					if (value == null || value.isEmpty()) {
 						mapField(t, fieldName, defaultValue);
 					} else {
 						mapField(t, fieldName, value);

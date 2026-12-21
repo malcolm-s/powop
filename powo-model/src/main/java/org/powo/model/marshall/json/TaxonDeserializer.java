@@ -16,14 +16,12 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 /**
  *
@@ -42,8 +40,7 @@ public class TaxonDeserializer extends BaseDeserializer<Taxon> {
 
 	@Override
 	public final Taxon deserialize(final JsonParser jsonParser,
-			final DeserializationContext deserializationContext)
-					throws IOException {
+			final DeserializationContext deserializationContext) {
 		String identifier = jsonParser.getText();
 		if (service != null) {
 			Taxon t = service.load(identifier, "taxon-page");

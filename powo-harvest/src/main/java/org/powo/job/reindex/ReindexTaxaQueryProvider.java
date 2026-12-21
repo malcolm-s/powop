@@ -8,7 +8,7 @@ import org.hibernate.FlushMode;
 import org.hibernate.Session;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.item.database.orm.JpaQueryProvider;
+import org.springframework.batch.infrastructure.item.database.orm.JpaQueryProvider;
 import org.springframework.stereotype.Component;
 
 @Component

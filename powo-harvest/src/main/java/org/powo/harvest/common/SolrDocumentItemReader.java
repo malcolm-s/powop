@@ -23,7 +23,7 @@ import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.common.SolrDocument;
 import org.powo.api.SearchableObjectService;
 import org.powo.persistence.solr.QueryBuilder;
-import org.springframework.batch.item.database.AbstractPagingItemReader;
+import org.springframework.batch.infrastructure.item.database.AbstractPagingItemReader;
 
 public class SolrDocumentItemReader extends AbstractPagingItemReader<SolrDocument> {
 

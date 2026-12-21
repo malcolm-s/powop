@@ -22,7 +22,7 @@ import org.apache.solr.client.solrj.SolrServerException;
 import org.powo.api.SearchableService;
 import org.powo.model.SearchableObject;
 import org.powo.persistence.solr.QueryBuilder;
-import org.springframework.batch.item.database.AbstractPagingItemReader;
+import org.springframework.batch.infrastructure.item.database.AbstractPagingItemReader;
 
 /**
  * @author jk

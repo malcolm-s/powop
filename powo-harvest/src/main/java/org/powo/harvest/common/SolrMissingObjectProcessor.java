@@ -18,7 +18,7 @@ package org.powo.harvest.common;
 
 import org.apache.solr.common.SolrDocument;
 import org.powo.api.SearchableObjectService;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 
 public class SolrMissingObjectProcessor implements ItemProcessor<SolrDocument, String> {
 

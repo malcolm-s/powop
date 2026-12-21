@@ -48,7 +48,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.DatabaseMetaDataCallback;
 import org.springframework.jdbc.support.JdbcUtils;
 import org.springframework.jdbc.support.MetaDataAccessException;
-import org.springframework.orm.hibernate5.HibernateTransactionManager;
+import org.springframework.orm.jpa.hibernate.HibernateTransactionManager;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.transaction.TransactionStatus;
@@ -157,7 +157,7 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 	}
 
 	private static final Set<String> blacklist = ImmutableSet.<String>of("databasechangelog", "databasechangeloglock",
-			"batch_job_seq", "batch_job_execution_seq", "batch_step_execution_seq");
+			"batch_job_instance_seq", "batch_job_execution_seq", "batch_step_execution_seq");
 	private String[] tableNames()  {
 		if(tableNames == null) {
 			final ArrayList<String> tables = new ArrayList<>();

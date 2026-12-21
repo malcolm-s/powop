@@ -21,10 +21,10 @@ import java.io.Serializable;
 import org.joda.time.DateTime;
 import org.powo.model.marshall.json.DateTimeSerializer;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.step.StepExecution;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import lombok.Data;
 

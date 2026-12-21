@@ -22,7 +22,7 @@ import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 
 import org.apache.commons.io.input.BOMInputStream;
-import org.springframework.batch.item.file.BufferedReaderFactory;
+import org.springframework.batch.infrastructure.item.file.BufferedReaderFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 

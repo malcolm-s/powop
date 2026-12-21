@@ -18,24 +18,22 @@ package org.powo.harvest.common;
 
 import java.util.Map;
 
-import org.springframework.batch.item.file.FlatFileParseException;
-import org.springframework.batch.item.file.LineMapper;
+import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
+import org.springframework.batch.infrastructure.item.file.LineMapper;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.MappingJsonFactory;
+import tools.jackson.databind.json.JsonMapper;
 
 public class Jackson2JsonLineMapper implements LineMapper<Map<String,Object>>{
 
-	private MappingJsonFactory factory = new MappingJsonFactory();
+	private JsonMapper mapper = JsonMapper.builder().build();
 
 	@Override
 	public Map<String, Object> mapLine(String line, int lineNumber)
 			throws Exception {
 		Map<String, Object> result;
 		try {
-			JsonParser parser = factory.createParser(line);
 			@SuppressWarnings("unchecked")
-			Map<String, Object> token = parser.readValueAs(Map.class);
+			var token = (Map<String, Object>) mapper.readValue(line, Map.class);
 			result = token;
 		}
 		catch (Exception e) {

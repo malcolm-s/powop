@@ -12,15 +12,15 @@ import org.powo.job.reindex.ReindexTaxaQueryProvider;
 import org.powo.job.reindex.SolrDocumentWriter;
 import org.powo.job.reindex.TaxonToSolrInputDocumentProcessor;
 import org.powo.model.Taxon;
-import org.springframework.batch.core.ChunkListener;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
-import org.springframework.batch.core.StepExecutionListener;
+import org.springframework.batch.core.listener.ChunkListener;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.batch.item.database.JpaPagingItemReader;
+import org.springframework.batch.infrastructure.item.database.JpaPagingItemReader;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -37,8 +37,7 @@ public class ReindexJobConfiguration {
 	public JpaPagingItemReader<Taxon> taxonItemReader(
 			@Qualifier("sessionFactory") EntityManagerFactory entityManagerFactory,
 			ReindexTaxaQueryProvider queryProvider) {
-		var reader = new JpaPagingItemReader<Taxon>();
-		reader.setEntityManagerFactory(entityManagerFactory);
+		var reader = new JpaPagingItemReader<Taxon>(entityManagerFactory);
 		reader.setPageSize(1000);
 		reader.setQueryProvider(queryProvider);
 		return reader;

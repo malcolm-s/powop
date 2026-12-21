@@ -41,7 +41,7 @@ import jakarta.validation.constraints.Size;
 import org.apache.solr.common.SolrInputDocument;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.marshall.json.TaxonDeserializer;
 import org.powo.model.marshall.json.TaxonSerializer;
@@ -49,8 +49,8 @@ import org.powo.model.solr.ImageSolrInputDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * @see http://rs.gbif.org/extension/gbif/1.0/images.xml
@@ -171,7 +171,7 @@ public class Image extends Multimedia {
 	@JoinTable(name = "Taxon_Image",
 			joinColumns = {@JoinColumn(name = "images_id")},
 			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {
 		return taxa;
@@ -192,8 +192,8 @@ public class Image extends Multimedia {
 	@Override
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'Image'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'Image'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	@JsonIgnore
 	public Set<Annotation> getAnnotations() {
 		return annotations;
@@ -253,7 +253,7 @@ public class Image extends Multimedia {
 	}
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	@JsonSerialize(using = TaxonSerializer.class)
 	public Taxon getTaxonCoverage() {
 		return taxonCoverage;

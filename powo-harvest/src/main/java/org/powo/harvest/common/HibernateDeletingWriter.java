@@ -18,8 +18,8 @@ package org.powo.harvest.common;
 
 import org.hibernate.SessionFactory;
 import org.powo.model.Base;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 public class HibernateDeletingWriter<T extends Base> implements ItemWriter<T> {
 

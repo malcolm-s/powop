@@ -21,25 +21,30 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.PrettyPrinter;
-import com.fasterxml.jackson.core.util.DefaultIndenter;
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.PrettyPrinter;
+import tools.jackson.core.util.DefaultIndenter;
+import tools.jackson.core.util.DefaultPrettyPrinter;
+import tools.jackson.core.util.Separators;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 @RestController
 @RequestMapping(path = "/api/1/data")
 public class DataReloadController {
 
-	private final PrettyPrinter printer = new DefaultPrettyPrinter()
-			.withArrayIndenter(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE)
-			.withoutSpacesInObjectEntries();
+	private final PrettyPrinter printer = new DefaultPrettyPrinter(
+			Separators.createDefaultInstance()
+					.withObjectNameValueSpacing(Separators.Spacing.NONE)
+					.withObjectEntrySpacing(Separators.Spacing.NONE))
+			.withArrayIndenter(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE);
 
-	private final ObjectMapper mapper = new ObjectMapper()
+	private final ObjectMapper mapper = JsonMapper.builder()
 			.addMixIn(Organisation.class, OrganisationExportMixin.class)
 			.addMixIn(Resource.class, ResourceExportMixin.class)
-			.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS , true);
+			.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS , true)
+			.build();
 
 	private final OrganisationService organisationService;
 
@@ -47,13 +52,13 @@ public class DataReloadController {
 		this.organisationService = organisationService;
 	}
 
-	@GetMapping(produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
+	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	public void exportConfiguration(HttpServletResponse response) throws IOException {
 		ConfigurationExport export = ConfigurationExport.builder()
 				.organisations(organisationService.list())
 				.build();
 
-		String conf = mapper.writer(printer).writeValueAsString(export);
+		var conf = mapper.writer().with(printer).writeValueAsString(export);
 		response.setContentType("application/json;charset=utf-8");
 		response.setHeader("Content-Disposition", "attachment; filename=\"powo-configuration.json\"");
 		response.addHeader("Access-Control-Allow-Origin", "*" );
@@ -62,9 +67,9 @@ public class DataReloadController {
 		response.getWriter().print(conf);
 	}
 
-	@PostMapping(consumes = MediaType.APPLICATION_JSON_UTF8_VALUE, produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
+	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<String> importConfiguration(@RequestBody ConfigurationExport conf, BindingResult result)
-			throws JsonProcessingException {
+			throws JacksonException {
 		try {
 			for(Organisation organisation : conf.getOrganisations()) {
 				// jackson doesn't set back references when deserialising so it must be done manually

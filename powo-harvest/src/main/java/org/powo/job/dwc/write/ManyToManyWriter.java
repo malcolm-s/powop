@@ -25,12 +25,17 @@ import org.powo.model.Image;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.TypeAndSpecimen;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.file.FlatFileItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemWriter;
+import org.springframework.batch.infrastructure.item.file.transform.LineAggregator;
 
 public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 
 	private Class type;
+
+	public ManyToManyWriter(LineAggregator<Taxon> lineAggregator) {
+		super(lineAggregator);
+	}
 
 	public void setType(Class type) {
 		this.type = type;

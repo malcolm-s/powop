@@ -12,21 +12,21 @@ public class JobControllerIntegrationTest extends AbstractControllerTest {
 
 	@Test
 	public void listRuns() throws Exception {
-		mvc.perform(get("/api/1/job/runs").accept(MediaType.APPLICATION_JSON_UTF8))
+		mvc.perform(get("/api/1/job/runs").accept(MediaType.APPLICATION_JSON))
 		.andExpect(status().isOk())
-		.andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+		.andExpect(content().contentType(MediaType.APPLICATION_JSON))
 		.andExpect(jsonPath("$").isArray());
 	}
 
 	@Test
 	public void missingRun() throws Exception {
-		mvc.perform(get("/api/1/job/runs/999999").accept(MediaType.APPLICATION_JSON_UTF8))
+		mvc.perform(get("/api/1/job/runs/999999").accept(MediaType.APPLICATION_JSON))
 		.andExpect(status().isNotFound());
 	}
 
 	@Test
 	public void running() throws Exception {
-		mvc.perform(get("/api/1/job/running").accept(MediaType.APPLICATION_JSON_UTF8))
+		mvc.perform(get("/api/1/job/running").accept(MediaType.APPLICATION_JSON))
 		.andExpect(status().isOk())
 		.andExpect(content().string("false"));
 	}

@@ -43,7 +43,7 @@ import org.gbif.ecat.voc.OccurrenceStatus;
 import org.gbif.ecat.voc.ThreatStatus;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.Location;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -150,8 +150,8 @@ public class Distribution extends OwnedEntity {
 	 */
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'Distribution'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'Distribution'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	public Set<Annotation> getAnnotations() {
 		return annotations;
 	}
@@ -239,7 +239,7 @@ public class Distribution extends OwnedEntity {
 	 * @return the references
 	 */
 	@ManyToMany(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	@JoinTable(name = "Distribution_Reference",
 			joinColumns = { @JoinColumn(name = "Distribution_id") },
 			inverseJoinColumns = { @JoinColumn(name = "references_id") })

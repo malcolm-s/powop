@@ -49,7 +49,7 @@ import org.powo.model.marshall.json.TaxonSerializer;
 import org.powo.model.registry.Organisation;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.solr.TaxonSolrInputDocument;
 import org.springframework.context.ApplicationContext;
 
@@ -57,7 +57,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Schema definition: http://tdwg.github.io/dwc/terms/index.html#Taxon
@@ -331,7 +331,7 @@ public class Taxon extends SearchableObject {
 	 * @return the immediate taxonomic parent
 	 */
 	@ManyToOne(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	public Taxon getParentNameUsage() { return parentNameUsage; }
 
 	/**
@@ -368,7 +368,7 @@ public class Taxon extends SearchableObject {
 	 * @return get the accepted name of this synonym
 	 */
 	@ManyToOne(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	public Taxon getAcceptedNameUsage() { return acceptedNameUsage; }
 
 	/**
@@ -506,7 +506,7 @@ public class Taxon extends SearchableObject {
 	 * @return the according to
 	 */
 	@ManyToOne(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	public Reference getNameAccordingTo() { return nameAccordingTo; }
 
 	/**
@@ -635,8 +635,8 @@ public class Taxon extends SearchableObject {
 	 */
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'Taxon'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'Taxon'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	public Set<Annotation> getAnnotations() { return annotations; }
 
 	/**
@@ -655,7 +655,7 @@ public class Taxon extends SearchableObject {
 	 * @return the protologue
 	 */
 	@ManyToOne(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	public Reference getNamePublishedIn() { return namePublishedIn; }
 
 	/**
@@ -774,7 +774,7 @@ public class Taxon extends SearchableObject {
 	 * @return the originalNameUsage
 	 */
 	@ManyToOne(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	public Taxon getOriginalNameUsage() { return originalNameUsage; }
 
 	/**

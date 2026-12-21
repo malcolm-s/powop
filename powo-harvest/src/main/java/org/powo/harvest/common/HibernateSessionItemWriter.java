@@ -1,8 +1,8 @@
 package org.powo.harvest.common;
 
 import org.hibernate.SessionFactory;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 public class HibernateSessionItemWriter<T> implements ItemWriter<T> {
 
@@ -24,11 +24,7 @@ public class HibernateSessionItemWriter<T> implements ItemWriter<T> {
 		}
 		var session = sessionFactory.getCurrentSession();
 		for (T item : chunk.getItems()) {
-			if (session.contains(item)) {
-				session.update(item);
-			} else {
-				session.saveOrUpdate(item);
-			}
+			session.merge(item);
 		}
 		session.flush();
 		if (clearSession) {

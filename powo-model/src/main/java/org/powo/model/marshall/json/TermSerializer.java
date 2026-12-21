@@ -16,21 +16,17 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.gbif.dwc.terms.Term;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 
-public class TermSerializer extends JsonSerializer<Term> {
+public class TermSerializer extends ValueSerializer<Term> {
 
 	@Override
 	public void serialize(Term value, JsonGenerator jsonGenerator,
-			SerializerProvider provider) throws IOException,
-			JsonProcessingException {
+			SerializationContext provider) {
 		jsonGenerator.writeString(value.qualifiedName());
 	}
 

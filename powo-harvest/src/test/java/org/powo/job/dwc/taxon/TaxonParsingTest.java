@@ -33,10 +33,10 @@ import org.powo.model.convert.NomenclaturalStatusConverter;
 import org.powo.model.convert.RankConverter;
 import org.powo.model.convert.StringToIsoDateTimeConverter;
 import org.powo.model.convert.TaxonomicStatusConverter;
-import org.springframework.batch.item.ExecutionContext;
-import org.springframework.batch.item.file.FlatFileItemReader;
-import org.springframework.batch.item.file.mapping.DefaultLineMapper;
-import org.springframework.batch.item.file.transform.DelimitedLineTokenizer;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
 import org.springframework.context.support.ConversionServiceFactoryBean;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.converter.Converter;
@@ -49,7 +49,7 @@ public class TaxonParsingTest {
 
 	private TaxonService taxonService = null;
 
-	private FlatFileItemReader<Taxon> flatFileItemReader = new FlatFileItemReader<Taxon>();
+	private FlatFileItemReader<Taxon> flatFileItemReader;
 
 	@Before
 	public final void setUp() throws Exception {
@@ -94,11 +94,10 @@ public class TaxonParsingTest {
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 
+		flatFileItemReader = new FlatFileItemReader<>(lineMapper);
 		flatFileItemReader.setEncoding("UTF-8");
 		flatFileItemReader.setLinesToSkip(0);
 		flatFileItemReader.setResource(content);
-		flatFileItemReader.setLineMapper(lineMapper);
-		flatFileItemReader.afterPropertiesSet();
 	}
 
 	/**

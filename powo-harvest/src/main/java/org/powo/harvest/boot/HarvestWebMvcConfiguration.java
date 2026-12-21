@@ -4,10 +4,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.orm.hibernate5.support.OpenSessionInViewFilter;
+import org.powo.persistence.hibernate.OpenSessionInViewFilter;
+import org.springframework.http.converter.HttpMessageConverters;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @EnableWebMvc
@@ -15,11 +20,22 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @ComponentScan(basePackages = "org.powo.harvest.controller")
 public class HarvestWebMvcConfiguration implements WebMvcConfigurer {
 
+	private final ObjectMapper objectMapper;
+
+	public HarvestWebMvcConfiguration(ObjectMapper objectMapper) {
+		this.objectMapper = objectMapper;
+	}
+
 	@Bean
 	public OpenSessionInViewFilter openSessionInViewFilter() {
 		var filter = new OpenSessionInViewFilter();
-		filter.setSessionFactoryBeanName("sessionFactory");
+		filter.setEntityManagerFactoryBeanName("sessionFactory");
 		return filter;
+	}
+
+	@Override
+	public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
+		builder.withJsonConverter(new JacksonJsonHttpMessageConverter((JsonMapper) objectMapper));
 	}
 
 	@Override

@@ -19,9 +19,8 @@ package org.powo.harvest.service;
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLaunchRequest;
 import org.powo.api.job.JobLauncher;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.configuration.JobLocator;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -30,19 +29,19 @@ public class JobLauncherImpl implements JobLauncher {
 
 	private final org.springframework.batch.core.launch.JobLauncher jobLauncher;
 
-	private final JobLocator jobLocator;
+	private final JobRegistry jobRegistry;
 
 	public JobLauncherImpl(
 			@Qualifier("asynchronousJobLauncher") final org.springframework.batch.core.launch.JobLauncher jobLauncher,
-			final JobLocator jobLocator) {
+			final JobRegistry jobRegistry) {
 		this.jobLauncher = jobLauncher;
-		this.jobLocator = jobLocator;
+		this.jobRegistry = jobRegistry;
 	}
 
 	@Override
 	public void launch(JobLaunchRequest request) throws JobExecutionException {
 		try {
-			Job job = jobLocator.getJob(request.getJob());
+			var job = jobRegistry.getJob(request.getJob());
 			var jobParameters = new JobParametersBuilder();
 			for (var entry : request.getParameters().entrySet()) {
 				jobParameters.addString(entry.getKey(), entry.getValue());

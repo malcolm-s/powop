@@ -28,18 +28,17 @@ import org.junit.runner.RunWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.configuration.JobLocator;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.batch.core.launch.NoSuchJobException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
@@ -67,7 +66,7 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	 *
 	 */
 	@Autowired
-	private JobLocator jobLocator;
+	private JobRegistry jobRegistry;
 
 	/**
 	 *
@@ -81,7 +80,7 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	 *             if a temporary file cannot be created.
 	 * @throws NoSuchJobException
 	 *             if SpeciesPageHarvestingJob cannot be located
-	 * @throws JobParametersInvalidException
+	 * @throws InvalidJobParametersException
 	 *             if the job parameters are invalid
 	 * @throws JobInstanceAlreadyCompleteException
 	 *             if the job has already completed
@@ -94,14 +93,14 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	public final void testNotModifiedResponse() throws IOException,
 	NoSuchJobException, JobExecutionAlreadyRunningException,
 	JobRestartException, JobInstanceAlreadyCompleteException,
-	JobParametersInvalidException {
+	InvalidJobParametersException {
 		var parameters = new HashMap<String, JobParameter<?>>();
-		parameters.put("query.string", new JobParameter<>(
+		parameters.put("query.string", new JobParameter<>("query.string",
 				"select t.id from Taxon t join t.parentNameUsage", String.class));
 
-		JobParameters jobParameters = new JobParameters(parameters);
+		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 
-		Job job = jobLocator
+		var job = jobRegistry
 				.getJob("CalculateDerivedProperties");
 		assertNotNull("CalculateDerivedProperties must not be null",
 				job);

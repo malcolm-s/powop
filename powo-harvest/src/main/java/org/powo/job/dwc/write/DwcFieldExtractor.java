@@ -22,7 +22,7 @@ import org.gbif.dwc.terms.Term;
 import org.powo.api.job.DarwinCorePropertyMap;
 import org.powo.api.job.TermFactory;
 import org.powo.model.BaseData;
-import org.springframework.batch.item.file.transform.FieldExtractor;
+import org.springframework.batch.infrastructure.item.file.transform.FieldExtractor;
 import org.springframework.beans.BeanWrapper;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.NullValueInNestedPathException;

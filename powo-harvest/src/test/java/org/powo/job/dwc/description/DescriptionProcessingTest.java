@@ -34,8 +34,10 @@ import org.powo.model.Description;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.registry.Organisation;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 public class DescriptionProcessingTest {
@@ -63,7 +65,7 @@ public class DescriptionProcessingTest {
 		descriptionProcessor = new Processor(sourceService, validatorFactory.getValidator(), taxonService, null,
 				descriptionService, referenceService);
 		descriptionProcessor.setSourceName("test source");
-		descriptionProcessor.beforeStep(new StepExecution("teststep", new JobExecution(1L)));
+		descriptionProcessor.beforeStep(new StepExecution("teststep", new JobExecution(1L, new JobInstance(1L, "testjob"), new JobParameters())));
 
 		source.setIdentifier("test source");
 	}

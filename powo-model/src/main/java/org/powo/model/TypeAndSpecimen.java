@@ -42,7 +42,7 @@ import org.gbif.ecat.voc.Sex;
 import org.gbif.ecat.voc.TypeStatus;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.TypeDesignationType;
 import org.powo.model.helpers.GeometryHelper;
 import org.powo.model.marshall.json.TaxonDeserializer;
@@ -50,8 +50,8 @@ import org.powo.model.marshall.json.TaxonSerializer;
 import org.springframework.context.ApplicationContext;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import org.locationtech.jts.geom.Point;
 
 import lombok.extern.slf4j.Slf4j;
@@ -332,7 +332,7 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 	@JoinTable(name = "Taxon_TypeAndSpecimen",
 			joinColumns = {@JoinColumn(name = "typesAndSpecimens_id")},
 			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {
 		return taxa;
@@ -351,8 +351,8 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'TypeAndSpecimen'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'TypeAndSpecimen'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	@JsonIgnore
 	public Set<Annotation> getAnnotations() {
 		return annotations;

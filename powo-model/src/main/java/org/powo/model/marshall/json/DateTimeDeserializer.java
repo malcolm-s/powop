@@ -16,23 +16,21 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormatter;
 import org.joda.time.format.ISODateTimeFormat;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
-public class DateTimeDeserializer extends JsonDeserializer<DateTime> {
+public class DateTimeDeserializer extends ValueDeserializer<DateTime> {
 
 	private static final DateTimeFormatter dateTimeFormatter = ISODateTimeFormat.dateTimeParser();
 
 	@Override
 	public final DateTime deserialize(final JsonParser jsonParser,
-			final DeserializationContext deserializationContext) throws IOException {
+			final DeserializationContext deserializationContext) {
 		String value = jsonParser.getText();
 		return dateTimeFormatter.parseDateTime(value);
 	}

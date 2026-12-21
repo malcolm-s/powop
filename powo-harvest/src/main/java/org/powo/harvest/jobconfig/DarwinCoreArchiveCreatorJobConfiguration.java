@@ -14,18 +14,18 @@ import org.powo.job.dwc.write.NullLicenseTaxonFilter;
 import org.powo.job.dwc.write.OneToManyWriter;
 import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.repository.JobRepository;
-import org.springframework.batch.item.ItemProcessor;
-import org.springframework.batch.item.ItemReader;
-import org.springframework.batch.item.ItemWriter;
-import org.springframework.batch.item.file.FlatFileHeaderCallback;
-import org.springframework.batch.item.file.FlatFileItemWriter;
-import org.springframework.batch.item.file.transform.DelimitedLineAggregator;
-import org.springframework.batch.item.file.transform.LineAggregator;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.file.FlatFileHeaderCallback;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemWriter;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineAggregator;
+import org.springframework.batch.infrastructure.item.file.transform.LineAggregator;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -132,9 +132,8 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Value("#{jobExecutionContext['download.type']}") Class<?> type,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
-		var writer = new OneToManyWriter();
+		var writer = new OneToManyWriter(lineAggregator);
 		writer.setResource(resource);
-		writer.setLineAggregator(lineAggregator);
 		writer.setType(type);
 		writer.setHeaderCallback(headerCallback);
 		return writer;
@@ -147,9 +146,8 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Value("#{jobExecutionContext['download.type']}") Class<?> type,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
-		var writer = new ManyToManyWriter();
+		var writer = new ManyToManyWriter(lineAggregator);
 		writer.setResource(resource);
-		writer.setLineAggregator(lineAggregator);
 		writer.setType(type);
 		writer.setHeaderCallback(headerCallback);
 		return writer;
@@ -179,9 +177,8 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			@Qualifier("downloadFile") FileSystemResource resource,
 			@Qualifier("lineAggregator") LineAggregator<Taxon> lineAggregator,
 			@Qualifier("dwcHeaderWriter") FlatFileHeaderCallback headerCallback) {
-		var writer = new FlatFileItemWriter<Taxon>();
+		var writer = new FlatFileItemWriter<Taxon>(lineAggregator);
 		writer.setResource(resource);
-		writer.setLineAggregator(lineAggregator);
 		writer.setHeaderCallback(headerCallback);
 		return writer;
 	}

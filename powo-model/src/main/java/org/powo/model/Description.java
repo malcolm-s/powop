@@ -43,7 +43,7 @@ import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
 import org.hibernate.annotations.SortNatural;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.DescriptionType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -232,8 +232,8 @@ public class Description extends OwnedEntity {
 	 */
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'Description'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'Description'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	public Set<Annotation> getAnnotations() {
 		return annotations;
 	}
@@ -250,7 +250,7 @@ public class Description extends OwnedEntity {
 	 * @return the references
 	 */
 	@ManyToMany(fetch = FetchType.LAZY)
-	@Cascade({ CascadeType.SAVE_UPDATE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	@JoinTable(name = "Description_Reference",
 			joinColumns = { @JoinColumn(name = "Description_id") },
 			inverseJoinColumns = { @JoinColumn(name = "references_id") })

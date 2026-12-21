@@ -16,28 +16,22 @@
  */
 package org.powo.model.marshall.json;
 
-import org.powo.model.constants.Location;
 import org.powo.model.convert.StringToLocationConverter;
 
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.KeyDeserializer;
 
-public class GeographicalRegionKeyDeserializer extends StdKeyDeserializer {
+public class GeographicalRegionKeyDeserializer extends KeyDeserializer {
 
 	private StringToLocationConverter converter = new StringToLocationConverter();
-
-	public GeographicalRegionKeyDeserializer() {
-		super(-1, Location.class);
-	}
 
 	/**
 	 * @param key the map key as a string
 	 * @param deserializationContext the deserialization context
 	 * @return the deserialized object
-	 * @throws Exception if there is an issue
 	 */
 	@Override
-	protected final Object _parse(final String key, final DeserializationContext deserializationContext) throws Exception {
+	public final Object deserializeKey(final String key, final DeserializationContext deserializationContext) {
 		return converter.convert(key);
 	}
 }

@@ -35,11 +35,13 @@ import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.introspect.VisibilityChecker;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.common.collect.Streams;
@@ -57,14 +59,10 @@ public class Bibliography {
 
 	public Bibliography(Taxon taxon) {
 		this.taxon = taxon;
-		mapper = new ObjectMapper();
-		mapper.disable(
-				MapperFeature.AUTO_DETECT_CREATORS,
-				MapperFeature.AUTO_DETECT_FIELDS,
-				MapperFeature.AUTO_DETECT_GETTERS,
-				MapperFeature.AUTO_DETECT_IS_GETTERS,
-				MapperFeature.AUTO_DETECT_SETTERS);
-		mapper.addMixIn(Reference.class, ReferenceSerializer.class);
+		mapper = JsonMapper.builder()
+				.changeDefaultVisibility(visibility -> new VisibilityChecker(JsonAutoDetect.Visibility.NONE))
+				.addMixIn(Reference.class, ReferenceSerializer.class)
+				.build();
 
 		if(taxon.looksAccepted()) {
 			referenceStream = Streams.concat(
@@ -157,7 +155,7 @@ public class Bibliography {
 	public String serializeToJSON(Object obj) {
 		try {
 			return mapper.writer().writeValueAsString(obj);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			e.printStackTrace();
 			return "{}";
 		}

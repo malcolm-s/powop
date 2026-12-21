@@ -38,10 +38,10 @@ import org.powo.model.constants.Location;
 import org.powo.model.constants.RecordType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameters;
 
 /**
  *
@@ -273,7 +273,7 @@ public abstract class DataManagementSupport {
 	 * @return a job execution
 	 */
 	public JobExecution createJobExecution(JobInstance jobInstance, Map<String, JobParameter<?>> jobParameters) {
-		JobExecution jobExecution = new JobExecution(jobInstance, new JobParameters(jobParameters));
+		var jobExecution = new JobExecution(0L, jobInstance, new JobParameters(java.util.Set.copyOf(jobParameters.values())));
 		setUp.add(jobExecution);
 		tearDown.push(jobExecution);
 		return jobExecution;

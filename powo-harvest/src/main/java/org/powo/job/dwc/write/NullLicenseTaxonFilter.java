@@ -17,7 +17,7 @@
 package org.powo.job.dwc.write;
 
 import org.powo.model.Taxon;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Component;
 
 @Component

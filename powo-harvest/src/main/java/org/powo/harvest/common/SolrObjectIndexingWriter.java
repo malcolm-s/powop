@@ -18,8 +18,8 @@ package org.powo.harvest.common;
 
 import org.powo.model.Searchable;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 /**
  *

@@ -16,14 +16,12 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.powo.model.constants.Location;
 import org.powo.model.convert.StringToLocationConverter;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 public class GeographicalRegionDeserializer extends StdDeserializer<Location> {
 
@@ -35,7 +33,7 @@ public class GeographicalRegionDeserializer extends StdDeserializer<Location> {
 
 	@Override
 	public final Location deserialize(final JsonParser jsonParser,
-			final DeserializationContext deserializationContext) throws IOException {
+			final DeserializationContext deserializationContext) {
 		return converter.convert(jsonParser.getText());
 	}
 }

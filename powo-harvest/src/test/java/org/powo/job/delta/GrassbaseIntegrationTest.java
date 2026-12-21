@@ -28,18 +28,17 @@ import org.junit.runner.RunWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.configuration.JobLocator;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.batch.core.launch.NoSuchJobException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ClassPathResource;
@@ -71,7 +70,7 @@ public class GrassbaseIntegrationTest {
 	private ClassPathResource imagesFile = new ClassPathResource("org/kew/grassbase/images.txt");
 
 	@Autowired
-	private JobLocator jobLocator;
+	private JobRegistry jobRegistry;
 
 	@Autowired
 	private JobLauncher jobLauncher;
@@ -79,19 +78,19 @@ public class GrassbaseIntegrationTest {
 	@Test
 	public void testCreateGenericArchive() throws NoSuchJobException,
 	JobExecutionAlreadyRunningException, JobRestartException,
-	JobInstanceAlreadyCompleteException, JobParametersInvalidException, IOException {
+	JobInstanceAlreadyCompleteException, InvalidJobParametersException, IOException {
 		var parameters = new HashMap<String, JobParameter<?>>();
-		parameters.put("species.specs.file", new JobParameter<>(speciesSpecsFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("species.items.file", new JobParameter<>(speciesItemsFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("species.taxon.file", new JobParameter<>(speciesTaxonFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("genera.specs.file", new JobParameter<>(generaSpecsFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("genera.items.file", new JobParameter<>(generaItemsFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("genera.taxon.file", new JobParameter<>(generaTaxonFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("images.file", new JobParameter<>(imagesFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("species.specs.file", new JobParameter<>("species.specs.file", speciesSpecsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("species.items.file", new JobParameter<>("species.items.file", speciesItemsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("species.taxon.file", new JobParameter<>("species.taxon.file", speciesTaxonFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("genera.specs.file", new JobParameter<>("genera.specs.file", generaSpecsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("genera.items.file", new JobParameter<>("genera.items.file", generaItemsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("genera.taxon.file", new JobParameter<>("genera.taxon.file", generaTaxonFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("images.file", new JobParameter<>("images.file", imagesFile.getFile().getAbsolutePath(), String.class));
 
-		JobParameters jobParameters = new JobParameters(parameters);
+		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 
-		Job deltaToDwC = jobLocator.getJob("Grassbase");
+		var deltaToDwC = jobRegistry.getJob("Grassbase");
 		assertNotNull("Grassbase must not be null",  deltaToDwC);
 		JobExecution jobExecution = jobLauncher.run(deltaToDwC, jobParameters);
 		assertEquals("The job should complete successfully",jobExecution.getExitStatus().getExitCode(),"COMPLETED");

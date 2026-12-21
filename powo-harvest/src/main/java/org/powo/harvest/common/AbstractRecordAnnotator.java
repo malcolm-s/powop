@@ -21,8 +21,8 @@ import org.powo.api.OrganisationService;
 import org.powo.model.Annotation;
 import org.powo.model.registry.Organisation;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.StepExecutionListener;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.beans.factory.annotation.Value;
 
 public abstract class AbstractRecordAnnotator implements StepExecutionListener {

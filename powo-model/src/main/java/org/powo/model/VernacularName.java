@@ -38,7 +38,7 @@ import org.gbif.ecat.voc.LifeStage;
 import org.gbif.ecat.voc.Sex;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.Location;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -233,8 +233,8 @@ public class VernacularName extends OwnedEntity {
 	@Override
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'VernacularName'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'VernacularName'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	@JsonIgnore
 	public Set<Annotation> getAnnotations() {
 		return annotations;

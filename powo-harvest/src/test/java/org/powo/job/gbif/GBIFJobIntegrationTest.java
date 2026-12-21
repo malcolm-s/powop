@@ -43,18 +43,17 @@ import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.configuration.JobLocator;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.batch.core.launch.NoSuchJobException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ClassPathResource;
@@ -83,7 +82,7 @@ public class GBIFJobIntegrationTest {
 	public WireMockRule wireMockRule = new WireMockRule(mockHttpPort);
 
 	@Autowired
-	private JobLocator jobLocator;
+	private JobRegistry jobRegistry;
 
 	@Autowired
 	private JobLauncher jobLauncher;
@@ -118,7 +117,7 @@ public class GBIFJobIntegrationTest {
 	 *             if a temporary file cannot be created.
 	 * @throws NoSuchJobException
 	 *             if SpeciesPageHarvestingJob cannot be located
-	 * @throws JobParametersInvalidException
+	 * @throws InvalidJobParametersException
 	 *             if the job parameters are invalid
 	 * @throws JobInstanceAlreadyCompleteException
 	 *             if the job has already completed
@@ -131,7 +130,7 @@ public class GBIFJobIntegrationTest {
 	public final void testNotModifiedResponse() throws IOException,
 	NoSuchJobException, JobExecutionAlreadyRunningException,
 	JobRestartException, JobInstanceAlreadyCompleteException,
-	JobParametersInvalidException {
+	InvalidJobParametersException {
 		Session session = sessionFactory.openSession();
 		Transaction tx = session.beginTransaction();
 
@@ -140,16 +139,16 @@ public class GBIFJobIntegrationTest {
 		tx.commit();
 
 		var parameters = new HashMap<String, JobParameter<?>>();
-		parameters.put("family", new JobParameter<>("Araceae", String.class));
-		parameters.put("authority.name", new JobParameter<>("test", String.class));
-		parameters.put("authority.uri", new JobParameter<>(mockHttpUrl + "/list.xml", String.class));
-		parameters.put("resource.id", new JobParameter<>("123", String.class));
-		parameters.put("authority.last.harvested", new JobParameter<>(Long.toString((GBIFJobIntegrationTest.PAST_DATETIME.getMillis())), String.class));
+		parameters.put("family", new JobParameter<>("family", "Araceae", String.class));
+		parameters.put("authority.name", new JobParameter<>("authority.name", "test", String.class));
+		parameters.put("authority.uri", new JobParameter<>("authority.uri", mockHttpUrl + "/list.xml", String.class));
+		parameters.put("resource.id", new JobParameter<>("resource.id", "123", String.class));
+		parameters.put("authority.last.harvested", new JobParameter<>("authority.last.harvested", Long.toString((GBIFJobIntegrationTest.PAST_DATETIME.getMillis())), String.class));
 
 
-		JobParameters jobParameters = new JobParameters(parameters);
+		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 
-		Job job = jobLocator.getJob("GBIFImport");
+		var job = jobRegistry.getJob("GBIFImport");
 		assertNotNull("GBIFImport must not be null", job);
 		JobExecution jobExecution = jobLauncher.run(job, jobParameters);
 		if(jobExecution.getExitStatus().getExitCode() == "FAILED"){

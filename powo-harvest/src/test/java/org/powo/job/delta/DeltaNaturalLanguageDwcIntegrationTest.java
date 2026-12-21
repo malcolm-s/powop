@@ -29,18 +29,17 @@ import org.junit.runner.RunWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.configuration.JobLocator;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.batch.core.launch.NoSuchJobException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ClassPathResource;
@@ -64,7 +63,7 @@ public class DeltaNaturalLanguageDwcIntegrationTest {
 	private ClassPathResource taxonFile = new ClassPathResource("org/emonocot/job/delta/taxon.txt");
 
 	@Autowired
-	private JobLocator jobLocator;
+	private JobRegistry jobRegistry;
 
 	@Autowired
 	private JobLauncher jobLauncher;
@@ -72,25 +71,25 @@ public class DeltaNaturalLanguageDwcIntegrationTest {
 	@Test
 	public void testCreateGenericArchive() throws NoSuchJobException,
 	JobExecutionAlreadyRunningException, JobRestartException,
-	JobInstanceAlreadyCompleteException, JobParametersInvalidException, IOException {
+	JobInstanceAlreadyCompleteException, InvalidJobParametersException, IOException {
 		var parameters = new HashMap<String, JobParameter<?>>();
-		parameters.put("specs.file", new JobParameter<>(specsFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("items.file", new JobParameter<>(itemsFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("taxon.file", new JobParameter<>(taxonFile.getFile().getAbsolutePath(), String.class));
-		parameters.put("fields.terminated.by", new JobParameter<>(",", String.class));
-		parameters.put("fields.enclosed.by", new JobParameter<>("\"", String.class));
-		parameters.put("output.fields",new JobParameter<>("taxonID,description,language,license", String.class));
-		parameters.put("taxon.file.skip.lines", new JobParameter<>("1", String.class));
-		parameters.put("taxon.file.field.names", new JobParameter<>("taxonID,subfamily,subtribe,tribe,accessRights,bibliographicCitation,created,license,modified,references,rights,rightsHolder,acceptedNameUsage,acceptedNameUsageID,class,datasetID,datasetName,family,genus,infraspecificEpithet,kingdom,nameAccordingTo,namePublishedIn,namePublishedInID,namePublishedInYear,nomenclaturalCode,nomenclaturalStatus,order,originalNameUsage,originalNameUsageID,parentNameUsage,parentNameUsageID,phylum,scientificName,scientificNameAuthorship,scientificNameID,specificEpithet,subgenus,taxonRank,taxonRemarks,taxonomicStatus,verbatimTaxonRank", String.class));
-		parameters.put("taxon.file.delimiter", new JobParameter<>("\t", String.class));
-		parameters.put("taxon.file.quote.character", new JobParameter<>("\"", String.class));
-		parameters.put("description.file.field.names", new JobParameter<>("taxonID,description,license,language,type,rights", String.class));
-		parameters.put("description.default.values", new JobParameter<>("license=http://creativecommons.org/licenses/by-nc-sa/3.0,language=EN,type=general,rights=© Copyright The Board of Trustees\\, Royal Botanic Gardens\\, Kew.", String.class));
-		parameters.put("archive.file", new JobParameter<>(UUID.randomUUID().toString(), String.class));
+		parameters.put("specs.file", new JobParameter<>("specs.file", specsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("items.file", new JobParameter<>("items.file", itemsFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("taxon.file", new JobParameter<>("taxon.file", taxonFile.getFile().getAbsolutePath(), String.class));
+		parameters.put("fields.terminated.by", new JobParameter<>("fields.terminated.by", ",", String.class));
+		parameters.put("fields.enclosed.by", new JobParameter<>("fields.enclosed.by", "\"", String.class));
+		parameters.put("output.fields", new JobParameter<>("output.fields", "taxonID,description,language,license", String.class));
+		parameters.put("taxon.file.skip.lines", new JobParameter<>("taxon.file.skip.lines", "1", String.class));
+		parameters.put("taxon.file.field.names", new JobParameter<>("taxon.file.field.names", "taxonID,subfamily,subtribe,tribe,accessRights,bibliographicCitation,created,license,modified,references,rights,rightsHolder,acceptedNameUsage,acceptedNameUsageID,class,datasetID,datasetName,family,genus,infraspecificEpithet,kingdom,nameAccordingTo,namePublishedIn,namePublishedInID,namePublishedInYear,nomenclaturalCode,nomenclaturalStatus,order,originalNameUsage,originalNameUsageID,parentNameUsage,parentNameUsageID,phylum,scientificName,scientificNameAuthorship,scientificNameID,specificEpithet,subgenus,taxonRank,taxonRemarks,taxonomicStatus,verbatimTaxonRank", String.class));
+		parameters.put("taxon.file.delimiter", new JobParameter<>("taxon.file.delimiter", "\t", String.class));
+		parameters.put("taxon.file.quote.character", new JobParameter<>("taxon.file.quote.character", "\"", String.class));
+		parameters.put("description.file.field.names", new JobParameter<>("description.file.field.names", "taxonID,description,license,language,type,rights", String.class));
+		parameters.put("description.default.values", new JobParameter<>("description.default.values", "license=http://creativecommons.org/licenses/by-nc-sa/3.0,language=EN,type=general,rights=© Copyright The Board of Trustees\\, Royal Botanic Gardens\\, Kew.", String.class));
+		parameters.put("archive.file", new JobParameter<>("archive.file", UUID.randomUUID().toString(), String.class));
 
-		JobParameters jobParameters = new JobParameters(parameters);
+		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 
-		Job deltaToDwC = jobLocator.getJob("DeltaToDwC");
+		var deltaToDwC = jobRegistry.getJob("DeltaToDwC");
 		assertNotNull("DeltaToDwC must not be null",  deltaToDwC);
 		JobExecution jobExecution = jobLauncher.run(deltaToDwC, jobParameters);
 		assertEquals("The job should complete successfully",jobExecution.getExitStatus().getExitCode(),"COMPLETED");

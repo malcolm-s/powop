@@ -38,7 +38,7 @@ public class OrganisationControllerIntegrationTest extends AbstractControllerTes
 		org.setIdentifier("blarg");
 
 		mvc.perform(post("/api/1/organisation")
-				.contentType(MediaType.APPLICATION_JSON_UTF8)
+				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectToJsonString(org)))
 		.andExpect(status().isCreated());
 	}
@@ -55,7 +55,7 @@ public class OrganisationControllerIntegrationTest extends AbstractControllerTes
 		org.setIdentifier("blarg");
 
 		mvc.perform(post("/api/1/organisation")
-				.contentType(MediaType.APPLICATION_JSON_UTF8)
+				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectToJsonString(org)))
 		.andExpect(status().isBadRequest())
 		.andExpect(jsonPath("$.validationErrors.abbreviation").value("may not be empty"));

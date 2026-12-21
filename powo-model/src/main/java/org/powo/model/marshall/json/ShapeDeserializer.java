@@ -16,13 +16,10 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonGenerationException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
@@ -31,19 +28,18 @@ import org.locationtech.jts.io.WKTReader;
  * @author jk00kg
  *
  */
-public class ShapeDeserializer extends JsonDeserializer<Geometry> {
+public class ShapeDeserializer extends ValueDeserializer<Geometry> {
 
 	/* (non-Javadoc)
 	 */
 	@Override
-	public Geometry deserialize(JsonParser jp, DeserializationContext ctxt)
-			throws IOException, JsonProcessingException {
+	public Geometry deserialize(JsonParser jp, DeserializationContext ctxt) {
 
 		String wkt = jp.readValueAs(String.class);
 		try {
 			return new WKTReader().read(wkt);
 		} catch (ParseException e) {
-			throw new JsonGenerationException("Unable to generate Multipolygon from " + wkt, e);
+			throw DatabindException.from(jp, "Unable to generate Multipolygon from " + wkt, e);
 		}
 	}
 

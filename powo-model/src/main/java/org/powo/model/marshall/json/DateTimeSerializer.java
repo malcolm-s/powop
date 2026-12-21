@@ -16,24 +16,22 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormatter;
 import org.joda.time.format.ISODateTimeFormat;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 
-public class DateTimeSerializer extends JsonSerializer<DateTime> {
+public class DateTimeSerializer extends ValueSerializer<DateTime> {
 
 	private static final DateTimeFormatter dateTimeFormatter = ISODateTimeFormat.dateTime();
 
 	@Override
 	public final void serialize(final DateTime dateTime,
 			final JsonGenerator jsonGenerator,
-			final SerializerProvider serializerProvider) throws IOException {
+			final SerializationContext serializerProvider) {
 		jsonGenerator.writeString(dateTimeFormatter.print(dateTime));
 	}
 }

@@ -24,8 +24,10 @@ import org.powo.api.TaxonService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.FactoryBean;
+import org.springframework.beans.factory.annotation.Autowired;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public class CustomObjectMapperFactory implements FactoryBean<ObjectMapper> {
 	Logger logger = LoggerFactory.getLogger(CustomObjectMapperFactory.class);
@@ -38,26 +40,31 @@ public class CustomObjectMapperFactory implements FactoryBean<ObjectMapper> {
 
 	private OrganisationService organisationService;
 
-	private CustomObjectMapper objectMapper;
+	private ObjectMapper objectMapper;
 
 	private ConceptService conceptService;
 
+	@Autowired
 	public void setReferenceService(ReferenceService referenceService) {
 		this.referenceService = referenceService;
 	}
 
+	@Autowired
 	public void setTaxonService(TaxonService taxonService) {
 		this.taxonService = taxonService;
 	}
 
+	@Autowired
 	public void setImageService(ImageService imageService) {
 		this.imageService = imageService;
 	}
 
+	@Autowired
 	public void setOrganisationService(OrganisationService organisationService) {
 		this.organisationService = organisationService;
 	}
 
+	@Autowired
 	public void setConceptService(ConceptService conceptService) {
 		this.conceptService = conceptService;
 	}
@@ -65,33 +72,35 @@ public class CustomObjectMapperFactory implements FactoryBean<ObjectMapper> {
 	/**
 	 * @return the object created by this factory
 	 */
-	 public ObjectMapper getObject() {
+	public ObjectMapper getObject() {
 		logger.debug("getObject called");
 		if (objectMapper == null) {
-			logger.debug("creating new CustomObjectMapper");
-			objectMapper = new CustomObjectMapper();
-			objectMapper.setTaxonService(taxonService);
-			objectMapper.setReferenceService(referenceService);
-			objectMapper.setImageService(imageService);
-			objectMapper.setOrganisationService(organisationService);
-			objectMapper.setConceptService(conceptService);
-			objectMapper.init();
+			logger.debug("creating new ObjectMapper");
+			var handlerInstantiator = new CustomHandlerInstantiator();
+			handlerInstantiator.setTaxonService(taxonService);
+			handlerInstantiator.setReferenceService(referenceService);
+			handlerInstantiator.setImageService(imageService);
+			handlerInstantiator.setOrganisationService(organisationService);
+			handlerInstantiator.setConceptService(conceptService);
+			objectMapper = JsonMapper.builder()
+					.handlerInstantiator(handlerInstantiator)
+					.build();
 		}
 		logger.debug("Returning objectMapper " + objectMapper);
 		return objectMapper;
-	 }
+	}
 
-	 /**
-	  * @return the type of object created by this factory
-	  */
-	 public Class<?> getObjectType() {
-		 return ObjectMapper.class;
-	 }
+	/**
+	 * @return the type of object created by this factory
+	 */
+	public Class<?> getObjectType() {
+		return ObjectMapper.class;
+	}
 
-	 /**
-	  * @return true, if this object is a singleton, false otherwise
-	  */
-	 public boolean isSingleton() {
-		 return true;
-	 }
+	/**
+	 * @return true, if this object is a singleton, false otherwise
+	 */
+	public boolean isSingleton() {
+		return true;
+	}
 }

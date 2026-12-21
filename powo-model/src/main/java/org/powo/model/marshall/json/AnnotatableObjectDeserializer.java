@@ -16,23 +16,22 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
 import org.powo.api.Service;
 import org.powo.model.Base;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
 /**
  *
  * @author ben
  *
  */
-public class AnnotatableObjectDeserializer extends JsonDeserializer<Base> {
+public class AnnotatableObjectDeserializer extends ValueDeserializer<Base> {
 
 	/**
 	 *
@@ -51,8 +50,7 @@ public class AnnotatableObjectDeserializer extends JsonDeserializer<Base> {
 
 	@Override
 	public final Base deserialize(final JsonParser jsonParser,
-			final DeserializationContext deserializationContext)
-					throws IOException {
+			final DeserializationContext deserializationContext) {
 		String identifier = jsonParser.getText();
 		if (identifier == null) {
 			return null;

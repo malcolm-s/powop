@@ -19,8 +19,8 @@ package org.powo.harvest.common;
 import java.util.ArrayList;
 
 import org.apache.solr.client.solrj.SolrClient;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 public class SolrDeletingWriter implements ItemWriter<String> {
 

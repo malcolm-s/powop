@@ -18,7 +18,7 @@ package org.powo.harvest.common;
 
 import java.util.Map;
 
-import org.springframework.batch.item.file.transform.FieldExtractor;
+import org.springframework.batch.infrastructure.item.file.transform.FieldExtractor;
 
 public class MapFieldExtractor implements FieldExtractor<Map<String,String>> {
 

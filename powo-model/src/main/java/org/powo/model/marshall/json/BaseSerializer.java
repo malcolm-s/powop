@@ -16,19 +16,17 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.powo.model.Base;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-public class BaseSerializer<T extends Base> extends JsonSerializer<T> {
+public class BaseSerializer<T extends Base> extends ValueSerializer<T> {
 
 	@Override
 	public final void serialize(final T t, final JsonGenerator jsonGenerator,
-			final SerializerProvider serializerProvider) throws IOException {
+			final SerializationContext serializerProvider) {
 		try {
 			jsonGenerator.writeString(t.getIdentifier());
 		} catch(Exception e) {

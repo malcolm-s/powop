@@ -45,15 +45,15 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 
 	@Test
 	public void list() throws Exception {
-		mvc.perform(get("/api/1/resource").accept(MediaType.APPLICATION_JSON_UTF8))
+		mvc.perform(get("/api/1/resource").accept(MediaType.APPLICATION_JSON))
 		.andExpect(status().isOk())
-		.andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+		.andExpect(content().contentType(MediaType.APPLICATION_JSON))
 		.andExpect(jsonPath("$.length()").value(3));
 	}
 
 	@Test
 	public void getResource() throws Exception {
-		mvc.perform(get("/api/1/resource/" + resource.getIdentifier()).accept(MediaType.APPLICATION_JSON_UTF8))
+		mvc.perform(get("/api/1/resource/" + resource.getIdentifier()).accept(MediaType.APPLICATION_JSON))
 		.andExpect(status().isOk())
 		.andExpect(jsonPath("$.identifier").value(resource.getIdentifier()))
 		.andExpect(jsonPath("$.taxonMode").value("NONE"))
@@ -64,7 +64,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 
 	@Test
 	public void missingResource() throws Exception {
-		mvc.perform(get("/api/1/resource/1337").accept(MediaType.APPLICATION_JSON_UTF8))
+		mvc.perform(get("/api/1/resource/1337").accept(MediaType.APPLICATION_JSON))
 		.andExpect(status().isNotFound())
 		.andExpect(jsonPath("$.error").value("NotFound"))
 		.andExpect(jsonPath("$.message").value("Resource[1337] not found"));
@@ -88,7 +88,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 		resource.setIdentifier("creation-test");
 
 		mvc.perform(post("/api/1/resource")
-				.contentType(MediaType.APPLICATION_JSON_UTF8)
+				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectToJsonString(resource)))
 		.andExpect(status().isCreated())
 		.andExpect(jsonPath("$.identifier").value("creation-test"))
@@ -106,7 +106,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 
 		// No URI
 		mvc.perform(post("/api/1/resource")
-				.contentType(MediaType.APPLICATION_JSON_UTF8)
+				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectToJsonString(resource)))
 		.andExpect(status().isBadRequest())
 		.andExpect(jsonPath("$.validationErrors.uri").value("must not be empty"));
@@ -116,7 +116,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 		resource.setOrganisation(null);
 
 		mvc.perform(post("/api/1/resource")
-				.contentType(MediaType.APPLICATION_JSON_UTF8)
+				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectToJsonString(resource)))
 		.andExpect(status().isBadRequest())
 		.andExpect(jsonPath("$.validationErrors.organisation").value("must not be null"));
@@ -134,7 +134,7 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 		update.setSkippedContentTypes(new HashSet<>(Arrays.asList(ContentType.Image, ContentType.Reference)));
 
 		mvc.perform(post("/api/1/resource/" + resource.getIdentifier())
-				.contentType(MediaType.APPLICATION_JSON_UTF8)
+				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectToJsonString(update)))
 		.andExpect(status().isOk())
 		.andExpect(jsonPath("$.identifier").value(resource.getIdentifier()))

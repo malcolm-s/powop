@@ -21,10 +21,10 @@ import jakarta.persistence.NoResultException;
 
 import org.hibernate.SessionFactory;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.StepContribution;
+import org.springframework.batch.core.step.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.tasklet.Tasklet;
-import org.springframework.batch.repeat.RepeatStatus;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
 import org.springframework.transaction.annotation.Transactional;
 
 public class SingleRecordQueryTasklet implements Tasklet {

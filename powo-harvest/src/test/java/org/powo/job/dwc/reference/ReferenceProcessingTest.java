@@ -29,8 +29,10 @@ import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.constants.ReferenceType;
 import org.powo.model.registry.Organisation;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 public class ReferenceProcessingTest {
@@ -56,7 +58,7 @@ public class ReferenceProcessingTest {
 		referenceValidator = new Processor(sourceService, validatorFactory.getValidator(), null, null,
 				taxonService, null, referenceService);
 		referenceValidator.setSourceName("test source");
-		referenceValidator.beforeStep(new StepExecution("teststep", new JobExecution(1L)));
+		referenceValidator.beforeStep(new StepExecution("teststep", new JobExecution(1L, new JobInstance(1L, "testjob"), new JobParameters())));
 
 		source.setIdentifier("test source");
 	}

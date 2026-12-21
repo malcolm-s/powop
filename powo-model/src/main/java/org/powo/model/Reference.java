@@ -36,14 +36,14 @@ import jakarta.validation.constraints.Size;
 
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.ReferenceType;
 import org.powo.model.marshall.json.TaxonDeserializer;
 import org.powo.model.marshall.json.TaxonSerializer;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import lombok.ToString;
 
@@ -214,7 +214,7 @@ public class Reference extends BaseData implements NonOwned {
 	@JoinTable(name = "Taxon_Reference",
 			joinColumns = {@JoinColumn(name = "references_id")},
 			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE })
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {
 		return taxa;
@@ -235,8 +235,8 @@ public class Reference extends BaseData implements NonOwned {
 	 */
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'Reference'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'Reference'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	@JsonIgnore
 	public Set<Annotation> getAnnotations() {
 		return annotations;

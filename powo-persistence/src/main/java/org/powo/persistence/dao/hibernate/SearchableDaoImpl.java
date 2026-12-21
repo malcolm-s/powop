@@ -123,7 +123,7 @@ public abstract class SearchableDaoImpl<T extends Base> extends DaoImpl<T> imple
 		try {
 			Class clazz = Class.forName((String)solrDocument.getFieldValue("base.class_s"));
 			Long id = (Long) solrDocument.getFieldValue("base.id_l");
-			T t = (T) getSession().load(clazz, id);
+			var t = (T) getSession().getReference(clazz, id);
 			t.getIdentifier();
 			return t;
 		} catch (ClassNotFoundException cnfe) {

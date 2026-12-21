@@ -5,13 +5,13 @@ import org.hibernate.SessionFactory;
 import org.powo.harvest.common.HibernateSessionItemWriter;
 import org.powo.job.dwc.taxon.CalculateDerivedPropertiesProcessor;
 import org.powo.model.Taxon;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.item.database.JpaCursorItemReader;
+import org.springframework.batch.infrastructure.item.database.JpaCursorItemReader;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -28,8 +28,7 @@ public class CalculateDerivedPropertiesJobConfiguration {
 	public JpaCursorItemReader<Long> itemReader(
 			@Qualifier("sessionFactory") EntityManagerFactory entityManagerFactory,
 			@Value("#{jobParameters['query.string']}") String queryString) {
-		var reader = new JpaCursorItemReader<Long>();
-		reader.setEntityManagerFactory(entityManagerFactory);
+		var reader = new JpaCursorItemReader<Long>(entityManagerFactory);
 		reader.setQueryString(queryString);
 		return reader;
 	}

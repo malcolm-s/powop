@@ -24,16 +24,16 @@ import org.powo.api.TaxonService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.DeserializationConfig;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.KeyDeserializer;
-import com.fasterxml.jackson.databind.SerializationConfig;
-import com.fasterxml.jackson.databind.cfg.HandlerInstantiator;
-import com.fasterxml.jackson.databind.cfg.MapperConfig;
-import com.fasterxml.jackson.databind.introspect.Annotated;
-import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
-import com.fasterxml.jackson.databind.jsontype.TypeResolverBuilder;
+import tools.jackson.databind.DeserializationConfig;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.KeyDeserializer;
+import tools.jackson.databind.SerializationConfig;
+import tools.jackson.databind.cfg.HandlerInstantiator;
+import tools.jackson.databind.cfg.MapperConfig;
+import tools.jackson.databind.introspect.Annotated;
+import tools.jackson.databind.jsontype.TypeIdResolver;
+import tools.jackson.databind.jsontype.TypeResolverBuilder;
 
 public class CustomHandlerInstantiator extends HandlerInstantiator {
 
@@ -74,7 +74,7 @@ public class CustomHandlerInstantiator extends HandlerInstantiator {
 	}
 
 	@Override
-	public JsonDeserializer<?> deserializerInstance(
+	public ValueDeserializer<?> deserializerInstance(
 			DeserializationConfig deserializerConfig,
 			Annotated annotated,
 			Class<?> jsonDeserializerClass) {
@@ -133,7 +133,7 @@ public class CustomHandlerInstantiator extends HandlerInstantiator {
 	}
 
 	@Override
-	public JsonSerializer<?> serializerInstance(
+	public ValueSerializer<?> serializerInstance(
 			SerializationConfig serializationConfig,
 			Annotated annotated,
 			Class<?> jsonSerializerClass) {

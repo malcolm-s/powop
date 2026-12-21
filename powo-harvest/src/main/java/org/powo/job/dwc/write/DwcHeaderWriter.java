@@ -19,7 +19,7 @@ package org.powo.job.dwc.write;
 import java.io.IOException;
 import java.io.Writer;
 
-import org.springframework.batch.item.file.FlatFileHeaderCallback;
+import org.springframework.batch.infrastructure.item.file.FlatFileHeaderCallback;
 
 import lombok.Setter;
 

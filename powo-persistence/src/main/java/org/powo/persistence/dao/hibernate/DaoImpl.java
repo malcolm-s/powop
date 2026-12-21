@@ -203,8 +203,8 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 *            Set the identifier
 	 */
 	public final void deleteById(final Long id) {
-		T t = (T)getSession().load(type, id);
-		getSession().delete(t);
+		var t = (T) getSession().getReference(type, id);
+		getSession().remove(t);
 	}
 
 	/**
@@ -213,7 +213,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 */
 	public final void delete(final String identifier) {
 		T t = load(identifier);
-		getSession().delete(t);
+		getSession().remove(t);
 	}
 
 	/**
@@ -330,7 +330,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 * @return the saved object
 	 */
 	public final T save(final T t) {
-		getSession().save(t);
+		getSession().persist(t);
 		return t;
 	}
 
@@ -340,7 +340,11 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 *            The object to save.
 	 */
 	public final void saveOrUpdate(final T t) {
-		getSession().saveOrUpdate(t);
+		if (t.getId() == null) {
+			getSession().persist(t);
+		} else {
+			getSession().merge(t);
+		}
 	}
 
 	/**
@@ -349,7 +353,7 @@ public abstract class DaoImpl<T extends Base> implements Dao<T> {
 	 *            The object to update.
 	 */
 	public final void update(final T t) {
-		getSession().update(t);
+		getSession().merge(t);
 	}
 
 	/**

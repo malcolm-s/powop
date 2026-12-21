@@ -30,8 +30,8 @@ import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.compare.RankBasedTaxonComparator;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 public class TaxonDeletingWriter implements ItemWriter<Long> {
 
@@ -46,7 +46,7 @@ public class TaxonDeletingWriter implements ItemWriter<Long> {
 		List<Taxon> taxa = new ArrayList<Taxon>();
 		Comparator<Taxon> comparator = new RankBasedTaxonComparator();
 		for (var id : chunk.getItems()) {
-			var taxon = getRequiredSession().load(Taxon.class, id);
+			var taxon = getRequiredSession().getReference(Taxon.class, id);
 			taxon.setParentNameUsage(null);
 			taxon.setAcceptedNameUsage(null);
 			taxon.setOriginalNameUsage(null);
@@ -78,7 +78,7 @@ public class TaxonDeletingWriter implements ItemWriter<Long> {
 	private void removeTaxonReferences(Taxon taxon) {
 		for (Reference r : taxon.getReferences()) {
 			removeTaxonFromTaxa(taxon, r.getTaxa());
-			getRequiredSession().update(r);
+			getRequiredSession().merge(r);
 		}
 	}
 
@@ -86,7 +86,7 @@ public class TaxonDeletingWriter implements ItemWriter<Long> {
 		for (Image i : taxon.getImages()) {
 			removeTaxonFromTaxa(taxon, i.getTaxa());
 			updateImageTaxon(i, taxon, comparator);
-			getRequiredSession().update(i);
+			getRequiredSession().merge(i);
 		}
 	}
 
@@ -107,7 +107,7 @@ public class TaxonDeletingWriter implements ItemWriter<Long> {
 	private void removeTaxonTypesAndSpecimens(Taxon taxon) {
 		for (TypeAndSpecimen s : taxon.getTypesAndSpecimens()) {
 			removeTaxonFromTaxa(taxon, s.getTaxa());
-			getRequiredSession().update(s);
+			getRequiredSession().merge(s);
 		}
 	}
 

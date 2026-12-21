@@ -16,23 +16,21 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.powo.model.convert.PermissionToStringConverter;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.acls.model.Permission;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 
 /**
  *
  * @author ben
  *
  */
-public class PermissionSerializer extends JsonSerializer<Permission> {
+public class PermissionSerializer extends ValueSerializer<Permission> {
 
 	/**
 	 *
@@ -42,11 +40,11 @@ public class PermissionSerializer extends JsonSerializer<Permission> {
 	@Override
 	public final void serialize(final Permission permission,
 			final JsonGenerator jsonGenerator,
-			final SerializerProvider serializerProvider) throws IOException {
+			final SerializationContext serializerProvider) {
 		try {
 			jsonGenerator.writeString(converter.convert(permission));
 		} catch (IllegalArgumentException iae) {
-			throw new JsonMappingException(iae.getMessage(), iae);
+			throw DatabindException.from(jsonGenerator, iae.getMessage(), iae);
 		}
 	}
 

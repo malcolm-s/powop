@@ -8,7 +8,7 @@ import org.powo.harvest.boot.HarvestWebMvcConfiguration;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.persistence.AbstractPersistenceTest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.orm.hibernate5.support.OpenSessionInViewFilter;
+import org.powo.persistence.hibernate.OpenSessionInViewFilter;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @WebAppConfiguration
@@ -37,8 +37,9 @@ public abstract class AbstractControllerTest extends AbstractPersistenceTest {
 	}
 
 	protected String objectToJsonString(Object obj) throws IOException {
-		ObjectMapper mapper = new ObjectMapper();
-		mapper.setSerializationInclusion(Include.NON_NULL);
+		var mapper = JsonMapper.builder()
+				.changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(Include.NON_NULL))
+				.build();
 		return mapper.writeValueAsString(obj);
 	}
 }

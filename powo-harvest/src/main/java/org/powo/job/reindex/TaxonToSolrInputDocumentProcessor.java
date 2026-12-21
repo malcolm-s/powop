@@ -5,7 +5,7 @@ import org.apache.solr.common.SolrInputDocument;
 import org.powo.model.Taxon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 

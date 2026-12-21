@@ -27,7 +27,7 @@ import org.powo.api.OrganisationService;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.Image;
 import org.powo.model.constants.RecordType;
-import org.springframework.batch.core.ItemWriteListener;
+import org.springframework.batch.core.listener.ItemWriteListener;
 
 @Component("imageProcessor")
 @StepScope

@@ -16,24 +16,20 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.gbif.dwc.terms.Term;
 import org.powo.api.job.TermFactory;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
 
-public class TermDeserializer extends JsonDeserializer<Term> {
+public class TermDeserializer extends ValueDeserializer<Term> {
 
 	private TermFactory termFactory = new TermFactory();
 
 	@Override
-	public Term deserialize(JsonParser jsonParser, DeserializationContext deserializationContext)
-			throws IOException, JsonProcessingException {
+	public Term deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
 		String value = jsonParser.getText();
 		return termFactory.findTerm(value);
 	}

@@ -24,9 +24,11 @@ import static org.junit.Assert.assertThat;
 import org.junit.Test;
 import org.powo.job.dwc.read.ArchiveMetadataReader;
 import org.powo.model.registry.Organisation;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.item.ExecutionContext;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 
@@ -45,7 +47,7 @@ public class ArchiveMetadataReaderTest {
 		source.setIdentifier("CATE-Araceae");
 		ExecutionContext executionContext = new ExecutionContext();
 
-		JobExecution jobExecution = new JobExecution(0L);
+		var jobExecution = new JobExecution(0L, new JobInstance(0L, "testjob"), new JobParameters());
 		jobExecution.setExecutionContext(executionContext);
 
 		archiveMetadataReader.beforeStep(new StepExecution("test", jobExecution));

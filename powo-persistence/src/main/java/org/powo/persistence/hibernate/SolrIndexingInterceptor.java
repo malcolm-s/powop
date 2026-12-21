@@ -17,7 +17,6 @@
 package org.powo.persistence.hibernate;
 
 import java.io.IOException;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -25,18 +24,16 @@ import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.response.UpdateResponse;
 import org.apache.solr.common.SolrInputDocument;
-import org.hibernate.EmptyInterceptor;
+import org.hibernate.Interceptor;
 import org.hibernate.type.Type;
 import org.powo.model.Searchable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 
-public class SolrIndexingInterceptor extends EmptyInterceptor {
+public class SolrIndexingInterceptor implements Interceptor {
 
 	Logger logger = LoggerFactory.getLogger(SolrIndexingInterceptor.class);
-
-	private static final long serialVersionUID = 961123073889114601L;
 
 	private final SolrClient solrClient;
 
@@ -89,14 +86,14 @@ public class SolrIndexingInterceptor extends EmptyInterceptor {
 	}
 
 	@Override
-	public void onDelete(Object entity, Serializable id, Object[] state, String[] propertyNames, Type[] types) {
+	public void onDelete(Object entity, Object id, Object[] state, String[] propertyNames, Type[] types) {
 		if(Searchable.class.isAssignableFrom(entity.getClass())) {
 			deleteObject((Searchable) entity);
 		}
 	}
 
 	@Override
-	public boolean onSave(Object entity, Serializable id, Object[] state, String[] propertyNames, Type[] types) {
+	public boolean onSave(Object entity, Object id, Object[] state, String[] propertyNames, Type[] types) {
 		if(Searchable.class.isAssignableFrom(entity.getClass())) {
 			indexObject((Searchable) entity);
 		}

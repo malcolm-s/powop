@@ -30,10 +30,10 @@ import org.powo.job.dwc.description.FieldSetMapper;
 import org.powo.model.Description;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
-import org.springframework.batch.item.ExecutionContext;
-import org.springframework.batch.item.file.FlatFileItemReader;
-import org.springframework.batch.item.file.mapping.DefaultLineMapper;
-import org.springframework.batch.item.file.transform.DelimitedLineTokenizer;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.core.io.ClassPathResource;
@@ -45,7 +45,7 @@ public class DescriptionParsingTest {
 
 	private ConversionService conversionService = null;
 
-	private FlatFileItemReader<Description> flatFileItemReader = new FlatFileItemReader<Description>();
+	private FlatFileItemReader<Description> flatFileItemReader;
 
 	@Before
 	public final void setUp() throws Exception {
@@ -71,11 +71,10 @@ public class DescriptionParsingTest {
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 
+		flatFileItemReader = new FlatFileItemReader<>(lineMapper);
 		flatFileItemReader.setEncoding("UTF-8");
 		flatFileItemReader.setLinesToSkip(0);
 		flatFileItemReader.setResource(content);
-		flatFileItemReader.setLineMapper(lineMapper);
-		flatFileItemReader.afterPropertiesSet();
 	}
 
 	/**

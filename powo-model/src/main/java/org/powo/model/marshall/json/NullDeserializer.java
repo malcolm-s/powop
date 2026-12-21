@@ -16,23 +16,20 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
 /**
  *
  * @author ben
  *
  */
-public class NullDeserializer extends JsonDeserializer<Object> {
+public class NullDeserializer extends ValueDeserializer<Object> {
 
 	@Override
 	public final Object deserialize(final JsonParser jsonParser,
-			final DeserializationContext deserializationContext)
-					throws IOException {
+			final DeserializationContext deserializationContext) {
 		return null;
 	}
 

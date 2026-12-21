@@ -16,12 +16,9 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.WKTWriter;
 
@@ -29,14 +26,13 @@ import org.locationtech.jts.io.WKTWriter;
  * @author jk00kg
  *
  */
-public class ShapeSerializer extends JsonSerializer<Geometry> {
+public class ShapeSerializer extends ValueSerializer<Geometry> {
 
 	/* (non-Javadoc)
 	 */
 	@Override
 	public void serialize(Geometry value, JsonGenerator jgen,
-			SerializerProvider provider) throws IOException,
-			JsonProcessingException {
+			SerializationContext provider) {
 
 		WKTWriter shapeWriter = new WKTWriter();
 		String wkt = shapeWriter.write(value);

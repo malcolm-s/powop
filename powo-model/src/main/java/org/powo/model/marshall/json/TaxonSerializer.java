@@ -16,24 +16,21 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.powo.model.Taxon;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 
-public class TaxonSerializer extends JsonSerializer<Taxon> {
+public class TaxonSerializer extends ValueSerializer<Taxon> {
 	@Override
-	public final void serialize(final Taxon taxon, final JsonGenerator json, final SerializerProvider serializer)
-			throws IOException {
+	public final void serialize(final Taxon taxon, final JsonGenerator json, final SerializationContext serializer) {
 		json.writeStartObject();
-		json.writeStringField("fqId", taxon.getIdentifier());
-		json.writeStringField("name", taxon.getScientificName());
-		json.writeStringField("author", taxon.getScientificNameAuthorship());
-		json.writeStringField("rank", taxon.getTaxonRank().toString());
-		json.writeStringField("taxonomicStatus", taxon.getTaxonomicStatus().toString());
+		json.writeStringProperty("fqId", taxon.getIdentifier());
+		json.writeStringProperty("name", taxon.getScientificName());
+		json.writeStringProperty("author", taxon.getScientificNameAuthorship());
+		json.writeStringProperty("rank", taxon.getTaxonRank().toString());
+		json.writeStringProperty("taxonomicStatus", taxon.getTaxonomicStatus().toString());
 		json.writeEndObject();
 	}
 }

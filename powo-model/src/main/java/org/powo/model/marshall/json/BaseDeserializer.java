@@ -16,19 +16,17 @@
  */
 package org.powo.model.marshall.json;
 
-import java.io.IOException;
-
 import org.powo.api.Service;
 import org.powo.model.Base;
 import org.powo.model.exception.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
-public abstract class BaseDeserializer<T extends Base> extends JsonDeserializer<T> {
+public abstract class BaseDeserializer<T extends Base> extends ValueDeserializer<T> {
 
 	private static Logger logger = LoggerFactory.getLogger(BaseDeserializer.class);
 
@@ -45,7 +43,7 @@ public abstract class BaseDeserializer<T extends Base> extends JsonDeserializer<
 	}
 
 	@Override
-	public T deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
+	public T deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) {
 		String identifier = jsonParser.getText();
 		/**
 		 * Hack for now should allow client side to
@@ -68,9 +66,9 @@ public abstract class BaseDeserializer<T extends Base> extends JsonDeserializer<
 			t.setIdentifier(identifier);
 			return t;
 		} catch (InstantiationException ie) {
-			throw new JsonParseException(jsonParser, ie.getMessage(), jsonParser.getCurrentLocation());
+			throw DatabindException.from(jsonParser, ie.getMessage(), ie);
 		} catch (IllegalAccessException iae) {
-			throw new JsonParseException(jsonParser, iae.getMessage(), jsonParser.getCurrentLocation());
+			throw DatabindException.from(jsonParser, iae.getMessage(), iae);
 		}
 	}
 }

@@ -54,7 +54,7 @@ public class GenericHibernateDeleter<T>{
 					logger.debug(e.getMessage());		
 				}
 				
-				session.delete(session.load(clazz, item.longValue()));
+				session.remove(session.getReference(clazz, item.longValue()));
 				
 			}
 			session.flush();

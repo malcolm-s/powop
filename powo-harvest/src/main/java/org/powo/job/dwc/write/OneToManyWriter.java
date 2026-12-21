@@ -27,12 +27,17 @@ import org.powo.model.Identifier;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.Taxon;
 import org.powo.model.VernacularName;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.file.FlatFileItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemWriter;
+import org.springframework.batch.infrastructure.item.file.transform.LineAggregator;
 
 public class OneToManyWriter extends FlatFileItemWriter<Taxon> {
 
 	private Class type;
+
+	public OneToManyWriter(LineAggregator<Taxon> lineAggregator) {
+		super(lineAggregator);
+	}
 
 	public void setType(Class type) {
 		this.type = type;

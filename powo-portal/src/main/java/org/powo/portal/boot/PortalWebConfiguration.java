@@ -1,13 +1,13 @@
 package org.powo.portal.boot;
 
 import org.powo.portal.CORSFilter;
-import org.springframework.boot.web.server.ErrorPage;
-import org.springframework.boot.web.server.ErrorPageRegistrar;
+import org.springframework.boot.web.error.ErrorPage;
+import org.springframework.boot.web.error.ErrorPageRegistrar;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
-import org.springframework.orm.hibernate5.support.OpenSessionInViewFilter;
+import org.powo.persistence.hibernate.OpenSessionInViewFilter;
 import org.springframework.web.filter.HiddenHttpMethodFilter;
 import org.springframework.web.filter.ShallowEtagHeaderFilter;
 
@@ -42,7 +42,9 @@ public class PortalWebConfiguration {
 
 	@Bean
 	public FilterRegistrationBean<OpenSessionInViewFilter> openSessionInViewFilter() {
-		var registration = new FilterRegistrationBean<>(new OpenSessionInViewFilter());
+		var filter = new OpenSessionInViewFilter();
+		filter.setEntityManagerFactoryBeanName("sessionFactory");
+		var registration = new FilterRegistrationBean<>(filter);
 		registration.addUrlPatterns("/*");
 		registration.setOrder(4);
 		return registration;

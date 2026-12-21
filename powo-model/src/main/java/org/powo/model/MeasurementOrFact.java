@@ -37,7 +37,7 @@ import jakarta.validation.constraints.Size;
 import org.gbif.dwc.terms.Term;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.joda.time.DateTime;
 import org.powo.model.constants.MeasurementUnit;
 import org.powo.model.marshall.json.DateTimeDeserializer;
@@ -49,8 +49,8 @@ import org.powo.model.marshall.json.TermSerializer;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * @see http://rs.gbif.org/extension/dwc/measurements_or_facts.xml
@@ -192,8 +192,8 @@ public class MeasurementOrFact extends OwnedEntity {
 
 	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "annotatedObjId")
-	@Where(clause = "annotatedObjType = 'MeasurementOrFact'")
-	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DELETE })
+	@SQLRestriction("annotatedObjType = 'MeasurementOrFact'")
+	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
 	@JsonIgnore
 	public Set<Annotation> getAnnotations() {
 		return annotations;
