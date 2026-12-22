@@ -15,6 +15,11 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 	@Override
 	public void commence(HttpServletRequest request, HttpServletResponse response,
 			AuthenticationException authException) throws IOException {
-		response.sendError( HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized" );
+		var contextPath = request.getContextPath();
+		if (request.getRequestURI().startsWith(contextPath + "/admin")) {
+			response.sendRedirect(contextPath + "/admin/login");
+			return;
+		}
+		response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
 	}
 }

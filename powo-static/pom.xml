@@ -13,7 +13,6 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<powo.dashboard.frontendDistDir>../powo-dashboard/dist</powo.dashboard.frontendDistDir>
 		<powo.portal.frontendDistDir>../powo-portal/src/main/frontend/dist/</powo.portal.frontendDistDir>
 	</properties>
 
@@ -80,9 +79,6 @@
 
 								<mkdir dir="${project.build.directory}/static/js/" />
 								<mkdir dir="${project.build.directory}/static/css/" />
-								<mkdir dir="${project.build.directory}/admin/" />
-								<mkdir dir="${project.build.directory}/admin/js/" />
-								<mkdir dir="${project.build.directory}/admin/css/" />
 
 								<!-- Portal files -->
 								<copy todir="${project.build.directory}/static/img">
@@ -97,15 +93,6 @@
 								<copy todir="${project.build.directory}/static/css">
 									<fileset dir="${powo.portal.frontendDistDir}/css" includes="**/*" />
 								</copy>
-
-								<!-- Dashboard files -->
-								<copy todir="${project.build.directory}/admin/js">
-									<fileset dir="${powo.dashboard.frontendDistDir}/js" includes="**/*" />
-								</copy>
-								<copy todir="${project.build.directory}/admin/css">
-									<fileset dir="${powo.dashboard.frontendDistDir}/css" includes="**/*" />
-								</copy>
-								<copy file="${powo.dashboard.frontendDistDir}/index.html" todir="${project.build.directory}/admin/"/>
 
 							</target>
 						</configuration>

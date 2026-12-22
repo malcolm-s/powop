@@ -186,17 +186,21 @@ Any `SKIP_*` parameter becomes a skipped content type.
 
 ## Dashboard
 
-The target dashboard has server-rendered pages:
+The dashboard is now a set of server-rendered JTE pages in `powo-harvest`.
+The old Vue dashboard is removed.
 
-- Organisations: list and edit.
-- Organisation detail: resources, options, run buttons and last run.
+The pages are:
+
+- Resources: list of all resources in run order, create, edit, delete and run.
+- Organisations: list and edit, with the resources of each organisation.
 - Runs: recent executions, harvest all and reindex.
 - Config: login, export and import.
 - No job pages and no job list pages.
 
-The current Vue dashboard is updated to the new model and API.
-It keeps the same pages without jobs and job lists.
-A later change can replace it with server-rendered pages.
+The pages live under `/admin` on the harvester context (`/harvester/admin`).
+The ingress sends `/admin` to the harvester.
+Admin pages use form login with a session.
+The JSON API keeps HTTP Basic auth.
 
 ## Out of scope
 

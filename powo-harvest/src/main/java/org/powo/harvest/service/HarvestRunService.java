@@ -31,7 +31,7 @@ public class HarvestRunService {
 
 	private static final Logger log = LoggerFactory.getLogger(HarvestRunService.class);
 
-	private static final Comparator<Resource> RUN_ORDER = Comparator
+	public static final Comparator<Resource> RUN_ORDER = Comparator
 			.comparing((Resource resource) -> resource.getTaxonMode() == null
 					? TaxonMode.NONE : resource.getTaxonMode())
 			.thenComparing(resource -> resource.getTitle() == null ? "" : resource.getTitle())

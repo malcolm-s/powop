@@ -1,16 +1,13 @@
 package org.powo.harvest.controller;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.powo.api.job.JobExecutionInfo;
 import org.powo.harvest.service.HarvestRunService;
+import org.powo.harvest.service.JobExecutionService;
 import org.powo.model.StepExecution;
 import org.powo.model.marshall.json.ApiErrorResponse;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,13 +30,19 @@ public class JobController {
 
 	private final JobExplorer jobExplorer;
 
+	private final JobExecutionService jobExecutionService;
+
 	private final ObjectMapper jobExecutionMapper = JsonMapper.builder()
 			.addMixIn(org.springframework.batch.core.step.StepExecution.class, StepExecution.class)
 			.build();
 
-	public JobController(final HarvestRunService harvestRunService, final JobExplorer jobExplorer) {
+	public JobController(
+			final HarvestRunService harvestRunService,
+			final JobExplorer jobExplorer,
+			final JobExecutionService jobExecutionService) {
 		this.harvestRunService = harvestRunService;
 		this.jobExplorer = jobExplorer;
+		this.jobExecutionService = jobExecutionService;
 	}
 
 	@PostMapping(path = "/run")
@@ -70,16 +73,7 @@ public class JobController {
 	@GetMapping(path = "/runs")
 	public ResponseEntity<List<JobExecutionInfo>> listRuns(
 			@RequestParam(value = "limit", required = false, defaultValue = "100") Integer limit) {
-		List<JobExecutionInfo> runs = new ArrayList<>();
-		for (String jobName : jobExplorer.getJobNames()) {
-			for (JobInstance instance : jobExplorer.getJobInstances(jobName, 0, limit)) {
-				for (JobExecution execution : jobExplorer.getJobExecutions(instance)) {
-					runs.add(new JobExecutionInfo(execution));
-				}
-			}
-		}
-		runs.sort(Comparator.comparing(JobExecutionInfo::getId, Comparator.<Long>reverseOrder()));
-		return new ResponseEntity<>(runs.stream().limit(limit).collect(Collectors.toList()), HttpStatus.OK);
+		return new ResponseEntity<>(jobExecutionService.recentRuns(limit), HttpStatus.OK);
 	}
 
 	@GetMapping(path = "/runs/{id}")

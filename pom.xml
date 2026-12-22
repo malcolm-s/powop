@@ -37,7 +37,6 @@
 		<module>powo-core</module>
 		<module>powo-harvest</module>
 		<module>powo-portal</module>
-		<module>powo-dashboard</module>
 		<module>powo-static</module>
 		<module>powo-geodb</module>
 		<module>powo-geoserver</module>
@@ -51,6 +50,7 @@
 		<geotools.version>35.3</geotools.version>
 		<guava.version>33.3.1-jre</guava.version>
 		<handlebars.version>4.6.1</handlebars.version>
+		<jte.version>3.2.5</jte.version>
 		<java.version>17</java.version>
 		<joda-time.version>2.10.14</joda-time.version>
 		<jts.version>1.20.0</jts.version>
@@ -463,6 +463,12 @@
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${jacoco.version}</version>
+				<configuration>
+					<excludes>
+						<!-- JTE compiles templates to Java classes. They are generated code. -->
+						<exclude>gg/jte/generated/**</exclude>
+					</excludes>
+				</configuration>
 				<executions>
 					<execution>
 						<id>prepare-agent</id>

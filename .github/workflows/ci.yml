@@ -62,7 +62,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .cache/yarn
-          key: yarn-${{ runner.os }}-${{ hashFiles('powo-portal/src/main/frontend/yarn.lock', 'powo-dashboard/yarn.lock') }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('powo-portal/src/main/frontend/yarn.lock') }}
           restore-keys: |
             yarn-${{ runner.os }}-
 

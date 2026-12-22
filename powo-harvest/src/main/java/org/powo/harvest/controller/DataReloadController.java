@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.powo.api.OrganisationService;
 import org.powo.harvest.export.mixins.OrganisationExportMixin;
 import org.powo.harvest.export.mixins.ResourceExportMixin;
+import org.powo.harvest.service.ConfigurationService;
 import org.powo.model.ConfigurationExport;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
@@ -43,13 +44,18 @@ public class DataReloadController {
 	private final ObjectMapper mapper = JsonMapper.builder()
 			.addMixIn(Organisation.class, OrganisationExportMixin.class)
 			.addMixIn(Resource.class, ResourceExportMixin.class)
-			.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS , true)
+			.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true)
 			.build();
 
 	private final OrganisationService organisationService;
 
-	public DataReloadController(final OrganisationService organisationService) {
+	private final ConfigurationService configurationService;
+
+	public DataReloadController(
+			final OrganisationService organisationService,
+			final ConfigurationService configurationService) {
 		this.organisationService = organisationService;
+		this.configurationService = configurationService;
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -61,7 +67,7 @@ public class DataReloadController {
 		var conf = mapper.writer().with(printer).writeValueAsString(export);
 		response.setContentType("application/json;charset=utf-8");
 		response.setHeader("Content-Disposition", "attachment; filename=\"powo-configuration.json\"");
-		response.addHeader("Access-Control-Allow-Origin", "*" );
+		response.addHeader("Access-Control-Allow-Origin", "*");
 		response.setContentLength(conf.length());
 
 		response.getWriter().print(conf);
@@ -71,14 +77,7 @@ public class DataReloadController {
 	public ResponseEntity<String> importConfiguration(@RequestBody ConfigurationExport conf, BindingResult result)
 			throws JacksonException {
 		try {
-			for(Organisation organisation : conf.getOrganisations()) {
-				// jackson doesn't set back references when deserialising so it must be done manually
-				if (organisation.getResources() != null) {
-					organisation.getResources().forEach(resource -> resource.setOrganisation(organisation));
-				}
-				organisationService.save(organisation);
-			}
-
+			configurationService.importConfiguration(conf);
 			return new ResponseEntity<>(mapper.writeValueAsString(conf), HttpStatus.CREATED);
 		} catch (DataIntegrityViolationException e) {
 			String response = "{\"error\":\"Configuration already loaded into database. "

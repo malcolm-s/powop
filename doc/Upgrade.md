@@ -13,7 +13,7 @@ It adds Spring Framework 7, Hibernate 7, Spring Batch 6, Spring Security 7, Tomc
 Spring Boot 3.5.16 was the last free release of the 3.5 line, and its free support ended on 30 June 2026.
 The team chose the direct Boot 4 move to get a supported runtime.
 This note keeps the comparison with the Boot 2 to Boot 3 steps and adds the Boot 4 decisions below.
-JTE is still a small addition after the platform upgrade.
+The JTE admin pages are now in place in harvest.
 
 ## Spring Boot 4.2.1 changes
 
@@ -67,10 +67,10 @@ Test the old geospatial and Solr client libraries before choosing them.
 | Module | Role and main technology | Runs as | Upgrade impact |
 |---|---|---|---|
 | `powo-core` | Shared library. Domain model, data access and services: JPA entities, validation, Jackson, Joda-Time, Solr documents, JTS and GeoTools, Spring Data JPA repositories, SolrJ queries, Liquibase changelogs, services and permissions. | Java library | High. Jakarta names, Hibernate 6 mappings and custom types, new JTS/GeoTools packages, Hibernate Criteria removal, JPA setup, SolrJ pin, Batch 6 schema changes, `@PreAuthorize` API changes. |
-| `powo-harvest` | Harvester app. Spring Boot web, security and batch. Job configuration, JPA, SolrJ, Liquibase. Target home for JTE admin. | WAR on Tomcat | High. Security 7, Batch 6, Hibernate 7, Tomcat 11, new batch schema, JTE setup. |
+| `powo-harvest` | Harvester app. Spring Boot web, security and batch. Job configuration, JPA, SolrJ, Liquibase. Home of the JTE admin pages. | WAR on Tomcat | High. Security 7, Batch 6, Hibernate 7, Tomcat 11, new batch schema, JTE setup. |
 | `powo-portal` | Public web app. Spring Boot web, server and client Handlebars, JAXB, SolrJ, Gulp/Node 14. | WAR on Tomcat | High. Handlebars upgrade, servlet and JAXB names, Hibernate 6, Tomcat 10. |
-| `powo-dashboard` | Old admin SPA. Vue 2, Vuetify 1, Vuex, Axios. Node 10/14 build. | Static files | No Java impact. Remove it when JTE admin replaces it. |
-| `powo-static` | Nginx ingress and static files. Serves portal assets and `/admin`. | Nginx container | Low for Java. Admin path and dashboard file wiring change with the admin migration. |
+| `powo-dashboard` | Removed. The old Vue 2 admin SPA is replaced by JTE pages in harvest. | Removed | Removed in this change. The Node 10/14 build and CI Yarn cache entry are gone. |
+| `powo-static` | Nginx ingress and static files. Serves portal assets and proxies `/admin` to harvest. | Nginx container | Low for Java. Admin path now proxies to harvest; admin files are removed. |
 | `powo-db` | MariaDB 10.3 image. | Container | Low for Java. JDBC driver changes; old database image is a separate risk. |
 | `powo-solr` | Solr 7.5 image and core config. | Container | Medium. SolrJ is used by the Java apps. Test the client against Solr 7.5. Server upgrade is separate. |
 | `powo-geoserver` | GeoServer 2.12.2 on Tomcat 8 and Java 8. | Container | Low for Java. It does not use the app libraries. It is old and end of life in its own right. |
@@ -115,7 +115,7 @@ Severity:
 
 | Change | Now to target | Modules | Severity | Impact and work |
 |---|---|---|---|---|
-| JTE | None to 3.2.5 | Harvest admin | Medium | Add `jte-spring-boot-starter-3` and `jte`. Put templates in `src/main/jte`. Precompile templates in the build. Harvest currently excludes `WebMvcAutoConfiguration` and uses `@EnableWebMvc`; change that or wire the JTE view resolver by hand. JTE is new code, so it does not need to block the platform upgrade. |
+| JTE | None to 3.2.5 | Harvest admin | Medium | Done. Add `jte-spring-boot-starter-4` and `jte` 3.2.5. Templates are in `src/main/jte` and `jte-maven-plugin` precompiles them in the build. Harvest excludes `WebMvcAutoConfiguration` and uses `@EnableWebMvc`, so `HarvestWebMvcConfiguration` wires the `TemplateEngine` and `JteViewResolver` by hand. Generated JTE classes are excluded from JaCoCo. |
 | Portal Handlebars | 4.1.2 to 4.6.1 | Portal server templates | Medium | Handlebars.java 4.4.0 and later support Spring 6 and Jakarta. The portal uses 74 `.hbs` files on the server and also precompiles the same files with Gulp for browser code. Upgrade the Java library now. Do not combine this with a full portal template rewrite. |
 | Portal client Handlebars | 4.0.6 | Portal browser build | Low for Boot 3 | The browser templates are separate from the Java library. Keep them for the Boot 3 step. A later portal move to JTE must split server and browser templates first. |
 | JAXB | 2.3 to 4.0 | Portal XML responses | Low | Change `javax.xml.bind` imports to `jakarta.xml.bind`. Use the Boot-managed JAXB runtime. |
@@ -126,10 +126,10 @@ Severity:
 | Change | Now to target | Modules | Severity | Impact and work |
 |---|---|---|---|---|
 | Maven plugins | Surefire 2.8.1, JAR 2.2, WAR 3.2.0, compiler 3.8.0, frontend 1.6, Dockerfile 1.4.2, buildnumber 1.4 | Root | Medium | Several plugins are very old for Java 17. Upgrade Surefire, JAR, WAR, compiler and frontend plugins. Test the Dockerfile plugin on Java 17 or replace it. Boot 3.5 requires Maven 3.6.3 or later. |
-| CI | Java 11, Yarn cache, PhantomJS libraries | `.github/workflows/ci.yml` | Medium | Set up Java 17. Keep the Node and Yarn steps while the portal still needs them. Remove the dashboard Yarn cache entry when the Vue app is removed. Review the PhantomJS library step after that. |
+| CI | Java 11, Yarn cache, PhantomJS libraries | `.github/workflows/ci.yml` | Medium | Set up Java 17. Keep the Node and Yarn steps while the portal still needs them. The dashboard Yarn cache entry is removed. Review the PhantomJS library step after that. |
 | Docker images | `tomcat:9-jre11-slim` | Harvest and portal | High | Move both WAR images to Tomcat 10.1 and Java 17. Keep the existing context paths. |
 | Static ingress | Nginx 1.15 | Static | Low | No Java change. The `/admin` files and location rules change with the admin migration. |
-| Vue dashboard | Vue 2, Vuetify 1, Node 10/14 | Dashboard | Low for Boot 3 | No Java dependency. Remove it when JTE admin is ready. This also removes its build and CI cache work. |
+| Vue dashboard | Vue 2, Vuetify 1, Node 10/14 | Dashboard | Removed | Replaced by JTE admin pages. The build and CI cache work are gone. |
 | Python builder | Python 3 | Builder | Low | No Java change. It calls the harvest API. Check the admin path and authentication only when those change. |
 
 ## POM coordinates and managed versions that need attention
@@ -203,9 +203,8 @@ The platform should compile and run before the admin pages are added.
 7. **Prepare the Boot 4 decision.**
    Either schedule Boot 4.2 soon after, or buy support for Boot 3.5.
    Boot 4 adds Jackson 3, Hibernate 7, Batch 6 and Tomcat 11.
-8. **Resume the dashboard migration with JTE.**
-   Add the JTE starter and the admin pages, then remove the Vue app and static admin files.
-   This step still needs the earlier decisions on the admin URL and page login.
+8. **Done: dashboard migration with JTE.**
+   The JTE admin pages live in harvest under `/admin`, and the Vue app and static admin files are removed.
 
 ## Decisions for this step
 
@@ -234,11 +233,17 @@ The platform should compile and run before the admin pages are added.
   - `PageNumberQuery` and `PageSizeQuery` used a hard-coded default page size of 24 and did not rescale `start` when `page` was set before `page.size`. The default is now `Page.DEFAULT_PAGE_SIZE`, and `PageSizeQuery` rescales from the default when no rows are set yet.
   - `SolrIndexingInterceptor.indexObjects` now returns early for an empty collection, because Solr rejects an empty update stream.
   - `SolrItemReader` and `SolrDocumentItemReader` cleared their query builder on each page and lost the selected facet filters. They now apply the selected facets after each reset.
-- JaCoCo line coverage floors are raised to `0.53` for `powo-core`, `0.20` for `powo-harvest` and `0.43` for `powo-portal`.
+- JaCoCo line coverage floors are raised to `0.53` for `powo-core`, `0.26` for `powo-harvest` and `0.43` for `powo-portal`.
+- The Vue 2 dashboard is removed and replaced by server-rendered JTE pages in `powo-harvest` under `/admin`:
+  - Resources are the main list. The list uses the same run order as `HarvestRunService`, shows the last run and has create, edit, delete and run actions.
+  - Organisations have a list and an edit page that shows the resources of each organisation.
+  - Runs shows recent executions with harvest all and reindex. Config shows login, export and import.
+  - Admin pages use form login with a session. `/admin/login` and `/admin/assets/**` are public, all other `/admin/**` pages require login. Admin forms use CSRF; `/api/1/**` ignores CSRF and keeps HTTP Basic auth. `GET /api/1/**` stays public. The old `/api/1/login` endpoint is removed.
+  - The configuration import loop moves to `ConfigurationService`. Recent run queries move to `JobExecutionService` and are shared by the API and the admin pages.
+  - The ingress proxies `/admin` to the harvester context (`/harvester/admin`). The `powo-static` admin files and the dashboard module are removed.
 
 Still open:
 
-- The admin URL and login rules for the JTE work.
 - Whether the portal server templates move to JTE later.
 
 ## Verification in this change
@@ -248,13 +253,13 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 - `python3 config/checkstyle/check-var.py b85e6d8e3` passes.
 - Maven Checkstyle passes for `powo-core`, `powo-harvest` and `powo-portal`.
 - SpotBugs passes for `powo-core`, `powo-harvest` and `powo-portal`.
-- Unit tests pass: 127 core, 29 harvest and 58 portal tests, with 0 skipped.
-- MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests and 17 harvest tests pass, with 0 skipped. This profile excludes the `solr` tag.
+- Unit tests pass: 127 core, 47 harvest and 58 portal tests, with 0 skipped.
+- MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests and 26 harvest tests pass, with 0 skipped. This profile excludes the `solr` tag.
 - Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 11 tests, all pass and 0 skipped. The profile selects the `solr` tag.
   - `SearchIntegrationTest` checks indexing, search and autocomplete (7 tests).
   - `ReIndexingJobIntegrationTest` waits for the asynchronous job and checks that it completes and indexes 2 taxa. It also runs a Batch 6 job against the updated MariaDB schema.
   - `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` seed two taxa in different families, run the download jobs, check job completion, check that the archive has 7 entries, check the exported rows and check that the selected family filter excludes the other taxon.
-- Unit test line coverage: `powo-core` 55.98%, `powo-harvest` 22.84% and `powo-portal` 44.69%. The JaCoCo checks pass with floors 0.53, 0.20 and 0.43.
+- Unit test line coverage: `powo-core` 55.96%, `powo-harvest` 28.80% and `powo-portal` 44.69%. The JaCoCo checks pass with floors 0.53, 0.26 and 0.43.
 - CI starts the MariaDB 10.3.5 and Solr 7.5 containers for the integration test jobs.
 - Functional tests, the Docker containers and Tomcat deployment were not run in this VM. CI runs the MariaDB and Solr containers and builds the WARs.
 
