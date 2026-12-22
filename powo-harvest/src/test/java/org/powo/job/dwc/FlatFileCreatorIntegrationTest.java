@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.UUID;
@@ -28,13 +29,17 @@ import java.util.UUID;
 import org.apache.solr.client.solrj.SolrClient;
 import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.Term;
+import org.gbif.ecat.voc.Rank;
 import jakarta.persistence.EntityManagerFactory;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.api.job.DarwinCorePropertyMap;
 import org.powo.model.Taxon;
+import org.powo.model.constants.TaxonomicStatus;
+import org.powo.test.DataManagementSupport;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.springframework.batch.core.ExitStatus;
@@ -72,14 +77,29 @@ public class FlatFileCreatorIntegrationTest {
 
 	@Autowired SolrIndexingInterceptor solrIndexingInterceptor;
 
+	@Autowired
+	private DataManagementSupport data;
+
 	/**
 	 * @throws java.lang.Exception
 	 */
 	@BeforeEach
 	public void setUp() throws Exception {
 		new File("target/output").mkdirs();
+		data.clear();
 		solrServer.deleteByQuery("*:*");
 		solrServer.commit(true, true);
+
+		var source = data.createSource("test", "http://test.org", "test");
+		var araceae = data.createTaxon("Araceae", "araceae-1", null, null, "Araceae", source);
+		araceae.setTaxonRank(Rank.FAMILY);
+		araceae.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		araceae.setLicense("CC BY 4.0");
+		var rosaceae = data.createTaxon("Rosa canina", "rosa-1", null, null, "Rosaceae", source);
+		rosaceae.setTaxonRank(Rank.SPECIES);
+		rosaceae.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		rosaceae.setLicense("CC BY 4.0");
+		data.save();
 
 		var entityManager = entityManagerFactory.createEntityManager();
 		try {
@@ -93,6 +113,13 @@ public class FlatFileCreatorIntegrationTest {
 		}
 	}
 
+	@AfterEach
+	public void tearDown() throws Exception {
+		data.clear();
+		solrServer.deleteByQuery("*:*");
+		solrServer.commit(true, true);
+	}
+
 	/**
 	 * @throws Exception
 	 */
@@ -100,7 +127,7 @@ public class FlatFileCreatorIntegrationTest {
 	public void testWriteTaxonFile() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("download.query", new JobParameter<>("download.query", "", String.class));
-		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "taxon.family_ss=Araceae", String.class));
+		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "taxon.family_s_lower=Araceae", String.class));
 		parameters.put("download.taxon", new JobParameter<>("download.taxon", toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
 		parameters.put("download.sort", new JobParameter<>("download.sort", "searchable.label_sort_asc", String.class));
 		parameters.put("download.file", new JobParameter<>("download.file", UUID.randomUUID().toString() + ".txt", String.class));
@@ -119,6 +146,12 @@ public class FlatFileCreatorIntegrationTest {
 		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
 		var outputFile = new File("target/output", jobParameters.getString("download.file"));
 		assertTrue(outputFile.exists(), "The output file should exist");
+		var lines = Files.readAllLines(outputFile.toPath());
+		assertTrue(lines.size() >= 2, "The output file should contain a header and a data row");
+		assertTrue(lines.stream().anyMatch(line -> line.contains("Araceae")),
+				"The output file should contain the seeded Araceae taxon");
+		assertTrue(lines.stream().noneMatch(line -> line.contains("Rosa canina")),
+				"The output file should not contain a taxon from another family");
 	}
 
 	private String toParameter(Collection<Term> terms) {

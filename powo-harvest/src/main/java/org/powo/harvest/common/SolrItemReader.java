@@ -50,11 +50,19 @@ public class SolrItemReader extends AbstractPagingItemReader<SearchableObject> {
 		logger.info("Service set " + service.toString());
 	}
 
+	private String[] selectedFacets;
+
 	public void setSelectedFacets(String[] selectedFacets) {
+		this.selectedFacets = selectedFacets;
+	}
+
+	private void applySelectedFacets() {
 		if(selectedFacets != null) {
 			for(String selectedFacet : selectedFacets) {
-				String[] f = selectedFacet.split("\\=");
-				queryBuilder.addParam(f[0],f[1]);
+				var f = selectedFacet.split("=", 2);
+				if(f.length == 2) {
+					queryBuilder.addParam(f[0], f[1]);
+				}
 			}
 		}
 	}
@@ -66,6 +74,7 @@ public class SolrItemReader extends AbstractPagingItemReader<SearchableObject> {
 	@Override
 	protected void doReadPage() {
 		queryBuilder = new QueryBuilder();
+		applySelectedFacets();
 		if(queryString != null && !queryString.isEmpty()){
 			queryBuilder.addParam("*", queryString);
 		}

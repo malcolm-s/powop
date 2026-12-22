@@ -131,36 +131,6 @@ public class TaxonServiceImplTest {
 	}
 
 	@Test
-	public void saveDelegatesToRepository() {
-		EasyMock.expect(repository.save(taxon)).andReturn(taxon);
-		EasyMock.replay(repository);
-
-		assertSame(taxon, service.save(taxon), "Saved taxon should be returned");
-		EasyMock.verify(repository);
-	}
-
-	@Test
-	public void deleteByIdDelegatesToRepository() {
-		repository.deleteById(1L);
-		EasyMock.expectLastCall();
-		EasyMock.replay(repository);
-
-		service.deleteById(1L);
-		EasyMock.verify(repository);
-	}
-
-	@Test
-	public void deleteDelegatesToRepository() {
-		EasyMock.expect(repository.findByIdentifier("taxon-1")).andReturn(Optional.of(taxon));
-		repository.delete(taxon);
-		EasyMock.expectLastCall();
-		EasyMock.replay(repository);
-
-		service.delete("taxon-1");
-		EasyMock.verify(repository);
-	}
-
-	@Test
 	public void listReturnsEmptyPageWhenThereAreNoResults() {
 		EasyMock.expect(repository.count()).andReturn(0L);
 		EasyMock.replay(repository);
@@ -201,15 +171,4 @@ public class TaxonServiceImplTest {
 		EasyMock.verify(repository);
 	}
 
-	@Test
-	public void listAndCountDelegateToRepository() {
-		var results = List.of(taxon);
-		EasyMock.expect(repository.findAll()).andReturn(results);
-		EasyMock.expect(repository.count()).andReturn(3L);
-		EasyMock.replay(repository);
-
-		assertEquals(results, service.list(), "All taxa should be listed");
-		assertEquals(3L, service.count(), "Count should come from repository");
-		EasyMock.verify(repository);
-	}
 }

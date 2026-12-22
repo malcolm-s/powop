@@ -226,13 +226,14 @@ The platform should compile and run before the admin pages are added.
   - `JtsGeometryTest` drops the file generator test and the continent sample test, because the legacy sample geometry is not valid with the new JTS.
   - `OrganisationControllerIntegrationTest` expects the Hibernate Validator 9 message `must not be empty`.
   - `GetResourceClientIntegrationTest` returns 304 from WireMock only when the request has `If-Modified-Since`, and uses a local 400 response for the retry test. The retry listener now returns `true` from `open`.
-  - `CalculateDerivedPropertiesJobIntegrationTest`, `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` use the synchronous test job launcher and unique job parameters. `DwcaCreationIntegrationTest` uses `ExtendedAcTerm.Multimedia` (not `GbifTerm.Image`), overrides the output directory and checks the archive entries. `FlatFileCreatorIntegrationTest` drops the unsupported `hierarchicalChecklist` format test, sets the output directory and sort parameter, uses the `download.query` and `download.selectedFacets` parameter names, and checks the output file.
+  - `CalculateDerivedPropertiesJobIntegrationTest`, `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` use the synchronous test job launcher and unique job parameters. They seed real taxa: `CalculateDerivedPropertiesJobIntegrationTest` checks the derived family and order fields, and the two export tests check the exported rows and the selected facet filter. `DwcaCreationIntegrationTest` uses `ExtendedAcTerm.Multimedia` (not `GbifTerm.Image`) and overrides the output directory. `FlatFileCreatorIntegrationTest` drops the unsupported `hierarchicalChecklist` format test, sets the output directory and sort parameter, and uses the `download.query` and `download.selectedFacets` parameter names.
 - Unit tests for real logic now cover `DarwinCorePropertyMap`, `SolrSearchSupport`, `TaxonServiceImpl` with the shared `ServiceImpl` behaviour, `ImageServiceImpl`, `SolrIndexingInterceptor`, `QueryBuilder` paging, harvest `DefaultJobParametersExtractor` and `CalculateDerivedPropertiesProcessor`.
-- Tests found and fixed four main-code defects:
+- Tests found and fixed five main-code defects:
   - `TermFactory` loaded term enums before they finished static init, so any custom term enum or `DarwinCorePropertyMap` could fail first use. The known term list is now in a lazy holder class.
   - `QueryBuilder` did not map `page` to `PageNumberQuery`, so harvest readers sent an empty start and `SolrSearchSupport` hit a null unboxing error. `SolrSearchSupport` also defaults missing rows and start values.
   - `PageNumberQuery` and `PageSizeQuery` used a hard-coded default page size of 24 and did not rescale `start` when `page` was set before `page.size`. The default is now `Page.DEFAULT_PAGE_SIZE`, and `PageSizeQuery` rescales from the default when no rows are set yet.
   - `SolrIndexingInterceptor.indexObjects` now returns early for an empty collection, because Solr rejects an empty update stream.
+  - `SolrItemReader` and `SolrDocumentItemReader` cleared their query builder on each page and lost the selected facet filters. They now apply the selected facets after each reset.
 - JaCoCo line coverage floors are raised to `0.53` for `powo-core`, `0.20` for `powo-harvest` and `0.43` for `powo-portal`.
 
 Still open:
@@ -247,13 +248,13 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 - `python3 config/checkstyle/check-var.py b85e6d8e3` passes.
 - Maven Checkstyle passes for `powo-core`, `powo-harvest` and `powo-portal`.
 - SpotBugs passes for `powo-core`, `powo-harvest` and `powo-portal`.
-- Unit tests pass: 132 core, 29 harvest and 58 portal tests, with 0 skipped.
+- Unit tests pass: 127 core, 29 harvest and 58 portal tests, with 0 skipped.
 - MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests and 17 harvest tests pass, with 0 skipped. This profile excludes the `solr` tag.
 - Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 11 tests, all pass and 0 skipped. The profile selects the `solr` tag.
   - `SearchIntegrationTest` checks indexing, search and autocomplete (7 tests).
   - `ReIndexingJobIntegrationTest` waits for the asynchronous job and checks that it completes and indexes 2 taxa. It also runs a Batch 6 job against the updated MariaDB schema.
-  - `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` run the download jobs, check job completion, check that the output file or archive exists, and check that the archive has 7 entries.
-- Unit test line coverage: `powo-core` 55.98%, `powo-harvest` 22.89% and `powo-portal` 44.69%. The JaCoCo checks pass with floors 0.53, 0.20 and 0.43.
+  - `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` seed two taxa in different families, run the download jobs, check job completion, check that the archive has 7 entries, check the exported rows and check that the selected family filter excludes the other taxon.
+- Unit test line coverage: `powo-core` 55.98%, `powo-harvest` 22.84% and `powo-portal` 44.69%. The JaCoCo checks pass with floors 0.53, 0.20 and 0.43.
 - CI starts the MariaDB 10.3.5 and Solr 7.5 containers for the integration test jobs.
 - Functional tests, the Docker containers and Tomcat deployment were not run in this VM. CI runs the MariaDB and Solr containers and builds the WARs.
 

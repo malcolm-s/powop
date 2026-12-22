@@ -22,8 +22,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.util.HashMap;
 import java.util.UUID;
 
+import org.gbif.ecat.voc.Rank;
+import jakarta.persistence.EntityManagerFactory;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.powo.model.Taxon;
+import org.powo.model.constants.TaxonomicStatus;
+import org.powo.test.DataManagementSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
@@ -69,8 +76,35 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	@Qualifier("syncJobLauncher")
 	private JobLauncher jobLauncher;
 
+	@Autowired
+	private DataManagementSupport data;
+
+	@Autowired
+	private EntityManagerFactory entityManagerFactory;
+
+	@BeforeEach
+	public void setUp() {
+		data.clear();
+		var source = data.createSource("test-calc", "http://test.org", "test");
+		var order = data.createTaxon("Rosales", "order-1", null, null, null, source);
+		order.setTaxonRank(Rank.ORDER);
+		order.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		var family = data.createTaxon("Rosaceae", "family-1", order, null, null, source);
+		family.setTaxonRank(Rank.FAMILY);
+		family.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		var species = data.createTaxon("Rosa canina", "species-1", family, null, null, source);
+		species.setTaxonRank(Rank.SPECIES);
+		species.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		data.save();
+	}
+
+	@AfterEach
+	public void tearDown() {
+		data.clear();
+	}
+
 	/**
-	 * Runs the derived properties job and checks that it completes.
+	 * Runs the derived properties job and checks derived fields on seeded taxa.
 	 */
 	@Test
 	public final void testCalculateDerivedProperties() throws Exception {
@@ -92,6 +126,20 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 					+ stepExecution.getReadCount() + " "
 					+ stepExecution.getFilterCount() + " "
 					+ stepExecution.getWriteCount());
+		}
+
+		try (var entityManager = entityManagerFactory.createEntityManager()) {
+			var family = entityManager.createQuery(
+					"from Taxon t where t.identifier = :identifier", Taxon.class)
+					.setParameter("identifier", "family-1").getSingleResult();
+			assertEquals("Rosaceae", family.getFamily(), "Family rank should set the family field");
+			assertEquals("Rosales", family.getOrder(), "Family should derive its order from its parent");
+
+			var species = entityManager.createQuery(
+					"from Taxon t where t.identifier = :identifier", Taxon.class)
+					.setParameter("identifier", "species-1").getSingleResult();
+			assertEquals("Rosaceae", species.getFamily(), "Species should derive its family from its parent");
+			assertEquals("Rosales", species.getOrder(), "Species should derive its order from its ancestor");
 		}
 	}
 }

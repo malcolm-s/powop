@@ -17,11 +17,13 @@
 package org.powo.job.dwc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -34,7 +36,9 @@ import org.apache.solr.client.solrj.SolrClient;
 import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.GbifTerm;
 import org.gbif.dwc.terms.Term;
+import org.gbif.ecat.voc.Rank;
 import jakarta.persistence.EntityManagerFactory;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
@@ -42,6 +46,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.api.job.DarwinCorePropertyMap;
 import org.powo.api.job.ExtendedAcTerm;
 import org.powo.model.Taxon;
+import org.powo.model.constants.TaxonomicStatus;
+import org.powo.test.DataManagementSupport;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,11 +89,26 @@ public class DwcaCreationIntegrationTest {
 
 	@Autowired SolrIndexingInterceptor solrIndexingInterceptor;
 
+	@Autowired
+	private DataManagementSupport data;
+
 	@BeforeEach
 	public void setUp() throws Exception {
 		new File("target/output").mkdirs();
+		data.clear();
 		solrServer.deleteByQuery("*:*");
 		solrServer.commit(true, true);
+
+		var source = data.createSource("test", "http://test.org", "test");
+		var araceae = data.createTaxon("Araceae", "araceae-1", null, null, "Araceae", source);
+		araceae.setTaxonRank(Rank.FAMILY);
+		araceae.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		araceae.setLicense("CC BY 4.0");
+		var rosaceae = data.createTaxon("Rosa canina", "rosa-1", null, null, "Rosaceae", source);
+		rosaceae.setTaxonRank(Rank.SPECIES);
+		rosaceae.setTaxonomicStatus(TaxonomicStatus.Accepted);
+		rosaceae.setLicense("CC BY 4.0");
+		data.save();
 
 		var entityManager = entityManagerFactory.createEntityManager();
 		try {
@@ -102,11 +123,18 @@ public class DwcaCreationIntegrationTest {
 		}
 	}
 
+	@AfterEach
+	public void tearDown() throws Exception {
+		data.clear();
+		solrServer.deleteByQuery("*:*");
+		solrServer.commit(true, true);
+	}
+
 	@Test
 	public void testWriteSubsetArchive() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("download.query", new JobParameter<>("download.query", "", String.class));
-		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "taxon.family_ss=Araceae,base.class_s=org.powo.model.Taxon", String.class));
+		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "taxon.family_s_lower=Araceae,base.class_s=org.powo.model.Taxon", String.class));
 		parameters.put("download.taxon", new JobParameter<>("download.taxon", toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
 		parameters.put("download.description", new JobParameter<>("download.description", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
 		parameters.put("download.image", new JobParameter<>("download.image", toParameter(DarwinCorePropertyMap.getConceptTerms(ExtendedAcTerm.Multimedia)), String.class));
@@ -130,12 +158,19 @@ public class DwcaCreationIntegrationTest {
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
 		List<ZipEntry> entries = new ArrayList<ZipEntry>();
+		String taxonContent = null;
 		try (var zipStream = new ZipInputStream(new FileInputStream(outputFile))) {
 			for (var e = zipStream.getNextEntry(); e != null; e = zipStream.getNextEntry()) {
 				entries.add(e);
+				if ("taxon.txt".equals(e.getName())) {
+					taxonContent = new String(zipStream.readAllBytes(), StandardCharsets.UTF_8);
+				}
 			}
 		}
 		assertEquals(7, entries.size(), "There should be 7 files");
+		assertNotNull(taxonContent, "There should be a taxon.txt entry");
+		assertTrue(taxonContent.contains("Araceae"), "taxon.txt should contain the seeded Araceae taxon");
+		assertFalse(taxonContent.contains("Rosa canina"), "The subset archive should filter out taxa from another family");
 	}
 
 	@Test
@@ -168,12 +203,19 @@ public class DwcaCreationIntegrationTest {
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
 		List<ZipEntry> entries = new ArrayList<ZipEntry>();
+		String taxonContent = null;
 		try (var zipStream = new ZipInputStream(new FileInputStream(outputFile))) {
 			for (var e = zipStream.getNextEntry(); e != null; e = zipStream.getNextEntry()) {
 				entries.add(e);
+				if ("taxon.txt".equals(e.getName())) {
+					taxonContent = new String(zipStream.readAllBytes(), StandardCharsets.UTF_8);
+				}
 			}
 		}
 		assertEquals(7, entries.size(), "There should be 7 files");
+		assertNotNull(taxonContent, "There should be a taxon.txt entry");
+		assertTrue(taxonContent.contains("Araceae"), "taxon.txt should contain the seeded Araceae taxon");
+		assertTrue(taxonContent.contains("Rosa canina"), "taxon.txt should contain the second seeded taxon");
 	}
 
 	private String toParameter(Collection<Term> terms) {

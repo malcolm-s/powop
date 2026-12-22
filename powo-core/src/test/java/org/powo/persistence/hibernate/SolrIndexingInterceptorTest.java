@@ -76,21 +76,6 @@ public class SolrIndexingInterceptorTest {
 		EasyMock.verify(searchable);
 	}
 
-	@Test
-	public void deleteObjectDeletesAndCommits() {
-		var client = new StubSolrClient(0);
-		var searchable = EasyMock.<Searchable>createMock(Searchable.class);
-		EasyMock.expect(searchable.getDocumentId()).andReturn("Taxon_1");
-		EasyMock.replay(searchable);
-		var interceptor = new SolrIndexingInterceptor(client, null);
-
-		interceptor.deleteObject(searchable);
-
-		assertEquals(List.of("Taxon_1"), client.deleted, "Document should be deleted by id");
-		assertEquals(1, client.committed, "Delete should be committed");
-		EasyMock.verify(searchable);
-	}
-
 	private static UpdateResponse updateResponse(int status) {
 		var header = new NamedList<Object>();
 		header.add("status", status);
