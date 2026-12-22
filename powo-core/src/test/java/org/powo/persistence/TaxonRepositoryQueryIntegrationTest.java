@@ -16,15 +16,15 @@
  */
 package org.powo.persistence;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.model.Taxon;
 import org.powo.model.constants.Location;
 import org.powo.model.constants.TaxonomicStatus;
@@ -35,13 +35,13 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @DataJpaTest(showSql = false)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -53,7 +53,7 @@ public class TaxonRepositoryQueryIntegrationTest {
 	@Autowired
 	private DataManagementSupport data;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		var rootZeta = data.createTaxon("Zeta", "root-zeta", null, null, "Aaceae", null, new Location[] {});
 		rootZeta.setTaxonomicStatus(TaxonomicStatus.Accepted);
@@ -74,7 +74,7 @@ public class TaxonRepositoryQueryIntegrationTest {
 		data.save();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		data.clear();
 	}

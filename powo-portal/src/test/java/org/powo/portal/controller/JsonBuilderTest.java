@@ -1,6 +1,6 @@
 package org.powo.portal.controller;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.portal.json.SearchResponse;
 import org.powo.portal.json.SearchResponse.SearchResponseBuilder;
 import org.powo.portal.json.SearchResult;

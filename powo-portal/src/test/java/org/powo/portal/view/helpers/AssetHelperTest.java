@@ -3,7 +3,7 @@ package org.powo.portal.view.helpers;
 import java.io.IOException;
 import java.time.Clock;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.github.jknack.handlebars.Handlebars;
 

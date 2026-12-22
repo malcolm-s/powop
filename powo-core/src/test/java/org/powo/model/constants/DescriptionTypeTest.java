@@ -1,14 +1,15 @@
 package org.powo.model.constants;
 
 import static org.hamcrest.Matchers.hasItems;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.powo.model.constants.DescriptionType.*;
 
 import com.google.common.collect.Lists;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class DescriptionTypeTest {
 
@@ -27,19 +28,21 @@ public class DescriptionTypeTest {
 		assertEquals(fromString("morphology:reproductive:flower:perianth"), morphologyReproductiveFlowerPerianth);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testUnknownUri() {
-		fromString("http://totally.not.a.real.url.com/habitat");
+		assertThrows(IllegalArgumentException.class,
+				() -> fromString("http://totally.not.a.real.url.com/habitat"));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testUnknownIdentifier() {
-		fromString("notARealDescription");
+		assertThrows(IllegalArgumentException.class, () -> fromString("notARealDescription"));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testInvalidHierarchy() {
-		fromString("morphology:leaf:flowers:corolla");
+		assertThrows(IllegalArgumentException.class,
+				() -> fromString("morphology:leaf:flowers:corolla"));
 	}
 
 	@Test

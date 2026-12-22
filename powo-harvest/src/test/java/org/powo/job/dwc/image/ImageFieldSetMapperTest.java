@@ -3,14 +3,15 @@ package org.powo.job.dwc.image;
 import static org.easymock.EasyMock.createMock;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.SortedSet;
 
 import org.apache.commons.beanutils.PropertyUtils;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.TestCase;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.model.Image;
@@ -54,7 +55,7 @@ public class ImageFieldSetMapperTest {
 			new TestCase("http://ns.adobe.com/xap/1.0/rights/Owner", "Owner").sets("Owner").on("owner"),
 	};
 
-	@Before
+	@BeforeEach
 	public void mockDependencies() {
 		expect(conversionService.convert("jpg", MediaFormat.class)).andReturn(MediaFormat.jpg);
 		expect(conversionService.convert("Image", MediaType.class)).andReturn(MediaType.Image);
@@ -81,18 +82,20 @@ public class ImageFieldSetMapperTest {
 		}
 	}
 
-	@Test(expected = RequiredFieldException.class)
-	public void testThrowsExceptionWhenTaxonIdentifierNull() throws Exception {				
+	@Test
+	public void testThrowsExceptionWhenTaxonIdentifierNull() throws Exception {
 		var image = new Image();
-		
-		mapper.mapField(image, "http://rs.tdwg.org/dwc/terms/taxonID", null);
+
+		assertThrows(RequiredFieldException.class,
+				() -> mapper.mapField(image, "http://rs.tdwg.org/dwc/terms/taxonID", null));
 	}
 
-	@Test(expected = RequiredFieldException.class)
-	public void testThrowsExceptionWhenTaxonIdentifierEmpty() throws Exception {				
+	@Test
+	public void testThrowsExceptionWhenTaxonIdentifierEmpty() throws Exception {
 		var image = new Image();
-		
-		mapper.mapField(image, "http://rs.tdwg.org/dwc/terms/taxonID", "");
+
+		assertThrows(RequiredFieldException.class,
+				() -> mapper.mapField(image, "http://rs.tdwg.org/dwc/terms/taxonID", ""));
 	}
 
 	@Test

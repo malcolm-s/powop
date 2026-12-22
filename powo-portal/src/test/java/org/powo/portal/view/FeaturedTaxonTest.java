@@ -1,14 +1,14 @@
 package org.powo.portal.view;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.ArrayList;
 
 import com.google.common.collect.Sets;
 
 import org.gbif.ecat.voc.Rank;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.model.Description;
 import org.powo.model.Image;
 import org.powo.model.Taxon;

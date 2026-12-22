@@ -1,7 +1,7 @@
 package org.powo.portal.service;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.api.ImageService;
 import org.powo.model.Image;
 import org.powo.model.Taxon;
@@ -14,9 +14,9 @@ import static org.easymock.EasyMock.eq;
 import static org.easymock.EasyMock.anyInt;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 import java.util.Set;
@@ -27,7 +27,7 @@ public class TaxonImageServiceTest {
 	private ImageCaptionService imageCaptionService;
 	private TaxonImageService taxonImageService;
 
-	@Before
+	@BeforeEach
 	public void init() {
 		imageService = createMock(ImageService.class);
 		cdnImageHelper = createMock(CDNImageHelper.class);

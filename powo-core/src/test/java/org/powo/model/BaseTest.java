@@ -16,14 +16,14 @@
  */
 package org.powo.model;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.easymock.EasyMock;
 import org.hibernate.proxy.HibernateProxy;
 import org.hibernate.proxy.LazyInitializer;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.model.Annotation;
 
 /**
@@ -51,7 +51,7 @@ public class BaseTest {
 	/**
 	 *
 	 */
-	@Before
+	@BeforeEach
 	public final void setUp() {
 		b1 = new Annotation();
 		b2 = new Annotation();
@@ -68,7 +68,7 @@ public class BaseTest {
 	public final void testEqualsWithNullIdentifiers() {
 		b2.setIdentifier(null);
 		b1.setIdentifier(null);
-		assertFalse("Equals should return false", b1.equals(b2));
+		assertFalse(b1.equals(b2), "Equals should return false");
 	}
 
 	/**
@@ -99,7 +99,7 @@ public class BaseTest {
 		proxy.setIdentifier("test");
 		proxy.setId(1L);
 
-		assertTrue("Equals should return true", b1.equals(proxy));
+		assertTrue(b1.equals(proxy), "Equals should return true");
 		EasyMock.verify(initializer);
 	}
 

@@ -220,6 +220,20 @@ The platform should compile and run before the admin pages are added.
 - Keep Handlebars 4.6.1 and the portal templates for now.
 - `powo-model`, `powo-persistence` and `powo-service` are merged into one `powo-core` module. Package names stay the same. Tests, Liquibase changelogs, resources and the shared `test-jar` live in `powo-core`.
 - The shared data source, JPA, Liquibase and Solr setup lives in `org.powo.persistence.config.PersistenceConfiguration` in `powo-core`. Harvest sets its extra Hibernate properties in its `application.properties`. Portal enables the Solr indexing interceptor with `solr.indexing.enabled=true` and uses the shared data source for Liquibase instead of a second data source.
+- Tests use JUnit 5 (Jupiter 6.1.3 from the Boot BOM) instead of JUnit 4. `@RunWith(SpringJUnit4ClassRunner.class)` becomes `@ExtendWith(SpringExtension.class)`, WireMock uses `WireMockExtension`, and assertion arguments follow the Jupiter order. The `org.powo.test.SolrTest` category is replaced by the `solr` JUnit tag in the root POM profiles.
+- No ignored tests remain in the test suite. Obsolete ignored job tests (`DeltaNaturalLanguageDwcIntegrationTest`, `GrassbaseIntegrationTest`, `GBIFJobIntegrationTest`) are removed. `GetResourceClientTest` runs again, and the ignored integration tests now run with fixes:
+  - `LocationTest.testGetEnvelopeForSolr` compares the polygon with a small numeric tolerance for the new GeoTools transform.
+  - `JtsGeometryTest` drops the file generator test and the continent sample test, because the legacy sample geometry is not valid with the new JTS.
+  - `OrganisationControllerIntegrationTest` expects the Hibernate Validator 9 message `must not be empty`.
+  - `GetResourceClientIntegrationTest` returns 304 from WireMock for the not-modified test and uses a local 400 response for the retry test. The retry listener now returns `true` from `open`.
+  - `CalculateDerivedPropertiesJobIntegrationTest`, `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` use the synchronous test job launcher and unique job parameters. `DwcaCreationIntegrationTest` uses `ExtendedAcTerm.Multimedia` (not `GbifTerm.Image`) and overrides the output directory. `FlatFileCreatorIntegrationTest` drops the unsupported `hierarchicalChecklist` format test and sets the output directory and sort parameter.
+- Unit tests for real logic now cover `DarwinCorePropertyMap`, `SolrSearchSupport`, `TaxonServiceImpl` with the shared `ServiceImpl` behaviour, `ImageServiceImpl`, `SolrIndexingInterceptor`, `QueryBuilder` paging and harvest `DefaultJobParametersExtractor`.
+- Tests found and fixed four main-code defects:
+  - `TermFactory` loaded term enums before they finished static init, so any custom term enum or `DarwinCorePropertyMap` could fail first use. The known term list is now in a lazy holder class.
+  - `QueryBuilder` did not map `page` to `PageNumberQuery`, so harvest readers sent an empty start and `SolrSearchSupport` hit a null unboxing error. `SolrSearchSupport` also defaults missing rows and start values.
+  - `PageSizeQuery` calculated the current page with the new page size instead of the previous rows value when `page.size` was set again.
+  - `SolrIndexingInterceptor.indexObjects` now returns early for an empty collection, because Solr rejects an empty update stream.
+- JaCoCo line coverage floors are raised to `0.53` for `powo-core`, `0.20` for `powo-harvest` and `0.43` for `powo-portal`.
 
 Still open:
 
@@ -233,11 +247,13 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 - `python3 config/checkstyle/check-var.py b85e6d8e3` passes.
 - Maven Checkstyle passes for `powo-core`, `powo-harvest` and `powo-portal`.
 - SpotBugs passes for `powo-core`, `powo-harvest` and `powo-portal`.
-- Unit tests pass: 92 core (3 skipped), 24 harvest (3 skipped) and 58 portal tests.
-- MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
-- Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 13 tests: 8 pass and 5 are skipped by `@Ignore`.
+- Unit tests pass: 131 core, 26 harvest and 58 portal tests, with 0 skipped.
+- MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests and 17 harvest tests pass, with 0 skipped. This profile excludes the `solr` tag.
+- Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 11 tests, all pass and 0 skipped. The profile selects the `solr` tag.
   - `SearchIntegrationTest` checks indexing, search and autocomplete (7 tests).
   - `ReIndexingJobIntegrationTest` waits for the asynchronous job and checks that it completes and indexes 2 taxa. It also runs a Batch 6 job against the updated MariaDB schema.
+  - `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` run the download jobs and check their output.
+- Unit test line coverage: `powo-core` 55.95%, `powo-harvest` 21.65% and `powo-portal` 44.81%. The JaCoCo checks pass with floors 0.53, 0.20 and 0.43.
 - CI starts the MariaDB 10.3.5 and Solr 7.5 containers for the integration test jobs.
 - Functional tests, the Docker containers and Tomcat deployment were not run in this VM. CI runs the MariaDB and Solr containers and builds the WARs.
 
@@ -250,11 +266,6 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 - If an upgrade needs a custom class or workaround, record it in this section.
   Include the Spring alternative and the reason it was not used yet.
   This makes it easier to remove the custom code later without a full code review.
-
-### Review the ignored Solr integration tests
-
-- `FlatFileCreatorIntegrationTest`, `GBIFJobIntegrationTest` and both `DwcaCreationIntegrationTest` tests stay `@Ignore`.
-- They were ignored before the upgrade. The Solr CI job runs them when the `@Ignore` marks are removed.
 
 ### Simplify the custom Jackson mapping setup
 

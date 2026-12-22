@@ -1,16 +1,16 @@
 package org.powo.job.common;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrQuery;
 import org.gbif.ecat.voc.Rank;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLauncher;
 import org.powo.factories.JobRequestFactory;
@@ -18,17 +18,16 @@ import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.model.constants.Location;
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.test.DataManagementSupport;
-import org.powo.test.SolrTest;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@Category(SolrTest.class)
-@RunWith(SpringJUnit4ClassRunner.class)
+@Tag("solr")
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class ReIndexingJobIntegrationTest {
@@ -45,7 +44,7 @@ public class ReIndexingJobIntegrationTest {
 	@Autowired
 	private JobExplorer jobExplorer;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		var source = data.createSource("test", "http://test.org", "test");
 		var quercus = data.createTaxon("Quercus", "1", null, null, "Fagaceae", source, new Location[] {});
@@ -59,7 +58,7 @@ public class ReIndexingJobIntegrationTest {
 		data.save();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		data.clear();
 		solrServer.deleteByQuery("*:*");
@@ -68,10 +67,10 @@ public class ReIndexingJobIntegrationTest {
 	@Test
 	public final void testReindex() throws Exception, JobExecutionException {
 		jobLauncher.launch(JobRequestFactory.reindex());
-		assertTrue("Reindex job did not complete successfully", reindexSuccessful());
+		assertTrue(reindexSuccessful(), "Reindex job did not complete successfully");
 
 		var results = solrServer.query(new SolrQuery("*:*")).getResults();
-		assertEquals("There should be 2 indexed taxa", 2L, results.getNumFound());
+		assertEquals(2L, results.getNumFound(), "There should be 2 indexed taxa");
 	}
 
 	private boolean reindexSuccessful() throws InterruptedException {

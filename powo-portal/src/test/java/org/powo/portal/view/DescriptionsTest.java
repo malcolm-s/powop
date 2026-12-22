@@ -1,7 +1,7 @@
 package org.powo.portal.view;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.contains;
 import static org.powo.model.constants.DescriptionType.*;
@@ -15,8 +15,8 @@ import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.constants.TaxonomicStatus;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.portal.view.Descriptions.DescriptionsBySource;
 import org.powo.portal.view.Descriptions.DescriptionsByType;
 
@@ -30,7 +30,7 @@ public class DescriptionsTest {
 	private Description d1;
 	private Organisation o1;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		taxon = new Taxon();
 		d1 = new Description();

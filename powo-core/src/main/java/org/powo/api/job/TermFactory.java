@@ -38,23 +38,26 @@ public class TermFactory {
 
 	private static final Pattern QUOTE_PATTERN = Pattern.compile("\"");
 	private final static Set<Term> unkownTerms = new HashSet<Term>();
-	private static final List<TermLookup> KNOWN_TERM_LOOKUPS = Arrays.asList(
-			new TermLookup(DwcTerm.values(), new String[] {DwcTerm.PREFIX, DwcTerm.NS}),
-			new TermLookup(DcTerm.values(), new String[] {DcTerm.PREFIX + ":",
-					"http://purl.org/dc/elements/1.1/", "dct", "dcterm:", "dcterms:", DcTerm.NS}),
-			new TermLookup(GbifTerm.values(), new String[] {GbifTerm.PREFIX, GbifTerm.NS}),
-			new TermLookup(AcTerm.values(), new String[] {AcTerm.PREFIX, AcTerm.NS}),
-			new TermLookup(ExtendedAcTerm.values(), new String[] {AcTerm.PREFIX, ExtendedAcTerm.NS}),
-			new TermLookup(IucnTerm.values(), new String[] {IucnTerm.PREFIX, IucnTerm.NS}),
-			new TermLookup(Wgs84Term.values(), new String[] {Wgs84Term.PREFIX, Wgs84Term.NS}),
-			new TermLookup(EmonocotTerm.values(), new String[] {EmonocotTerm.PREFIX, EmonocotTerm.NS}),
-			new TermLookup(WCSPTerm.values(), new String[] {WCSPTerm.PREFIX, WCSPTerm.NS}),
-			new TermLookup(SkosTerm.values(), new String[] {SkosTerm.PREFIX, SkosTerm.NS}),
-			new TermLookup(ExifTerm.values(), new String[] {ExifTerm.PREFIX, ExifTerm.NS}),
-			new TermLookup(Iptc4xmpTerm.values(), new String[] {Iptc4xmpTerm.PREFIX, Iptc4xmpTerm.NS}),
-			new TermLookup(XmpRightsTerm.values(), new String[] {XmpRightsTerm.PREFIX, XmpRightsTerm.NS}),
-			new TermLookup(XmpTerm.values(), new String[] {XmpTerm.PREFIX, XmpTerm.NS}),
-			new TermLookup(IucnTerm.values(), new String[] {IucnTerm.PREFIX, IucnTerm.NS}));
+
+	private static final class KnownTermLookups {
+		private static final List<TermLookup> LOOKUPS = Arrays.asList(
+				new TermLookup(DwcTerm.values(), new String[] {DwcTerm.PREFIX, DwcTerm.NS}),
+				new TermLookup(DcTerm.values(), new String[] {DcTerm.PREFIX + ":",
+						"http://purl.org/dc/elements/1.1/", "dct", "dcterm:", "dcterms:", DcTerm.NS}),
+				new TermLookup(GbifTerm.values(), new String[] {GbifTerm.PREFIX, GbifTerm.NS}),
+				new TermLookup(AcTerm.values(), new String[] {AcTerm.PREFIX, AcTerm.NS}),
+				new TermLookup(ExtendedAcTerm.values(), new String[] {AcTerm.PREFIX, ExtendedAcTerm.NS}),
+				new TermLookup(IucnTerm.values(), new String[] {IucnTerm.PREFIX, IucnTerm.NS}),
+				new TermLookup(Wgs84Term.values(), new String[] {Wgs84Term.PREFIX, Wgs84Term.NS}),
+				new TermLookup(EmonocotTerm.values(), new String[] {EmonocotTerm.PREFIX, EmonocotTerm.NS}),
+				new TermLookup(WCSPTerm.values(), new String[] {WCSPTerm.PREFIX, WCSPTerm.NS}),
+				new TermLookup(SkosTerm.values(), new String[] {SkosTerm.PREFIX, SkosTerm.NS}),
+				new TermLookup(ExifTerm.values(), new String[] {ExifTerm.PREFIX, ExifTerm.NS}),
+				new TermLookup(Iptc4xmpTerm.values(), new String[] {Iptc4xmpTerm.PREFIX, Iptc4xmpTerm.NS}),
+				new TermLookup(XmpRightsTerm.values(), new String[] {XmpRightsTerm.PREFIX, XmpRightsTerm.NS}),
+				new TermLookup(XmpTerm.values(), new String[] {XmpTerm.PREFIX, XmpTerm.NS}),
+				new TermLookup(IucnTerm.values(), new String[] {IucnTerm.PREFIX, IucnTerm.NS}));
+	}
 
 	public static String normaliseTerm(String term) {
 		// no quotes or whitespace in term names
@@ -78,7 +81,7 @@ public class TermFactory {
 			return null;
 		}
 		// try known term enums first
-		for (TermLookup lookup : KNOWN_TERM_LOOKUPS) {
+		for (TermLookup lookup : KnownTermLookups.LOOKUPS) {
 			Term term = findTermInEnum(normTermName, lookup.vocab, lookup.prefixes);
 			if (term != null) {
 				return term;

@@ -16,18 +16,18 @@
  */
 package org.powo.job.dwc.taxon;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.UUID;
 
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.powo.harvest.boot.HarvestTestConfiguration;
+import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParameter;
 import org.springframework.batch.core.job.parameters.JobParameters;
@@ -40,19 +40,19 @@ import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException
 import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
 import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /**
  *
  * @author ben
  *
  */
-@Ignore
-@RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration(classes = HarvestTestConfiguration.class)
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = HarvestBatchTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class CalculateDerivedPropertiesJobIntegrationTest {
 
@@ -72,6 +72,7 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	 *
 	 */
 	@Autowired
+	@Qualifier("syncJobLauncher")
 	private JobLauncher jobLauncher;
 
 	/**
@@ -97,15 +98,15 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("query.string", new JobParameter<>("query.string",
 				"select t.id from Taxon t join t.parentNameUsage", String.class));
+		parameters.put("run.id", new JobParameter<>("run.id", UUID.randomUUID().toString(), String.class));
 
 		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 
 		var job = jobRegistry
 				.getJob("CalculateDerivedProperties");
-		assertNotNull("CalculateDerivedProperties must not be null",
-				job);
+		assertNotNull(job, "CalculateDerivedProperties must not be null");
 		JobExecution jobExecution = jobLauncher.run(job, jobParameters);
-		assertEquals("The job should complete successfully",jobExecution.getExitStatus().getExitCode(),"COMPLETED");
+		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode(), "The job should complete successfully");
 
 		for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
 			logger.info(stepExecution.getStepName() + " "

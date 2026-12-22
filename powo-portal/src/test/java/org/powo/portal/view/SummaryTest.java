@@ -1,6 +1,6 @@
 package org.powo.portal.view;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -11,7 +11,7 @@ import org.powo.model.Taxon;
 import org.powo.model.constants.Location;
 import org.powo.model.constants.TaxonomicStatus;
 import org.gbif.ecat.voc.Rank;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 

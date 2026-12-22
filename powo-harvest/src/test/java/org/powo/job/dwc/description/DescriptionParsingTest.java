@@ -23,8 +23,8 @@ import java.util.TreeSet;
 import static org.easymock.EasyMock.*;
 
 import org.joda.time.DateTime;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.api.TaxonService;
 import org.powo.job.dwc.description.FieldSetMapper;
 import org.powo.model.Description;
@@ -47,7 +47,7 @@ public class DescriptionParsingTest {
 
 	private FlatFileItemReader<Description> flatFileItemReader;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		String[] names = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",

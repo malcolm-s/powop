@@ -1,12 +1,12 @@
 package org.powo.portal.v2.json;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
 import org.gbif.ecat.voc.EstablishmentMeans;
 import org.gbif.ecat.voc.Rank;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.model.Distribution;
 import org.powo.model.Taxon;
 import org.powo.model.constants.Location;

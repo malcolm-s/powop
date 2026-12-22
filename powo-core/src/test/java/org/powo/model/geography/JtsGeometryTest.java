@@ -16,12 +16,7 @@
  */
 package org.powo.model.geography;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.PrintWriter;
-
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
@@ -32,8 +27,6 @@ import org.locationtech.spatial4j.shape.Shape;
 import org.locationtech.spatial4j.shape.jts.JtsGeometry;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.WKTReader;
-import org.locationtech.jts.io.WKTWriter;
-import org.locationtech.jts.simplify.TopologyPreservingSimplifier;
 
 public class JtsGeometryTest {
 
@@ -42,10 +35,6 @@ public class JtsGeometryTest {
 	private ClassPathResource countriesResource = new ClassPathResource("org/emonocot/model/level3_simplified.txt");
 
 	private ClassPathResource regionsResource = new ClassPathResource("org/emonocot/model/level2_simplified.txt");
-
-	private ClassPathResource continentsResource = new ClassPathResource("org/emonocot/model/level1.txt");
-
-	private ClassPathResource level4Resource = new ClassPathResource("org/emonocot/model/level4.txt");
 
 	/**
 	 * Simplfied AND, KRA, NFL, NOR and SCI using
@@ -61,7 +50,6 @@ public class JtsGeometryTest {
 		JtsSpatialContext ctx = new JtsSpatialContext(factory);
 		SampleDataReader sampleDataReader = new SampleDataReader(countriesResource.getInputStream());
 		WKTReader wktreader = new WKTReader();
-		WKTWriter wktWriter = new WKTWriter();
 
 		while(sampleDataReader.hasNext()) {
 			SampleData sampleData = sampleDataReader.next();
@@ -90,7 +78,6 @@ public class JtsGeometryTest {
 		JtsSpatialContext ctx = new JtsSpatialContext(factory);
 		SampleDataReader sampleDataReader = new SampleDataReader(regionsResource.getInputStream());
 		WKTReader wktreader = new WKTReader();
-		WKTWriter wktwriter = new WKTWriter();
 
 		while(sampleDataReader.hasNext()) {
 			SampleData sampleData = sampleDataReader.next();
@@ -104,58 +91,4 @@ public class JtsGeometryTest {
 		}
 	}
 
-	@Ignore
-	@Test
-	public void testContinents() throws Exception {
-		JtsSpatialContextFactory factory = new JtsSpatialContextFactory();
-		factory.geo = false;
-		JtsSpatialContext ctx = new JtsSpatialContext(factory);
-		SampleDataReader sampleDataReader = new SampleDataReader(continentsResource.getInputStream());
-		WKTReader wktreader = new WKTReader();
-		WKTWriter wktwriter = new WKTWriter();
-
-		while(sampleDataReader.hasNext()) {
-			SampleData sampleData = sampleDataReader.next();
-
-			Geometry geom = wktreader.read(sampleData.shape);
-			if(!geom.isValid()) {
-				logger.warn(sampleData.name + " is not valid");
-			}
-
-			if(false) {
-				Shape shape = new JtsGeometry(TopologyPreservingSimplifier.simplify(geom,0.1), ctx, true, false);
-				logger.debug(sampleData.code + " " + wktwriter.write(TopologyPreservingSimplifier.simplify(geom,0.1)));
-			} else if (sampleData.code.equals("1")) {
-
-			} else {
-				logger.debug(sampleData.code);
-				Shape shape = new JtsGeometry(geom, ctx, true, false);
-			}
-		}
-	}
-
-	@Test
-	@Ignore
-	public void testSimplifyLevel4() throws Exception {
-		JtsSpatialContextFactory factory = new JtsSpatialContextFactory();
-		factory.geo = false;
-		JtsSpatialContext ctx = new JtsSpatialContext(factory);
-		SampleDataReader sampleDataReader = new SampleDataReader(level4Resource.getInputStream());
-		PrintWriter printWriter = new PrintWriter(new BufferedWriter(new FileWriter("level4_simplified.txt")));
-		WKTReader wktreader = new WKTReader();
-		WKTWriter wktwriter = new WKTWriter();
-
-		while(sampleDataReader.hasNext()) {
-			SampleData sampleData = sampleDataReader.next();
-
-			Geometry geom = wktreader.read(sampleData.shape);
-			if(!geom.isValid()) {
-				logger.warn(sampleData.name + " is not valid");
-			}
-
-			printWriter.print(sampleData.id +"\t" + sampleData.code + "\t" + sampleData.name +"\t" + wktwriter.write(TopologyPreservingSimplifier.simplify(geom,0.2)) + "\n");
-
-		}
-		printWriter.flush();
-	}
 }

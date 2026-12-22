@@ -126,7 +126,8 @@ public class AbstractHelperTest {
 					throws IOException {
 		Template t = compile(template, helpers, partials);
 		String result = t.apply(configureContext(context));
-		org.junit.Assert.assertEquals("'" + expected + "' should === '" + result + "': " + message, expected, result);
+		org.junit.jupiter.api.Assertions.assertEquals(expected, result,
+				"'" + expected + "' should === '" + result + "': " + message);
 	}
 
 

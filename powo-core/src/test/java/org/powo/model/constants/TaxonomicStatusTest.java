@@ -1,6 +1,6 @@
 package org.powo.model.constants;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.powo.model.constants.TaxonomicStatus.Accepted;
 import static org.powo.model.constants.TaxonomicStatus.Artificial_Hybrid;
 import static org.powo.model.constants.TaxonomicStatus.DeterminationSynonym;
@@ -14,7 +14,7 @@ import static org.powo.model.constants.TaxonomicStatus.Misapplied;
 import static org.powo.model.constants.TaxonomicStatus.Proparte_Synonym;
 import static org.powo.model.constants.TaxonomicStatus.fromString;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TaxonomicStatusTest {
 	@Test

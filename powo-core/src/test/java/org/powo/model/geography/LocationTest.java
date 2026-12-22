@@ -16,16 +16,14 @@
  */
 package org.powo.model.geography;
 
-import static org.junit.Assert.assertEquals;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.CoreMatchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.Test;
-import org.junit.Ignore;
+import org.junit.jupiter.api.Test;
 import org.powo.model.constants.Location;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,11 +62,11 @@ public class LocationTest {
 	}
 
 	@Test
-	@Ignore("Re-enabling tests")
 	public final void testGetEnvelopeForSolr() throws Exception {
 		String paraguayWKT = "POLYGON ((-62.64372600000005 -27.588293504882838, -54.24392600000006 -27.588293504882838, -54.24392600000006 -19.296693504882825, -62.64372600000005 -19.296693504882825, -62.64372600000005 -27.588293504882838))";
 		Polygon paraguay = (Polygon) (new WKTReader().read(paraguayWKT));
-		assertThat(Location.PAR.getEnvelopeForSolr(), is(paraguay));
+		assertTrue(Location.PAR.getEnvelopeForSolr().equalsExact(paraguay, 1e-9),
+				"Paraguay envelope should match the expected polygon");
 	}
 
 	@Test

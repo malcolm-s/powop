@@ -16,7 +16,7 @@
  */
 package org.powo.job.dwc.taxon;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,8 +24,8 @@ import java.util.Set;
 
 import org.easymock.EasyMock;
 import org.gbif.ecat.voc.Rank;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.api.TaxonService;
 import org.powo.job.dwc.taxon.FieldSetMapper;
 import org.powo.model.Taxon;
@@ -51,7 +51,7 @@ public class TaxonParsingTest {
 
 	private FlatFileItemReader<Taxon> flatFileItemReader;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		String[] names = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",

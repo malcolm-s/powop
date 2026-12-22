@@ -1,11 +1,11 @@
 package org.powo.persistence.solr;
 
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.StringContains.containsString;
 import static org.hamcrest.core.IsNot.not;
 
 import java.util.Arrays;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.persistence.solr.AutoCompleteBuilder;
 
 public class AutoCompleteBuilderTest {

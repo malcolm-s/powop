@@ -16,14 +16,14 @@
  */
 package org.powo.job.common;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashSet;
 import java.util.Set;
 
 import org.powo.model.constants.TaxonomicStatus;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.model.convert.TaxonomicStatusConverter;
 import org.springframework.context.support.ConversionServiceFactoryBean;
 import org.springframework.core.convert.ConversionService;
@@ -32,7 +32,7 @@ import org.springframework.core.convert.converter.Converter;
 public class ConversionServiceTest {
 	private ConversionService conversionService;
 
-	@Before
+	@BeforeEach
 	public final void setUp() {
 		@SuppressWarnings("rawtypes")
 		Set<Converter> converters = new HashSet<>();
@@ -45,9 +45,8 @@ public class ConversionServiceTest {
 
 	@Test
 	public final void convertValidString() {
-		assertEquals("Conversion Service should convert valid strings properly",
-				conversionService.convert("synonym",
-						TaxonomicStatus.class), TaxonomicStatus.Synonym);
+		assertEquals(conversionService.convert("synonym",
+						TaxonomicStatus.class), TaxonomicStatus.Synonym, "Conversion Service should convert valid strings properly");
 	}
 
 }

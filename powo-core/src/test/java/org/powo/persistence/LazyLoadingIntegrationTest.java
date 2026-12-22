@@ -16,13 +16,13 @@
  */
 package org.powo.persistence;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
 import org.powo.persistence.repository.ImageRepository;
@@ -31,13 +31,13 @@ import org.powo.test.DataManagementSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @DataJpaTest(showSql = false)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -52,7 +52,7 @@ public class LazyLoadingIntegrationTest {
 	@Autowired
 	private DataManagementSupport data;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		var organisation = data.createSource("testOrg1", "http://example.org", "Test Organisation");
 		var reference = data.createReference("urn:lsid:example.com:reference:1", "Test title", "Test author");
@@ -73,7 +73,7 @@ public class LazyLoadingIntegrationTest {
 		data.save();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		data.clear();
 	}

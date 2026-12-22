@@ -16,10 +16,10 @@
  */
 package org.powo.model.compare;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.model.Taxon;
 import org.powo.model.compare.AlphabeticalTaxonComparator;
 
@@ -41,7 +41,7 @@ public class AlphabeticalTaxonComparatorTest {
 	/**
 	 *
 	 */
-	@Before
+	@BeforeEach
 	public final void setUp() {
 		t1 = new Taxon();
 		t2 = new Taxon();

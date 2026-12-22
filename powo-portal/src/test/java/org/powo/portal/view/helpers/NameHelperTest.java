@@ -1,13 +1,13 @@
 package org.powo.portal.view.helpers;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 
 import org.powo.model.Taxon;
 import org.gbif.ecat.voc.Rank;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.portal.view.helpers.NameHelper;
 
 import com.github.jknack.handlebars.Handlebars;
@@ -23,7 +23,7 @@ public class NameHelperTest extends AbstractHelperTest {
 		return handlebars;
 	}
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		taxon = new Taxon();
 		taxon.setIdentifier("urn:lsid:ipni.org:names:1-1");

@@ -16,17 +16,17 @@
  */
 package org.powo.harvest.common;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.easymock.EasyMock;
-import org.junit.After;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.core.convert.support.DefaultConversionService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.harvest.common.CompositeItemReader;
 import org.springframework.batch.infrastructure.item.ItemReader;
 
@@ -42,7 +42,7 @@ public class CompositeItemReaderTest {
 	 * @throws java.lang.Exception
 	 */
 	@SuppressWarnings("unchecked")
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		delegates = new ArrayList<>();
 		for (int i = 0; i < 2; i++) {
@@ -53,7 +53,7 @@ public class CompositeItemReaderTest {
 	/**
 	 * @throws java.lang.Exception
 	 */
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 	}
 
@@ -74,10 +74,10 @@ public class CompositeItemReaderTest {
 		composite.setDelegates(delegates);
 
 		for (int i = 1; i <= 2; i++) {
-			assertEquals("Read " + (i) + " should have returned an object", "from 1st delegate", composite.read());
+			assertEquals("from 1st delegate", composite.read(), "Read " + (i) + " should have returned an object");
 		}
-		assertEquals("Read 3 should have returned an object", "from 2nd delegate", composite.read());
-		assertNull("There should be no more items to read", composite.read());
+		assertEquals("from 2nd delegate", composite.read(), "Read 3 should have returned an object");
+		assertNull(composite.read(), "There should be no more items to read");
 	}
 
 	//Test case of a preceding delegate with no records but a later one does

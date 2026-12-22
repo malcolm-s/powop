@@ -20,18 +20,18 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.Date;
 import org.joda.time.DateTime;
 import org.joda.time.base.BaseDateTime;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 import org.powo.harvest.common.GetResourceClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,23 +41,26 @@ import org.springframework.retry.RetryContext;
 import org.springframework.retry.RetryListener;
 import org.xml.sax.SAXException;
 
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 
 public class GetResourceClientIntegrationTest {
 
 	private static final BaseDateTime PAST_DATETIME = new DateTime(2010, 11, 1, 9, 0, 0, 0);
 
-	private final int mockHttpPort = 8088;
+	private static final int mockHttpPort = 8088;
 	private final String mockHttpUrl = "http://localhost:" + mockHttpPort;
 
-	@Rule
-	public WireMockRule wireMockRule = new WireMockRule(mockHttpPort);
+	@RegisterExtension
+	static WireMockExtension wireMock = WireMockExtension.newInstance()
+			.options(wireMockConfig().port(mockHttpPort))
+			.configureStaticDsl(true)
+			.build();
 
 	private Logger logger = LoggerFactory.getLogger(GetResourceClientIntegrationTest.class);
 
 	private GetResourceClient getResourceClient;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws IOException {
 		getResourceClient = new GetResourceClient();
 		stubFor(get(urlEqualTo("/dwc.zip"))
@@ -84,8 +87,8 @@ public class GetResourceClientIntegrationTest {
 				tempFile.getAbsolutePath(),
 				Long.toString(PAST_DATETIME.getMillis()));
 
-		assertNotNull("ExitStatus should not be null", exitStatus);
-		assertEquals("ExitStatus should be COMPLETED", ExitStatus.COMPLETED, exitStatus);
+		assertNotNull(exitStatus, "ExitStatus should not be null");
+		assertEquals(ExitStatus.COMPLETED, exitStatus, "ExitStatus should be COMPLETED");
 	}
 
 	/**
@@ -95,8 +98,9 @@ public class GetResourceClientIntegrationTest {
 	 *             protocol error.
 	 */
 	@Test
-	@Ignore
 	public final void testGetResourceNotModified() throws IOException {
+		stubFor(get(urlEqualTo("/dwc.zip"))
+				.willReturn(aResponse().withStatus(304)));
 		File tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 
@@ -104,8 +108,8 @@ public class GetResourceClientIntegrationTest {
 				tempFile.getAbsolutePath(),
 				Long.toString(new Date().getTime() - 60000L));
 
-		assertNotNull("ExitStatus should not be null", exitStatus);
-		assertEquals("ExitStatus should be NOT_MODIFIED", "NOT_MODIFIED", exitStatus.getExitCode());
+		assertNotNull(exitStatus, "ExitStatus should not be null");
+		assertEquals("NOT_MODIFIED", exitStatus.getExitCode(), "ExitStatus should be NOT_MODIFIED");
 	}
 
 	/**
@@ -115,20 +119,22 @@ public class GetResourceClientIntegrationTest {
 	 *             protocol error.
 	 */
 	@Test
-	@Ignore
 	public final void testGetDocumentAnyOtherStatus() throws IOException {
+		stubFor(get(urlEqualTo("/test.zip"))
+				.willReturn(aResponse().withStatus(400)));
 		AttemptCountingRetryListener retryListener = new AttemptCountingRetryListener();
 		File tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 		getResourceClient.setRetryListeners(new RetryListener[] { retryListener });
+		getResourceClient.setBackoffPeriod(10L);
 
-		ExitStatus exitStatus = getResourceClient.getResource("http://not.a.domain.invalid/test.zip",
+		var exitStatus = getResourceClient.getResource(mockHttpUrl + "/test.zip",
 						tempFile.getAbsolutePath(),
 						Long.toString(new Date().getTime()));
 
-		assertNotNull("ExitStatus should not be null.", exitStatus);
-		assertEquals("ExitStatus should be FAILED.", ExitStatus.FAILED, exitStatus);
-		assertEquals("There should be three retry attempts.", 3, retryListener.getErrors());
+		assertNotNull(exitStatus, "ExitStatus should not be null.");
+		assertEquals(ExitStatus.FAILED, exitStatus, "ExitStatus should be FAILED.");
+		assertEquals(3, retryListener.getErrors(), "There should be three retry attempts.");
 	}
 
 	class AttemptCountingRetryListener implements RetryListener {
@@ -140,7 +146,7 @@ public class GetResourceClientIntegrationTest {
 
 		@Override
 		public <T, E extends Throwable> boolean open(RetryContext context, RetryCallback<T, E> callback) {
-			return false;
+			return true;
 		}
 
 		@Override

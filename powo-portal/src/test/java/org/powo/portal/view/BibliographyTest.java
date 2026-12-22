@@ -16,14 +16,14 @@
  */
 package org.powo.portal.view;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.powo.model.Description;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonomicStatus;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.portal.view.Bibliography;
 
 import com.google.common.collect.ImmutableSet;
@@ -33,7 +33,7 @@ public class BibliographyTest {
 
 	private Taxon taxon;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		this.taxon = new Taxon();
 	}
@@ -74,7 +74,7 @@ public class BibliographyTest {
 		taxon.setSynonymNameUsages(ImmutableSet.<Taxon>of(synonym));
 
 		Bibliography bib = new Bibliography(taxon);
-		assertEquals("accepted name should have description reference from synonym", 1, bib.getLiturature().size());
+		assertEquals(1, bib.getLiturature().size(), "accepted name should have description reference from synonym");
 		assertEquals(descriptionReference, Iterators.getOnlyElement(bib.getLiturature().get("Literature").iterator()));
 	}
 
@@ -90,7 +90,7 @@ public class BibliographyTest {
 		taxon.setDescriptions(ImmutableSet.<Description>of(description));
 
 		Bibliography bib = new Bibliography(taxon);
-		assertEquals("synonym should have reference attached to name", 1, bib.getLiturature().size());
+		assertEquals(1, bib.getLiturature().size(), "synonym should have reference attached to name");
 		assertEquals(nameReference, Iterators.getOnlyElement(bib.getLiturature().get("Literature").iterator()));
 	}
 }

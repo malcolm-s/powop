@@ -16,7 +16,7 @@
  */
 package org.powo.job.dwc.description;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.SortedSet;
@@ -24,8 +24,8 @@ import java.util.SortedSet;
 import com.google.common.collect.Sets;
 
 import org.easymock.EasyMock;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.api.DescriptionService;
 import org.powo.api.OrganisationService;
 import org.powo.api.ReferenceService;
@@ -52,7 +52,7 @@ public class DescriptionProcessingTest {
 
 	private Processor descriptionProcessor;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		taxonService = EasyMock.createMock(TaxonService.class);
 		referenceService = EasyMock.createMock(ReferenceService.class);

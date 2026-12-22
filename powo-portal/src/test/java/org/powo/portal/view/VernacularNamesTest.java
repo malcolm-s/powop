@@ -1,14 +1,14 @@
 package org.powo.portal.view;
 
 import static com.google.common.collect.ImmutableSet.of;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Locale;
 
 import org.powo.model.Taxon;
 import org.powo.model.VernacularName;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.portal.view.VernacularNames;
 
 public class VernacularNamesTest {
@@ -16,7 +16,7 @@ public class VernacularNamesTest {
 	private VernacularNames names;
 	private Taxon taxon;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		taxon = new Taxon();
 

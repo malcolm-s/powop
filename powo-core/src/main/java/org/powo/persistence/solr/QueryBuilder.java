@@ -53,6 +53,7 @@ public class QueryBuilder {
 			.put("cursor", new CursorQuery())
 			.put("f", new ResultsFilterQuery())
 			.put("names", new MultiFieldQuery(allNamesQueryFields))
+			.put("page", new PageNumberQuery())
 			.put("page.size", new PageSizeQuery())
 			.put("perPage", new PageSizeQuery())
 			.put("sort", new SortQuery())

@@ -1,7 +1,8 @@
 package org.powo.job.dwc.image;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.easymock.EasyMock.*;
 
 import java.lang.reflect.InvocationTargetException;
@@ -13,7 +14,7 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.apache.commons.beanutils.PropertyUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.TestCase;
 import org.powo.job.dwc.description.FieldSetMapper;
 import org.powo.job.dwc.exception.RequiredFieldException;
@@ -83,18 +84,20 @@ public class DescriptionFieldSetMapperTest {
 		assertEquals(ids, Arrays.asList("Reference 1", "Reference 2"));
 	}
 
-	@Test(expected = RequiredFieldException.class)
-	public void testThrowsExceptionWhenTaxonIdentifierNull() throws Exception {				
+	@Test
+	public void testThrowsExceptionWhenTaxonIdentifierNull() throws Exception {
 		var description = new Description();
-		
-		mapper.mapField(description, "http://rs.tdwg.org/dwc/terms/taxonID", null);
+
+		assertThrows(RequiredFieldException.class,
+				() -> mapper.mapField(description, "http://rs.tdwg.org/dwc/terms/taxonID", null));
 	}
 
-	@Test(expected = RequiredFieldException.class)
-	public void testThrowsExceptionWhenTaxonIdentifierEmpty() throws Exception {				
+	@Test
+	public void testThrowsExceptionWhenTaxonIdentifierEmpty() throws Exception {
 		var description = new Description();
-		
-		mapper.mapField(description, "http://rs.tdwg.org/dwc/terms/taxonID", "");
+
+		assertThrows(RequiredFieldException.class,
+				() -> mapper.mapField(description, "http://rs.tdwg.org/dwc/terms/taxonID", ""));
 	}
 
 	@Test

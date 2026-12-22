@@ -13,7 +13,7 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<jacoco.line.minimum>0.40</jacoco.line.minimum>
+		<jacoco.line.minimum>0.53</jacoco.line.minimum>
 	</properties>
 
 	<dependencies>

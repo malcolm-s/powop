@@ -49,6 +49,9 @@ public class SolrIndexingInterceptor implements Interceptor {
 		for (Searchable searchable : searchableObjects) {
 			documents.add(searchable.toSolrInputDocument(ctx));
 		}
+		if (documents.isEmpty()) {
+			return;
+		}
 		try {
 			UpdateResponse updateResponse = solrClient.add(documents);
 			if (updateResponse.getStatus() != 0) {

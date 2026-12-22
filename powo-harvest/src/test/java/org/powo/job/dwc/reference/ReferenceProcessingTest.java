@@ -16,12 +16,12 @@
  */
 package org.powo.job.dwc.reference;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.common.collect.Sets;
 import org.easymock.EasyMock;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.api.OrganisationService;
 import java.util.Optional;
 
@@ -48,7 +48,7 @@ public class ReferenceProcessingTest {
 
 	private Processor referenceValidator;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		taxonService = EasyMock.createMock(TaxonRepository.class);
 		referenceService = EasyMock.createMock(ReferenceRepository.class);

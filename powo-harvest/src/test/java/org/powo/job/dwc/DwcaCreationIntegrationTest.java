@@ -16,8 +16,8 @@
  */
 package org.powo.job.dwc;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -30,26 +30,22 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.response.QueryResponse;
-import org.apache.solr.common.SolrDocumentList;
-import org.apache.solr.common.params.ModifiableSolrParams;
 import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.GbifTerm;
 import org.gbif.dwc.terms.Term;
 import jakarta.persistence.EntityManagerFactory;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.powo.test.SolrTest;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.api.job.DarwinCorePropertyMap;
+import org.powo.api.job.ExtendedAcTerm;
 import org.powo.model.Taxon;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.powo.harvest.boot.HarvestTestConfiguration;
+import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParameter;
@@ -61,11 +57,13 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@Category(SolrTest.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration(classes = HarvestTestConfiguration.class)
+@Tag("solr")
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = HarvestBatchTestConfiguration.class)
+@TestPropertySource(properties = "harvester.output.directory=target/output/")
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class DwcaCreationIntegrationTest {
 
@@ -75,6 +73,7 @@ public class DwcaCreationIntegrationTest {
 	private JobRegistry jobRegistry;
 
 	@Autowired
+	@Qualifier("syncJobLauncher")
 	private JobLauncher jobLauncher;
 
 	@Autowired
@@ -84,23 +83,11 @@ public class DwcaCreationIntegrationTest {
 
 	@Autowired SolrIndexingInterceptor solrIndexingInterceptor;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
-		ModifiableSolrParams params = new ModifiableSolrParams();
-		params.add("q","*:*");
-		params.add("rows",new Integer(Integer.MAX_VALUE).toString());
-		params.add("df","id");
-		QueryResponse queryResponse = solrServer.query(params);
-		SolrDocumentList solrDocumentList = queryResponse.getResults();
-		List<String> documentsToDelete = new ArrayList<String>();
-		for(int i = 0; i < solrDocumentList.size(); i++) {
-			documentsToDelete.add(solrDocumentList.get(i).getFirstValue("id").toString());
-		}
-		if(!documentsToDelete.isEmpty()) {
-			logger.info("Deleting " + documentsToDelete.size());
-			solrServer.deleteById(documentsToDelete);
-			solrServer.commit(true,true);
-		}
+		new File("target/output").mkdirs();
+		solrServer.deleteByQuery("*:*");
+		solrServer.commit(true, true);
 
 		var entityManager = entityManagerFactory.createEntityManager();
 		try {
@@ -115,36 +102,36 @@ public class DwcaCreationIntegrationTest {
 		}
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 	}
 
 	@Test
-	@Ignore
 	public void testWriteSubsetArchive() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("download.query", new JobParameter<>("download.query", "", String.class));
 		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "taxon.family_ss=Araceae,base.class_s=org.powo.model.Taxon", String.class));
 		parameters.put("download.taxon", new JobParameter<>("download.taxon", toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
 		parameters.put("download.description", new JobParameter<>("download.description", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
-		parameters.put("download.image", new JobParameter<>("download.image", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
+		parameters.put("download.image", new JobParameter<>("download.image", toParameter(DarwinCorePropertyMap.getConceptTerms(ExtendedAcTerm.Multimedia)), String.class));
 		parameters.put("download.distribution", new JobParameter<>("download.distribution", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
 		parameters.put("download.reference", new JobParameter<>("download.reference", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
-		parameters.put("download.limit", new JobParameter<>("download.limit", new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.sort", new JobParameter<>("download.sort", "searchable.label_sort_asc", String.class));
+		parameters.put("download.limit", new JobParameter<>("download.limit", Integer.toString(Integer.MAX_VALUE), String.class));
 		parameters.put("download.file", new JobParameter<>("download.file", UUID.randomUUID().toString(), String.class));
 		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("download.fieldsEnclosedBy", "\"", String.class));
 		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("download.fieldsTerminatedBy", "\t", String.class));
 
 		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 		var archiveCreatorJob = jobRegistry.getJob("DarwinCoreArchiveCreation");
-		assertNotNull("archiveCreatorJob must exist", archiveCreatorJob);
+		assertNotNull(archiveCreatorJob, "archiveCreatorJob must exist");
 		JobExecution jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
 
-		assertEquals("The Job should be sucessful", ExitStatus.COMPLETED, jobExecution.getExitStatus());
+		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
 		File workingDirectory = new File("target/output");
 		var outputFile = new File(workingDirectory,jobParameters.getString("download.file") + ".zip");
 		ZipInputStream zipStream = new ZipInputStream(new FileInputStream(outputFile));
-		assertNotNull("There should be an output file", outputFile);
+		assertNotNull(outputFile, "There should be an output file");
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
 		List<ZipEntry> entries = new ArrayList<ZipEntry>();
@@ -152,11 +139,10 @@ public class DwcaCreationIntegrationTest {
 		while((e = zipStream.getNextEntry()) != null){
 			entries.add(e);
 		}
-		assertEquals("There should be 7 files", 7, entries.size());
+		assertEquals(7, entries.size(), "There should be 7 files");
 	}
 
 	@Test
-	@Ignore
 	public void testWriteAllArchive() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
 
@@ -164,25 +150,26 @@ public class DwcaCreationIntegrationTest {
 		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "base.class_s=org.powo.model.Taxon", String.class));
 		parameters.put("download.taxon", new JobParameter<>("download.taxon", toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
 		parameters.put("download.description", new JobParameter<>("download.description", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Description)), String.class));
-		parameters.put("download.image", new JobParameter<>("download.image", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Image)), String.class));
+		parameters.put("download.image", new JobParameter<>("download.image", toParameter(DarwinCorePropertyMap.getConceptTerms(ExtendedAcTerm.Multimedia)), String.class));
 		parameters.put("download.distribution", new JobParameter<>("download.distribution", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Distribution)), String.class));
 		parameters.put("download.reference", new JobParameter<>("download.reference", toParameter(DarwinCorePropertyMap.getConceptTerms(GbifTerm.Reference)), String.class));
+		parameters.put("download.sort", new JobParameter<>("download.sort", "searchable.label_sort_asc", String.class));
 		parameters.put("download.file", new JobParameter<>("download.file", UUID.randomUUID().toString(), String.class));
-		parameters.put("download.limit", new JobParameter<>("download.limit", new Integer(Integer.MAX_VALUE).toString(), String.class));
+		parameters.put("download.limit", new JobParameter<>("download.limit", Integer.toString(Integer.MAX_VALUE), String.class));
 		parameters.put("download.fieldsEnclosedBy", new JobParameter<>("download.fieldsEnclosedBy", "\"", String.class));
 		parameters.put("download.fieldsTerminatedBy", new JobParameter<>("download.fieldsTerminatedBy", "\t", String.class));
 
 		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 		var archiveCreatorJob = jobRegistry.getJob("DarwinCoreArchiveCreation");
-		assertNotNull("archiveCreatorJob must exist", archiveCreatorJob);
+		assertNotNull(archiveCreatorJob, "archiveCreatorJob must exist");
 		JobExecution jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
 
-		assertEquals("The Job should be sucessful", ExitStatus.COMPLETED, jobExecution.getExitStatus());
+		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
 
 		File workingDirectory = new File("target/output");
 		var outputFile = new File(workingDirectory,jobParameters.getString("download.file") + ".zip");
 		ZipInputStream zipStream = new ZipInputStream(new FileInputStream(outputFile));
-		assertNotNull("There should be an output file", outputFile);
+		assertNotNull(outputFile, "There should be an output file");
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
 		List<ZipEntry> entries = new ArrayList<ZipEntry>();
@@ -190,7 +177,7 @@ public class DwcaCreationIntegrationTest {
 		while((e = zipStream.getNextEntry()) != null){
 			entries.add(e);
 		}
-		assertEquals("There should be 7 files", 7, entries.size());
+		assertEquals(7, entries.size(), "There should be 7 files");
 	}
 
 	private String toParameter(Collection<Term> terms) {

@@ -15,7 +15,7 @@
 
 	<properties>
 		<start-class>org.powo.portal.boot.PortalApplication</start-class>
-		<jacoco.line.minimum>0.38</jacoco.line.minimum>
+		<jacoco.line.minimum>0.43</jacoco.line.minimum>
 	</properties>
 
 	<dependencies>

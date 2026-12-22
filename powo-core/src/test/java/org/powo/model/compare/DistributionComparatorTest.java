@@ -21,8 +21,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.model.Distribution;
 import org.powo.model.compare.DistributionComparator;
 import org.powo.model.compare.LocationComparator;
@@ -38,7 +38,7 @@ public class DistributionComparatorTest {
 
 	private List<Location> locations;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		distributionComparator = new DistributionComparator();
 		distributions = new ArrayList<Distribution>();

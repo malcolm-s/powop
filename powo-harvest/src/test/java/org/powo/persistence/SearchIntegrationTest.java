@@ -16,19 +16,19 @@
  */
 package org.powo.persistence;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.Arrays;
 import java.util.List;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrQuery;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.api.SearchableObjectService;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.model.constants.DescriptionType;
@@ -36,14 +36,13 @@ import org.powo.model.constants.Location;
 import org.powo.persistence.solr.AutoCompleteBuilder;
 import org.powo.persistence.solr.QueryBuilder;
 import org.powo.test.DataManagementSupport;
-import org.powo.test.SolrTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.TestPropertySource;
 
-@RunWith(SpringJUnit4ClassRunner.class)
-@Category(SolrTest.class)
+@ExtendWith(SpringExtension.class)
+@Tag("solr")
 @TestPropertySource(properties = "solr.indexing.enabled=true")
 @ContextConfiguration(classes = HarvestTestConfiguration.class)
 public class SearchIntegrationTest {
@@ -57,13 +56,13 @@ public class SearchIntegrationTest {
 	@Autowired
 	private DataManagementSupport data;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		setUpTestData();
 		data.save();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		data.clear();
 		solrServer.deleteByQuery("*:*");
@@ -83,7 +82,7 @@ public class SearchIntegrationTest {
 	public final void testSearch() throws Exception {
 		SolrQuery query = new QueryBuilder().addParam("any", "Aus").build();
 		var results = searchableObjectService.search(query);
-		assertEquals("There should be 1 taxa matching Aus", 1, results.getResults().size());
+		assertEquals(1, results.getResults().size(), "There should be 1 taxa matching Aus");
 	}
 
 	@Test
@@ -93,7 +92,7 @@ public class SearchIntegrationTest {
 				.addParam("family", "Aaceae").build();
 
 		var results = searchableObjectService.search(query);
-		assertEquals("There should be 2 taxa matching Aaceae found in AUSTRALASIA", 2, results.getResults().size());
+		assertEquals(2, results.getResults().size(), "There should be 2 taxa matching Aaceae found in AUSTRALASIA");
 	}
 
 	@Test
@@ -101,14 +100,14 @@ public class SearchIntegrationTest {
 		SolrQuery query = new QueryBuilder().addParam("family", "Aaceae").build();
 		var results = searchableObjectService.search(query);
 
-		assertEquals("There should be 4 results", 4, results.getResults().size());
+		assertEquals(4, results.getResults().size(), "There should be 4 results");
 	}
 
 	@Test
 	public final void testSearchBySynonym() throws Exception {
 		SolrQuery query = new QueryBuilder().addParam("any", "Aus deus").build();
 		var results = searchableObjectService.search(query);
-		assertEquals("There should be 2 results, the synonym and accepted name", 2, results.getResults().size());
+		assertEquals(2, results.getResults().size(), "There should be 2 results, the synonym and accepted name");
 	}
 
 
@@ -121,9 +120,9 @@ public class SearchIntegrationTest {
 		SolrQuery query = new QueryBuilder().addParam("any", "").build();
 		var results = searchableObjectService.search(query);
 
-		assertEquals("There should be 7 results", 7, results.getResults().size());
+		assertEquals(7, results.getResults().size(), "There should be 7 results");
 
-		//assertEquals("The first results should be 1", "1", results.getRecords().get(0).getIdentifier());
+		//assertEquals("1", results.getRecords().get(0).getIdentifier(), "The first results should be 1");
 	}
 
 	/**
@@ -138,7 +137,7 @@ public class SearchIntegrationTest {
 		} catch(Exception e) {
 			exceptionThrown = true;
 		}
-		assertFalse("Leading whitespace should not cause an exception to be thrown", exceptionThrown);
+		assertFalse(exceptionThrown, "Leading whitespace should not cause an exception to be thrown");
 	}
 
 	/**

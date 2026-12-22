@@ -9,10 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Arrays;
 import java.util.HashSet;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.harvest.boot.HarvestWebMvcConfiguration;
 import org.powo.model.constants.ContentType;
@@ -26,7 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -35,7 +35,7 @@ import org.springframework.web.context.WebApplicationContext;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import tools.jackson.databind.json.JsonMapper;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(classes = { HarvestTestConfiguration.class, HarvestWebMvcConfiguration.class })
 public class ResourceControllerIntegrationTest {
@@ -54,7 +54,7 @@ public class ResourceControllerIntegrationTest {
 
 	private Organisation org;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		org = data.createSource("test", "http://test.org", "Test");
 		resource = data.createResource(org, "blarg1", "http://blarg.com/1");
@@ -63,14 +63,14 @@ public class ResourceControllerIntegrationTest {
 		data.save();
 	}
 
-	@Before
+	@BeforeEach
 	public void setUpMvc() {
 		mvc = MockMvcBuilders.webAppContextSetup(wac)
 				.addFilters(wac.getBean(OpenEntityManagerInViewFilter.class))
 				.build();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		data.clear();
 	}

@@ -17,11 +17,11 @@
 package org.powo.job.dwc;
 
 import static org.hamcrest.Matchers.hasItemInArray;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.hamcrest.MatcherAssert.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.read.ArchiveMetadataReader;
 import org.powo.model.registry.Organisation;
 import org.springframework.batch.core.job.JobExecution;
@@ -53,11 +53,11 @@ public class ArchiveMetadataReaderTest {
 		archiveMetadataReader.beforeStep(new StepExecution("test", jobExecution));
 		archiveMetadataReader.readMetadata(content.getFile().getAbsolutePath(), "test", "false");
 
-		assertNotNull("core file must be present", executionContext.getString("dwca.core.file"));
-		assertEquals("fieldsTerminatedBy must be present", "\t", executionContext.getString("dwca.core.fieldsTerminatedBy"));
-		assertEquals("encoding must be present", "UTF-8", executionContext.getString("dwca.core.encoding"));
-		assertEquals("ignoreHeaderLines must be present", 0, executionContext.getInt("dwca.core.ignoreHeaderLines"));
-		assertNotNull("field names must be present", executionContext.get("dwca.core.fieldNames"));
+		assertNotNull(executionContext.getString("dwca.core.file"), "core file must be present");
+		assertEquals("\t", executionContext.getString("dwca.core.fieldsTerminatedBy"), "fieldsTerminatedBy must be present");
+		assertEquals("UTF-8", executionContext.getString("dwca.core.encoding"), "encoding must be present");
+		assertEquals(0, executionContext.getInt("dwca.core.ignoreHeaderLines"), "ignoreHeaderLines must be present");
+		assertNotNull(executionContext.get("dwca.core.fieldNames"), "field names must be present");
 		String[] actualCoreFieldNames = (String[]) executionContext.get("dwca.core.fieldNames");
 		String[] expectedCoreFieldNames = new String[]{
 				"http://rs.tdwg.org/dwc/terms/taxonID",
@@ -79,11 +79,11 @@ public class ArchiveMetadataReaderTest {
 		for (String expectedCoreFieldName : expectedCoreFieldNames) {
 			assertThat(actualCoreFieldNames, hasItemInArray(expectedCoreFieldName));
 		}
-		assertNotNull("description file must be present", executionContext.getString("dwca.description.file"));
-		assertEquals("fieldsTerminatedBy must be present", "\t", executionContext.getString("dwca.description.fieldsTerminatedBy"));
-		assertEquals("encoding must be present", "UTF-8", executionContext.getString("dwca.description.encoding"));
-		assertEquals("ignoreHeaderLines must be present", 0, executionContext.getInt("dwca.description.ignoreHeaderLines"));
-		assertNotNull("field names must be present", executionContext.get("dwca.description.fieldNames"));
+		assertNotNull(executionContext.getString("dwca.description.file"), "description file must be present");
+		assertEquals("\t", executionContext.getString("dwca.description.fieldsTerminatedBy"), "fieldsTerminatedBy must be present");
+		assertEquals("UTF-8", executionContext.getString("dwca.description.encoding"), "encoding must be present");
+		assertEquals(0, executionContext.getInt("dwca.description.ignoreHeaderLines"), "ignoreHeaderLines must be present");
+		assertNotNull(executionContext.get("dwca.description.fieldNames"), "field names must be present");
 
 		String[] expectedDescriptionFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
@@ -100,11 +100,11 @@ public class ArchiveMetadataReaderTest {
 			assertThat(actualDescriptionFieldNames, hasItemInArray(expectedDescriptionFieldName));
 		}
 
-		assertNotNull("image file must be present", executionContext.getString("dwca.image.file"));
-		assertEquals("fieldsTerminatedBy must be present", "\t", executionContext.getString("dwca.image.fieldsTerminatedBy"));
-		assertEquals("encoding must be present", "UTF-8", executionContext.getString("dwca.image.encoding"));
-		assertEquals("ignoreHeaderLines must be present", 0, executionContext.getInt("dwca.image.ignoreHeaderLines"));
-		assertNotNull("field names must be present", executionContext.get("dwca.image.fieldNames"));
+		assertNotNull(executionContext.getString("dwca.image.file"), "image file must be present");
+		assertEquals("\t", executionContext.getString("dwca.image.fieldsTerminatedBy"), "fieldsTerminatedBy must be present");
+		assertEquals("UTF-8", executionContext.getString("dwca.image.encoding"), "encoding must be present");
+		assertEquals(0, executionContext.getInt("dwca.image.ignoreHeaderLines"), "ignoreHeaderLines must be present");
+		assertNotNull(executionContext.get("dwca.image.fieldNames"), "field names must be present");
 
 		String[] expectedImageFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
@@ -120,11 +120,11 @@ public class ArchiveMetadataReaderTest {
 			assertThat(actualImageFieldNames, hasItemInArray(expectedImageFieldName));
 		}
 
-		assertNotNull("distribution file must be present", executionContext.getString("dwca.distribution.file"));
-		assertEquals("fieldsTerminatedBy must be present", "\t", executionContext.getString( "dwca.distribution.fieldsTerminatedBy"));
-		assertEquals("encoding must be present", "UTF-8", executionContext.getString("dwca.distribution.encoding"));
-		assertEquals("ignoreHeaderLines must be present", 0, executionContext.getInt("dwca.distribution.ignoreHeaderLines"));
-		assertNotNull("field names must be present", executionContext.get("dwca.distribution.fieldNames"));
+		assertNotNull(executionContext.getString("dwca.distribution.file"), "distribution file must be present");
+		assertEquals("\t", executionContext.getString( "dwca.distribution.fieldsTerminatedBy"), "fieldsTerminatedBy must be present");
+		assertEquals("UTF-8", executionContext.getString("dwca.distribution.encoding"), "encoding must be present");
+		assertEquals(0, executionContext.getInt("dwca.distribution.ignoreHeaderLines"), "ignoreHeaderLines must be present");
+		assertNotNull(executionContext.get("dwca.distribution.fieldNames"), "field names must be present");
 
 		String[] expectedDistributionFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
@@ -140,11 +140,11 @@ public class ArchiveMetadataReaderTest {
 			assertThat(actualDistributionFieldNames, hasItemInArray(expectedDistributionFieldName));
 		}
 
-		assertNotNull("reference file must be present", executionContext.getString("dwca.reference.file"));
-		assertEquals("fieldsTerminatedBy must be present", "\t", executionContext.getString("dwca.reference.fieldsTerminatedBy"));
-		assertEquals("encoding must be present", "UTF-8", executionContext.getString("dwca.reference.encoding"));
-		assertEquals("ignoreHeaderLines must be present", 0, executionContext.getInt("dwca.reference.ignoreHeaderLines"));
-		assertNotNull("field names must be present", executionContext.get("dwca.reference.fieldNames"));
+		assertNotNull(executionContext.getString("dwca.reference.file"), "reference file must be present");
+		assertEquals("\t", executionContext.getString("dwca.reference.fieldsTerminatedBy"), "fieldsTerminatedBy must be present");
+		assertEquals("UTF-8", executionContext.getString("dwca.reference.encoding"), "encoding must be present");
+		assertEquals(0, executionContext.getInt("dwca.reference.ignoreHeaderLines"), "ignoreHeaderLines must be present");
+		assertNotNull(executionContext.get("dwca.reference.fieldNames"), "field names must be present");
 
 		String[] expectedReferenceFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",

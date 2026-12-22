@@ -16,8 +16,8 @@
  */
 package org.powo.job.common;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -32,9 +32,8 @@ import org.apache.http.entity.FileEntity;
 import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.message.BasicStatusLine;
 import org.easymock.EasyMock;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.harvest.common.GetResourceClient;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.core.io.ClassPathResource;
@@ -46,7 +45,6 @@ import org.xml.sax.SAXException;
  * @author ben
  *
  */
-@Ignore("Tests throw lots of errors so marking as ignored as I don't think they're necessarily working as intended")
 public class GetResourceClientTest {
 
 	private GetResourceClient getResourceClient = new GetResourceClientMockedHttp();
@@ -70,7 +68,7 @@ public class GetResourceClientTest {
 	 * @throws IOException
 	 *             if the test file cannot be found
 	 */
-	@Before
+	@BeforeEach
 	public final void setUp() throws IOException {
 		getResourceClient.setHttpClient(httpClient);
 		httpResponse.setEntity(new FileEntity(content.getFile(),
@@ -102,9 +100,8 @@ public class GetResourceClientTest {
 
 		EasyMock.verify(httpClient);
 
-		assertNotNull("ExitStatus should not be null", exitStatus);
-		assertEquals("ExitStatus should be COMPLETED", exitStatus,
-				ExitStatus.COMPLETED);
+		assertNotNull(exitStatus, "ExitStatus should not be null");
+		assertEquals(exitStatus, ExitStatus.COMPLETED, "ExitStatus should be COMPLETED");
 	}
 
 	/**
@@ -131,9 +128,8 @@ public class GetResourceClientTest {
 
 		EasyMock.verify(httpClient);
 
-		assertNotNull("ExitStatus should not be null", exitStatus);
-		assertEquals("ExitStatus should be NOT_MODIFIED",
-				exitStatus.getExitCode(), "NOT_MODIFIED");
+		assertNotNull(exitStatus, "ExitStatus should not be null");
+		assertEquals(exitStatus.getExitCode(), "NOT_MODIFIED", "ExitStatus should be NOT_MODIFIED");
 	}
 
 	/**
@@ -160,8 +156,7 @@ public class GetResourceClientTest {
 
 		EasyMock.verify(httpClient);
 
-		assertNotNull("ExitStatus should not be null", exitStatus);
-		assertEquals("ExitStatus should be FAILED", exitStatus,
-				ExitStatus.FAILED);
+		assertNotNull(exitStatus, "ExitStatus should not be null");
+		assertEquals(exitStatus, ExitStatus.FAILED, "ExitStatus should be FAILED");
 	}
 }

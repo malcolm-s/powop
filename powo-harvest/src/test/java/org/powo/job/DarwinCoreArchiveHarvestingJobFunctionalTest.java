@@ -1,8 +1,8 @@
 package org.powo.job;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
@@ -15,12 +15,12 @@ import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.test.JobLauncherTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /**
  * These tests act as a convenient way to run jobs and debug how they work, starting from a fresh database.
  */
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = HarvestBatchTestConfiguration.class)
 public class DarwinCoreArchiveHarvestingJobFunctionalTest {
 	private static final Logger log = LoggerFactory.getLogger(DarwinCoreArchiveHarvestingJobFunctionalTest.class);
@@ -37,7 +37,7 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest {
 	@Autowired
 	private ResourceRepository resources;
 
-	@Before
+	@BeforeEach
 	public void clearDatabase() {
 		data.clear();
 	}

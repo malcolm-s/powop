@@ -1,12 +1,12 @@
 package org.powo.model.convert;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.convert.DescriptionTypeSetConverter;
 

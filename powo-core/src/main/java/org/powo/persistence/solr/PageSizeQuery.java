@@ -10,7 +10,7 @@ public class PageSizeQuery extends BaseQueryOption {
 		Integer pageSize = Integer.valueOf(value);
 		query.setRows(pageSize);
 		if(query.getStart() != null && currentRows != null){
-			Integer page = query.getStart() / query.getRows();
+			var page = query.getStart() / currentRows;
 			query.setStart(page * pageSize);
 		}
 	}

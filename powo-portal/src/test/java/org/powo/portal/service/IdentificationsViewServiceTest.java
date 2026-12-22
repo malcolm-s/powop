@@ -1,12 +1,12 @@
 package org.powo.portal.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Set;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.model.Identification;
 import org.powo.model.Taxon;
 import org.powo.portal.view.helpers.NameHelper;
@@ -14,7 +14,7 @@ import org.powo.portal.view.helpers.NameHelper;
 public class IdentificationsViewServiceTest {
 	private IdentificationsViewService identificationsViewService;
 
-	@Before
+	@BeforeEach
 	public void init() {
 		identificationsViewService = new IdentificationsViewService(new NameHelper());
 	}

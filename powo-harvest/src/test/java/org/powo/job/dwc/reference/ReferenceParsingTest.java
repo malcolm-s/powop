@@ -21,8 +21,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.easymock.EasyMock;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.powo.api.TaxonService;
 import org.powo.job.dwc.reference.FieldSetMapper;
 import org.powo.model.Reference;
@@ -45,7 +45,7 @@ public class ReferenceParsingTest {
 
 	private FlatFileItemReader<Reference> flatFileItemReader;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 
 		String[] names = new String[] {

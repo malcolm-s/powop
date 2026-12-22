@@ -1,6 +1,6 @@
 package org.powo.api.job;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.powo.api.job.TermFactory.findTerm;
 
 import org.gbif.dwc.terms.AcTerm;
@@ -10,7 +10,7 @@ import org.gbif.dwc.terms.GbifTerm;
 import org.gbif.dwc.terms.IucnTerm;
 import org.gbif.dwc.terms.XmpRightsTerm;
 import org.gbif.dwc.terms.XmpTerm;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.api.job.EmonocotTerm;
 import org.powo.api.job.ExifTerm;
 import org.powo.api.job.ExtendedAcTerm;

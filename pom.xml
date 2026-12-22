@@ -700,7 +700,7 @@
 									<excludes>
 										<exclude>**/*FunctionalTest.java</exclude>
 									</excludes>
-									<excludedGroups>org.powo.test.SolrTest</excludedGroups>
+									<excludedGroups>solr</excludedGroups>
 									<failIfNoTests>false</failIfNoTests>
 									<testFailureIgnore>false</testFailureIgnore>
 								</configuration>
@@ -738,7 +738,7 @@
 									<excludes>
 										<exclude>**/*FunctionalTest.java</exclude>
 									</excludes>
-									<groups>org.powo.test.SolrTest</groups>
+									<groups>solr</groups>
 									<failIfNoTests>false</failIfNoTests>
 									<testFailureIgnore>false</testFailureIgnore>
 								</configuration>
@@ -756,8 +756,8 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

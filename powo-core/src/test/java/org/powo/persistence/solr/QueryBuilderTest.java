@@ -3,12 +3,12 @@ package org.powo.persistence.solr;
 import java.util.List;
 import java.util.Arrays;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.StringContains.containsString;
 import org.apache.solr.client.solrj.SolrQuery;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.persistence.solr.QueryBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,5 +66,34 @@ public class QueryBuilderTest {
 		assertThat(q.getQuery(), containsString("taxon.description_leaf_t:\"pinnately compound\"~10"));
 		assertThat(q.getQuery(), containsString("taxon.distribution_ss_lower:\"africa\""));
 		assertThat(q.getQuery(), containsString("taxon.scientific_name_s_lower:\"blarg\""));
+	}
+
+	@Test
+	public void pageParametersSetRowsAndStart() {
+		var query = new QueryBuilder()
+				.addParam("page.size", "10")
+				.addParam("page", "2")
+				.build();
+		assertEquals(10, query.getRows(), "Page size should set rows");
+		assertEquals(20, query.getStart(), "Page number should set start from rows");
+	}
+
+	@Test
+	public void pageNumberWithoutPageSizeUsesDefaultRows() {
+		var query = new QueryBuilder()
+				.addParam("page", "2")
+				.build();
+		assertEquals(48, query.getStart(), "Page number should use the default row count");
+	}
+
+	@Test
+	public void pageSizeChangeRescalesExistingStart() {
+		var query = new QueryBuilder()
+				.addParam("page.size", "10")
+				.addParam("page", "2")
+				.addParam("page.size", "25")
+				.build();
+		assertEquals(25, query.getRows(), "Page size should set rows");
+		assertEquals(50, query.getStart(), "Existing start should be rescaled for the new page size");
 	}
 }

@@ -1,10 +1,9 @@
 package org.powo.model.solr;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ import org.apache.solr.common.SolrInputDocument;
 import org.gbif.ecat.voc.Rank;
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.registry.Organisation;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.api.job.WCSPTerm;
 import org.powo.model.Description;
 import org.powo.model.Distribution;
@@ -94,7 +93,7 @@ public class TaxonSolrInputDocumentTest {
 
 			SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 
-			assertTrue("Expected " + field, doc.containsKey(field));
+			assertTrue(doc.containsKey(field), "Expected " + field);
 			assertEquals(expected, doc.getFieldValue(field));
 		}
 	}
@@ -106,7 +105,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 
 		String field = "taxon.rank_s_lower";
-		assertTrue("Expected " + field, doc.containsKey(field));
+		assertTrue(doc.containsKey(field), "Expected " + field);
 		assertEquals(Rank.KINGDOM.toString(), doc.getFieldValue(field));
 	}
 
@@ -117,7 +116,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 
 		String field = "taxon.taxonomic_status_s_lower";
-		assertTrue("Expected " + field, doc.containsKey(field));
+		assertTrue(doc.containsKey(field), "Expected " + field);
 		assertEquals(TaxonomicStatus.Doubtful.toString(), doc.getFieldValue(field));
 	}
 
@@ -139,7 +138,7 @@ public class TaxonSolrInputDocumentTest {
 			Taxon taxon = new Taxon();
 			taxon.setDescriptions(ImmutableSet.<Description>of(test.description));
 			SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
-			assertTrue("Expected " + test.solrFieldName, doc.containsKey(test.solrFieldName));
+			assertTrue(doc.containsKey(test.solrFieldName), "Expected " + test.solrFieldName);
 			assertEquals(test.description.getDescription(), doc.getFieldValue(test.solrFieldName));
 		}
 	}
@@ -156,7 +155,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 		String expected = "taxon.measurement_lifeform_ds";
 
-		assertTrue("Expected " + expected, doc.containsKey(expected));
+		assertTrue(doc.containsKey(expected), "Expected " + expected);
 		assertEquals(42.0, doc.getFieldValue(expected));
 	}
 
@@ -171,7 +170,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 		String expected = "taxon.fact_habitat_ss";
 
-		assertTrue("Expected " + expected, doc.containsKey(expected));
+		assertTrue(doc.containsKey(expected), "Expected " + expected);
 		assertEquals("Xeric Scrubland", doc.getFieldValue(expected));
 	}
 
@@ -187,7 +186,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 
 		for(String expectedKey : expectedDistributionKeys) {
-			assertTrue("Expected " + expectedKey, doc.containsKey(expectedKey));
+			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All subregions (level 1, 2, 3) should be indexed
@@ -226,7 +225,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 
 		for(String expectedKey : expectedDistributionKeys) {
-			assertTrue("Expected " + expectedKey, doc.containsKey(expectedKey));
+			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All subregions (level 2, 3) should be indexed, plus parent regions to level 0
@@ -263,7 +262,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 
 		for(String expectedKey : expectedDistributionKeys) {
-			assertTrue("Expected " + expectedKey, doc.containsKey(expectedKey));
+			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All subregions (level 3) should be indexed, plus parent regions to level 0
@@ -288,7 +287,7 @@ public class TaxonSolrInputDocumentTest {
 		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
 
 		for(String expectedKey : expectedDistributionKeys) {
-			assertTrue("Expected " + expectedKey, doc.containsKey(expectedKey));
+			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All parent regions to level 0 should be indexed
@@ -317,13 +316,13 @@ public class TaxonSolrInputDocumentTest {
 
 		SolrInputDocument taxonDoc = new TaxonSolrInputDocument(taxon).build();
 		SolrInputDocument synonymDoc = new TaxonSolrInputDocument(synonym).build();
-		assertTrue("Expected taxon.description_t", taxonDoc.containsKey("taxon.description_t"));
-		assertTrue("Expected taxon.descriptions_not_empty_b to be true", (Boolean)taxonDoc.getFieldValue("taxon.descriptions_not_empty_b"));
-		assertTrue("Expected taxon.images_not_empty_b to be true", (Boolean)taxonDoc.getFieldValue("taxon.images_not_empty_b"));
+		assertTrue(taxonDoc.containsKey("taxon.description_t"), "Expected taxon.description_t");
+		assertTrue((Boolean)taxonDoc.getFieldValue("taxon.descriptions_not_empty_b"), "Expected taxon.descriptions_not_empty_b to be true");
+		assertTrue((Boolean)taxonDoc.getFieldValue("taxon.images_not_empty_b"), "Expected taxon.images_not_empty_b to be true");
 
-		assertFalse("Didn't expect taxon.description_t", synonymDoc.containsKey("taxon.description_t"));
-		assertFalse("Expected taxon.descriptions_not_empty_b to be false", (Boolean)synonymDoc.getFieldValue("taxon.descriptions_not_empty_b"));
-		assertFalse("Expected taxon.images_not_empty_b to be false", (Boolean)synonymDoc.getFieldValue("taxon.images_not_empty_b"));
+		assertFalse(synonymDoc.containsKey("taxon.description_t"), "Didn't expect taxon.description_t");
+		assertFalse((Boolean)synonymDoc.getFieldValue("taxon.descriptions_not_empty_b"), "Expected taxon.descriptions_not_empty_b to be false");
+		assertFalse((Boolean)synonymDoc.getFieldValue("taxon.images_not_empty_b"), "Expected taxon.images_not_empty_b to be false");
 	}
 
 	@Test
@@ -464,7 +463,7 @@ public class TaxonSolrInputDocumentTest {
 
 		SolrInputDocument doc = new TaxonSolrInputDocument(family).build();
 
-		assertTrue("Expected " + test.solrFieldName, doc.containsKey(test.solrFieldName));
+		assertTrue(doc.containsKey(test.solrFieldName), "Expected " + test.solrFieldName);
 		assertEquals(test.rank + ": Orchidacae", doc.getFieldValue(test.solrFieldName));
 	}
 }

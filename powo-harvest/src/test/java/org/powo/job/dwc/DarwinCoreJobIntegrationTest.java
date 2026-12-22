@@ -17,19 +17,20 @@
 package org.powo.job.dwc;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 
 import org.joda.time.DateTime;
 import org.joda.time.Period;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLauncher;
 import org.powo.factories.JobRequestFactory;
@@ -50,20 +51,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 public class DarwinCoreJobIntegrationTest {
 
 	private Logger logger = LoggerFactory.getLogger(DarwinCoreJobIntegrationTest.class);
 
-	private final int mockHttpPort = 8088;
+	private static final int mockHttpPort = 8088;
 	private final String mockHttpUrl = "http://localhost:" + mockHttpPort;
-	@Rule public WireMockRule wireMockRule = new WireMockRule(mockHttpPort);
+
+	@RegisterExtension
+	static WireMockExtension wireMock = WireMockExtension.newInstance()
+			.options(wireMockConfig().port(mockHttpPort))
+			.configureStaticDsl(true)
+			.build();
 
 	@Autowired
 	private JobLauncher jobLauncher;
@@ -92,7 +98,7 @@ public class DarwinCoreJobIntegrationTest {
 			"/sample-names.zip",
 			"/sample-taxonomy.zip"};
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		File spoolDirectory = new File("target/spool");
 		spoolDirectory.mkdirs();
@@ -121,7 +127,7 @@ public class DarwinCoreJobIntegrationTest {
 		data.save();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		data.clear();
 	}
@@ -130,26 +136,26 @@ public class DarwinCoreJobIntegrationTest {
 	public final void testHarvesting() throws JobExecutionException, Exception {
 		// Harvest names first
 		jobLauncher.launch(JobRequestFactory.harvest(names));
-		assertTrue("Names didn't harvest successfully", harvestSuccessful(names));
+		assertTrue(harvestSuccessful(names), "Names didn't harvest successfully");
 
 		var name = taxonRepository.findByIdentifier("urn:lsid:ipni.org:names:28572-1").orElse(null);
-		assertNotNull("Name harvest did not save the taxon", name);
+		assertNotNull(name, "Name harvest did not save the taxon");
 		assertEquals("Aa", name.getScientificName());
 
 		// ... then taxonomy. It has to be done in order
 		jobLauncher.launch(JobRequestFactory.harvest(taxa));
-		assertTrue("Taxa didn't harvest successfully", harvestSuccessful(taxa));
+		assertTrue(harvestSuccessful(taxa), "Taxa didn't harvest successfully");
 
 		var taxon = taxonRepository.findByIdentifier("urn:lsid:ipni.org:names:28572-1").orElse(null);
-		assertNotNull("Taxonomy harvest did not keep the taxon", taxon);
+		assertNotNull(taxon, "Taxonomy harvest did not keep the taxon");
 		assertEquals(TaxonomicStatus.Accepted, taxon.getTaxonomicStatus());
 		assertEquals("Orchidaceae", taxon.getFamily());
 
 		jobLauncher.launch(JobRequestFactory.harvest(images));
-		assertTrue("Images didn't harvest successfully", harvestSuccessful(images));
+		assertTrue(harvestSuccessful(images), "Images didn't harvest successfully");
 
 		jobLauncher.launch(JobRequestFactory.harvest(descriptions));
-		assertTrue("Descriptions didn't harvest successfully", harvestSuccessful(descriptions));
+		assertTrue(harvestSuccessful(descriptions), "Descriptions didn't harvest successfully");
 	}
 
 	private boolean harvestSuccessful(Resource resource) {

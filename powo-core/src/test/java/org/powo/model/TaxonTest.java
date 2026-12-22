@@ -1,6 +1,6 @@
 package org.powo.model;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
 import java.util.List;
@@ -9,7 +9,7 @@ import com.google.common.collect.Sets;
 
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.registry.Organisation;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TaxonTest {
 
@@ -32,14 +32,14 @@ public class TaxonTest {
 	@Test
 	public void testIsTaxonSynonym() {
 		Taxon taxon = new Taxon();
-		assertFalse("Taxon with blank taxonomic status should not be a synonym", taxon.isSynonym());
+		assertFalse(taxon.isSynonym(), "Taxon with blank taxonomic status should not be a synonym");
 		List<TaxonomicStatus> synonymList = Arrays.asList(synonyms);
 		for (TaxonomicStatus status : TaxonomicStatus.values()) {
 			taxon.setTaxonomicStatus(status);
 			if (synonymList.contains(status)) {
-				assertTrue("Taxon with " + status.toString() + " status should be a synonym", taxon.isSynonym());
+				assertTrue(taxon.isSynonym(), "Taxon with " + status.toString() + " status should be a synonym");
 			} else {
-				assertFalse("Taxon with " + status.toString() + " status should not be a synonym", taxon.isSynonym());
+				assertFalse(taxon.isSynonym(), "Taxon with " + status.toString() + " status should not be a synonym");
 			}
 		}
 	}
@@ -47,13 +47,13 @@ public class TaxonTest {
 	@Test
 	public void testIsTaxonAccepted() {
 		Taxon taxon = new Taxon();
-		assertFalse("Taxon with blank taxonomic status should not be accepted", taxon.isAccepted());
+		assertFalse(taxon.isAccepted(), "Taxon with blank taxonomic status should not be accepted");
 		for (TaxonomicStatus status : TaxonomicStatus.values()) {
 			taxon.setTaxonomicStatus(status);
 			if (status == TaxonomicStatus.Accepted || status == TaxonomicStatus.PartiallyAccepted) {
-				assertTrue("Taxon with " + status.toString() + " status should be accepted", taxon.isAccepted());
+				assertTrue(taxon.isAccepted(), "Taxon with " + status.toString() + " status should be accepted");
 			} else {
-				assertFalse("Taxon with " + status.toString() + " status should not be accepted", taxon.isAccepted());
+				assertFalse(taxon.isAccepted(), "Taxon with " + status.toString() + " status should not be accepted");
 			}
 		}
 	}
@@ -61,14 +61,14 @@ public class TaxonTest {
 	@Test
 	public void testDoesTaxonLookAccepted() {
 		Taxon taxon = new Taxon();
-		assertTrue("Taxon with blank taxonomic status should look accepted", taxon.looksAccepted());
+		assertTrue(taxon.looksAccepted(), "Taxon with blank taxonomic status should look accepted");
 		List<TaxonomicStatus> acceptedList = Arrays.asList(appearsAccepted);
 		for (TaxonomicStatus status : TaxonomicStatus.values()) {
 			taxon.setTaxonomicStatus(status);
 			if (acceptedList.contains(status)) {
-				assertTrue("Taxon with " + status.toString() + " status should appear accepted", taxon.looksAccepted());
+				assertTrue(taxon.looksAccepted(), "Taxon with " + status.toString() + " status should appear accepted");
 			} else {
-				assertFalse("Taxon with " + status.toString() + " status should not appear accepted", taxon.looksAccepted());
+				assertFalse(taxon.looksAccepted(), "Taxon with " + status.toString() + " status should not appear accepted");
 			}
 		}
 	}

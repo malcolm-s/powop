@@ -17,11 +17,11 @@
 package org.powo.job.dwc;
 
 import static org.hamcrest.Matchers.hasItemInArray;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 import java.io.File;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.read.ArchiveUnpacker;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
