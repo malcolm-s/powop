@@ -18,6 +18,7 @@ package org.powo.job.common;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.matching;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -92,7 +93,6 @@ public class GetResourceClientIntegrationTest {
 	}
 
 	/**
-	 * This works on a normal apache httpd directory, but not for GIT
 	 * @throws IOException
 	 *             if a temporary file cannot be created or if there is a http
 	 *             protocol error.
@@ -100,6 +100,7 @@ public class GetResourceClientIntegrationTest {
 	@Test
 	public final void testGetResourceNotModified() throws IOException {
 		stubFor(get(urlEqualTo("/dwc.zip"))
+				.withHeader("If-Modified-Since", matching(".*"))
 				.willReturn(aResponse().withStatus(304)));
 		File tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();

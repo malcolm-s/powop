@@ -3,6 +3,7 @@ package org.powo.persistence.hibernate;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -106,7 +107,7 @@ public class SolrIndexingInterceptorTest {
 		private int added;
 		private int committed;
 		private int rolledBack;
-		private final java.util.List<String> deleted = new java.util.ArrayList<>();
+		private final List<String> deleted = new ArrayList<>();
 
 		StubSolrClient(int status) {
 			this.status = status;

@@ -101,7 +101,7 @@ public class GetResourceClientTest {
 		EasyMock.verify(httpClient);
 
 		assertNotNull(exitStatus, "ExitStatus should not be null");
-		assertEquals(exitStatus, ExitStatus.COMPLETED, "ExitStatus should be COMPLETED");
+		assertEquals(ExitStatus.COMPLETED, exitStatus, "ExitStatus should be COMPLETED");
 	}
 
 	/**
@@ -129,7 +129,7 @@ public class GetResourceClientTest {
 		EasyMock.verify(httpClient);
 
 		assertNotNull(exitStatus, "ExitStatus should not be null");
-		assertEquals(exitStatus.getExitCode(), "NOT_MODIFIED", "ExitStatus should be NOT_MODIFIED");
+		assertEquals("NOT_MODIFIED", exitStatus.getExitCode(), "ExitStatus should be NOT_MODIFIED");
 	}
 
 	/**
@@ -157,6 +157,6 @@ public class GetResourceClientTest {
 		EasyMock.verify(httpClient);
 
 		assertNotNull(exitStatus, "ExitStatus should not be null");
-		assertEquals(exitStatus, ExitStatus.FAILED, "ExitStatus should be FAILED");
+		assertEquals(ExitStatus.FAILED, exitStatus, "ExitStatus should be FAILED");
 	}
 }

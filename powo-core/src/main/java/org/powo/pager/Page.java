@@ -27,6 +27,8 @@ import java.util.List;
  */
 public interface Page<T> {
 
+	int DEFAULT_PAGE_SIZE = 24;
+
 	Integer getPage();
 
 	Integer getPerPage();

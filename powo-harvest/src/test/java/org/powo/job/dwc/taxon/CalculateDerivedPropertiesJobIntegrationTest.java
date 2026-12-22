@@ -19,7 +19,6 @@ package org.powo.job.dwc.taxon;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.UUID;
 
@@ -31,14 +30,9 @@ import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParameter;
 import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
 import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.launch.NoSuchJobException;
-import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.test.annotation.DirtiesContext;
@@ -76,25 +70,10 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 	private JobLauncher jobLauncher;
 
 	/**
-	 *
-	 * @throws IOException
-	 *             if a temporary file cannot be created.
-	 * @throws NoSuchJobException
-	 *             if SpeciesPageHarvestingJob cannot be located
-	 * @throws InvalidJobParametersException
-	 *             if the job parameters are invalid
-	 * @throws JobInstanceAlreadyCompleteException
-	 *             if the job has already completed
-	 * @throws JobRestartException
-	 *             if the job cannot be restarted
-	 * @throws JobExecutionAlreadyRunningException
-	 *             if the job is already running
+	 * Runs the derived properties job and checks that it completes.
 	 */
 	@Test
-	public final void testNotModifiedResponse() throws IOException,
-	NoSuchJobException, JobExecutionAlreadyRunningException,
-	JobRestartException, JobInstanceAlreadyCompleteException,
-	InvalidJobParametersException {
+	public final void testCalculateDerivedProperties() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("query.string", new JobParameter<>("query.string",
 				"select t.id from Taxon t join t.parentNameUsage", String.class));

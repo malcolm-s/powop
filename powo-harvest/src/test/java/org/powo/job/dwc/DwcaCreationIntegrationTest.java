@@ -18,6 +18,7 @@ package org.powo.job.dwc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -34,7 +35,6 @@ import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.GbifTerm;
 import org.gbif.dwc.terms.Term;
 import jakarta.persistence.EntityManagerFactory;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
@@ -102,10 +102,6 @@ public class DwcaCreationIntegrationTest {
 		}
 	}
 
-	@AfterEach
-	public void tearDown() throws Exception {
-	}
-
 	@Test
 	public void testWriteSubsetArchive() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
@@ -129,15 +125,15 @@ public class DwcaCreationIntegrationTest {
 
 		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
 		File workingDirectory = new File("target/output");
-		var outputFile = new File(workingDirectory,jobParameters.getString("download.file") + ".zip");
-		ZipInputStream zipStream = new ZipInputStream(new FileInputStream(outputFile));
-		assertNotNull(outputFile, "There should be an output file");
+		var outputFile = new File(workingDirectory, jobParameters.getString("download.file") + ".zip");
+		assertTrue(outputFile.exists(), "There should be an output file");
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
 		List<ZipEntry> entries = new ArrayList<ZipEntry>();
-		ZipEntry e;
-		while((e = zipStream.getNextEntry()) != null){
-			entries.add(e);
+		try (var zipStream = new ZipInputStream(new FileInputStream(outputFile))) {
+			for (var e = zipStream.getNextEntry(); e != null; e = zipStream.getNextEntry()) {
+				entries.add(e);
+			}
 		}
 		assertEquals(7, entries.size(), "There should be 7 files");
 	}
@@ -167,15 +163,15 @@ public class DwcaCreationIntegrationTest {
 		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
 
 		File workingDirectory = new File("target/output");
-		var outputFile = new File(workingDirectory,jobParameters.getString("download.file") + ".zip");
-		ZipInputStream zipStream = new ZipInputStream(new FileInputStream(outputFile));
-		assertNotNull(outputFile, "There should be an output file");
+		var outputFile = new File(workingDirectory, jobParameters.getString("download.file") + ".zip");
+		assertTrue(outputFile.exists(), "There should be an output file");
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
 		List<ZipEntry> entries = new ArrayList<ZipEntry>();
-		ZipEntry e;
-		while((e = zipStream.getNextEntry()) != null){
-			entries.add(e);
+		try (var zipStream = new ZipInputStream(new FileInputStream(outputFile))) {
+			for (var e = zipStream.getNextEntry(); e != null; e = zipStream.getNextEntry()) {
+				entries.add(e);
+			}
 		}
 		assertEquals(7, entries.size(), "There should be 7 files");
 	}

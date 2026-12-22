@@ -53,7 +53,7 @@ public class SolrSearchSupport<T extends Base> {
 				.map(this::loadObjectForDocument)
 				.filter(java.util.Objects::nonNull)
 				.toList();
-		var pageSize = query.getRows() == null ? 24 : query.getRows();
+		var pageSize = query.getRows() == null ? Page.DEFAULT_PAGE_SIZE : query.getRows();
 		var pageNumber = query.getStart() == null ? 0 : query.getStart() / pageSize;
 		return new DefaultPageImpl<>(results, pageNumber, pageSize);
 	}
@@ -66,7 +66,7 @@ public class SolrSearchSupport<T extends Base> {
 	@Transactional(readOnly = true)
 	public Page<SolrDocument> searchForDocuments(SolrQuery solrQuery) throws SolrServerException, IOException {
 		var response = solrClient.query(solrQuery);
-		var pageSize = solrQuery.getRows() == null ? 24 : solrQuery.getRows();
+		var pageSize = solrQuery.getRows() == null ? Page.DEFAULT_PAGE_SIZE : solrQuery.getRows();
 		var pageNumber = solrQuery.getStart() == null ? 0 : solrQuery.getStart() / pageSize;
 		return new DefaultPageImpl<>(response.getResults(), pageNumber, pageSize);
 	}

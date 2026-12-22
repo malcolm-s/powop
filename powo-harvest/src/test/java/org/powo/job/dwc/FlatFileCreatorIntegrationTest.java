@@ -18,6 +18,7 @@ package org.powo.job.dwc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.util.Collection;
@@ -28,7 +29,6 @@ import org.apache.solr.client.solrj.SolrClient;
 import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.Term;
 import jakarta.persistence.EntityManagerFactory;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
@@ -94,20 +94,13 @@ public class FlatFileCreatorIntegrationTest {
 	}
 
 	/**
-	 * @throws java.lang.Exception
-	 */
-	@AfterEach
-	public void tearDown() throws Exception {
-	}
-
-	/**
 	 * @throws Exception
 	 */
 	@Test
 	public void testWriteTaxonFile() throws Exception {
 		var parameters = new HashMap<String, JobParameter<?>>();
-		parameters.put("query", new JobParameter<>("query", "", String.class));
-		parameters.put("selected.facets", new JobParameter<>("selected.facets", "taxon.family_ss=Araceae", String.class));
+		parameters.put("download.query", new JobParameter<>("download.query", "", String.class));
+		parameters.put("download.selectedFacets", new JobParameter<>("download.selectedFacets", "taxon.family_ss=Araceae", String.class));
 		parameters.put("download.taxon", new JobParameter<>("download.taxon", toParameter(DarwinCorePropertyMap.getConceptTerms(DwcTerm.Taxon)), String.class));
 		parameters.put("download.sort", new JobParameter<>("download.sort", "searchable.label_sort_asc", String.class));
 		parameters.put("download.file", new JobParameter<>("download.file", UUID.randomUUID().toString() + ".txt", String.class));
@@ -124,6 +117,8 @@ public class FlatFileCreatorIntegrationTest {
 
 		
 		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
+		var outputFile = new File("target/output", jobParameters.getString("download.file"));
+		assertTrue(outputFile.exists(), "The output file should exist");
 	}
 
 	private String toParameter(Collection<Term> terms) {

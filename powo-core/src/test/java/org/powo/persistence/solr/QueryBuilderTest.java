@@ -87,6 +87,16 @@ public class QueryBuilderTest {
 	}
 
 	@Test
+	public void pageBeforePageSizeUsesRequestedSize() {
+		var query = new QueryBuilder()
+				.addParam("page", "1")
+				.addParam("page.size", "25")
+				.build();
+		assertEquals(25, query.getRows(), "Page size should set rows");
+		assertEquals(25, query.getStart(), "Page number should be rescaled when page size is set later");
+	}
+
+	@Test
 	public void pageSizeChangeRescalesExistingStart() {
 		var query = new QueryBuilder()
 				.addParam("page.size", "10")
