@@ -18,18 +18,13 @@ package org.powo.service.impl;
 
 import org.powo.api.PlaceService;
 import org.powo.model.Place;
-import org.powo.persistence.dao.PlaceDao;
+import org.powo.persistence.repository.PlaceRepository;
 import org.springframework.stereotype.Service;
 
-/**
- * @author jk00kg
- *
- */
 @Service
-public class PlaceServiceImpl extends ServiceImpl<Place, PlaceDao> implements
-PlaceService {
+public class PlaceServiceImpl extends ServiceImpl<Place, PlaceRepository> implements PlaceService {
 
-	public PlaceServiceImpl(PlaceDao placeDao) {
-		super(placeDao);
+	public PlaceServiceImpl(PlaceRepository repository) {
+		super(repository, Place.class);
 	}
 }

@@ -23,7 +23,7 @@ import org.powo.api.TypeAndSpecimenService;
 import org.powo.api.TaxonService;
 import org.powo.api.ResourceService;
 import org.powo.api.OrganisationService;
-import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.constants.RecordType;
@@ -39,8 +39,8 @@ public class Processor extends NonOwnedProcessor<TypeAndSpecimen, TypeAndSpecime
 
 	public Processor(final OrganisationService organisationService, final Validator validator,
 			final TaxonService taxonService, final ResourceService resourceService,
-			final TaxonPersistedService taxonPersistedService, final TypeAndSpecimenService service) {
-		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, service);
+			final TaxonRepository taxonRepository, final TypeAndSpecimenService service) {
+		super(organisationService, validator, taxonService, resourceService, taxonRepository, service);
 	}
 
 	@Override

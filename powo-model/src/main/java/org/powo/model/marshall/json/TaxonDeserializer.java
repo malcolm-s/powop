@@ -43,7 +43,7 @@ public class TaxonDeserializer extends BaseDeserializer<Taxon> {
 			final DeserializationContext deserializationContext) {
 		String identifier = jsonParser.getText();
 		if (service != null) {
-			Taxon t = service.load(identifier, "taxon-page");
+			var t = service.load(identifier);
 			logger.debug("service is not null, returning " + t + " for identifier " + identifier);
 			return t;
 		} else {

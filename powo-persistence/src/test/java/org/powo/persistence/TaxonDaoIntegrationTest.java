@@ -24,6 +24,7 @@ import org.junit.Test;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
+import org.springframework.data.domain.Example;
 import org.springframework.test.context.ContextConfiguration;
 
 @ContextConfiguration(classes = PersistenceTestConfiguration.class)
@@ -54,14 +55,11 @@ public class TaxonDaoIntegrationTest extends AbstractPersistenceTest {
 		createTaxon(null, "6", null, null, null, null, new Location[] {});
 	}
 
-	/**
-	 * Test method for {@link org.powo.persistence.dao.hibernate.TaxonDaoImpl#searchByExample(org.powo.model.Taxon, boolean, boolean)}.
-	 */
 	@Test
 	public void testFindByExample() {
 		var example = new Taxon();
 		example.setFamily("Aaceae");
-		var results = getTaxonDao().searchByExample(example, false, false);
-		assertEquals("There should be 4 results", new Integer(4), results.getTotalResults());
+		var results = getTaxonRepository().findAll(Example.of(example));
+		assertEquals("There should be 4 results", 4, results.size());
 	}
 }

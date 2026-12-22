@@ -40,7 +40,7 @@ ItemProcessor<Long, Taxon> {
 
 	@Override
 	public Taxon process(Long id) throws Exception {
-		Taxon taxon = taxonService.load(id, "taxon-page");
+		var taxon = taxonService.load(id);
 
 		applyOwnRank(taxon, taxon.getTaxonRank(), taxon.getScientificName());
 		applyOwnRankRemaining(taxon, taxon.getTaxonRank(), taxon.getScientificName());

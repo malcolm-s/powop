@@ -35,7 +35,7 @@ public class ReindexJobConfiguration {
 	@Bean
 	@StepScope
 	public JpaPagingItemReader<Taxon> taxonItemReader(
-			@Qualifier("sessionFactory") EntityManagerFactory entityManagerFactory,
+			@Qualifier("entityManagerFactory") EntityManagerFactory entityManagerFactory,
 			ReindexTaxaQueryProvider queryProvider) {
 		var reader = new JpaPagingItemReader<Taxon>(entityManagerFactory);
 		reader.setPageSize(1000);

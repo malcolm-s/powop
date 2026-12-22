@@ -24,8 +24,6 @@ import java.util.Set;
 
 import javax.sql.DataSource;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.junit.runner.RunWith;
 import org.powo.model.Annotation;
 import org.powo.model.Image;
@@ -33,13 +31,12 @@ import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
-import org.powo.persistence.dao.AnnotationDao;
-import org.powo.persistence.dao.ImageDao;
-import org.powo.persistence.dao.OrganisationDao;
-import org.powo.persistence.dao.ReferenceDao;
-import org.powo.persistence.dao.ResourceDao;
-import org.powo.persistence.dao.SearchableObjectDao;
-import org.powo.persistence.dao.TaxonDao;
+import org.powo.persistence.repository.AnnotationRepository;
+import org.powo.persistence.repository.ImageRepository;
+import org.powo.persistence.repository.OrganisationRepository;
+import org.powo.persistence.repository.ReferenceRepository;
+import org.powo.persistence.repository.ResourceRepository;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.test.DataManagementSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,7 +45,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.DatabaseMetaDataCallback;
 import org.springframework.jdbc.support.JdbcUtils;
 import org.springframework.jdbc.support.MetaDataAccessException;
-import org.springframework.orm.jpa.hibernate.HibernateTransactionManager;
+import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.transaction.TransactionStatus;
@@ -63,31 +60,25 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 	private static Logger logger = LoggerFactory.getLogger(AbstractPersistenceTest.class);
 
 	@Autowired
-	private HibernateTransactionManager transactionManager;
+	private JpaTransactionManager transactionManager;
 
 	@Autowired
-	private SessionFactory sessionFactory;
+	protected TaxonRepository taxonRepository;
 
 	@Autowired
-	protected TaxonDao taxonDao;
+	protected ReferenceRepository referenceRepository;
 
 	@Autowired
-	protected ReferenceDao referenceDao;
+	protected ImageRepository imageRepository;
 
 	@Autowired
-	protected ImageDao imageDao;
+	protected AnnotationRepository annotationRepository;
 
 	@Autowired
-	protected AnnotationDao annotationDao;
+	protected OrganisationRepository organisationRepository;
 
 	@Autowired
-	protected OrganisationDao sourceDao;
-
-	@Autowired
-	protected ResourceDao resourceDao;
-
-	@Autowired
-	protected SearchableObjectDao searchableObjectDao;
+	protected ResourceRepository resourceRepository;
 
 	@Autowired
 	private JdbcTemplate jdbc;
@@ -97,10 +88,6 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 
 	private String[] tableNames;
 	private TransactionTemplate transaction;
-
-	protected final Session getSession() {
-		return sessionFactory.getCurrentSession();
-	}
 
 	protected void inTransaction(TransactionCallbackWithoutResult action) {
 		if(transaction == null) {
@@ -116,17 +103,17 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 			protected void doInTransactionWithoutResult(TransactionStatus status) {
 				for (Object obj : getSetUp()) {
 					if (obj.getClass().equals(Taxon.class)) {
-						taxonDao.saveOrUpdate((Taxon) obj);
+						taxonRepository.save((Taxon) obj);
 					} else if (obj.getClass().equals(Image.class)) {
-						imageDao.saveOrUpdate((Image) obj);
+						imageRepository.save((Image) obj);
 					} else if (obj.getClass().equals(Annotation.class)) {
-						annotationDao.saveOrUpdate((Annotation) obj);
+						annotationRepository.save((Annotation) obj);
 					} else if (obj.getClass().equals(Organisation.class)) {
-						sourceDao.saveOrUpdate((Organisation) obj);
+						organisationRepository.save((Organisation) obj);
 					} else if (obj.getClass().equals(Reference.class)) {
-						referenceDao.saveOrUpdate((Reference) obj);
+						referenceRepository.save((Reference) obj);
 					} else if (obj.getClass().equals(Resource.class)) {
-						resourceDao.save(((Resource) obj));
+						resourceRepository.save((Resource) obj);
 					} else {
 						logger.error("WHAT is a " + obj.toString());
 						throw new IllegalArgumentException("Unknown class. Unable to save object:" + obj);
@@ -140,24 +127,19 @@ public abstract class AbstractPersistenceTest extends DataManagementSupport {
 		JdbcTestUtils.deleteFromTables(jdbc, tableNames());
 	}
 
-	public final TaxonDao getTaxonDao() {
-		return taxonDao;
+	public final TaxonRepository getTaxonRepository() {
+		return taxonRepository;
 	}
 
-	public final ImageDao getImageDao() {
-		return imageDao;
+	public final ImageRepository getImageRepository() {
+		return imageRepository;
 	}
 
-	public final AnnotationDao getAnnotationDao() {
-		return annotationDao;
+	public final AnnotationRepository getAnnotationRepository() {
+		return annotationRepository;
 	}
 
-	public final SearchableObjectDao getSearchableObjectDao() {
-		return searchableObjectDao;
-	}
-
-	private static final Set<String> blacklist = ImmutableSet.<String>of("databasechangelog", "databasechangeloglock",
-			"batch_job_instance_seq", "batch_job_execution_seq", "batch_step_execution_seq");
+	private static final Set<String> blacklist = ImmutableSet.<String>of("databasechangelog", "databasechangeloglock");
 	private String[] tableNames()  {
 		if(tableNames == null) {
 			final ArrayList<String> tables = new ArrayList<>();

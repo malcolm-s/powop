@@ -25,7 +25,7 @@ import jakarta.validation.Validator;
 import org.powo.api.ReferenceService;
 import org.powo.api.ImageService;
 import org.powo.api.ConceptService;
-import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.api.TaxonService;
 import org.powo.api.ResourceService;
 import org.powo.api.OrganisationService;
@@ -55,9 +55,9 @@ public class Processor extends NonOwnedProcessor<Concept, ConceptService> implem
 
 	public Processor(final OrganisationService organisationService, final Validator validator,
 			final TaxonService taxonService, final ResourceService resourceService,
-			final TaxonPersistedService taxonPersistedService, final ConceptService conceptService,
+			final TaxonRepository taxonRepository, final ConceptService conceptService,
 			final ImageService imageService, final ReferenceService referenceService) {
-		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, conceptService);
+		super(organisationService, validator, taxonService, resourceService, taxonRepository, conceptService);
 		this.imageService = imageService;
 		this.referenceService = referenceService;
 	}

@@ -18,18 +18,14 @@ package org.powo.service.impl;
 
 import org.powo.api.DistributionService;
 import org.powo.model.Distribution;
-import org.powo.persistence.dao.DistributionDao;
+import org.powo.persistence.repository.DistributionRepository;
 import org.springframework.stereotype.Service;
 
 @Service
-public class DistributionServiceImpl extends
-ServiceImpl<Distribution, DistributionDao> implements
-DistributionService {
+public class DistributionServiceImpl extends ServiceImpl<Distribution, DistributionRepository>
+		implements DistributionService {
 
-	public DistributionServiceImpl(DistributionDao newDistributionDao) {
-		super(newDistributionDao);
+	public DistributionServiceImpl(DistributionRepository repository) {
+		super(repository, Distribution.class);
 	}
-
-
-
 }

@@ -16,24 +16,27 @@
  */
 package org.powo.persistence;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
-import org.hibernate.Hibernate;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.springframework.test.context.ContextConfiguration;
-import org.powo.model.Description;
-import org.powo.model.Image;
-import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
 import org.powo.model.registry.Organisation;
+import org.powo.persistence.repository.ImageRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 
 @ContextConfiguration(classes = PersistenceTestConfiguration.class)
 public class FetchProfileIntegrationTest extends AbstractPersistenceTest {
+
+	@Autowired
+	private ImageRepository images;
 
 	@Before
 	public final void setUp() throws Exception {
@@ -48,44 +51,35 @@ public class FetchProfileIntegrationTest extends AbstractPersistenceTest {
 	@Override
 	public final void setUpTestData() {
 		Organisation organisation = createSource("testOrg1", "http://example.org", "Test Organisation");
-		Reference reference = createReference("urn:lsid:example.com:reference:1", "Test title", "Test author");
+		createReference("urn:lsid:example.com:reference:1", "Test title", "Test author");
 
 		Taxon taxon1 = createTaxon("Aus", "urn:lsid:example.com:taxon:1", null,
 				null, null, organisation, new Location[] {});
-		createDescription(taxon1, DescriptionType.associations, "Lorem ipsum", reference);
-		Taxon taxon2 = createTaxon("Aus bus", "urn:lsid:example.com:taxon:2",
+		createDescription(taxon1, DescriptionType.associations, "Lorem ipsum", null);
+		createTaxon("Aus bus", "urn:lsid:example.com:taxon:2",
 				taxon1, null, null, null, new Location[] {Location.AUSTRALASIA,
 				Location.BRAZIL, Location.CARIBBEAN });
-		Taxon taxon3 = createTaxon("Aus ceus", "urn:lsid:example.com:taxon:3",
+		createTaxon("Aus ceus", "urn:lsid:example.com:taxon:3",
 				taxon1, null, null, null, new Location[] {Location.NEW_ZEALAND });
-		Taxon taxon4 = createTaxon("Aus deus", "urn:lsid:example.com:taxon:4",
-				null, taxon2, null, null, new Location[] {});
-		Taxon taxon5 = createTaxon("Aus eus", "urn:lsid:example.com:taxon:5",
-				null, taxon3, null, null, new Location[] {});
-		Image image = createImage("Aus aus", "image1", null, taxon1, null);
+		createTaxon("Aus deus", "urn:lsid:example.com:taxon:4",
+				null, taxon1, null, null, new Location[] {});
+		createTaxon("Aus eus", "urn:lsid:example.com:taxon:5",
+				null, taxon1, null, null, new Location[] {});
+		createImage("Aus aus", "image1", null, taxon1, null);
 	}
 
 	@Test
-	public final void testFetchProfile() {
-		Taxon taxon = getTaxonDao().load("urn:lsid:example.com:taxon:1", "taxon-page");
-		assertTrue("Images should be initialized", Hibernate.isInitialized(taxon.getImages()));
-		assertTrue("Content should be initialized", Hibernate.isInitialized(taxon.getDescriptions()));
-		Description description = null;
-		for(Description d : taxon.getDescriptions()) {
-			if(d.getType().equals(DescriptionType.associations)) {
-				description =  d;
-				break;
+	public void lazyAssociationsLoadInsideTransaction() {
+		inTransaction(new TransactionCallbackWithoutResult() {
+			@Override
+			protected void doInTransactionWithoutResult(TransactionStatus status) {
+				var taxon = getTaxonRepository().findByIdentifier("urn:lsid:example.com:taxon:1").orElseThrow();
+				assertEquals(1, taxon.getDescriptions().size());
+				assertEquals(1, taxon.getImages().size());
+				var image = images.findByIdentifier("image1").orElseThrow();
+				assertNotNull(image.getTaxon());
+				assertEquals("urn:lsid:example.com:taxon:1", image.getTaxon().getIdentifier());
 			}
-		}
-
-		assertNotNull("Description should not be null", description);
-		assertTrue("References should be initialized", Hibernate.isInitialized(description.getReferences()));
-	}
-
-	@Test
-	public final void testSearchableObjectFetchProfile() {
-		Image image = (Image) getSearchableObjectDao().load("image1", "taxon-with-image");
-		assertTrue("Taxon should be initialized", Hibernate.isInitialized(image.getTaxon()));
-		Taxon taxon = (Taxon) getSearchableObjectDao().load("urn:lsid:example.com:taxon:5", "taxon-with-image");
+		});
 	}
 }

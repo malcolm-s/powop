@@ -30,6 +30,7 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.validation.constraints.Size;
 
 import org.apache.solr.common.SolrInputDocument;
@@ -94,7 +95,8 @@ public class Concept extends SearchableObject implements NonOwned {
 	}
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "conceptSequenceGenerator")
+	@SequenceGenerator(name = "conceptSequenceGenerator", allocationSize = 1000, sequenceName = "seq_concept")
 	public Long getId() {
 		return id;
 	}

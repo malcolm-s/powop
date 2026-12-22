@@ -69,7 +69,7 @@ public class OrganisationController {
 		}
 
 		logger.debug("Creating " + organisation);
-		organisationService.saveOrUpdate(organisation);
+		organisationService.save(organisation);
 		return new ResponseEntity<>(organisation, HttpStatus.CREATED);
 	}
 
@@ -83,7 +83,7 @@ public class OrganisationController {
 		}
 
 		logger.debug("Updating " + organisation);
-		organisationService.saveOrUpdate(organisation);
+		organisationService.save(organisation);
 		return new ResponseEntity<>(organisation, HttpStatus.OK);
 	}
 

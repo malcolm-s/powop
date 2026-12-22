@@ -21,200 +21,99 @@ import java.util.List;
 
 import org.powo.api.Service;
 import org.powo.model.Base;
+import org.powo.model.exception.NotFoundException;
 import org.powo.pager.DefaultPageImpl;
 import org.powo.pager.Page;
-import org.powo.persistence.dao.Dao;
+import org.powo.persistence.repository.BaseRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- *
  * @author ben
  *
  * @param <T>
  *            the type of object provided by this service
- * @param <DAO>
- *            the DAO used by this service
+ * @param <R>
+ *            the repository used by this service
  */
-public abstract class ServiceImpl<T extends Base, DAO extends Dao<T>> implements Service<T> {
+public abstract class ServiceImpl<T extends Base, R extends BaseRepository<T>> implements Service<T> {
 
-	protected final DAO dao;
+	protected final R repository;
 
-	protected ServiceImpl(DAO dao) {
-		this.dao = dao;
+	private final Class<T> type;
+
+	protected ServiceImpl(R repository, Class<T> type) {
+		this.repository = repository;
+		this.type = type;
 	}
 
-	/**
-	 * @param identifier
-	 *            the identifier of the object
-	 * @param fetch
-	 *            the fetch profile to use
-	 * @return the object
-	 */
 	@Transactional(readOnly = true)
-	public T load(String identifier, String fetch) {
-		return dao.load(identifier, fetch);
+	public T load(String identifier) {
+		var t = find(identifier);
+		if (t == null) {
+			throw new NotFoundException(type, identifier);
+		}
+		return t;
 	}
 
-	/**
-	 * @param id
-	 *            the primary key of the object
-	 * @param fetch
-	 *            the fetch profile to use
-	 * @return the object
-	 */
 	@Transactional(readOnly = true)
-	public T load(Long id, String fetch) {
-		return dao.load(id, fetch);
+	public T load(Long id) {
+		var t = find(id);
+		if (t == null) {
+			throw new NotFoundException(type, id);
+		}
+		return t;
 	}
 
-	/**
-	 *
-	 * @param identifier
-	 *            Set the identifier of the object you would like to delete
-	 */
 	@Transactional
 	public void deleteById(final Long id) {
-		dao.deleteById(id);
+		repository.deleteById(id);
 	}
 
-	/**
-	 *
-	 * @param identifier
-	 *            Set the identifier of the object you would like to delete
-	 */
 	@Transactional
 	public void delete(final String identifier) {
-		dao.delete(identifier);
+		repository.delete(load(identifier));
 	}
 
-	/**
-	 * @param identifier
-	 *            the identifier of the object
-	 * @param the
-	 *            fetch profile to use
-	 * @return the object
-	 */
-	@Transactional(readOnly = true)
-	public T find(final String identifier, final String fetch) {
-		return dao.find(identifier, fetch);
-	}
-
-	/**
-	 * @param id
-	 *            the primary key of the object
-	 * @param the
-	 *            fetch profile to use
-	 * @return the object
-	 */
-	@Transactional(readOnly = true)
-	public T find(final Long id, final String fetch) {
-		return dao.find(id, fetch);
-	}
-
-	/**
-	 * @param identifier
-	 *            the identifier of the object
-	 * @return the object loaded using the default fetch profile
-	 */
-	@Transactional(readOnly = true)
-	public T load(final String identifier) {
-		return dao.load(identifier);
-	}
-
-	/**
-	 * @param id
-	 *            the primary key of the object
-	 * @return the object loaded using the default fetch profile
-	 */
-	@Transactional(readOnly = true)
-	public T load(final Long id) {
-		return dao.load(id);
-	}
-
-	/**
-	 * @param identifier
-	 *            the identifier of the object
-	 * @return the object, or null if the object does not exist
-	 */
 	@Transactional(readOnly = true)
 	public T find(String identifier) {
-		return dao.find(identifier);
+		return repository.findByIdentifier(identifier).orElse(null);
 	}
 
-	/**
-	 * @param id
-	 *            the primary key of the object
-	 * @return the object, or null if the object does not exist
-	 */
 	@Transactional(readOnly = true)
 	public T find(Long id) {
-		return dao.find(id);
+		return repository.findById(id).orElse(null);
 	}
 
-	/**
-	 * @param t
-	 *            the object to save
-	 * @return the identifier of the object
-	 */
 	@Transactional
 	public T save(T t) {
-		return dao.save(t);
+		return repository.save(t);
 	}
 
-	/**
-	 * @param t
-	 *            the object to save
-	 */
-	@Transactional
-	public void saveOrUpdate(T t) {
-		dao.saveOrUpdate(t);
-	}
-
-	/**
-	 * @param t
-	 *            the object to update
-	 */
-	@Transactional
-	public void update(T t) {
-		dao.update(t);
-	}
-
-	/**
-	 * @param t
-	 *            the object to merge
-	 * @return the merged object
-	 */
-	@Transactional
-	public final T merge(final T t) {
-		return dao.merge(t);
-	}
-
-	/**
-	 * @param page Set the offset (in size chunks, 0-based), optional
-	 * @param size Set the page size
-	 * @return A page of results
-	 */
-	@Transactional
-	public final Page<T> list(final Integer page, final Integer size) {
-		Long numberOfResults = dao.count();
+	@Transactional(readOnly = true)
+	public Page<T> list(final Integer page, final Integer size) {
+		var numberOfResults = repository.count();
 		if (numberOfResults == 0) {
-			return new DefaultPageImpl<T>(new ArrayList<T>(), 0, 0);
-		} else {
-			return new DefaultPageImpl<T>(dao.list(page, size), page, size);
+			return new DefaultPageImpl<>(new ArrayList<>(), 0, 0);
 		}
+
+		var pageNumber = page == null ? 0 : page;
+		List<T> results;
+		if (size == null) {
+			results = repository.findAll();
+		} else {
+			results = repository.findAll(PageRequest.of(pageNumber, size)).getContent();
+		}
+		return new DefaultPageImpl<>(results, pageNumber, size == null ? results.size() : size);
 	}
 
-	@Transactional
-	public final List<T> list() {
-		return dao.list(null, null);
+	@Transactional(readOnly = true)
+	public List<T> list() {
+		return repository.findAll();
 	}
 
+	@Transactional(readOnly = true)
 	public long count() {
-		return dao.count();
-	}
-
-	@Transactional
-	public void refresh(T t) {
-		dao.refresh(t);
+		return repository.count();
 	}
 }

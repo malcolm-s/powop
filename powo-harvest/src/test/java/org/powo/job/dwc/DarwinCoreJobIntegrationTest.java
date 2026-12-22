@@ -125,7 +125,7 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 		jobLauncher.launch(JobRequestFactory.harvest(names));
 		assertTrue("Names didn't harvest successfully", harvestSuccessful(names));
 
-		var name = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
+		var name = taxonRepository.findByIdentifier("urn:lsid:ipni.org:names:28572-1").orElse(null);
 		assertNotNull("Name harvest did not save the taxon", name);
 		assertEquals("Aa", name.getScientificName());
 
@@ -133,7 +133,7 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 		jobLauncher.launch(JobRequestFactory.harvest(taxa));
 		assertTrue("Taxa didn't harvest successfully", harvestSuccessful(taxa));
 
-		var taxon = taxonDao.find("urn:lsid:ipni.org:names:28572-1");
+		var taxon = taxonRepository.findByIdentifier("urn:lsid:ipni.org:names:28572-1").orElse(null);
 		assertNotNull("Taxonomy harvest did not keep the taxon", taxon);
 		assertEquals(TaxonomicStatus.Accepted, taxon.getTaxonomicStatus());
 		assertEquals("Orchidaceae", taxon.getFamily());

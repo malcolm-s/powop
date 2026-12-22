@@ -24,17 +24,16 @@
   </changeSet>
   <changeSet id="2021-10-29_1" author="mst10kg">
     <comment>
-      Change sequence generation to remove legacy `hibernate_sequences` table and add default `hibernate_sequence` sequence so that all
-      entities can use sequences.
-      This should improve performance by enabling JDBC batching see https://docs.jboss.org/hibernate/orm/5.3/userguide/html_single/Hibernate_User_Guide.html#identifiers-generators-identity
-      and also makes the database and model simpler. We use custom sql scripts because the `createSequence` and `dropSequence` change types
+      Remove the legacy `hibernate_sequences` table and give each entity its own sequence.
+      We use custom sql scripts because the `createSequence` and `dropSequence` change types
       ✨do not work✨.
     </comment>
     <dropTable tableName="hibernate_sequences" />
     <sql>
-      CREATE SEQUENCE hibernate_sequence;
-      DROP SEQUENCE seq_organisation;
-      DROP SEQUENCE seq_resource;
+      CREATE SEQUENCE seq_concept START WITH 1 INCREMENT BY 1000;
+      CREATE SEQUENCE seq_identifier START WITH 1 INCREMENT BY 1000;
+      CREATE SEQUENCE seq_place START WITH 1 INCREMENT BY 1000;
+      CREATE SEQUENCE seq_typeandspecimen START WITH 1 INCREMENT BY 1000;
     </sql>
   </changeSet>
 </databaseChangeLog>

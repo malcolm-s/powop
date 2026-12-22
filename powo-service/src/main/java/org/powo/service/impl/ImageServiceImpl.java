@@ -18,21 +18,45 @@ package org.powo.service.impl;
 
 import java.util.List;
 
+import org.gbif.ecat.voc.Rank;
 import org.powo.api.ImageService;
 import org.powo.model.Image;
 import org.powo.model.Taxon;
-import org.powo.persistence.dao.ImageDao;
+import org.powo.persistence.repository.ImageRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class ImageServiceImpl extends ServiceImpl<Image, ImageDao> implements ImageService {
+public class ImageServiceImpl extends ServiceImpl<Image, ImageRepository> implements ImageService {
 
-	public ImageServiceImpl(ImageDao newImageDao) {
-		super(newImageDao);
+	public ImageServiceImpl(ImageRepository repository) {
+		super(repository, Image.class);
 	}
 
 	@Override
-	public List<Image> getTopImages(Taxon t, int n) {
-		return dao.getTopImages(t, n);
+	@Transactional(readOnly = true)
+	public List<Image> getTopImages(Taxon rootTaxon, int n) {
+		if (n <= 0 || rootTaxon.getTaxonRank() == null) {
+			return List.of();
+		}
+
+		var rootImageIds = rootTaxon.getImages().stream().map(Image::getId).toList();
+		var pageable = PageRequest.of(0, n + rootImageIds.size());
+		List<Image> candidates;
+
+		if (Rank.FAMILY.equals(rootTaxon.getTaxonRank())) {
+			candidates = repository.findByTaxon_FamilyOrderByRatingDesc(rootTaxon.getFamily(), pageable);
+		} else if (Rank.GENUS.equals(rootTaxon.getTaxonRank())) {
+			candidates = repository.findByTaxon_FamilyAndTaxon_GenusOrderByRatingDesc(
+					rootTaxon.getFamily(), rootTaxon.getGenus(), pageable);
+		} else {
+			return List.of();
+		}
+
+		return candidates.stream()
+				.filter(image -> !rootImageIds.contains(image.getId()))
+				.limit(n)
+				.toList();
 	}
 }

@@ -18,20 +18,21 @@ package org.powo.service.impl;
 
 import org.powo.api.DescriptionService;
 import org.powo.model.Description;
-import org.powo.persistence.dao.DescriptionDao;
+import org.powo.persistence.repository.DescriptionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class DescriptionServiceImpl extends
-ServiceImpl<Description, DescriptionDao> implements DescriptionService {
+public class DescriptionServiceImpl extends ServiceImpl<Description, DescriptionRepository>
+		implements DescriptionService {
 
-	public DescriptionServiceImpl(DescriptionDao descriptionDao) {
-		super(descriptionDao);
+	public DescriptionServiceImpl(DescriptionRepository repository) {
+		super(repository, Description.class);
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public long countAccounts() {
-		return dao.countAccounts();
+		return repository.countAccounts();
 	}
-
 }

@@ -16,52 +16,21 @@
  */
 package org.powo.service.impl;
 
+import jakarta.persistence.EntityManager;
+
+import org.apache.solr.client.solrj.SolrClient;
 import org.powo.api.OrganisationService;
 import org.powo.model.registry.Organisation;
-import org.powo.persistence.dao.OrganisationDao;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.powo.persistence.repository.OrganisationRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class OrganisationServiceImpl extends SearchableServiceImpl<Organisation, OrganisationDao> implements OrganisationService {
+public class OrganisationServiceImpl extends SearchableServiceImpl<Organisation, OrganisationRepository>
+		implements OrganisationService {
 
-	public OrganisationServiceImpl(OrganisationDao sourceDao, SolrIndexingInterceptor solrIndexingInterceptor) {
-		super(sourceDao, solrIndexingInterceptor);
+	public OrganisationServiceImpl(OrganisationRepository repository, SolrClient solrClient,
+			EntityManager entityManager, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(repository, Organisation.class, solrClient, entityManager, solrIndexingInterceptor);
 	}
-
-	/**
-	 *
-	 * @param identifier the identifier of the object
-	 * @param fetch the fetch profile to use
-	 * @return the object
-	 */
-	@Transactional(readOnly = true)
-	public final Organisation load(final String identifier, final String fetch) {
-		return dao.load(identifier, fetch);
-	}
-
-	/**
-	 *
-	 * @param identifier the identifier of the object
-	 * @return the object loaded using the default fetch profile
-	 *
-	 */
-	@Transactional(readOnly = true)
-	public final Organisation load(final String identifier) {
-		return dao.load(identifier);
-	}
-
-	@Override
-	@Transactional(readOnly = false)
-	public void deleteById(Long id) {
-		super.deleteById(id);
-	}
-
-	@Override
-	@Transactional(readOnly = false)
-	public void delete(String identifier) {
-		super.delete(identifier);
-	}
-
 }

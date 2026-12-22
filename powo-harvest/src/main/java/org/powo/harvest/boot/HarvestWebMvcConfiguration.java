@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.powo.persistence.hibernate.OpenSessionInViewFilter;
+import org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter;
 import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -27,9 +27,9 @@ public class HarvestWebMvcConfiguration implements WebMvcConfigurer {
 	}
 
 	@Bean
-	public OpenSessionInViewFilter openSessionInViewFilter() {
-		var filter = new OpenSessionInViewFilter();
-		filter.setEntityManagerFactoryBeanName("sessionFactory");
+	public OpenEntityManagerInViewFilter openSessionInViewFilter() {
+		var filter = new OpenEntityManagerInViewFilter();
+		filter.setEntityManagerFactoryBeanName("entityManagerFactory");
 		return filter;
 	}
 

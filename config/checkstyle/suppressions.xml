@@ -19,4 +19,10 @@
     files=".*[/\\]jobconfig[/\\]DarwinCoreArchiveCreatorJobConfiguration\.java$"/>
   <suppress checks="ClassFanOutComplexity"
     files=".*[/\\]jobconfig[/\\]DarwinCoreArchiveHarvestingJobConfiguration\.java$"/>
+  <!--
+    TypeAndSpecimen is the largest model entity. The JPA sequence generator
+    annotation takes its fan-out one over the limit.
+  -->
+  <suppress checks="ClassFanOutComplexity"
+    files=".*[/\\]model[/\\]TypeAndSpecimen\.java$"/>
 </suppressions>

@@ -23,8 +23,10 @@ import org.easymock.EasyMock;
 import org.junit.Before;
 import org.junit.Test;
 import org.powo.api.OrganisationService;
-import org.powo.harvest.service.ReferencePersistedService;
-import org.powo.harvest.service.TaxonPersistedService;
+import java.util.Optional;
+
+import org.powo.persistence.repository.ReferenceRepository;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.constants.ReferenceType;
@@ -37,8 +39,8 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 public class ReferenceProcessingTest {
 
-	private TaxonPersistedService taxonService;
-	private ReferencePersistedService referenceService;
+	private TaxonRepository taxonService;
+	private ReferenceRepository referenceService;
 
 	private OrganisationService sourceService;
 
@@ -48,8 +50,8 @@ public class ReferenceProcessingTest {
 
 	@Before
 	public void setUp() {
-		taxonService = EasyMock.createMock(TaxonPersistedService.class);
-		referenceService = EasyMock.createMock(ReferencePersistedService.class);
+		taxonService = EasyMock.createMock(TaxonRepository.class);
+		referenceService = EasyMock.createMock(ReferenceRepository.class);
 		sourceService = EasyMock.createMock(OrganisationService.class);
 
 		LocalValidatorFactoryBean validatorFactory = new LocalValidatorFactoryBean();
@@ -86,8 +88,8 @@ public class ReferenceProcessingTest {
 		reference.setType(ReferenceType.publication);
 		reference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 
-		EasyMock.expect(referenceService.find(EasyMock.isA(String.class))).andReturn(null).anyTimes();
-		EasyMock.expect(taxonService.find(EasyMock.eq("identifier"))).andReturn(taxon).anyTimes();
+		EasyMock.expect(referenceService.findByIdentifierWithCommitFlush(EasyMock.isA(String.class))).andReturn(Optional.empty()).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
 		EasyMock.expect(sourceService.load(EasyMock.eq("test source"))).andReturn(source);
 		EasyMock.replay(referenceService, sourceService, taxonService);
 		referenceValidator.process(reference);
@@ -128,8 +130,8 @@ public class ReferenceProcessingTest {
 
 		referenceValidator.bind(existingReference);
 
-		EasyMock.expect(taxonService.find(EasyMock.eq("identifier"))).andReturn(taxon).anyTimes();
-		EasyMock.expect(taxonService.find(EasyMock.eq("newidentifier"))).andReturn(newTaxon).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("newidentifier"))).andReturn(Optional.of(newTaxon)).anyTimes();
 		EasyMock.expect(sourceService.load(EasyMock.eq("test source"))).andReturn(source);
 		EasyMock.replay(referenceService, sourceService, taxonService);
 		referenceValidator.process(newReference);
@@ -166,9 +168,9 @@ public class ReferenceProcessingTest {
 		newReference.setType(ReferenceType.publication);
 		newReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 
-		EasyMock.expect(referenceService.find(EasyMock.isA(String.class))).andReturn(existingReference).anyTimes();
-		EasyMock.expect(taxonService.find(EasyMock.eq("identifier"))).andReturn(taxon).anyTimes();
-		EasyMock.expect(taxonService.find(EasyMock.eq("newidentifier"))).andReturn(newTaxon).anyTimes();
+		EasyMock.expect(referenceService.findByIdentifierWithCommitFlush(EasyMock.isA(String.class))).andReturn(Optional.of(existingReference)).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("newidentifier"))).andReturn(Optional.of(newTaxon)).anyTimes();
 		EasyMock.expect(sourceService.load(EasyMock.eq("test source"))).andReturn(source);
 		EasyMock.replay(referenceService, sourceService, taxonService);
 		referenceValidator.process(newReference);

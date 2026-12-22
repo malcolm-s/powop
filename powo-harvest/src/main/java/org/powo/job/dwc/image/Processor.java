@@ -20,7 +20,7 @@ import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.stereotype.Component;
 import jakarta.validation.Validator;
 import org.powo.api.ImageService;
-import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.api.TaxonService;
 import org.powo.api.ResourceService;
 import org.powo.api.OrganisationService;
@@ -35,8 +35,8 @@ public class Processor extends NonOwnedProcessor<Image, ImageService> implements
 
 	public Processor(final OrganisationService organisationService, final Validator validator,
 			final TaxonService taxonService, final ResourceService resourceService,
-			final TaxonPersistedService taxonPersistedService, final ImageService imageService) {
-		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, imageService);
+			final TaxonRepository taxonRepository, final ImageService imageService) {
+		super(organisationService, validator, taxonService, resourceService, taxonRepository, imageService);
 	}
 
 	@Override

@@ -8,7 +8,6 @@ import org.powo.harvest.common.SolrItemReader;
 import org.powo.job.dwc.write.DwcFieldExtractor;
 import org.powo.job.dwc.write.DwcHeaderWriter;
 import org.powo.job.dwc.write.NullLicenseTaxonFilter;
-import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.step.Step;
@@ -38,13 +37,13 @@ public class FlatFileCreatorJobConfiguration {
 
 	@Bean
 	@StepScope
-	public SolrItemReader<SearchableObject> downloadItemsReader(
+	public SolrItemReader downloadItemsReader(
 			@Qualifier("searchableObjectServiceImpl") SearchableObjectService service,
 			@Value("#{jobParameters['download.limit']}") int maxItemCount,
 			@Value("#{jobParameters['download.query']}") String queryString,
 			@Value("#{jobParameters['download.sort']}") String sort,
 			@Value("#{jobParameters['download.selectedFacets']}") String[] selectedFacets) {
-		var reader = new SolrItemReader<SearchableObject>();
+		var reader = new SolrItemReader();
 		reader.setService(service);
 		reader.setPageSize(10);
 		reader.setMaxItemCount(maxItemCount);
@@ -122,7 +121,7 @@ public class FlatFileCreatorJobConfiguration {
 	public Step produceCoreFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadTextFileWriter) {
 		var builder = new StepBuilder("produceCoreFile", jobRepository).<Object, Object>chunk(10, transactionManager);
@@ -136,7 +135,7 @@ public class FlatFileCreatorJobConfiguration {
 	public Step createCoreFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadTextFileWriter) {
 		var builder = new StepBuilder("createCoreFile", jobRepository).<Object, Object>chunk(10, transactionManager);

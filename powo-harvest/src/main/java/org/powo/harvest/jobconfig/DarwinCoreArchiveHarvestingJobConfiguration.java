@@ -2,9 +2,8 @@ package org.powo.harvest.jobconfig;
 
 import java.util.Map;
 
-import org.hibernate.SessionFactory;
+import jakarta.persistence.EntityManagerFactory;
 import org.powo.harvest.common.ChunkPerformanceLoggingListener;
-import org.powo.harvest.common.HibernateSessionItemWriter;
 import org.powo.harvest.common.GetResourceClient;
 import org.powo.harvest.common.HarvestRunListener;
 import org.powo.harvest.common.MultiResourceDeletingTasklet;
@@ -37,6 +36,7 @@ import org.springframework.batch.infrastructure.item.file.separator.DefaultRecor
 import org.springframework.batch.infrastructure.item.file.separator.RecordSeparatorPolicy;
 import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
 import org.springframework.batch.infrastructure.item.file.transform.LineTokenizer;
+import org.springframework.batch.infrastructure.item.database.JpaItemWriter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -96,7 +96,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			FlatFileItemReader reader,
 			ItemProcessor processor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			int skipLimit,
 			Object... listeners) {
 		var builder = new StepBuilder(name, jobRepository)
@@ -694,10 +694,11 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 
 	@Bean
-	public HibernateSessionItemWriter itemWriter(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
-		var writer = new HibernateSessionItemWriter();
-		writer.setSessionFactory(sessionFactory);
-		writer.setClearSession(true);
+	public JpaItemWriter<Object> itemWriter(
+			@Qualifier("entityManagerFactory") EntityManagerFactory entityManagerFactory) {
+		var writer = new JpaItemWriter<Object>(entityManagerFactory);
+		writer.setUsePersist(false);
+		writer.setClearPersistenceContext(true);
 		return writer;
 	}
 
@@ -771,7 +772,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("taxonReader") FlatFileItemReader taxonReader,
 			@Qualifier("taxonImportingProcessor") ItemProcessor taxonImportingProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -786,7 +787,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("taxonReader") FlatFileItemReader taxonReader,
 			@Qualifier("taxonLinkingProcessor") ItemProcessor taxonLinkingProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("taxonFieldSetMapper") FieldSetMapper taxonFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -801,7 +802,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("descriptionReader") FlatFileItemReader descriptionReader,
 			@Qualifier("descriptionProcessor") ItemProcessor descriptionProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("descriptionFieldSetMapper") FieldSetMapper descriptionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -816,7 +817,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("termReader") FlatFileItemReader termReader,
 			@Qualifier("termProcessor") ItemProcessor termProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("termFieldSetMapper") FieldSetMapper termFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -831,7 +832,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("imageReader") FlatFileItemReader imageReader,
 			@Qualifier("imageProcessor") ItemProcessor imageProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			@Qualifier("imageFieldSetMapper") FieldSetMapper imageFieldSetMapper,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -846,7 +847,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("referenceReader") FlatFileItemReader referenceReader,
 			@Qualifier("referenceProcessor") ItemProcessor referenceProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("referenceFieldSetMapper") FieldSetMapper referenceFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -861,7 +862,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("identifierReader") FlatFileItemReader identifierReader,
 			@Qualifier("identifierProcessor") ItemProcessor identifierProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("identifierFieldSetMapper") FieldSetMapper identifierFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -876,7 +877,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("identificationReader") FlatFileItemReader identificationReader,
 			@Qualifier("identificationProcessor") ItemProcessor identificationProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("identificationFieldSetMapper") FieldSetMapper identificationFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -892,7 +893,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("distributionReader") FlatFileItemReader distributionReader,
 			@Qualifier("distributionProcessor") ItemProcessor distributionProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("distributionFieldSetMapper") FieldSetMapper distributionFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -908,7 +909,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("measurementOrFactReader") FlatFileItemReader measurementOrFactReader,
 			@Qualifier("measurementOrFactProcessor") ItemProcessor measurementOrFactProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("measurementOrFactFieldSetMapper") FieldSetMapper measurementOrFactFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -924,7 +925,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("vernacularNameReader") FlatFileItemReader vernacularNameReader,
 			@Qualifier("vernacularNameProcessor") ItemProcessor vernacularNameProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("vernacularNameFieldSetMapper") FieldSetMapper vernacularNameFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {
@@ -940,7 +941,7 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			@Qualifier("typeAndSpecimenReader") FlatFileItemReader typeAndSpecimenReader,
 			@Qualifier("typeAndSpecimenProcessor") ItemProcessor typeAndSpecimenProcessor,
-			HibernateSessionItemWriter itemWriter,
+			JpaItemWriter<Object> itemWriter,
 			@Qualifier("typeAndSpecimenFieldSetMapper") FieldSetMapper typeAndSpecimenFieldSetMapper,
 			DwCProcessingExceptionProcessListener processingExceptionProcessListener,
 			ChunkPerformanceLoggingListener chunkPerformanceLoggingListener) {

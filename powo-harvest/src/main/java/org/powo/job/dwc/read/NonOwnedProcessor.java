@@ -25,7 +25,7 @@ import org.powo.api.OrganisationService;
 import org.powo.api.ResourceService;
 import org.powo.api.Service;
 import org.powo.api.TaxonService;
-import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.model.BaseData;
 import org.powo.model.NonOwned;
@@ -44,13 +44,13 @@ public abstract class NonOwnedProcessor<T extends BaseData, TService extends Ser
 
 	protected TService service;
 
-	private final TaxonPersistedService taxonService;
+	private final TaxonRepository taxonRepository;
 
 	protected NonOwnedProcessor(final OrganisationService organisationService, final Validator validator,
 			final TaxonService taxonService, final ResourceService resourceService,
-			final TaxonPersistedService taxonPersistedService, final TService service) {
+			final TaxonRepository taxonRepository, final TService service) {
 		super(organisationService, validator, taxonService, resourceService);
-		this.taxonService = taxonPersistedService;
+		this.taxonRepository = taxonRepository;
 		this.service = service;
 	}
 
@@ -163,7 +163,7 @@ public abstract class NonOwnedProcessor<T extends BaseData, TService extends Ser
 		var nonOwnedEntity = (NonOwned) entity;
 
 		var taxonIdentifier = nonOwnedEntity.getTaxa().iterator().next().getIdentifier();
-		var taxon = taxonService.find(taxonIdentifier);
+		var taxon = taxonRepository.findByIdentifierWithCommitFlush(taxonIdentifier).orElse(null);
 
 		if (taxon == null) {
 			throw new CannotFindRecordException(taxonIdentifier);

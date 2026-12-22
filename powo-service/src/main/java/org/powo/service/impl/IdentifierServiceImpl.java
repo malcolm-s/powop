@@ -18,14 +18,14 @@ package org.powo.service.impl;
 
 import org.powo.api.IdentifierService;
 import org.powo.model.Identifier;
-import org.powo.persistence.dao.IdentifierDao;
+import org.powo.persistence.repository.IdentifierRepository;
 import org.springframework.stereotype.Service;
 
 @Service
-public class IdentifierServiceImpl extends
-ServiceImpl<Identifier, IdentifierDao> implements IdentifierService {
+public class IdentifierServiceImpl extends ServiceImpl<Identifier, IdentifierRepository>
+		implements IdentifierService {
 
-	public IdentifierServiceImpl(IdentifierDao newIdentifierDao) {
-		super(newIdentifierDao);
+	public IdentifierServiceImpl(IdentifierRepository repository) {
+		super(repository, Identifier.class);
 	}
 }

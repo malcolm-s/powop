@@ -240,24 +240,4 @@
       <column name="groups_id" valueNumeric="1" />
     </insert>
   </changeSet>
-
-  <!-- Default batch job sequences -->
-  <changeSet author="ben" id="1303384038461-24">
-    <insert tableName="BATCH_STEP_EXECUTION_SEQ">
-      <column name="ID" valueNumeric="0" />
-      <column name="UNIQUE_KEY" value="0" />
-    </insert>
-  </changeSet>
-  <changeSet author="ben" id="1303384038461-25">
-    <insert tableName="BATCH_JOB_EXECUTION_SEQ">
-      <column name="ID" valueNumeric="0" />
-      <column name="UNIQUE_KEY" value="0" />
-    </insert>
-  </changeSet>
-  <changeSet author="ben" id="1303384038461-26">
-    <insert tableName="BATCH_JOB_INSTANCE_SEQ">
-      <column name="ID" valueNumeric="0" />
-      <column name="UNIQUE_KEY" value="0" />
-    </insert>
-  </changeSet>
 </databaseChangeLog>

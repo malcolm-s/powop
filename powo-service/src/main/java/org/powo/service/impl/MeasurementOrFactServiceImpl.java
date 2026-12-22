@@ -18,15 +18,15 @@ package org.powo.service.impl;
 
 import org.powo.api.MeasurementOrFactService;
 import org.powo.model.MeasurementOrFact;
-import org.powo.persistence.dao.MeasurementOrFactDao;
+import org.powo.persistence.repository.MeasurementOrFactRepository;
 import org.springframework.stereotype.Service;
 
 @Service
-public class MeasurementOrFactServiceImpl extends
-ServiceImpl<MeasurementOrFact, MeasurementOrFactDao> implements MeasurementOrFactService {
+public class MeasurementOrFactServiceImpl
+		extends ServiceImpl<MeasurementOrFact, MeasurementOrFactRepository>
+		implements MeasurementOrFactService {
 
-	public MeasurementOrFactServiceImpl(MeasurementOrFactDao measurementOrFactDao) {
-		super(measurementOrFactDao);
+	public MeasurementOrFactServiceImpl(MeasurementOrFactRepository repository) {
+		super(repository, MeasurementOrFact.class);
 	}
-
 }

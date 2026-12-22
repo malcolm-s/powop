@@ -100,7 +100,7 @@ public class ResourceController {
 				? new HashSet<>() : resource.getSkippedContentTypes());
 
 		logger.debug("Updating " + existing);
-		resourceService.saveOrUpdate(existing);
+		resourceService.save(existing);
 		return new ResponseEntity<>(existing, HttpStatus.OK);
 	}
 

@@ -16,22 +16,21 @@
  */
 package org.powo.service.impl;
 
+import jakarta.persistence.EntityManager;
+
+import org.apache.solr.client.solrj.SolrClient;
 import org.powo.api.SearchableObjectService;
 import org.powo.model.SearchableObject;
-import org.powo.persistence.dao.SearchableObjectDao;
-import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.springframework.stereotype.Service;
 
 /**
  * @author jk00kg
- *
  */
 @Service
-public class SearchableObjectServiceImpl
-		extends SearchableServiceImpl<SearchableObject, SearchableObjectDao>
+public class SearchableObjectServiceImpl extends SolrSearchSupport<SearchableObject>
 		implements SearchableObjectService {
 
-	public SearchableObjectServiceImpl(SearchableObjectDao searchableObjectDao, SolrIndexingInterceptor solrIndexingInterceptor) {
-		super(searchableObjectDao, solrIndexingInterceptor);
+	public SearchableObjectServiceImpl(SolrClient solrClient, EntityManager entityManager) {
+		super(solrClient, entityManager);
 	}
 }

@@ -16,29 +16,32 @@
  */
 package org.powo.service.impl;
 
+import jakarta.persistence.EntityManager;
+
+import org.apache.solr.client.solrj.SolrClient;
 import org.powo.api.AnnotationService;
 import org.powo.model.Annotation;
 import org.powo.model.constants.RecordType;
-import org.powo.persistence.dao.AnnotationDao;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.powo.persistence.repository.AnnotationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- *
  * @author ben
- *
  */
 @Service
-public class AnnotationServiceImpl extends
-SearchableServiceImpl<Annotation, AnnotationDao> implements
-AnnotationService {
+public class AnnotationServiceImpl extends SearchableServiceImpl<Annotation, AnnotationRepository>
+		implements AnnotationService {
 
-	public AnnotationServiceImpl(AnnotationDao annotationDao, SolrIndexingInterceptor solrIndexingInterceptor) {
-		super(annotationDao, solrIndexingInterceptor);
+	public AnnotationServiceImpl(AnnotationRepository repository, SolrClient solrClient,
+			EntityManager entityManager, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(repository, Annotation.class, solrClient, entityManager, solrIndexingInterceptor);
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public Annotation findAnnotation(RecordType recordType, Long id, Long jobId) {
-		return dao.findAnnotation(recordType, id, jobId);
+		return repository.findAnnotation(recordType == null ? null : recordType.name(), id, jobId).orElse(null);
 	}
 }

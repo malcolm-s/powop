@@ -27,6 +27,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
 
@@ -88,7 +89,8 @@ public class Place extends SearchableObject {
 
 	DatabaseType x;
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "placeSequenceGenerator")
+	@SequenceGenerator(name = "placeSequenceGenerator", allocationSize = 1000, sequenceName = "seq_place")
 	public Long getId() {
 		return id;
 	}

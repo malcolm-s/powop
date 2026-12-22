@@ -7,7 +7,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
-import org.powo.persistence.hibernate.OpenSessionInViewFilter;
+import org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter;
 import org.springframework.web.filter.HiddenHttpMethodFilter;
 import org.springframework.web.filter.ShallowEtagHeaderFilter;
 
@@ -41,9 +41,9 @@ public class PortalWebConfiguration {
 	}
 
 	@Bean
-	public FilterRegistrationBean<OpenSessionInViewFilter> openSessionInViewFilter() {
-		var filter = new OpenSessionInViewFilter();
-		filter.setEntityManagerFactoryBeanName("sessionFactory");
+	public FilterRegistrationBean<OpenEntityManagerInViewFilter> openSessionInViewFilter() {
+		var filter = new OpenEntityManagerInViewFilter();
+		filter.setEntityManagerFactoryBeanName("entityManagerFactory");
 		var registration = new FilterRegistrationBean<>(filter);
 		registration.addUrlPatterns("/*");
 		registration.setOrder(4);

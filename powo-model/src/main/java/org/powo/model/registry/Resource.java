@@ -32,6 +32,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.validation.constraints.NotNull;
 
 import org.hibernate.annotations.Fetch;
@@ -75,7 +76,8 @@ public class Resource extends Base {
 	private static final long serialVersionUID = 5676965857186600965L;
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "resourceSequenceGenerator")
+	@SequenceGenerator(name = "resourceSequenceGenerator", allocationSize = 1000, sequenceName = "seq_resource")
 	private Long id;
 
 	@URL

@@ -16,26 +16,29 @@
  */
 package org.powo.service.impl;
 
+import jakarta.persistence.EntityManager;
+
+import org.apache.solr.client.solrj.SolrClient;
 import org.powo.api.TypeAndSpecimenService;
 import org.powo.model.TypeAndSpecimen;
-import org.powo.persistence.dao.TypeAndSpecimenDao;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.powo.persistence.repository.TypeAndSpecimenRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class TypeAndSpecimenServiceImpl extends
-SearchableServiceImpl<TypeAndSpecimen, TypeAndSpecimenDao> implements
-TypeAndSpecimenService {
+public class TypeAndSpecimenServiceImpl
+		extends SearchableServiceImpl<TypeAndSpecimen, TypeAndSpecimenRepository>
+		implements TypeAndSpecimenService {
 
-	public TypeAndSpecimenServiceImpl(TypeAndSpecimenDao typeAndSpecimenDao, SolrIndexingInterceptor solrIndexingInterceptor) {
-		super(typeAndSpecimenDao, solrIndexingInterceptor);
+	public TypeAndSpecimenServiceImpl(TypeAndSpecimenRepository repository, SolrClient solrClient,
+			EntityManager entityManager, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(repository, TypeAndSpecimen.class, solrClient, entityManager, solrIndexingInterceptor);
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public TypeAndSpecimen findByCatalogNumber(String catalogNumber) {
-		return dao.findByCatalogNumber(catalogNumber);
+		return repository.findByCatalogNumber(catalogNumber).orElse(null);
 	}
-
 }

@@ -16,31 +16,36 @@
  */
 package org.powo.service.impl;
 
+import jakarta.persistence.EntityManager;
+
+import org.apache.solr.client.solrj.SolrClient;
 import org.powo.api.ResourceService;
 import org.powo.model.registry.Resource;
-import org.powo.persistence.dao.ResourceDao;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.powo.persistence.repository.ResourceRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class ResourceServiceImpl extends SearchableServiceImpl<Resource, ResourceDao> implements ResourceService {
+public class ResourceServiceImpl extends SearchableServiceImpl<Resource, ResourceRepository>
+		implements ResourceService {
 
-	public ResourceServiceImpl(ResourceDao resourceDao, SolrIndexingInterceptor solrIndexingInterceptor) {
-		super(resourceDao, solrIndexingInterceptor);
+	public ResourceServiceImpl(ResourceRepository repository, SolrClient solrClient,
+			EntityManager entityManager, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(repository, Resource.class, solrClient, entityManager, solrIndexingInterceptor);
 	}
 
 	@Override
 	@PreAuthorize("hasRole('PERMISSION_ADMINISTRATE')")
-	@Transactional(readOnly = false)
+	@Transactional
 	public void deleteById(Long id) {
 		super.deleteById(id);
 	}
 
 	@Override
 	@PreAuthorize("hasRole('PERMISSION_ADMINISTRATE')")
-	@Transactional(readOnly = false)
+	@Transactional
 	public void delete(String identifier) {
 		super.delete(identifier);
 	}

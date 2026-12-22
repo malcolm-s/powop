@@ -20,48 +20,46 @@ import java.util.List;
 
 import org.powo.api.TaxonService;
 import org.powo.model.Taxon;
+import org.powo.model.constants.TaxonomicStatus;
+import org.powo.pager.DefaultPageImpl;
 import org.powo.pager.Page;
-import org.powo.persistence.dao.TaxonDao;
+import org.powo.persistence.repository.TaxonRepository;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
+import org.springframework.data.domain.ExampleMatcher.StringMatcher;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- *
- * @author ben
- *
- */
 @Service
-public class TaxonServiceImpl extends ServiceImpl<Taxon, TaxonDao>
-implements TaxonService {
+public class TaxonServiceImpl extends ServiceImpl<Taxon, TaxonRepository> implements TaxonService {
 
-	public TaxonServiceImpl(TaxonDao taxonDao) {
-		super(taxonDao);
-	}
-
-	/**
-	 * Returns the child taxa of the taxon with identifier specified.
-	 * @param identifier Set the identifier
-	 *
-	 * @param pageSize
-	 *            The maximum number of results to return
-	 * @param pageNumber
-	 *            The offset (in pageSize chunks, 0-based) from the beginning of
-	 *            the recordset
-	 * @param fetch
-	 *            Set the fetch profile
-	 *
-	 * @return a Page from the resultset
-	 */
-	@Transactional(readOnly = true)
-	public final List<Taxon> loadChildren(final String identifier,
-			final Integer pageSize, final Integer pageNumber, final String fetch) {
-		return dao.loadChildren(identifier, pageSize, pageNumber, fetch);
+	public TaxonServiceImpl(TaxonRepository repository) {
+		super(repository, Taxon.class);
 	}
 
 	@Override
-	public Page<Taxon> searchByExample(Taxon example, boolean ignoreCase,
-			boolean useLike) {
-		return dao.searchByExample(example, ignoreCase, useLike);
+	@Transactional(readOnly = true)
+	public List<Taxon> loadChildren(final String identifier, final Integer pageSize, final Integer pageNumber) {
+		var pageable = pageSize == null ? Pageable.unpaged()
+				: PageRequest.of(pageNumber == null ? 0 : pageNumber, pageSize);
+		if (identifier == null) {
+			return repository
+					.findByParentNameUsageIsNullAndScientificNameIsNotNullAndTaxonomicStatusOrderByScientificName(
+							TaxonomicStatus.Accepted, pageable);
+		}
+		return repository.findByParentNameUsageIdentifierOrderByScientificName(identifier, pageable);
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public Page<Taxon> searchByExample(Taxon example, boolean ignoreCase, boolean useLike) {
+		var matcher = ExampleMatcher.matching()
+				.withIgnorePaths("id")
+				.withIgnoreCase(ignoreCase)
+				.withStringMatcher(useLike ? StringMatcher.CONTAINING : StringMatcher.EXACT);
+		var results = repository.findAll(Example.of(example, matcher));
+		return new DefaultPageImpl<>(results, 0, results.size());
+	}
 }

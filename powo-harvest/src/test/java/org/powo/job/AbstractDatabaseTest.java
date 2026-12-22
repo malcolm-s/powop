@@ -52,13 +52,7 @@ public abstract class AbstractDatabaseTest {
 	private static final Set<String> blacklist = Set.of(
 		// we keep the Liquibase tables so we don't need to migrate every time we run a test
 		"databasechangelog", 
-		"databasechangeloglock",
-		// the following tables are used to generate sequences of IDs but are not actually a `SEQUENCE`
-		// as far as MariaDB is concerned. Dropping them puts the database in an inconsistent state so
-		// we keep them
-		"batch_job_instance_seq",
-		"batch_job_execution_seq",
-		"batch_step_execution_seq"
+		"databasechangeloglock"
 	);
 
 	private String[] tableNames() throws MetaDataAccessException {

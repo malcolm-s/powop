@@ -27,6 +27,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 
 import org.hibernate.annotations.Cascade;
@@ -72,7 +73,8 @@ public class Organisation extends Base implements Comparable<Organisation> {
 	private static final long serialVersionUID = -2463044801110563816L;
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "organisationSequenceGenerator")
+	@SequenceGenerator(name = "organisationSequenceGenerator", allocationSize = 1000, sequenceName = "seq_organisation")
 	@JsonIgnore
 	private Long id;
 

@@ -64,7 +64,7 @@ public class HarvestBatchConfiguration {
 		var jobRepository = new JobRepositoryFactoryBean();
 		jobRepository.setDataSource(dataSource);
 		jobRepository.setTransactionManager(transactionManager);
-		jobRepository.setDatabaseType("MySQL");
+		jobRepository.setDatabaseType("MariaDB");
 		return jobRepository;
 	}
 

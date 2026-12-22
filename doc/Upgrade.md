@@ -2,10 +2,10 @@
 
 ## Summary
 
-Status on 21 December 2026: the platform is upgraded to Spring Boot 4.2.1.
-The platform now uses Java 17, Spring Boot 4.2.1, Tomcat 11.0, Jakarta EE 6.1, Hibernate 7.4, Spring Security 7.2, Spring Batch 6.1, Liquibase 5.0, Jackson 3.1 and Handlebars 4.6.1 with GeoTools 35.3 and JTS 1.20.
+Status on 22 December 2026: the platform is upgraded to Spring Boot 4.2.1 and uses Spring Data JPA for data access.
+The platform now uses Java 17, Spring Boot 4.2.1, Tomcat 11.0, Jakarta EE 6.1, Hibernate 7.4, Spring Data JPA, Spring Security 7.2, Spring Batch 6.1, Liquibase 5.0, Jackson 3.1 and Handlebars 4.6.1 with GeoTools 35.3 and JTS 1.20.
 SolrJ stays at 8.11.2 and the portal stays on Handlebars.
-The database starts clean, so the Batch 6 schema is written into the base Liquibase schema.
+The database starts clean, so the Batch 6 MariaDB sequences and the entity sequences are written into the base Liquibase schema.
 
 The branch first implemented the Java 17 and Spring Boot 3.5.16 checkpoint, then continued to Spring Boot 4.2.1.
 Spring Boot 4 still requires Java 17.
@@ -19,12 +19,13 @@ JTE is still a small addition after the platform upgrade.
 
 - Jackson 3: move code to `tools.jackson.*`, build mappers with `JsonMapper.builder()`, and use `ValueSerializer`, `ValueDeserializer`, `KeyDeserializer`, `SerializationContext` and `DatabindException`.
 - Jackson 3 removed features: use `Separators` for the configuration export pretty printer, `writeStringProperty` in `TaxonSerializer`, and `VisibilityChecker` instead of `MapperFeature.AUTO_DETECT_*` in `Bibliography`.
-- Hibernate 7: replace `@Where` with `@SQLRestriction`. Replace the removed Hibernate `SAVE_UPDATE` and `DELETE` cascades with `PERSIST`, `MERGE` and `REMOVE`. `DaoImpl.saveOrUpdate` persists a new object (`id == null`) and merges a detached object to keep the old save-or-update behaviour.
-- Hibernate 7 DAO methods: use the JPA `Session` methods `persist`, `merge`, `remove`, `getReference` and `find`. `SolrIndexingInterceptor` implements `org.hibernate.Interceptor` directly.
-- Spring Framework 7 removed `org.springframework.orm.hibernate5`. Use `org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean` and `HibernateTransactionManager`. The new `org.powo.persistence.hibernate.OpenSessionInViewFilter` subclasses Spring's `OpenEntityManagerInViewFilter` to keep Open-Session-In-View and `FlushMode.MANUAL` for the Hibernate session factory.
+- Hibernate 7: replace `@Where` with `@SQLRestriction`. Replace the removed Hibernate `SAVE_UPDATE` and `DELETE` cascades with `PERSIST`, `MERGE` and `REMOVE`. Services use Spring Data repository `save`, which persists a new object and merges a detached object.
+- Data access: delete the custom DAO layer, the persisted-service helpers and the custom Hibernate deletion writers. Spring Data JPA repositories in `org.powo.persistence.repository` replace them. Use built-in repository methods and `Example` queries where possible. `Service` has no fetch, update, saveOrUpdate, merge or refresh methods. Solr query logic is in `SolrSearchService` and `SolrSearchSupport`.
+- JPA setup: use `LocalContainerEntityManagerFactoryBean`, `JpaTransactionManager`, a shared `EntityManager` and Spring's `OpenEntityManagerInViewFilter`. Remove the custom OSIV filter. `SolrIndexingInterceptor` stays a Hibernate interceptor and is wired with the `hibernate.session_factory.interceptor` JPA property.
 - Spring Batch 6: use the new `org.springframework.batch.core.job.*`, `core.step.*` and `core.launch` packages. `JobParameters` is a record; use `JobParameter` values, `JobParametersBuilder.addJobParameter`, `JobExecution` and `StepExecution` constructors, and `InvalidJobParametersException`. Readers and writers use the required constructors.
 - Spring Batch 6 registry: `JobRegistry` no longer extends `JobLocator`, so `JobLauncherImpl` and tests use `JobRegistry.getJob`.
-- Batch 6 metadata schema: keep `setDatabaseType("MySQL")` and update the base Liquibase schema to the Batch 6 MySQL layout. Rename `batch_job_seq` to `batch_job_instance_seq` and add the `UNIQUE_KEY` column and initial row to the three sequence tables. Update test table blacklists.
+- Batch 6 metadata schema: use `setDatabaseType("MariaDB")` and the Spring Batch 6 MariaDB sequence layout. `BATCH_JOB_INSTANCE_SEQ`, `BATCH_JOB_EXECUTION_SEQ` and `BATCH_STEP_EXECUTION_SEQ` are MariaDB sequences in the base Liquibase schema. Remove the sequence tables and their seed rows.
+- Entity sequences: remove the legacy `hibernate.id.db_structure_naming_strategy=legacy` property. Each entity has an explicit `@SequenceGenerator` with `allocationSize = 1000` and its own `seq_<table>` sequence. Do not create a shared `hibernate_sequence`; create the missing entity sequences in the base Liquibase schema.
 - Spring MVC 7: remove `favorPathExtension`. Register `JacksonJsonHttpMessageConverter` with the custom `objectMapper` bean in `HarvestWebMvcConfiguration.configureMessageConverters`, because the default converter no longer gets the application context's custom mapper. `CustomObjectMapperFactory` receives its services through `@Autowired` setters.
 - Spring Boot 4 auto-configuration: update exclusions to the new module packages. `HarvestApplication` also excludes `BatchJdbcAutoConfiguration` and `DataSourceInitializationAutoConfiguration` because harvest configures Batch, Liquibase and its data source by hand. `PortalApplication` excludes only auto-configuration modules on the portal classpath.
 - Boot 4 error pages use `org.springframework.boot.web.error.ErrorPage` and `ErrorPageRegistrar`. Replace removed `MediaType.APPLICATION_JSON_UTF8` constants with `MediaType.APPLICATION_JSON`.
@@ -66,9 +67,9 @@ Test the old geospatial and Solr client libraries before choosing them.
 | Module | Role and main technology | Runs as | Upgrade impact |
 |---|---|---|---|
 | `powo-model` | Shared domain model. JPA entities, validation, Jackson, Joda-Time, Solr documents, JTS and GeoTools. | Java library | High. Jakarta names, Hibernate 6 mappings and custom types, new JTS/GeoTools packages. |
-| `powo-persistence` | Shared data access. Spring ORM, Hibernate DAOs, SolrJ queries, Liquibase changelogs. | Java library | High. Hibernate Criteria removal, Hibernate 6 setup, SolrJ pin, Batch 5 schema changes. |
+| `powo-persistence` | Shared data access. Spring Data JPA repositories, SolrJ queries, Liquibase changelogs. | Java library | High. Hibernate Criteria removal, JPA setup, SolrJ pin, Batch 6 schema changes. |
 | `powo-service` | Shared services and permissions. Spring context and `@PreAuthorize`. Ehcache 2 dependency is unused. | Java library | Low to medium. Small API changes; remove unused Ehcache 2. |
-| `powo-harvest` | Harvester app. Spring Boot web, security and batch. Job configuration, Hibernate, SolrJ, Liquibase. Target home for JTE admin. | WAR on Tomcat | High. Security 6, Batch 5, Hibernate 6, Tomcat 10, new batch schema, JTE setup. |
+| `powo-harvest` | Harvester app. Spring Boot web, security and batch. Job configuration, JPA, SolrJ, Liquibase. Target home for JTE admin. | WAR on Tomcat | High. Security 7, Batch 6, Hibernate 7, Tomcat 11, new batch schema, JTE setup. |
 | `powo-portal` | Public web app. Spring Boot web, server and client Handlebars, JAXB, SolrJ, Gulp/Node 14. | WAR on Tomcat | High. Handlebars upgrade, servlet and JAXB names, Hibernate 6, Tomcat 10. |
 | `powo-dashboard` | Old admin SPA. Vue 2, Vuetify 1, Vuex, Axios. Node 10/14 build. | Static files | No Java impact. Remove it when JTE admin replaces it. |
 | `powo-static` | Nginx ingress and static files. Serves portal assets and `/admin`. | Nginx container | Low for Java. Admin path and dashboard file wiring change with the admin migration. |
@@ -212,27 +213,28 @@ The platform should compile and run before the admin pages are added.
 
 - Java 17 and Spring Boot 4.2.1 are the upgrade target. The branch first built the Boot 3.5.16 checkpoint, then moved to Boot 4.2.1.
 - Use Jackson 3 and the `tools.jackson.*` packages directly, not the Jackson 2 compatibility bridge.
-- Use the Batch 6 MySQL sequence tables with `setDatabaseType("MySQL")` and update the clean base Liquibase schema. Batch history does not need migration; the deployer starts with a clean database.
+- Use Spring Data JPA repositories and built-in repository methods instead of custom DAOs and session helpers.
+- Use the Batch 6 MariaDB sequences with `setDatabaseType("MariaDB")` and update the clean base Liquibase schema. Batch history does not need migration; the deployer starts with a clean database.
+- Remove the legacy Hibernate sequence setting and give each entity an explicit sequence generator.
 - Keep SolrJ 8.11.2 and Solr 7.5 together for now.
 - Keep Handlebars 4.6.1 and the portal templates for now.
-- The harvest keeps `HibernateTransactionManager` for now. The custom Hibernate session writer uses the same transactional session as the DAOs; JPA readers open their own entity manager. This is a temporary bridge; see [Future work](#future-work).
 
 Still open:
 
-- When to replace the custom Hibernate session code and `OpenSessionInViewFilter` with JPA and Spring Data.
 - The admin URL and login rules for the JTE work.
 - Whether the portal server templates move to JTE later.
 
 ## Verification in this change
 
-Checked on 21 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
+Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 
-- `python3 config/checkstyle/check-var.py 7bdcdbe89` passes.
+- `python3 config/checkstyle/check-var.py b85e6d8e3` passes.
 - Maven Checkstyle passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
 - SpotBugs passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
-- Unit tests pass: 84 model, 8 persistence, 24 harvest (3 skipped) and 58 portal tests.
-- MariaDB integration tests pass with `-Pintegration`: 3 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
-- Solr integration tests pass with `-Psolr` against Solr 7.5.0: 7 persistence tests pass. Harvest runs 6 tests: 1 passes and 5 are skipped by `@Ignore`.
+- Unit tests pass: 84 model (3 skipped), 8 persistence, 24 harvest (3 skipped) and 58 portal tests.
+- MariaDB integration tests pass with `-Pintegration`: 2 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
+- Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 13 tests: 8 pass and 5 are skipped by `@Ignore`.
+  - `SearchIntegrationTest` checks indexing, search and autocomplete (7 tests).
   - `ReIndexingJobIntegrationTest` waits for the asynchronous job and checks that it completes and indexes 2 taxa. It also runs a Batch 6 job against the updated MariaDB schema.
 - CI starts the MariaDB 10.3.5 and Solr 7.5 containers for the integration test jobs.
 - Functional tests, the Docker containers and Tomcat deployment were not run in this VM. CI runs the MariaDB and Solr containers and builds the WARs.
@@ -252,48 +254,9 @@ Checked on 21 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 - `FlatFileCreatorIntegrationTest`, `GBIFJobIntegrationTest` and both `DwcaCreationIntegrationTest` tests stay `@Ignore`.
 - They were ignored before the upgrade. The Solr CI job runs them when the `@Ignore` marks are removed.
 
-### Replace the custom Open-Session-In-View filter
-
-- Spring Framework 7 removed `org.springframework.orm.hibernate5.OpenSessionInViewFilter`.
-- `org.powo.persistence.hibernate.OpenSessionInViewFilter` is a small subclass of Spring's `OpenEntityManagerInViewFilter` that finds the Hibernate `sessionFactory` bean and keeps `FlushMode.MANUAL`. Harvest and portal use it so lazy loading works outside transactions, as before.
-- Spring alternative: move to `JpaTransactionManager` and a JPA `EntityManagerFactory`, then use Spring's `OpenEntityManagerInViewFilter` directly. Do this with the JPA/Spring Data migration below.
-
-### Replace the saveOrUpdate cascade emulation
-
-- Hibernate 7 removed `Session.saveOrUpdate` and the `SAVE_UPDATE`/`DELETE` cascade types.
-- `DaoImpl.saveOrUpdate` persists an object with a null id and merges a detached object. Entity associations use `PERSIST`, `MERGE` and `REMOVE` cascades to keep the old behaviour.
-- Spring alternative: make new and detached saves explicit in services and repositories, then use JPA `persist`/`merge` with Spring Data repositories. Remove this helper when the DAO layer moves to Spring Data.
-
 ### Simplify the custom Jackson mapping setup
 
 - `CustomObjectMapperFactory`, `CustomHandlerInstantiator` and the custom serializers/deserializers in `powo-model` still create the API mapper by hand.
 - `HarvestWebMvcConfiguration.configureMessageConverters` registers a `JacksonJsonHttpMessageConverter` with that mapper because Spring MVC 7 no longer gives the default converter a mapper from the application context.
 - `CustomObjectMapperFactory` gets its service dependencies through `@Autowired` setters on the factory bean.
 - Spring alternative: use Spring Boot's Jackson auto-configuration and a normal `ObjectMapper` bean where possible, and keep only the application-specific handlers that need service lookups.
-
-### Replace the custom Hibernate session writer with Spring Batch JPA support
-
-- Replace `HibernateSessionItemWriter` with Spring Batch `JpaItemWriter`.
-- Replace the harvest `HibernateTransactionManager` with `JpaTransactionManager`, and provide a transactional `EntityManager` to the JPA writer.
-- Keep the current chunk behavior: save or update entities, flush after each chunk, and clear the session after each chunk.
-- `HibernateDeletingWriter`, `SingleRecordQueryTasklet` and `TaxonDeletingWriter` also use a Hibernate `Session` directly, because Spring 7 removed `org.springframework.orm.hibernate5` and Hibernate 7 removed the old `Session` helpers. Move them to JPA or Spring Data in the same change.
-- This change is not needed for the Boot 4 upgrade.
-  It needs a separate change and real database job tests, because the current transaction manager binds a Hibernate `Session`, not a transactional `EntityManager`.
-
-### Replace the custom SearchableObject lookup with Spring Data
-
-- `SearchableObject` is a `@MappedSuperclass`, so Hibernate 7 cannot query it directly.
-- `SearchableObjectDaoImpl.find(String, String)` walks the JPA metamodel, searches each concrete `SearchableObject` entity and checks that the result is unique.
-- This is a custom workaround. Move to Spring Data repositories or a different mapping when the data layer moves to Spring Data.
-
-### Align the Batch metadata schema with Spring Batch 6
-
-- `HarvestBatchConfiguration` sets `setDatabaseType("MySQL")` and uses the Batch 6 MySQL sequence tables: `BATCH_JOB_INSTANCE_SEQ`, `BATCH_JOB_EXECUTION_SEQ` and `BATCH_STEP_EXECUTION_SEQ` with `ID` and `UNIQUE_KEY`.
-- The clean base Liquibase schema and seed data now match this layout.
-- This works on MariaDB with `MySQLMaxValueIncrementer`, but it differs from the Spring Batch 6 MariaDB schema, which uses database sequences instead of tables.
-- Before changing the batch database type to `MariaDB`, add a Liquibase changeset for existing databases and switch to the MariaDB sequence layout.
-
-### Remove the legacy Hibernate sequence naming setting
-
-- `hibernate.id.db_structure_naming_strategy=legacy` is set in the persistence, harvest and portal session factories to keep the existing `hibernate_sequence`.
-- Remove it when a database migration renames the Hibernate sequence to the Hibernate 6 default.

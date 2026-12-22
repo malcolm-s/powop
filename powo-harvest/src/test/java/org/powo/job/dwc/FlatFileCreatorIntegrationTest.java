@@ -31,9 +31,7 @@ import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.gbif.dwc.terms.DwcTerm;
 import org.gbif.dwc.terms.Term;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
+import jakarta.persistence.EntityManagerFactory;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -71,7 +69,7 @@ public class FlatFileCreatorIntegrationTest {
 	private JobLauncher jobLauncher;
 
 	@Autowired
-	private SessionFactory sessionFactory;
+	private EntityManagerFactory entityManagerFactory;
 
 	@Autowired SolrClient solrServer;
 
@@ -98,13 +96,16 @@ public class FlatFileCreatorIntegrationTest {
 		}
 
 
-		Session session = sessionFactory.openSession();
-
-		Transaction tx = session.beginTransaction();
-
-		List<Taxon> taxa = session.createQuery("from Taxon as taxon").list();
-		solrIndexingInterceptor.indexObjects(taxa);
-		tx.commit();
+		var entityManager = entityManagerFactory.createEntityManager();
+		try {
+			var tx = entityManager.getTransaction();
+			tx.begin();
+			var taxa = entityManager.createQuery("from Taxon as taxon", Taxon.class).getResultList();
+			solrIndexingInterceptor.indexObjects(taxa);
+			tx.commit();
+		} finally {
+			entityManager.close();
+		}
 	}
 
 	/**

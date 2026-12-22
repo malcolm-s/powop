@@ -26,9 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Properties;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
+import jakarta.persistence.EntityManagerFactory;
 import org.joda.time.DateTime;
 import org.joda.time.base.BaseDateTime;
 import org.junit.Before;
@@ -88,7 +86,7 @@ public class GBIFJobIntegrationTest {
 	private JobLauncher jobLauncher;
 
 	@Autowired
-	private SessionFactory sessionFactory;
+	private EntityManagerFactory entityManagerFactory;
 
 	@Autowired
 	private SolrIndexingInterceptor solrIndexingInterceptor;
@@ -131,12 +129,16 @@ public class GBIFJobIntegrationTest {
 	NoSuchJobException, JobExecutionAlreadyRunningException,
 	JobRestartException, JobInstanceAlreadyCompleteException,
 	InvalidJobParametersException {
-		Session session = sessionFactory.openSession();
-		Transaction tx = session.beginTransaction();
-
-		List<Taxon> taxa = session.createQuery("from Taxon as taxon").list();
-		solrIndexingInterceptor.indexObjects(taxa);
-		tx.commit();
+		var entityManager = entityManagerFactory.createEntityManager();
+		try {
+			var tx = entityManager.getTransaction();
+			tx.begin();
+			var taxa = entityManager.createQuery("from Taxon as taxon", Taxon.class).getResultList();
+			solrIndexingInterceptor.indexObjects(taxa);
+			tx.commit();
+		} finally {
+			entityManager.close();
+		}
 
 		var parameters = new HashMap<String, JobParameter<?>>();
 		parameters.put("family", new JobParameter<>("family", "Araceae", String.class));

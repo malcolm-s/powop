@@ -33,6 +33,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
 
@@ -118,7 +119,8 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 
 	@Override
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "typeAndSpecimenSequenceGenerator")
+	@SequenceGenerator(name = "typeAndSpecimenSequenceGenerator", allocationSize = 1000, sequenceName = "seq_typeandspecimen")
 	public Long getId() {
 		return id;
 	}

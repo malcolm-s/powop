@@ -8,7 +8,7 @@ import org.powo.harvest.boot.HarvestWebMvcConfiguration;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.persistence.AbstractPersistenceTest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.powo.persistence.hibernate.OpenSessionInViewFilter;
+import org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -32,7 +32,7 @@ public abstract class AbstractControllerTest extends AbstractPersistenceTest {
 	@Before
 	public void setUpMVC() throws Exception {
 		this.mvc = MockMvcBuilders.webAppContextSetup(wac)
-				.addFilters(wac.getBean(OpenSessionInViewFilter.class))
+				.addFilters(wac.getBean(OpenEntityManagerInViewFilter.class))
 				.build();
 	}
 

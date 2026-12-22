@@ -18,16 +18,14 @@ package org.powo.service.impl;
 
 import org.powo.api.VernacularNameService;
 import org.powo.model.VernacularName;
-import org.powo.persistence.dao.VernacularNameDao;
+import org.powo.persistence.repository.VernacularNameRepository;
 import org.springframework.stereotype.Service;
 
 @Service
-public class VernacularNameServiceImpl extends
-ServiceImpl<VernacularName, VernacularNameDao> implements
-VernacularNameService {
+public class VernacularNameServiceImpl extends ServiceImpl<VernacularName, VernacularNameRepository>
+		implements VernacularNameService {
 
-	public VernacularNameServiceImpl(VernacularNameDao vernacularNameDao) {
-		super(vernacularNameDao);
+	public VernacularNameServiceImpl(VernacularNameRepository repository) {
+		super(repository, VernacularName.class);
 	}
-
 }

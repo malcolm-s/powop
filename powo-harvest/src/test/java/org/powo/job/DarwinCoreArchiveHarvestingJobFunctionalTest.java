@@ -5,8 +5,8 @@ import org.junit.runner.RunWith;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
-import org.powo.persistence.dao.OrganisationDao;
-import org.powo.persistence.dao.ResourceDao;
+import org.powo.persistence.repository.OrganisationRepository;
+import org.powo.persistence.repository.ResourceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
@@ -27,10 +27,10 @@ public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDataba
 	private JobLauncherTestUtils jobLauncher;
 
 	@Autowired
-	private OrganisationDao organisations;
+	private OrganisationRepository organisations;
 
 	@Autowired
-	private ResourceDao resources;
+	private ResourceRepository resources;
 
 	@Test
 	public void importNames() throws Exception {

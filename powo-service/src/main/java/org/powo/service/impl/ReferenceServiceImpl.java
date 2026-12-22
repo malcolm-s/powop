@@ -18,30 +18,21 @@ package org.powo.service.impl;
 
 import org.powo.api.ReferenceService;
 import org.powo.model.Reference;
-import org.powo.persistence.dao.ReferenceDao;
+import org.powo.persistence.repository.ReferenceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- *
- * @author ben
- *
- */
 @Service
-public class ReferenceServiceImpl extends ServiceImpl<Reference, ReferenceDao>
-implements ReferenceService {
+public class ReferenceServiceImpl extends ServiceImpl<Reference, ReferenceRepository>
+		implements ReferenceService {
 
-	public ReferenceServiceImpl(ReferenceDao referenceDao) {
-		super(referenceDao);
+	public ReferenceServiceImpl(ReferenceRepository repository) {
+		super(repository, Reference.class);
 	}
 
-	/**
-	 * @param source The source of the reference you want to find
-	 * @return a reference or null if it does not exist
-	 */
+	@Override
 	@Transactional(readOnly = true)
-	public final Reference findByBibliographicCitation(final String source) {
-		return dao.findByBibliographicCitation(source);
+	public Reference findByBibliographicCitation(final String bibliographicCitation) {
+		return repository.findByBibliographicCitation(bibliographicCitation).orElse(null);
 	}
-
 }

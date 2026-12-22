@@ -57,7 +57,7 @@ public abstract class OwnedEntityProcessor<T extends OwnedEntity, TService exten
 
 			T persisted = null;
 			if (ownedEntity.getIdentifier() != null) {
-				persisted = service.find(ownedEntity.getIdentifier(), "object-with-annotations");
+				persisted = service.find(ownedEntity.getIdentifier());
 			}
 
 			if (persisted != null) {

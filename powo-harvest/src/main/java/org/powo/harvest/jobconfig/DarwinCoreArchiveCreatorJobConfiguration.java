@@ -12,7 +12,6 @@ import org.powo.job.dwc.write.DwcHeaderWriter;
 import org.powo.job.dwc.write.ManyToManyWriter;
 import org.powo.job.dwc.write.NullLicenseTaxonFilter;
 import org.powo.job.dwc.write.OneToManyWriter;
-import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.step.Step;
@@ -155,13 +154,13 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 
 	@Bean
 	@StepScope
-	public SolrItemReader<SearchableObject> downloadItemsReader(
+	public SolrItemReader downloadItemsReader(
 			@Qualifier("searchableObjectServiceImpl") SearchableObjectService service,
 			@Value("#{jobParameters['download.limit']}") int maxItemCount,
 			@Value("#{jobParameters['download.query']}") String queryString,
 			@Value("#{jobParameters['download.sort']}") String sort,
 			@Value("#{jobParameters['download.selectedFacets']}") String[] selectedFacets) {
-		var reader = new SolrItemReader<SearchableObject>();
+		var reader = new SolrItemReader();
 		reader.setService(service);
 		reader.setPageSize(10);
 		reader.setMaxItemCount(maxItemCount);
@@ -239,7 +238,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			String name,
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadFileWriter) {
 		var builder = new StepBuilder(name, jobRepository).<Object, Object>chunk(10, transactionManager);
@@ -253,7 +252,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			String name,
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
 		var builder = new StepBuilder(name, jobRepository).<Object, Object>chunk(10, transactionManager);
 		builder.reader((ItemReader) downloadItemsReader);
@@ -265,7 +264,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 			String name,
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
 		var builder = new StepBuilder(name, jobRepository).<Object, Object>chunk(10, transactionManager);
 		builder.reader((ItemReader) downloadItemsReader);
@@ -277,7 +276,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step produceCoreFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadFileWriter) {
 		return buildCoreFileStep("produceCoreFile", jobRepository, transactionManager, downloadItemsReader,
@@ -288,7 +287,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step produceOneToManyFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("produceOneToManyFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
@@ -298,7 +297,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step produceManyToManyFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("produceManyToManyFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);
@@ -308,7 +307,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createTaxonFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			NullLicenseTaxonFilter nullLicenseTaxonFilter,
 			FlatFileItemWriter<Taxon> downloadFileWriter) {
 		return buildCoreFileStep("createTaxonFile", jobRepository, transactionManager, downloadItemsReader,
@@ -319,7 +318,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createDescriptionFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createDescriptionFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
@@ -329,7 +328,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createDistributionFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createDistributionFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
@@ -339,7 +338,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createVernacularNameFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createVernacularNameFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
@@ -349,7 +348,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createIdentifierFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createIdentifierFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
@@ -359,7 +358,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createMeasurementOrFactFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			OneToManyWriter downloadOneToManyFileWriter) {
 		return buildOneToManyFileStep("createMeasurementOrFactFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadOneToManyFileWriter);
@@ -369,7 +368,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createImageFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("createImageFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);
@@ -379,7 +378,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createReferenceFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("createReferenceFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);
@@ -389,7 +388,7 @@ public class DarwinCoreArchiveCreatorJobConfiguration {
 	public Step createTypeAndSpecimenFile(
 			JobRepository jobRepository,
 			PlatformTransactionManager transactionManager,
-			SolrItemReader<SearchableObject> downloadItemsReader,
+			SolrItemReader downloadItemsReader,
 			ManyToManyWriter downloadManyToManyFileWriter) {
 		return buildManyToManyFileStep("createTypeAndSpecimenFile", jobRepository, transactionManager, downloadItemsReader,
 				downloadManyToManyFileWriter);

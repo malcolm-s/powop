@@ -1,30 +1,19 @@
 package org.powo.harvest.boot;
 
-import java.util.Properties;
+import java.util.HashMap;
 
 import javax.sql.DataSource;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.apache.commons.dbcp2.BasicDataSource;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.gbif.ecat.parser.NameParser;
-import org.powo.model.Annotation;
-import org.powo.model.Concept;
-import org.powo.model.Description;
-import org.powo.model.Distribution;
-import org.powo.model.Identification;
-import org.powo.model.Identifier;
-import org.powo.model.Image;
-import org.powo.model.MeasurementOrFact;
-import org.powo.model.Place;
-import org.powo.model.Reference;
-import org.powo.model.Taxon;
-import org.powo.model.TypeAndSpecimen;
-import org.powo.model.VernacularName;
 import org.powo.model.marshall.json.CustomObjectMapperFactory;
-import org.powo.model.registry.Organisation;
-import org.powo.model.registry.Resource;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -35,9 +24,12 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.annotation.PropertySources;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.orm.jpa.hibernate.HibernateTransactionManager;
-import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.SharedEntityManagerCreator;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
@@ -46,6 +38,7 @@ import liquibase.integration.spring.SpringLiquibase;
 @Configuration
 @EnableTransactionManagement
 @EnableScheduling
+@EnableJpaRepositories(basePackages = "org.powo.persistence.repository")
 @PropertySources({
 		@PropertySource(value = "classpath:META-INF/spring/application.properties"),
 		@PropertySource(value = "classpath:META-INF/spring/test.properties", ignoreResourceNotFound = true)
@@ -73,10 +66,13 @@ public class HarvestConfiguration {
 	}
 
 	@Bean
-	public HibernateTransactionManager transactionManager(org.hibernate.SessionFactory sessionFactory) {
-		var transactionManager = new HibernateTransactionManager();
-		transactionManager.setSessionFactory(sessionFactory);
-		return transactionManager;
+	public JpaTransactionManager transactionManager(EntityManagerFactory entityManagerFactory) {
+		return new JpaTransactionManager(entityManagerFactory);
+	}
+
+	@Bean
+	public EntityManager entityManager(EntityManagerFactory entityManagerFactory) {
+		return SharedEntityManagerCreator.createSharedEntityManager(entityManagerFactory);
 	}
 
 	@Bean
@@ -84,43 +80,31 @@ public class HarvestConfiguration {
 		return new SolrIndexingInterceptor(solrClient, applicationContext);
 	}
 
-	@Bean(name = "sessionFactory")
+	@Bean(name = "entityManagerFactory")
 	@DependsOn("springLiquibase")
-	public LocalSessionFactoryBean sessionFactory(
+	public LocalContainerEntityManagerFactoryBean entityManagerFactory(
 			DataSource dataSource,
-			@Value("${liquibase.default.schema.name}") String defaultSchema) {
-		var sessionFactory = new LocalSessionFactoryBean();
-		sessionFactory.setDataSource(dataSource);
+			@Qualifier("solrIndexingInterceptor") SolrIndexingInterceptor solrIndexingInterceptor,
+			@Value("${liquibase.default.schema.name}") String defaultSchema,
+			@Value("${solr.indexing.enabled:false}") boolean solrIndexingEnabled) {
+		var entityManagerFactory = new LocalContainerEntityManagerFactoryBean();
+		entityManagerFactory.setDataSource(dataSource);
+		entityManagerFactory.setPackagesToScan("org.powo.model");
+		entityManagerFactory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
-		var hibernateProperties = new Properties();
-		hibernateProperties.setProperty("hibernate.hbm2ddl.auto", "none");
-		hibernateProperties.setProperty("hibernate.default_schema", defaultSchema);
-		hibernateProperties.setProperty("hibernate.id.db_structure_naming_strategy", "legacy");
-		hibernateProperties.setProperty("hibernate.generate_statistics", "false");
-		hibernateProperties.setProperty("hibernate.jdbc.time_zone", "UTC");
-		hibernateProperties.setProperty("hibernate.jdbc.batch_size", "5000");
-		hibernateProperties.setProperty("hibernate.order_inserts", "true");
-		hibernateProperties.setProperty("hibernate.order_updates", "true");
-		sessionFactory.setHibernateProperties(hibernateProperties);
-
-		sessionFactory.setAnnotatedPackages("org.powo.model");
-		sessionFactory.setAnnotatedClasses(
-				Annotation.class,
-				Concept.class,
-				Description.class,
-				Distribution.class,
-				Identification.class,
-				Identifier.class,
-				Image.class,
-				MeasurementOrFact.class,
-				Place.class,
-				Reference.class,
-				Taxon.class,
-				TypeAndSpecimen.class,
-				VernacularName.class,
-				Organisation.class,
-				Resource.class);
-		return sessionFactory;
+		var jpaProperties = new HashMap<String, Object>();
+		jpaProperties.put("hibernate.hbm2ddl.auto", "none");
+		jpaProperties.put("hibernate.default_schema", defaultSchema);
+		jpaProperties.put("hibernate.generate_statistics", "false");
+		jpaProperties.put("hibernate.jdbc.time_zone", "UTC");
+		jpaProperties.put("hibernate.jdbc.batch_size", "5000");
+		jpaProperties.put("hibernate.order_inserts", "true");
+		jpaProperties.put("hibernate.order_updates", "true");
+		if (solrIndexingEnabled) {
+			jpaProperties.put("hibernate.session_factory.interceptor", solrIndexingInterceptor);
+		}
+		entityManagerFactory.setJpaPropertyMap(jpaProperties);
+		return entityManagerFactory;
 	}
 
 	@Bean

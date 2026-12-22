@@ -17,20 +17,20 @@
 package org.powo.harvest.common;
 
 import java.io.IOException;
+
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.powo.api.SearchableService;
+import org.powo.api.SearchableObjectService;
 import org.powo.model.SearchableObject;
 import org.powo.persistence.solr.QueryBuilder;
 import org.springframework.batch.infrastructure.item.database.AbstractPagingItemReader;
 
 /**
  * @author jk
- *
  */
-public class SolrItemReader<T extends SearchableObject> extends AbstractPagingItemReader<T> {
+public class SolrItemReader extends AbstractPagingItemReader<SearchableObject> {
 
-	private SearchableService<T> service = null;
+	private SearchableObjectService service = null;
 
 	private String queryString = null;
 
@@ -45,7 +45,7 @@ public class SolrItemReader<T extends SearchableObject> extends AbstractPagingIt
 	/**
 	 * @param service the service to set
 	 */
-	public void setService(SearchableService<T> service) {
+	public void setService(SearchableObjectService service) {
 		this.service = service;
 		logger.info("Service set " + service.toString());
 	}
@@ -77,7 +77,7 @@ public class SolrItemReader<T extends SearchableObject> extends AbstractPagingIt
 		queryBuilder.addParam("page", "" + getPage());
 		SolrQuery query = queryBuilder.build();
 		try {
-			results = service.search(query, "object-page").getResults();
+			results = service.searchObjects(query).getResults();
 
 		} catch (SolrServerException | IOException sse) {
 			throw new RuntimeException("SolrServerException", sse);
@@ -85,5 +85,4 @@ public class SolrItemReader<T extends SearchableObject> extends AbstractPagingIt
 		logger.debug("Search for " + queryString + " (page number " + getPage() + " got a page of " + results.size()
 		+ " (results");
 	}
-
 }

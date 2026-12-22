@@ -214,7 +214,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 			Set<ConstraintViolation<Organisation>> violations = validator.validate(source);
 			if (violations.isEmpty()) {
 				logger.info("Updating metadata for source " + sourceName);
-				organisationService.saveOrUpdate(source);
+				organisationService.save(source);
 			} else {
 				for (ConstraintViolation<Organisation> violation : violations) {
 					logger.error(violation.getMessage());

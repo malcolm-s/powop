@@ -27,6 +27,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
 
@@ -105,7 +106,8 @@ public class Identifier extends OwnedEntity {
 	 * @return Get the identifier for this object.
 	 */
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "identifierSequenceGenerator")
+	@SequenceGenerator(name = "identifierSequenceGenerator", allocationSize = 1000, sequenceName = "seq_identifier")
 	public Long getId() {
 		return id;
 	}

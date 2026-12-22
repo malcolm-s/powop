@@ -19,9 +19,9 @@ package org.powo.job.dwc.reference;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.stereotype.Component;
 import jakarta.validation.Validator;
-import org.powo.harvest.service.ReferencePersistedService;
+import org.powo.persistence.repository.ReferenceRepository;
 import org.powo.api.ReferenceService;
-import org.powo.harvest.service.TaxonPersistedService;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.api.TaxonService;
 import org.powo.api.ResourceService;
 import org.powo.api.OrganisationService;
@@ -36,14 +36,14 @@ import org.slf4j.LoggerFactory;
 @StepScope
 public class Processor extends NonOwnedProcessor<Reference, ReferenceService> {
 
-	private final ReferencePersistedService persistedService;
+	private final ReferenceRepository referenceRepository;
 
 	public Processor(final OrganisationService organisationService, final Validator validator,
 			final TaxonService taxonService, final ResourceService resourceService,
-			final TaxonPersistedService taxonPersistedService, final ReferenceService referenceService,
-			final ReferencePersistedService persistedService) {
-		super(organisationService, validator, taxonService, resourceService, taxonPersistedService, referenceService);
-		this.persistedService = persistedService;
+			final TaxonRepository taxonRepository, final ReferenceService referenceService,
+			final ReferenceRepository referenceRepository) {
+		super(organisationService, validator, taxonService, resourceService, taxonRepository, referenceService);
+		this.referenceRepository = referenceRepository;
 	}
 
 	@SuppressWarnings("unused")
@@ -85,7 +85,7 @@ public class Processor extends NonOwnedProcessor<Reference, ReferenceService> {
 	@Override
 	protected Reference retrieveBound(Reference t) {
 		if (t.getIdentifier() != null) {
-			return persistedService.find(t.getIdentifier());
+			return referenceRepository.findByIdentifierWithCommitFlush(t.getIdentifier()).orElse(null);
 		} else if (t.getBibliographicCitation() != null) {
 			return service.findByBibliographicCitation(t.getBibliographicCitation());
 		}

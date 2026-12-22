@@ -23,7 +23,7 @@ public class SiteTaxonService {
   }
 
   public Taxon load(String identifier) {
-    var taxon = taxonService.load(identifier, "object-page");
+    var taxon = taxonService.load(identifier);
     if (!site.hasTaxon(taxon)) {
       throw new NotFoundException(Taxon.class, identifier);
     }

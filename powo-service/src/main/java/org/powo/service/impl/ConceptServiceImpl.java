@@ -18,19 +18,13 @@ package org.powo.service.impl;
 
 import org.powo.api.ConceptService;
 import org.powo.model.Concept;
-import org.powo.persistence.dao.ConceptDao;
+import org.powo.persistence.repository.ConceptRepository;
 import org.springframework.stereotype.Service;
 
-/**
- *
- * @author ben
- *
- */
 @Service
-public class ConceptServiceImpl extends ServiceImpl<Concept, ConceptDao>
-implements ConceptService {
+public class ConceptServiceImpl extends ServiceImpl<Concept, ConceptRepository> implements ConceptService {
 
-	public ConceptServiceImpl(ConceptDao conceptDao) {
-		super(conceptDao);
+	public ConceptServiceImpl(ConceptRepository repository) {
+		super(repository, Concept.class);
 	}
 }

@@ -1,17 +1,17 @@
 package org.powo.harvest.jobconfig;
 
 import jakarta.persistence.EntityManagerFactory;
-import org.hibernate.SessionFactory;
-import org.powo.harvest.common.HibernateSessionItemWriter;
+
 import org.powo.job.dwc.taxon.CalculateDerivedPropertiesProcessor;
 import org.powo.model.Taxon;
-import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.infrastructure.item.database.JpaCursorItemReader;
+import org.springframework.batch.infrastructure.item.database.JpaItemWriter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -26,7 +26,7 @@ public class CalculateDerivedPropertiesJobConfiguration {
 	@Bean
 	@StepScope
 	public JpaCursorItemReader<Long> itemReader(
-			@Qualifier("sessionFactory") EntityManagerFactory entityManagerFactory,
+			@Qualifier("entityManagerFactory") EntityManagerFactory entityManagerFactory,
 			@Value("#{jobParameters['query.string']}") String queryString) {
 		var reader = new JpaCursorItemReader<Long>(entityManagerFactory);
 		reader.setQueryString(queryString);
@@ -34,10 +34,11 @@ public class CalculateDerivedPropertiesJobConfiguration {
 	}
 
 	@Bean
-	public HibernateSessionItemWriter<Taxon> itemWriter(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
-		var writer = new HibernateSessionItemWriter<Taxon>();
-		writer.setSessionFactory(sessionFactory);
-		writer.setClearSession(true);
+	public JpaItemWriter<Taxon> itemWriter(
+			@Qualifier("entityManagerFactory") EntityManagerFactory entityManagerFactory) {
+		var writer = new JpaItemWriter<Taxon>(entityManagerFactory);
+		writer.setUsePersist(false);
+		writer.setClearPersistenceContext(true);
 		return writer;
 	}
 
@@ -47,7 +48,7 @@ public class CalculateDerivedPropertiesJobConfiguration {
 			PlatformTransactionManager transactionManager,
 			JpaCursorItemReader<Long> itemReader,
 			CalculateDerivedPropertiesProcessor itemProcessor,
-			HibernateSessionItemWriter<Taxon> itemWriter) {
+			JpaItemWriter<Taxon> itemWriter) {
 		return new StepBuilder("calculateDerived", jobRepository)
 				.<Long, Taxon>chunk(10, transactionManager)
 				.reader(itemReader)

@@ -17,6 +17,10 @@
 package org.powo.service.impl;
 
 import java.io.IOException;
+
+import jakarta.persistence.EntityManager;
+
+import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.response.QueryResponse;
@@ -26,75 +30,66 @@ import org.powo.api.SearchableService;
 import org.powo.model.Base;
 import org.powo.model.Searchable;
 import org.powo.pager.Page;
-import org.powo.persistence.dao.SearchableDao;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.powo.persistence.repository.BaseRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- *
  * @author ben
  *
- * @param <T> the type of object provided by this service
- * @param <DAO> the DAO used by this service
+ * @param <T>
+ *            the type of object provided by this service
+ * @param <R>
+ *            the repository used by this service
  */
-public abstract class SearchableServiceImpl<T extends Base, DAO extends SearchableDao<T>>
-extends ServiceImpl<T, DAO> implements SearchableService<T> {
+public abstract class SearchableServiceImpl<T extends Base, R extends BaseRepository<T>>
+		extends ServiceImpl<T, R> implements SearchableService<T> {
 
 	private final SolrIndexingInterceptor solrIndexingInterceptor;
 
-	protected SearchableServiceImpl(DAO dao, SolrIndexingInterceptor solrIndexingInterceptor) {
-		super(dao);
+	private final SolrSearchSupport<T> solrSupport;
+
+	protected SearchableServiceImpl(R repository, Class<T> type, SolrClient solrClient,
+			EntityManager entityManager, SolrIndexingInterceptor solrIndexingInterceptor) {
+		super(repository, type);
 		this.solrIndexingInterceptor = solrIndexingInterceptor;
+		this.solrSupport = new SolrSearchSupport<>(solrClient, entityManager);
 	}
 
-	/**
-	 * @param query
-	 *            Set the lucene query
-	 * @param spatialQuery
-	 *            Set the spatial query
-	 * @param pageSize
-	 *            Set the maximum number of objects to return
-	 * @param pageNumber
-	 *            Set the offset (in 'pageNumber' chunks) from the start of the
-	 *            resultset (0-based!)
-	 * @param facets
-	 *            Set the facets to calculate
-	 * @param selectedFacets
-	 *            Set the facets to select, restricing the results of the query
-	 * @param sort Set the sort order
-	 * @param fetch Set the fetch profile
-	 * @return a page of results
-	 */
+	@Override
 	@Transactional(readOnly = true)
-	public final Page<T> search(final SolrQuery query, final String fetch)  throws SolrServerException, IOException {
-		return dao.search(query, fetch);
+	public QueryResponse search(SolrQuery query) {
+		return solrSupport.search(query);
 	}
-	
+
+	@Override
 	@Transactional(readOnly = true)
-	public final QueryResponse search(final SolrQuery query) {
-		return dao.search(query);
+	public Page<T> searchObjects(SolrQuery query) throws SolrServerException, IOException {
+		return solrSupport.searchObjects(query);
 	}
 
+	@Override
 	@Transactional(readOnly = true)
-	public SuggesterResponse autocomplete(final SolrQuery query)  throws SolrServerException, IOException {
-		return dao.autocomplete(query);
+	public SuggesterResponse autocomplete(SolrQuery query) throws SolrServerException, IOException {
+		return solrSupport.autocomplete(query);
 	}
 
+	@Override
 	@Transactional(readOnly = true)
-	public Page<SolrDocument> searchForDocuments(SolrQuery query)  throws SolrServerException, IOException {
-		return dao.searchForDocuments(query);
+	public Page<SolrDocument> searchForDocuments(SolrQuery query) throws SolrServerException, IOException {
+		return solrSupport.searchForDocuments(query);
 	}
 
-
+	@Override
 	@Transactional(readOnly = true)
 	public T loadObjectForDocument(SolrDocument solrDocument) {
-		return dao.loadObjectForDocument(solrDocument);
+		return solrSupport.loadObjectForDocument(solrDocument);
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public void index(Long id) {
 		T t = load(id);
-		solrIndexingInterceptor.indexObject((Searchable)t);
+		solrIndexingInterceptor.indexObject((Searchable) t);
 	}
 }

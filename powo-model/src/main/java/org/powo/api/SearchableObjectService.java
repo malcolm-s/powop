@@ -18,11 +18,5 @@ package org.powo.api;
 
 import org.powo.model.SearchableObject;
 
-/**
- * @author jk00kg
- *
- */
-public interface SearchableObjectService extends SearchableService<SearchableObject> {
-
-
+public interface SearchableObjectService extends SolrSearchService<SearchableObject> {
 }
