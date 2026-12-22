@@ -219,6 +219,7 @@ The platform should compile and run before the admin pages are added.
 - Keep SolrJ 8.11.2 and Solr 7.5 together for now.
 - Keep Handlebars 4.6.1 and the portal templates for now.
 - `powo-model`, `powo-persistence` and `powo-service` are merged into one `powo-core` module. Package names stay the same. Tests, Liquibase changelogs, resources and the shared `test-jar` live in `powo-core`.
+- The shared data source, JPA, Liquibase and Solr setup lives in `org.powo.persistence.config.PersistenceConfiguration` in `powo-core`. Harvest sets its extra Hibernate properties in its `application.properties`. Portal enables the Solr indexing interceptor with `solr.indexing.enabled=true` and uses the shared data source for Liquibase instead of a second data source.
 
 Still open:
 
