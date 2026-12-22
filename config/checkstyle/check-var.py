@@ -35,6 +35,7 @@ FOR_EACH = re.compile(
     r"\s+(?P<name>[a-z_]\w*)\s*:"
 )
 TYPE_KEYWORD = re.compile(r"(?<!\.)\b(?:class|interface|enum|record)\b")
+ANONYMOUS_TYPE = re.compile(r"\bnew\b[^;{}]*\)\s*$")
 
 
 def git(*args):
@@ -60,7 +61,7 @@ def resolve_base():
 
 
 def field_lines(text):
-    """Return 1-based line numbers that are at field level (only type bodies open)."""
+    """Return 1-based line numbers that start a field declaration inside a type body."""
     fields = set()
     stack = []
     segment = []
@@ -75,7 +76,7 @@ def field_lines(text):
             line_no += 1
             if state == "line":
                 state = None
-            if state is None and stack and all(stack):
+            if state is None and stack and stack[-1]:
                 fields.add(line_no)
             i += 1
             continue
@@ -125,7 +126,9 @@ def field_lines(text):
             i += 1
             continue
         if ch == "{":
-            stack.append(TYPE_KEYWORD.search("".join(segment)) is not None)
+            seg = "".join(segment)
+            is_type = TYPE_KEYWORD.search(seg) is not None or ANONYMOUS_TYPE.search(seg) is not None
+            stack.append(is_type)
             segment = []
         elif ch == "}":
             if stack:
@@ -204,7 +207,7 @@ def check_tree(paths):
                 files.append(path)
         elif path.is_dir():
             for candidate in sorted(path.rglob("*.java")):
-                if not SKIP_DIRS.intersection(candidate.parts):
+                if not SKIP_DIRS.intersection(candidate.relative_to(path).parts):
                     files.append(candidate)
         else:
             print(f"check-var: path not found: {target}", file=sys.stderr)
