@@ -23,14 +23,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.apache.solr.client.solrj.SolrClient;
-import org.powo.api.SearchableObjectService;
-import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.apache.solr.client.solrj.SolrQuery;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
+import org.powo.api.SearchableObjectService;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
 import org.powo.persistence.solr.AutoCompleteBuilder;

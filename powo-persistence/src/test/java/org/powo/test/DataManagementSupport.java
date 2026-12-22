@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Stack;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -173,41 +172,7 @@ public class DataManagementSupport {
 	/**
 	 * A list of objects in the order they were created.
 	 */
-	protected List<Object> setUp = new ArrayList<Object>();
-
-	/**
-	 * A stack of objects.
-	 */
-	protected Stack<Object> tearDown = new Stack<Object>();
-
-
-	/**
-	 * @return the setUp
-	 */
-	public List<Object> getSetUp() {
-		return setUp;
-	}
-
-	/**
-	 * @param setUp the setUp to set
-	 */
-	public void setSetUp(List<Object> setUp) {
-		this.setUp = setUp;
-	}
-
-	/**
-	 * @return the tearDown
-	 */
-	public Stack<Object> getTearDown() {
-		return tearDown;
-	}
-
-	/**
-	 * @param tearDown the tearDown to set
-	 */
-	public void setTearDown(Stack<Object> tearDown) {
-		this.tearDown = tearDown;
-	}
+	private List<Object> setUp = new ArrayList<Object>();
 
 	/**
 	 *
@@ -220,7 +185,6 @@ public class DataManagementSupport {
 		place.setIdentifier(identifier);
 		place.setTitle(name);
 		setUp.add(place);
-		tearDown.push(place);
 		return place;
 	}
 
@@ -320,7 +284,6 @@ public class DataManagementSupport {
 			taxon.getDistribution().add(distribution);
 		}
 		setUp.add(taxon);
-		tearDown.push(taxon);
 		return taxon;
 	}
 
@@ -355,7 +318,6 @@ public class DataManagementSupport {
 		image.getTaxa().add(taxon);
 		image.setAuthority(source);
 		setUp.add(image);
-		tearDown.push(image);
 		return image;
 	}
 
@@ -373,7 +335,6 @@ public class DataManagementSupport {
 		reference.setTitle(title);
 		reference.setCreator(author);
 		setUp.add(reference);
-		tearDown.push(reference);
 		return reference;
 	}
 
@@ -386,7 +347,6 @@ public class DataManagementSupport {
 	public JobExecution createJobExecution(JobInstance jobInstance, Map<String, JobParameter<?>> jobParameters) {
 		var jobExecution = new JobExecution(0L, jobInstance, new JobParameters(java.util.Set.copyOf(jobParameters.values())));
 		setUp.add(jobExecution);
-		tearDown.push(jobExecution);
 		return jobExecution;
 	}
 
@@ -403,7 +363,6 @@ public class DataManagementSupport {
 	public JobInstance createJobInstance(Long id, String jobName) {
 		JobInstance jobInstance = new JobInstance(id, jobName);
 		setUp.add(jobInstance);
-		tearDown.push(jobInstance);
 		return jobInstance;
 	}
 
@@ -419,7 +378,6 @@ public class DataManagementSupport {
 		source.setAbbreviation(identifier);
 		source.setTitle(title);
 		setUp.add(source);
-		tearDown.push(source);
 		return source;
 	}
 
@@ -430,7 +388,6 @@ public class DataManagementSupport {
 		resource.setIdentifier(identifier);
 		resource.setTitle(identifier);
 		setUp.add(resource);
-		tearDown.push(resource);
 
 		return resource;
 	}
