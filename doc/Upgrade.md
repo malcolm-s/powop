@@ -234,7 +234,7 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 - Maven Checkstyle passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
 - SpotBugs passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
 - Unit tests pass: 84 model (3 skipped), 8 persistence, 24 harvest (3 skipped) and 58 portal tests.
-- MariaDB integration tests pass with `-Pintegration`: 2 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
+- MariaDB integration tests pass with `-Pintegration`: 14 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
 - Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 13 tests: 8 pass and 5 are skipped by `@Ignore`.
   - `SearchIntegrationTest` checks indexing, search and autocomplete (7 tests).
   - `ReIndexingJobIntegrationTest` waits for the asynchronous job and checks that it completes and indexes 2 taxa. It also runs a Batch 6 job against the updated MariaDB schema.
