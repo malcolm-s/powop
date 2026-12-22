@@ -34,9 +34,7 @@
 	</licenses>
 
 	<modules>
-		<module>powo-model</module>
-		<module>powo-service</module>
-		<module>powo-persistence</module>
+		<module>powo-core</module>
 		<module>powo-harvest</module>
 		<module>powo-portal</module>
 		<module>powo-dashboard</module>
@@ -150,24 +148,14 @@
 		<dependencies>
 			<dependency>
 				<groupId>org.powo</groupId>
-				<artifactId>powo-model</artifactId>
+				<artifactId>powo-core</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.powo</groupId>
-				<artifactId>powo-persistence</artifactId>
+				<artifactId>powo-core</artifactId>
 				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.powo</groupId>
-				<artifactId>powo-service</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.powo</groupId>
-				<artifactId>powo-service</artifactId>
-				<version>${project.version}</version>
-				<classifier>tests</classifier>
+				<type>test-jar</type>
 				<scope>test</scope>
 			</dependency>
 

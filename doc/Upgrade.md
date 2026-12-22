@@ -66,9 +66,7 @@ Test the old geospatial and Solr client libraries before choosing them.
 
 | Module | Role and main technology | Runs as | Upgrade impact |
 |---|---|---|---|
-| `powo-model` | Shared domain model. JPA entities, validation, Jackson, Joda-Time, Solr documents, JTS and GeoTools. | Java library | High. Jakarta names, Hibernate 6 mappings and custom types, new JTS/GeoTools packages. |
-| `powo-persistence` | Shared data access. Spring Data JPA repositories, SolrJ queries, Liquibase changelogs. | Java library | High. Hibernate Criteria removal, JPA setup, SolrJ pin, Batch 6 schema changes. |
-| `powo-service` | Shared services and permissions. Spring context and `@PreAuthorize`. Ehcache 2 dependency is unused. | Java library | Low to medium. Small API changes; remove unused Ehcache 2. |
+| `powo-core` | Shared library. Domain model, data access and services: JPA entities, validation, Jackson, Joda-Time, Solr documents, JTS and GeoTools, Spring Data JPA repositories, SolrJ queries, Liquibase changelogs, services and permissions. | Java library | High. Jakarta names, Hibernate 6 mappings and custom types, new JTS/GeoTools packages, Hibernate Criteria removal, JPA setup, SolrJ pin, Batch 6 schema changes, `@PreAuthorize` API changes. |
 | `powo-harvest` | Harvester app. Spring Boot web, security and batch. Job configuration, JPA, SolrJ, Liquibase. Target home for JTE admin. | WAR on Tomcat | High. Security 7, Batch 6, Hibernate 7, Tomcat 11, new batch schema, JTE setup. |
 | `powo-portal` | Public web app. Spring Boot web, server and client Handlebars, JAXB, SolrJ, Gulp/Node 14. | WAR on Tomcat | High. Handlebars upgrade, servlet and JAXB names, Hibernate 6, Tomcat 10. |
 | `powo-dashboard` | Old admin SPA. Vue 2, Vuetify 1, Vuex, Axios. Node 10/14 build. | Static files | No Java impact. Remove it when JTE admin replaces it. |
@@ -191,7 +189,7 @@ The platform should compile and run before the admin pages are added.
    Fix the POM coordinates, BOM gaps and old Maven plugins first.
    Update the CI JDK.
 3. **Upgrade the shared modules.**
-   Move `powo-model`, `powo-persistence` and `powo-service` to Jakarta.
+   Move the shared model, persistence and service code to Jakarta.
    Do the Hibernate 6 mapping, converters, DAO queries, JTS/GeoTools and Batch 5 schema changes.
 4. **Upgrade harvest.**
    Move to Spring Batch 5, Spring Security 6 and the new Hibernate setup.
@@ -220,6 +218,7 @@ The platform should compile and run before the admin pages are added.
 - Remove the legacy Hibernate sequence setting and give each entity an explicit sequence generator.
 - Keep SolrJ 8.11.2 and Solr 7.5 together for now.
 - Keep Handlebars 4.6.1 and the portal templates for now.
+- `powo-model`, `powo-persistence` and `powo-service` are merged into one `powo-core` module. Package names stay the same. Tests, Liquibase changelogs, resources and the shared `test-jar` live in `powo-core`.
 
 Still open:
 
@@ -231,10 +230,10 @@ Still open:
 Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 
 - `python3 config/checkstyle/check-var.py b85e6d8e3` passes.
-- Maven Checkstyle passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
-- SpotBugs passes for `powo-model`, `powo-persistence`, `powo-service`, `powo-harvest` and `powo-portal`.
-- Unit tests pass: 84 model (3 skipped), 8 persistence, 24 harvest (3 skipped) and 58 portal tests.
-- MariaDB integration tests pass with `-Pintegration`: 14 persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
+- Maven Checkstyle passes for `powo-core`, `powo-harvest` and `powo-portal`.
+- SpotBugs passes for `powo-core`, `powo-harvest` and `powo-portal`.
+- Unit tests pass: 92 core (3 skipped), 24 harvest (3 skipped) and 58 portal tests.
+- MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests pass. Harvest runs 19 tests: 12 pass, 7 are skipped by `@Ignore` and 0 fail. This profile excludes the `org.powo.test.SolrTest` category.
 - Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 13 tests: 8 pass and 5 are skipped by `@Ignore`.
   - `SearchIntegrationTest` checks indexing, search and autocomplete (7 tests).
   - `ReIndexingJobIntegrationTest` waits for the asynchronous job and checks that it completes and indexes 2 taxa. It also runs a Batch 6 job against the updated MariaDB schema.
@@ -258,7 +257,7 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 
 ### Simplify the custom Jackson mapping setup
 
-- `CustomObjectMapperFactory`, `CustomHandlerInstantiator` and the custom serializers/deserializers in `powo-model` still create the API mapper by hand.
+- `CustomObjectMapperFactory`, `CustomHandlerInstantiator` and the custom serializers/deserializers in `powo-core` still create the API mapper by hand.
 - `HarvestWebMvcConfiguration.configureMessageConverters` registers a `JacksonJsonHttpMessageConverter` with that mapper because Spring MVC 7 no longer gives the default converter a mapper from the application context.
 - `CustomObjectMapperFactory` gets its service dependencies through `@Autowired` setters on the factory bean.
 - Spring alternative: use Spring Boot's Jackson auto-configuration and a normal `ObjectMapper` bean where possible, and keep only the application-specific handlers that need service lookups.

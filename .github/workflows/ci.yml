@@ -134,7 +134,7 @@ jobs:
       - name: Run MariaDB integration tests
         run: |
           set -o pipefail
-          mvn -B -pl powo-persistence,powo-harvest -am verify -Pintegration \
+          mvn -B -pl powo-core,powo-harvest -am verify -Pintegration \
             -Dspotbugs.skip=true -Ddockerfile.skip=true -Ddockerfile.push.skip=true \
             2>&1 | tee "${{ runner.temp }}/mvn-integration.log"
 
@@ -219,7 +219,7 @@ jobs:
       - name: Run Solr integration tests
         run: |
           set -o pipefail
-          mvn -B -pl powo-persistence,powo-harvest -am verify -Psolr \
+          mvn -B -pl powo-core,powo-harvest -am verify -Psolr \
             -Dspotbugs.skip=true -Ddockerfile.skip=true -Ddockerfile.push.skip=true \
             2>&1 | tee "${{ runner.temp }}/mvn-solr.log"
 

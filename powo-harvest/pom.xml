@@ -38,17 +38,12 @@
 		</dependency>
 		<dependency>
 			<groupId>org.powo</groupId>
-			<artifactId>powo-model</artifactId>
+			<artifactId>powo-core</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.powo</groupId>
-			<artifactId>powo-service</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.powo</groupId>
-			<artifactId>powo-persistence</artifactId>
+			<artifactId>powo-core</artifactId>
 			<type>test-jar</type>
-			<version>${project.version}</version><!--$NO-MVN-MAN-VER$ -->
 			<scope>test</scope>
 		</dependency>
 		<dependency>
