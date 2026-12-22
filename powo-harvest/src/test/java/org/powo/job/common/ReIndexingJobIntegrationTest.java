@@ -11,16 +11,14 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
-import org.powo.test.SolrTest;
 import org.powo.api.job.JobExecutionException;
 import org.powo.api.job.JobLauncher;
 import org.powo.factories.JobRequestFactory;
-import org.powo.model.Taxon;
+import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.powo.model.constants.Location;
 import org.powo.model.constants.TaxonomicStatus;
-import org.powo.model.registry.Organisation;
-import org.powo.persistence.AbstractPersistenceTest;
-import org.powo.harvest.boot.HarvestTestConfiguration;
+import org.powo.test.DataManagementSupport;
+import org.powo.test.SolrTest;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,10 +31,13 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
-public class ReIndexingJobIntegrationTest extends AbstractPersistenceTest {
+public class ReIndexingJobIntegrationTest {
 
 	@Autowired
 	private JobLauncher jobLauncher;
+
+	@Autowired
+	private DataManagementSupport data;
 
 	@Autowired
 	private SolrClient solrServer;
@@ -46,21 +47,21 @@ public class ReIndexingJobIntegrationTest extends AbstractPersistenceTest {
 
 	@Before
 	public void setUp() throws Exception {
-		Organisation source = createSource("test", "http://test.org", "test");
-		Taxon quercus = createTaxon("Quercus", "1", null, null, "Fagaceae", source, new Location[] {});
+		var source = data.createSource("test", "http://test.org", "test");
+		var quercus = data.createTaxon("Quercus", "1", null, null, "Fagaceae", source, new Location[] {});
 		quercus.setGenus("Quercus");
 		quercus.setTaxonRank(Rank.GENUS);
 		quercus.setTaxonomicStatus(TaxonomicStatus.Accepted);
-		Taxon quercusAlba = createTaxon("Quercus alba", "2", null, null, "Fagaceae", source, new Location[] {});
+		var quercusAlba = data.createTaxon("Quercus alba", "2", null, null, "Fagaceae", source, new Location[] {});
 		quercusAlba.setGenus("Quercus");
 		quercusAlba.setTaxonRank(Rank.GENUS);
 		quercusAlba.setTaxonomicStatus(TaxonomicStatus.Accepted);
-		doSetUp();
+		data.save();
 	}
 
 	@After
 	public void tearDown() throws Exception {
-		doTearDown();
+		data.clear();
 		solrServer.deleteByQuery("*:*");
 	}
 

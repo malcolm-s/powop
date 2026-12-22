@@ -16,11 +16,15 @@
  */
 package org.powo.test;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Stack;
 import java.util.UUID;
+
+import javax.sql.DataSource;
 
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.Annotation;
@@ -38,17 +42,133 @@ import org.powo.model.constants.Location;
 import org.powo.model.constants.RecordType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
+import org.powo.persistence.repository.AnnotationRepository;
+import org.powo.persistence.repository.ImageRepository;
+import org.powo.persistence.repository.OrganisationRepository;
+import org.powo.persistence.repository.ReferenceRepository;
+import org.powo.persistence.repository.ResourceRepository;
+import org.powo.persistence.repository.TaxonRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.job.parameters.JobParameter;
 import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.DatabaseMetaDataCallback;
+import org.springframework.jdbc.support.JdbcUtils;
+import org.springframework.jdbc.support.MetaDataAccessException;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.test.jdbc.JdbcTestUtils;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionCallbackWithoutResult;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  *
  * @author ben
  *
  */
-public abstract class DataManagementSupport {
+public class DataManagementSupport {
+
+	private static final Logger logger = LoggerFactory.getLogger(DataManagementSupport.class);
+
+	private static final Set<String> blacklist = Set.of("databasechangelog", "databasechangeloglock");
+
+	@Autowired
+	private JpaTransactionManager transactionManager;
+
+	@Autowired
+	private TaxonRepository taxonRepository;
+
+	@Autowired
+	private ReferenceRepository referenceRepository;
+
+	@Autowired
+	private ImageRepository imageRepository;
+
+	@Autowired
+	private AnnotationRepository annotationRepository;
+
+	@Autowired
+	private OrganisationRepository organisationRepository;
+
+	@Autowired
+	private ResourceRepository resourceRepository;
+
+	@Autowired
+	private JdbcTemplate jdbc;
+
+	@Autowired
+	private DataSource datasource;
+
+	private String[] tableNames;
+	private TransactionTemplate transaction;
+
+	public void inTransaction(TransactionCallbackWithoutResult action) {
+		if (transaction == null) {
+			transaction = new TransactionTemplate(transactionManager);
+		}
+
+		transaction.execute(action);
+	}
+
+	public void save() {
+		inTransaction(new TransactionCallbackWithoutResult() {
+			protected void doInTransactionWithoutResult(TransactionStatus status) {
+				for (var obj : setUp) {
+					if (obj.getClass().equals(Taxon.class)) {
+						taxonRepository.save((Taxon) obj);
+					} else if (obj.getClass().equals(Image.class)) {
+						imageRepository.save((Image) obj);
+					} else if (obj.getClass().equals(Annotation.class)) {
+						annotationRepository.save((Annotation) obj);
+					} else if (obj.getClass().equals(Organisation.class)) {
+						organisationRepository.save((Organisation) obj);
+					} else if (obj.getClass().equals(Reference.class)) {
+						referenceRepository.save((Reference) obj);
+					} else if (obj.getClass().equals(Resource.class)) {
+						resourceRepository.save((Resource) obj);
+					} else {
+						logger.error("WHAT is a " + obj.toString());
+						throw new IllegalArgumentException("Unknown class. Unable to save object:" + obj);
+					}
+				}
+				taxonRepository.flush();
+			}
+		});
+	}
+
+	public void clear() {
+		JdbcTestUtils.deleteFromTables(jdbc, tableNames());
+	}
+
+	private String[] tableNames() {
+		if (tableNames == null) {
+			var tables = new ArrayList<String>();
+			try {
+				JdbcUtils.extractDatabaseMetaData(datasource, new DatabaseMetaDataCallback() {
+					@Override
+					public Object processMetaData(java.sql.DatabaseMetaData dbmd) throws SQLException, MetaDataAccessException {
+						var rs = dbmd.getTables(null, null, null, new String[]{"TABLE"});
+						while (rs.next()) {
+							var tableName = rs.getString(3);
+							if (!blacklist.contains(tableName)) {
+								tables.add(tableName);
+							}
+						}
+						return null;
+					}
+				});
+			} catch (Exception e) {
+				throw new IllegalStateException("Could not list database tables", e);
+			}
+			tableNames = tables.toArray(new String[tables.size()]);
+		}
+
+		return tableNames;
+	}
 
 	/**
 	 * A list of objects in the order they were created.
@@ -255,15 +375,6 @@ public abstract class DataManagementSupport {
 		setUp.add(reference);
 		tearDown.push(reference);
 		return reference;
-	}
-
-	/**
-	 *
-	 * @throws Exception
-	 *             if there is a problem setting up the test data
-	 */
-	protected void setUpTestData() throws Exception {
-
 	}
 
 	/**

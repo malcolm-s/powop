@@ -1,5 +1,6 @@
 package org.powo.job;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.powo.model.registry.Organisation;
@@ -7,6 +8,7 @@ import org.powo.model.registry.Resource;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.powo.persistence.repository.OrganisationRepository;
 import org.powo.persistence.repository.ResourceRepository;
+import org.powo.test.DataManagementSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
@@ -20,17 +22,25 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
  */
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = HarvestBatchTestConfiguration.class)
-public class DarwinCoreArchiveHarvestingJobFunctionalTest extends AbstractDatabaseTest {
+public class DarwinCoreArchiveHarvestingJobFunctionalTest {
 	private static final Logger log = LoggerFactory.getLogger(DarwinCoreArchiveHarvestingJobFunctionalTest.class);
 
 	@Autowired
 	private JobLauncherTestUtils jobLauncher;
 
 	@Autowired
+	private DataManagementSupport data;
+
+	@Autowired
 	private OrganisationRepository organisations;
 
 	@Autowired
 	private ResourceRepository resources;
+
+	@Before
+	public void clearDatabase() {
+		data.clear();
+	}
 
 	@Test
 	public void importNames() throws Exception {

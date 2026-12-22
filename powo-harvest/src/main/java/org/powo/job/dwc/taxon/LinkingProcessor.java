@@ -53,7 +53,7 @@ public class LinkingProcessor extends DarwinCoreProcessor<Taxon> {
 		if (taxon.getIdentifier() == null || taxon.getIdentifier().isEmpty()) {
 			throw new NoIdentifierException(taxon);
 		}
-		var persistedTaxon = taxonRepository.findByIdentifierWithCommitFlush(taxon.getIdentifier()).orElse(null);
+		var persistedTaxon = taxonRepository.findByIdentifierNoFlush(taxon.getIdentifier()).orElse(null);
 
 		if (persistedTaxon == null) {
 			throw new CannotFindRecordException(taxon.getIdentifier());
@@ -77,7 +77,7 @@ public class LinkingProcessor extends DarwinCoreProcessor<Taxon> {
 			logger.debug("setting {} as a child of {}",  taxon.getIdentifier(), taxon.getParentNameUsage().getIdentifier());
 			var parentIdentifier = taxon.getParentNameUsage().getIdentifier();
 			persistedTaxon.setParentNameUsage(
-					taxonRepository.findByIdentifierWithCommitFlush(parentIdentifier).orElse(null));
+					taxonRepository.findByIdentifierNoFlush(parentIdentifier).orElse(null));
 		} else {
 			logger.debug("clearing parent name usage of {} ", persistedTaxon.getIdentifications());
 			persistedTaxon.setParentNameUsage(null);
@@ -87,7 +87,7 @@ public class LinkingProcessor extends DarwinCoreProcessor<Taxon> {
 			logger.debug("setting {} as a synonym of {}", taxon.getIdentifier(), taxon.getAcceptedNameUsage().getIdentifier());
 			var acceptedIdentifier = taxon.getAcceptedNameUsage().getIdentifier();
 			persistedTaxon.setAcceptedNameUsage(
-					taxonRepository.findByIdentifierWithCommitFlush(acceptedIdentifier).orElse(null));
+					taxonRepository.findByIdentifierNoFlush(acceptedIdentifier).orElse(null));
 		} else {
 			logger.debug("clearing accepted name usage of {} ", persistedTaxon.getIdentifications());
 			persistedTaxon.setAcceptedNameUsage(null);
@@ -98,7 +98,7 @@ public class LinkingProcessor extends DarwinCoreProcessor<Taxon> {
 					taxon.getOriginalNameUsage().getIdentifier());
 			var originalIdentifier = taxon.getOriginalNameUsage().getIdentifier();
 			persistedTaxon.setOriginalNameUsage(
-					taxonRepository.findByIdentifierWithCommitFlush(originalIdentifier).orElse(null));
+					taxonRepository.findByIdentifierNoFlush(originalIdentifier).orElse(null));
 		} else {
 			logger.debug("clearing original name usage of {} ", persistedTaxon.getIdentifications());
 			persistedTaxon.setOriginalNameUsage(null);

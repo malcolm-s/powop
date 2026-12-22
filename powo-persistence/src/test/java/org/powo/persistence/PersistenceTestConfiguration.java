@@ -11,15 +11,15 @@ import org.apache.commons.dbcp2.BasicDataSource;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
+import org.powo.test.DataManagementSupport;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
-import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.annotation.Scope;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,20 +27,15 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
-import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import liquibase.integration.spring.SpringLiquibase;
 
-@Configuration
+@SpringBootConfiguration
 @EnableTransactionManagement
 @EnableJpaRepositories(basePackages = "org.powo.persistence.repository")
 @PropertySource(value = "classpath:test.properties", ignoreResourceNotFound = true)
-@ComponentScan(basePackages = "org.powo", excludeFilters = {
-		@ComponentScan.Filter(type = FilterType.ANNOTATION, classes = Controller.class),
-		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "org\\.powo\\.persistence\\..*TestConfiguration")
-})
 public class PersistenceTestConfiguration {
 
 	@Bean
@@ -84,6 +79,12 @@ public class PersistenceTestConfiguration {
 	@Bean
 	public JdbcTemplate simpleJdbcTemplate(DataSource dataSource) {
 		return new JdbcTemplate(dataSource);
+	}
+
+	@Bean
+	@Scope("prototype")
+	public DataManagementSupport dataManagementSupport() {
+		return new DataManagementSupport();
 	}
 
 	@Bean

@@ -12,17 +12,43 @@ import java.util.HashSet;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.powo.harvest.boot.HarvestTestConfiguration;
+import org.powo.harvest.boot.HarvestWebMvcConfiguration;
 import org.powo.model.constants.ContentType;
 import org.powo.model.constants.TaxonMode;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
+import org.powo.test.DataManagementSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.web.WebAppConfiguration;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
-public class ResourceControllerIntegrationTest extends AbstractControllerTest {
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import tools.jackson.databind.json.JsonMapper;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@WebAppConfiguration
+@ContextConfiguration(classes = { HarvestTestConfiguration.class, HarvestWebMvcConfiguration.class })
+public class ResourceControllerIntegrationTest {
 
 	Logger log = LoggerFactory.getLogger(ResourceControllerIntegrationTest.class);
+
+	@Autowired
+	private WebApplicationContext wac;
+
+	@Autowired
+	private DataManagementSupport data;
+
+	private MockMvc mvc;
 
 	private Resource resource;
 
@@ -30,17 +56,23 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 
 	@Before
 	public void setUp() throws Exception {
-		org = createSource("test", "http://test.org", "Test");
-		resource = createResource(org, "blarg1", "http://blarg.com/1");
-		createResource(org, "blarg2", "http://blarg.com");
-		createResource(org, "blargedy", "http://blargedy.com");
+		org = data.createSource("test", "http://test.org", "Test");
+		resource = data.createResource(org, "blarg1", "http://blarg.com/1");
+		data.createResource(org, "blarg2", "http://blarg.com");
+		data.createResource(org, "blargedy", "http://blargedy.com");
+		data.save();
+	}
 
-		doSetUp();
+	@Before
+	public void setUpMvc() {
+		mvc = MockMvcBuilders.webAppContextSetup(wac)
+				.addFilters(wac.getBean(OpenEntityManagerInViewFilter.class))
+				.build();
 	}
 
 	@After
 	public void tearDown() {
-		doTearDown();
+		data.clear();
 	}
 
 	@Test
@@ -143,5 +175,12 @@ public class ResourceControllerIntegrationTest extends AbstractControllerTest {
 		.andExpect(jsonPath("$.taxonMode").value("TAXONOMY"))
 		.andExpect(jsonPath("$.imagePrefix").value("https://images.example.org/"))
 		.andExpect(jsonPath("$.skippedContentTypes.length()").value(2));
+	}
+
+	private String objectToJsonString(Object obj) throws Exception {
+		var mapper = JsonMapper.builder()
+				.changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(Include.NON_NULL))
+				.build();
+		return mapper.writeValueAsString(obj);
 	}
 }

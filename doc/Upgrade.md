@@ -214,6 +214,8 @@ The platform should compile and run before the admin pages are added.
 - Java 17 and Spring Boot 4.2.1 are the upgrade target. The branch first built the Boot 3.5.16 checkpoint, then moved to Boot 4.2.1.
 - Use Jackson 3 and the `tools.jackson.*` packages directly, not the Jackson 2 compatibility bridge.
 - Use Spring Data JPA repositories and built-in repository methods instead of custom DAOs and session helpers.
+- Use short repository method names with explicit `@Query` JPQL where a derived query name would be long. Keep the commit-flush lookup as `findByIdentifierNoFlush` so normal service lookups keep the default flush mode.
+- Persistence repository tests use `@DataJpaTest`. Other integration tests use Spring test annotations and the injected `DataManagementSupport` bean instead of test base classes.
 - Use the Batch 6 MariaDB sequences with `setDatabaseType("MariaDB")` and update the clean base Liquibase schema. Batch history does not need migration; the deployer starts with a clean database.
 - Remove the legacy Hibernate sequence setting and give each entity an explicit sequence generator.
 - Keep SolrJ 8.11.2 and Solr 7.5 together for now.

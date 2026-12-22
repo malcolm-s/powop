@@ -15,5 +15,5 @@ public interface ReferenceRepository extends BaseRepository<Reference> {
 
 	@QueryHints(@QueryHint(name = "org.hibernate.flushMode", value = "COMMIT"))
 	@Query("select r from Reference r where r.identifier = :identifier")
-	Optional<Reference> findByIdentifierWithCommitFlush(@Param("identifier") String identifier);
+	Optional<Reference> findByIdentifierNoFlush(@Param("identifier") String identifier);
 }

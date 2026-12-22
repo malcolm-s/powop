@@ -163,7 +163,7 @@ public abstract class NonOwnedProcessor<T extends BaseData, TService extends Ser
 		var nonOwnedEntity = (NonOwned) entity;
 
 		var taxonIdentifier = nonOwnedEntity.getTaxa().iterator().next().getIdentifier();
-		var taxon = taxonRepository.findByIdentifierWithCommitFlush(taxonIdentifier).orElse(null);
+		var taxon = taxonRepository.findByIdentifierNoFlush(taxonIdentifier).orElse(null);
 
 		if (taxon == null) {
 			throw new CannotFindRecordException(taxonIdentifier);

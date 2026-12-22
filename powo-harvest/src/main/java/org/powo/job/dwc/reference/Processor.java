@@ -85,7 +85,7 @@ public class Processor extends NonOwnedProcessor<Reference, ReferenceService> {
 	@Override
 	protected Reference retrieveBound(Reference t) {
 		if (t.getIdentifier() != null) {
-			return referenceRepository.findByIdentifierWithCommitFlush(t.getIdentifier()).orElse(null);
+			return referenceRepository.findByIdentifierNoFlush(t.getIdentifier()).orElse(null);
 		} else if (t.getBibliographicCitation() != null) {
 			return service.findByBibliographicCitation(t.getBibliographicCitation());
 		}

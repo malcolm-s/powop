@@ -21,45 +21,58 @@ import static org.junit.Assert.assertEquals;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
+import org.powo.persistence.repository.TaxonRepository;
+import org.powo.test.DataManagementSupport;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.data.domain.Example;
-import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
-@ContextConfiguration(classes = PersistenceTestConfiguration.class)
-public class TaxonDaoIntegrationTest extends AbstractPersistenceTest {
+@RunWith(SpringJUnit4ClassRunner.class)
+@DataJpaTest(showSql = false)
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Transactional(propagation = Propagation.NOT_SUPPORTED)
+public class TaxonDaoIntegrationTest {
+
+	@Autowired
+	private TaxonRepository taxons;
+
+	@Autowired
+	private DataManagementSupport data;
 
 	@Before
-	public final void setUp() throws Exception {
-		super.doSetUp();
+	public void setUp() {
+		var taxon1 = data.createTaxon("Aus", "1", null, null, "Aaceae", null, new Location[] {});
+		data.createDescription(taxon1, DescriptionType.habitat, "Lorem ipsum", null);
+		var taxon2 = data.createTaxon("Aus bus", "2", taxon1, null, "Aaceae", null,
+				new Location[] {Location.AUSTRALASIA, Location.BRAZIL, Location.CARIBBEAN });
+		var taxon3 = data.createTaxon("Aus ceus", "3", taxon1, null, "Aaceae", null,
+				new Location[] {Location.NEW_ZEALAND });
+		data.createTaxon("Aus deus", "4", null, taxon2, "Aaceae", null, new Location[] {});
+		data.createTaxon("Aus eus", "5", null, taxon3, null, null, new Location[] {});
+		data.createTaxon("Alania", "urn:kew.org:wcs:taxon:294463", null, null, null, null,
+				new Location[] {Location.NSW});
+		data.createTaxon(null, "6", null, null, null, null, new Location[] {});
+		data.save();
 	}
 
 	@After
-	public final void tearDown() throws Exception {
-		super.doTearDown();
-	}
-
-	@Override
-	public final void setUpTestData() {
-		var taxon1 = createTaxon("Aus", "1", null, null, "Aaceae", null, new Location[] {});
-		createDescription(taxon1, DescriptionType.habitat, "Lorem ipsum", null);
-		var taxon2 = createTaxon("Aus bus", "2", taxon1, null, "Aaceae", null,
-				new Location[] {Location.AUSTRALASIA, Location.BRAZIL, Location.CARIBBEAN });
-		var taxon3 = createTaxon("Aus ceus", "3", taxon1, null, "Aaceae", null,
-				new Location[] {Location.NEW_ZEALAND });
-		createTaxon("Aus deus", "4", null, taxon2, "Aaceae", null, new Location[] {});
-		createTaxon("Aus eus", "5", null, taxon3, null, null, new Location[] {});
-		createTaxon("Alania", "urn:kew.org:wcs:taxon:294463", null, null, null, null,
-				new Location[] {Location.NSW});
-		createTaxon(null, "6", null, null, null, null, new Location[] {});
+	public void tearDown() {
+		data.clear();
 	}
 
 	@Test
 	public void testFindByExample() {
 		var example = new Taxon();
 		example.setFamily("Aaceae");
-		var results = getTaxonRepository().findAll(Example.of(example));
+		var results = taxons.findAll(Example.of(example));
 		assertEquals("There should be 4 results", 4, results.size());
 	}
 }

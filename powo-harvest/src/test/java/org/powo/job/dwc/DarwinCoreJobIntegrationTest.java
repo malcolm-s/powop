@@ -37,7 +37,8 @@ import org.powo.model.constants.TaxonMode;
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
-import org.powo.persistence.AbstractPersistenceTest;
+import org.powo.persistence.repository.TaxonRepository;
+import org.powo.test.DataManagementSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
@@ -56,7 +57,7 @@ import com.github.tomakehurst.wiremock.junit.WireMockRule;
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = HarvestTestConfiguration.class)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
-public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
+public class DarwinCoreJobIntegrationTest {
 
 	private Logger logger = LoggerFactory.getLogger(DarwinCoreJobIntegrationTest.class);
 
@@ -66,6 +67,12 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 
 	@Autowired
 	private JobLauncher jobLauncher;
+
+	@Autowired
+	private TaxonRepository taxonRepository;
+
+	@Autowired
+	private DataManagementSupport data;
 
 	@Autowired
 	private JobExplorer jobExplorer;
@@ -98,25 +105,25 @@ public class DarwinCoreJobIntegrationTest extends AbstractPersistenceTest {
 							.withBodyFile(archive.substring(1))));
 		}
 
-		backbone = createSource("test", "http://test.org", "test");
-		imgOrg = createSource("img", "http://test.org", "img");
-		descOrg = createSource("desc", "http://test.org", "desc");
+		backbone = data.createSource("test", "http://test.org", "test");
+		imgOrg = data.createSource("img", "http://test.org", "img");
+		descOrg = data.createSource("desc", "http://test.org", "desc");
 
-		names = createResource(backbone, "names", mockHttpUrl + "/sample-names.zip");
+		names = data.createResource(backbone, "names", mockHttpUrl + "/sample-names.zip");
 		names.setTaxonMode(TaxonMode.NAMES);
-		taxa = createResource(backbone, "taxa", mockHttpUrl + "/sample-taxonomy.zip");
+		taxa = data.createResource(backbone, "taxa", mockHttpUrl + "/sample-taxonomy.zip");
 		taxa.setTaxonMode(TaxonMode.TAXONOMY);
-		images = createResource(imgOrg, "images", mockHttpUrl + "/sample-images.zip");
+		images = data.createResource(imgOrg, "images", mockHttpUrl + "/sample-images.zip");
 		images.setTaxonMode(TaxonMode.NONE);
-		descriptions = createResource(descOrg, "descriptions", mockHttpUrl + "/sample-descriptions.zip");
+		descriptions = data.createResource(descOrg, "descriptions", mockHttpUrl + "/sample-descriptions.zip");
 		descriptions.setTaxonMode(TaxonMode.NONE);
 
-		doSetUp();
+		data.save();
 	}
 
 	@After
 	public void tearDown() throws Exception {
-		doTearDown();
+		data.clear();
 	}
 
 	@Test

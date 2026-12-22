@@ -46,10 +46,9 @@ public class ImageServiceImpl extends ServiceImpl<Image, ImageRepository> implem
 		List<Image> candidates;
 
 		if (Rank.FAMILY.equals(rootTaxon.getTaxonRank())) {
-			candidates = repository.findByTaxon_FamilyOrderByRatingDesc(rootTaxon.getFamily(), pageable);
+			candidates = repository.findByFamily(rootTaxon.getFamily(), pageable);
 		} else if (Rank.GENUS.equals(rootTaxon.getTaxonRank())) {
-			candidates = repository.findByTaxon_FamilyAndTaxon_GenusOrderByRatingDesc(
-					rootTaxon.getFamily(), rootTaxon.getGenus(), pageable);
+			candidates = repository.findByFamilyAndGenus(rootTaxon.getFamily(), rootTaxon.getGenus(), pageable);
 		} else {
 			return List.of();
 		}

@@ -45,11 +45,9 @@ public class TaxonServiceImpl extends ServiceImpl<Taxon, TaxonRepository> implem
 		var pageable = pageSize == null ? Pageable.unpaged()
 				: PageRequest.of(pageNumber == null ? 0 : pageNumber, pageSize);
 		if (identifier == null) {
-			return repository
-					.findByParentNameUsageIsNullAndScientificNameIsNotNullAndTaxonomicStatusOrderByScientificName(
-							TaxonomicStatus.Accepted, pageable);
+			return repository.findAcceptedRoots(TaxonomicStatus.Accepted, pageable);
 		}
-		return repository.findByParentNameUsageIdentifierOrderByScientificName(identifier, pageable);
+		return repository.findChildren(identifier, pageable);
 	}
 
 	@Override

@@ -88,8 +88,8 @@ public class ReferenceProcessingTest {
 		reference.setType(ReferenceType.publication);
 		reference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 
-		EasyMock.expect(referenceService.findByIdentifierWithCommitFlush(EasyMock.isA(String.class))).andReturn(Optional.empty()).anyTimes();
-		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
+		EasyMock.expect(referenceService.findByIdentifierNoFlush(EasyMock.isA(String.class))).andReturn(Optional.empty()).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierNoFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
 		EasyMock.expect(sourceService.load(EasyMock.eq("test source"))).andReturn(source);
 		EasyMock.replay(referenceService, sourceService, taxonService);
 		referenceValidator.process(reference);
@@ -130,8 +130,8 @@ public class ReferenceProcessingTest {
 
 		referenceValidator.bind(existingReference);
 
-		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
-		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("newidentifier"))).andReturn(Optional.of(newTaxon)).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierNoFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierNoFlush(EasyMock.eq("newidentifier"))).andReturn(Optional.of(newTaxon)).anyTimes();
 		EasyMock.expect(sourceService.load(EasyMock.eq("test source"))).andReturn(source);
 		EasyMock.replay(referenceService, sourceService, taxonService);
 		referenceValidator.process(newReference);
@@ -168,9 +168,9 @@ public class ReferenceProcessingTest {
 		newReference.setType(ReferenceType.publication);
 		newReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 
-		EasyMock.expect(referenceService.findByIdentifierWithCommitFlush(EasyMock.isA(String.class))).andReturn(Optional.of(existingReference)).anyTimes();
-		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
-		EasyMock.expect(taxonService.findByIdentifierWithCommitFlush(EasyMock.eq("newidentifier"))).andReturn(Optional.of(newTaxon)).anyTimes();
+		EasyMock.expect(referenceService.findByIdentifierNoFlush(EasyMock.isA(String.class))).andReturn(Optional.of(existingReference)).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierNoFlush(EasyMock.eq("identifier"))).andReturn(Optional.of(taxon)).anyTimes();
+		EasyMock.expect(taxonService.findByIdentifierNoFlush(EasyMock.eq("newidentifier"))).andReturn(Optional.of(newTaxon)).anyTimes();
 		EasyMock.expect(sourceService.load(EasyMock.eq("test source"))).andReturn(source);
 		EasyMock.replay(referenceService, sourceService, taxonService);
 		referenceValidator.process(newReference);

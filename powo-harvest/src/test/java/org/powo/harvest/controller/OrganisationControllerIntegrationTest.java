@@ -8,21 +8,54 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.powo.harvest.boot.HarvestTestConfiguration;
+import org.powo.harvest.boot.HarvestWebMvcConfiguration;
 import org.powo.model.registry.Organisation;
+import org.powo.test.DataManagementSupport;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.web.WebAppConfiguration;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
-public class OrganisationControllerIntegrationTest extends AbstractControllerTest {
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import tools.jackson.databind.json.JsonMapper;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@WebAppConfiguration
+@ContextConfiguration(classes = { HarvestTestConfiguration.class, HarvestWebMvcConfiguration.class })
+public class OrganisationControllerIntegrationTest {
+
+	@Autowired
+	private WebApplicationContext wac;
+
+	@Autowired
+	private DataManagementSupport data;
+
+	private MockMvc mvc;
 
 	@Before
 	public void setup() throws Exception {
-		createSource("org1", "http://org1.com", "Org 1");
-		createSource("org2", "http://org2.com", "Org 2");
-		createSource("org3", "http://org3.com", "Org 3");
-		doSetUp();
+		data.createSource("org1", "http://org1.com", "Org 1");
+		data.createSource("org2", "http://org2.com", "Org 2");
+		data.createSource("org3", "http://org3.com", "Org 3");
+		data.save();
+	}
+
+	@Before
+	public void setUpMvc() {
+		mvc = MockMvcBuilders.webAppContextSetup(wac)
+				.addFilters(wac.getBean(OpenEntityManagerInViewFilter.class))
+				.build();
 	}
 	@After
 	public void tearDown() {
-		doTearDown();
+		data.clear();
 	}
 
 	@Ignore
@@ -59,5 +92,12 @@ public class OrganisationControllerIntegrationTest extends AbstractControllerTes
 				.content(objectToJsonString(org)))
 		.andExpect(status().isBadRequest())
 		.andExpect(jsonPath("$.validationErrors.abbreviation").value("may not be empty"));
+	}
+
+	private String objectToJsonString(Object obj) throws Exception {
+		var mapper = JsonMapper.builder()
+				.changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(Include.NON_NULL))
+				.build();
+		return mapper.writeValueAsString(obj);
 	}
 }

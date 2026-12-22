@@ -16,10 +16,12 @@ public interface TaxonRepository extends BaseRepository<Taxon> {
 
 	@QueryHints(@QueryHint(name = "org.hibernate.flushMode", value = "COMMIT"))
 	@Query("select t from Taxon t where t.identifier = :identifier")
-	Optional<Taxon> findByIdentifierWithCommitFlush(@Param("identifier") String identifier);
+	Optional<Taxon> findByIdentifierNoFlush(@Param("identifier") String identifier);
 
-	List<Taxon> findByParentNameUsageIdentifierOrderByScientificName(String identifier, Pageable pageable);
+	@Query("select t from Taxon t where t.parentNameUsage.identifier = :identifier order by t.scientificName")
+	List<Taxon> findChildren(@Param("identifier") String identifier, Pageable pageable);
 
-	List<Taxon> findByParentNameUsageIsNullAndScientificNameIsNotNullAndTaxonomicStatusOrderByScientificName(
-			TaxonomicStatus taxonomicStatus, Pageable pageable);
+	@Query("select t from Taxon t where t.parentNameUsage is null and t.scientificName is not null "
+			+ "and t.taxonomicStatus = :status order by t.scientificName")
+	List<Taxon> findAcceptedRoots(@Param("status") TaxonomicStatus status, Pageable pageable);
 }
