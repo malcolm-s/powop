@@ -40,12 +40,12 @@ public class VernacularNames {
 		synonymsIncluded = new HashSet<>();
 		if (taxon.looksAccepted()) {
 			names.addAll(taxon.getVernacularNames());
-			for (Taxon synonym : taxon.getSynonymNameUsages()) {
+			for (var synonym : taxon.getSynonymNameUsages()) {
 				names.addAll(synonym.getVernacularNames());
 			}
 
 			sources = new HashSet<>();
-			for (VernacularName name : names) {
+			for (var name : names) {
 				sources.add(name.getAuthority());
 				if (!name.getTaxon().equals(taxon)) {
 					synonymsIncluded.add(name.getTaxon());
@@ -65,7 +65,7 @@ public class VernacularNames {
 	public SortedMap<String, SortedSet<String>> getSortedByLanguage() {
 		if (sorted == null) {
 			sorted = new SortedCache();
-			for (VernacularName name : names) {
+			for (var name : names) {
 				if (name.getLanguage() == null || name.getLanguage().equals(Locale.ROOT)) {
 					sorted.put("Unknown", name.getVernacularName());
 				} else {

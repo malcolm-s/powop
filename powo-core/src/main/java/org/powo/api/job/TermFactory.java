@@ -81,7 +81,7 @@ public class TermFactory {
 			return null;
 		}
 		// try known term enums first
-		for (TermLookup lookup : KnownTermLookups.LOOKUPS) {
+		for (var lookup : KnownTermLookups.LOOKUPS) {
 			Term term = findTermInEnum(normTermName, lookup.vocab, lookup.prefixes);
 			if (term != null) {
 				return term;

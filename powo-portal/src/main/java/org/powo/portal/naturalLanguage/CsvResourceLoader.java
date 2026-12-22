@@ -18,11 +18,11 @@ public class CsvResourceLoader {
 	Logger log = LoggerFactory.getLogger(CsvResourceLoader.class);
 
 	private List<String[]> csvImport(String fileName) {
-		ClassLoader classLoader = getClass().getClassLoader();
-		File file = new File(classLoader.getResource(fileName).getFile());
+		var classLoader = getClass().getClassLoader();
+		var file = new File(classLoader.getResource(fileName).getFile());
 		try (CSVReader csvReader = new CSVReader(new FileReader(file, StandardCharsets.UTF_8), ',', '\"')) {
 			csvReader.readNext();
-			List<String[]> rows = new ArrayList<>();
+			var rows = new ArrayList<String[]>();
 			String[] row;
 			while ((row = csvReader.readNext()) != null) {
 				rows.add(row);
@@ -35,10 +35,10 @@ public class CsvResourceLoader {
 	}
 
 	public EnumMap<DescriptionType, String[]> loadDescriptions(String fileName) {
-		EnumMap<DescriptionType, String[]> descriptionMap = new EnumMap<>(DescriptionType.class);
-		List<String[]> csv = csvImport(fileName);
+		var descriptionMap = new EnumMap<DescriptionType, String[]>(DescriptionType.class);
+		var csv = csvImport(fileName);
 		if (csv != null) {
-			for (String[] strings : csv) {
+			for (var strings : csv) {
 				descriptionMap.put(DescriptionType.fromString(strings[0]), strings);
 			}
 		}

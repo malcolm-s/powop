@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Map.Entry;
 
 import org.powo.model.constants.DescriptionType;
 import org.springframework.context.MessageSource;
@@ -32,9 +31,9 @@ public class PhraseUtilities {
 	}
 
 	public String constructList(Collection<String> collection) {
-		List<String> list = new ArrayList<String>(collection);
-		StringBuilder phrase = new StringBuilder();
-		int i = 0;
+		var list = new ArrayList<String>(collection);
+		var phrase = new StringBuilder();
+		var i = 0;
 		while (i < list.size()) {
 			phrase.append(translate(list.get(i)));
 			i++;
@@ -48,11 +47,11 @@ public class PhraseUtilities {
 	}
 
 	public Map<String, List<String>> shortenToSuperType(Map<String, List<String>> mapBySuperType) {
-		Integer listLength = 0;
-		for (List<String> list : mapBySuperType.values()) {
+		var listLength = 0;
+		for (var list : mapBySuperType.values()) {
 			listLength += list.size();
 		}
-		for (Entry<String, List<String>> superType : mapBySuperType.entrySet()) {
+		for (var superType : mapBySuperType.entrySet()) {
 			if (superType.getValue().size() > 3 || (superType.getValue().size() != 1 && listLength >= 9)) {
 				mapBySuperType.put(superType.getKey(), Arrays.asList(superType.getKey()));
 			}
@@ -62,11 +61,11 @@ public class PhraseUtilities {
 
 	public Map<DescriptionType, List<DescriptionType>> shortenDescToSuperType(
 			Map<DescriptionType, List<DescriptionType>> mapBySuperType) {
-		Integer listLength = 0;
-		for (List<DescriptionType> list : mapBySuperType.values()) {
+		var listLength = 0;
+		for (var list : mapBySuperType.values()) {
 			listLength += list.size();
 		}
-		for (Entry<DescriptionType, List<DescriptionType>> superType : mapBySuperType.entrySet()) {
+		for (var superType : mapBySuperType.entrySet()) {
 			if (superType.getValue().size() > 3 || (superType.getValue().size() != 1 && listLength >= 9)) {
 				mapBySuperType.put(superType.getKey(), Arrays.asList(superType.getKey()));
 			}

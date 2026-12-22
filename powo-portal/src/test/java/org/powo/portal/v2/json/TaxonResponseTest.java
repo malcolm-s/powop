@@ -2,8 +2,6 @@ package org.powo.portal.v2.json;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.List;
-
 import org.gbif.ecat.voc.EstablishmentMeans;
 import org.gbif.ecat.voc.Rank;
 import org.junit.jupiter.api.Test;
@@ -21,7 +19,7 @@ import com.google.common.collect.ImmutableSet;
 public class TaxonResponseTest {
 
 	private Taxon baseTaxon() {
-		Taxon t = new Taxon();
+		var t = new Taxon();
 		t.setIdentifier("urn:lsid:ipni.org:123");
 		t.setScientificName("Poa annua");
 		t.setScientificNameAuthorship("L.");
@@ -35,7 +33,7 @@ public class TaxonResponseTest {
 	}
 
 	private Distribution buildDistribution(Location loc, EstablishmentMeans est) {
-		Distribution d = new Distribution();
+		var d = new Distribution();
 		d.setLocation(loc);
 		d.setEstablishmentMeans(est);
 
@@ -44,8 +42,8 @@ public class TaxonResponseTest {
 
 	@Test
 	public void testBasicTaxon() {
-		Taxon t = baseTaxon();
-		TaxonResponse tw = new TaxonResponse(t);
+		var t = baseTaxon();
+		var tw = new TaxonResponse(t);
 
 		assertEquals(t.getIdentifier(), tw.getOutput().get("fqId").toString());
 		assertEquals(t.getScientificName(), tw.getOutput().get("name").toString());
@@ -54,15 +52,15 @@ public class TaxonResponseTest {
 
 	@Test
 	public void testTaxonWithDistributions() {
-		Taxon t = baseTaxon();
-		List<Distribution> distributions = ImmutableList.of(
+		var t = baseTaxon();
+		var distributions = ImmutableList.of(
 				buildDistribution(Location.GRB, EstablishmentMeans.Native),
 				buildDistribution(Location.IRE, EstablishmentMeans.Introduced));
 		t.setDistribution(ImmutableSet.copyOf(distributions));
 
-		TaxonResponse tw = new TaxonResponse(t, ImmutableList.of(TaxonField.distribution));
+		var tw = new TaxonResponse(t, ImmutableList.of(TaxonField.distribution));
 
-		Distributions distr = (Distributions) tw.getOutput().get("distribution");
+		var distr = (Distributions) tw.getOutput().get("distribution");
 		assertEquals(distributions.get(0), distr.getNatives().get(0));
 		assertEquals(distributions.get(1), distr.getIntroduced().get(0));
 	}

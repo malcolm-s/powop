@@ -28,10 +28,10 @@ public class RequestLoggingInterceptor implements HandlerInterceptor {
 	public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception e)
 			throws Exception {
 		try {
-			long startTime = (Long) request.getAttribute("startTime");
-			long preRenderTime = (Long) request.getAttribute("processTime");
-			long currentTime = System.currentTimeMillis();
-			StringBuilder str = new StringBuilder();
+			var startTime = (Long) request.getAttribute("startTime");
+			var preRenderTime = (Long) request.getAttribute("processTime");
+			var currentTime = System.currentTimeMillis();
+			var str = new StringBuilder();
 			str.append("path: ");
 			str.append(request.getRequestURI());
 

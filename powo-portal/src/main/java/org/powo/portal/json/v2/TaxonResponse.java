@@ -15,7 +15,6 @@ import org.locationtech.jts.geom.GeometryFactory;
 
 import lombok.Getter;
 
-import org.powo.model.Distribution;
 import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonField;
 import static org.powo.model.constants.TaxonField.descriptions;
@@ -42,7 +41,7 @@ public final class TaxonResponse {
 
 	private void buildOutput() {
 		output = mapper.convertValue(taxon, new TypeReference<Map<String, Object>>(){});
-		for(TaxonField field : outputFields) {
+		for(var field : outputFields) {
 			prepareField(field);
 		}
 	}
@@ -50,7 +49,7 @@ public final class TaxonResponse {
 	private void prepareField(TaxonField field) {
 		switch(field) {
 		case descriptions:
-			Descriptions desc = new Descriptions(taxon);
+			var desc = new Descriptions(taxon);
 			if (!desc.isEmpty()) {
 				output.put(descriptions.toString(), desc);
 			}
@@ -71,12 +70,12 @@ public final class TaxonResponse {
 			return null;
 		}
 
-		List<Geometry> list = new ArrayList<Geometry>(taxon.getDistribution().size());
-		for (Distribution d : taxon.getDistribution()) {
+		var list = new ArrayList<Geometry>(taxon.getDistribution().size());
+		for (var d : taxon.getDistribution()) {
 			list.add(d.getLocation().getEnvelope());
 		}
 
-		GeometryCollection geometryCollection = new GeometryCollection(
+		var geometryCollection = new GeometryCollection(
 				list.toArray(new Geometry[list.size()]), new GeometryFactory());
 		return geometryCollection.getEnvelope().getCoordinates();
 	}

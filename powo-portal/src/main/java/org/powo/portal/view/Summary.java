@@ -3,7 +3,6 @@ package org.powo.portal.view;
 import java.util.Map;
 
 import org.apache.commons.lang3.ArrayUtils;
-import org.powo.model.Description;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.TaxonomicStatus;
@@ -21,7 +20,7 @@ public class Summary {
 	}
 
 	private String existingDescription() {
-		for (Description description : taxon.getDescriptions()) {
+		for (var description : taxon.getDescriptions()) {
 			if (description.getTypes().contains(DescriptionType.summary)) {
 				return description.getDescription();
 			}
@@ -61,7 +60,7 @@ public class Summary {
 		if (existingDescription() != null) {
 			return existingDescription();
 		}
-		String[] elements = {
+		var elements = new String[] {
 				taxonRank(),
 				taxonStatus(),
 				new SummaryDistribution(taxon, messageSource).build(),
@@ -73,7 +72,7 @@ public class Summary {
 		if (elements.length < 2) {
 			return null;
 		}
-		String descriptionString = String.format("This %s is %s", elements[0], elements[1]);
+		var descriptionString = String.format("This %s is %s", elements[0], elements[1]);
 		if (elements.length > 2) {
 			descriptionString += String.format(", and %s", elements[2]);
 		}
@@ -84,7 +83,7 @@ public class Summary {
 	}
 
 	private String createSynonymNameSummary() {
-		String string = String.format("This is a %s", taxonStatus());
+		var string = String.format("This is a %s", taxonStatus());
 		if (taxon.getAcceptedNameUsage() != null) {
 			string += " of ";
 		}

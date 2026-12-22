@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import org.powo.model.Description;
@@ -32,26 +31,26 @@ public class SummaryUses {
 	
 	private String usesByPreposition(){
 		descriptionsBySuperType = phraseUtils.shortenDescToSuperType(descriptionsBySuperType);
-		Map<String, Set<String>> usesByPreposition = new HashMap<String, Set<String>>();
-		List<String> phraseList = new ArrayList<String>();
-		for(List<DescriptionType> list : descriptionsBySuperType.values()){
-			for(DescriptionType type : list){
-				String[] fragment = descriptionTranslations.get(type);
+		var usesByPreposition = new HashMap<String, Set<String>>();
+		var phraseList = new ArrayList<String>();
+		for(var list : descriptionsBySuperType.values()){
+			for(var type : list){
+				var fragment = descriptionTranslations.get(type);
 				if(usesByPreposition.containsKey(fragment[2])){
-					Set<String> sentenceObjects = usesByPreposition.get(fragment[2]);
+					var sentenceObjects = usesByPreposition.get(fragment[2]);
 					sentenceObjects.add(fragment[3].toLowerCase());
 					usesByPreposition.put(fragment[2], sentenceObjects);
 				}else{
-					Set<String> sentenceObjects = new HashSet<String>();
+					var sentenceObjects = new HashSet<String>();
 					sentenceObjects.add(fragment[3].toLowerCase());
 					usesByPreposition.put(fragment[2], sentenceObjects);
 				}
 			}
 		}
-		for(Entry<String, Set<String>> entrySet : usesByPreposition.entrySet()){
+		for(var entrySet : usesByPreposition.entrySet()){
 			phraseList.add(String.format(entrySet.getKey(), phraseUtils.constructList(entrySet.getValue())));
 		}
-		String sentence = phraseUtils.constructList(phraseList);
+		var sentence = phraseUtils.constructList(phraseList);
 		if(!sentence.isEmpty() && !sentence.startsWith("has")){
 			sentence = "used " + sentence;
 		}
@@ -62,7 +61,7 @@ public class SummaryUses {
 		this.phraseUtils = new PhraseUtilities( messageSource);
 		var taxonAndSynonyms = new HashSet<>(taxon.getSynonymNameUsages());
 		taxonAndSynonyms.add(taxon);
-		for(Taxon item : taxonAndSynonyms){
+		for(var item : taxonAndSynonyms){
 			addDescriptions(item);
 		}
 
@@ -70,14 +69,14 @@ public class SummaryUses {
 	}
 
 	private void addDescriptions(Taxon item) {
-		for(Description description : item.getDescriptions()){
+		for(var description : item.getDescriptions()){
 			addDescription(description);
 		}
 	}
 
 	private void addDescription(Description description) {
-		for(DescriptionType type : description.getTypes()){
-			for(DescriptionType supertype : supertypes){
+		for(var type : description.getTypes()){
+			for(var supertype : supertypes){
 				if(type.isA(supertype)){
 					descriptionsBySuperType
 							.computeIfAbsent(supertype, key -> new ArrayList<DescriptionType>())

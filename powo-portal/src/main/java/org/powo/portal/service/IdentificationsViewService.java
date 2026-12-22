@@ -24,7 +24,7 @@ public class IdentificationsViewService {
 
 		if (taxon.looksAccepted()) {
 			identifications.addAll(populateIdentifications(taxon, taxon.getIdentifications()));
-			for (Taxon synonym : taxon.getSynonymNameUsages()) {
+			for (var synonym : taxon.getSynonymNameUsages()) {
 				identifications.addAll(populateIdentifications(taxon, synonym.getIdentifications()));
 			}
 		}

@@ -40,7 +40,7 @@ public class SearchResult {
 				images = new ArrayList<>();
 			}
 
-			Map<String, String> image = new HashMap<String, String>();
+			var image = new HashMap<String, String>();
 			image.put("thumbnail", thumb);
 			image.put("fullsize", fullsize);
 			image.put("caption", caption);

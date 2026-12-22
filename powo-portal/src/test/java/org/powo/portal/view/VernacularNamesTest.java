@@ -20,21 +20,21 @@ public class VernacularNamesTest {
 	public void setUp() {
 		taxon = new Taxon();
 
-		VernacularName n1 = new VernacularName();
+		var n1 = new VernacularName();
 		n1.setVernacularName("Sedge");
 		n1.setLanguage(new Locale("en"));
 		n1.setTaxon(taxon);
 
-		VernacularName n2 = new VernacularName();
+		var n2 = new VernacularName();
 		n2.setVernacularName("швар");
 		n2.setLanguage(new Locale("uk"));
 		n2.setTaxon(taxon);
 
-		VernacularName n3 = new VernacularName();
+		var n3 = new VernacularName();
 		n3.setVernacularName("starrslekta");
 		n3.setTaxon(taxon);
 
-		VernacularName n4 = new VernacularName();
+		var n4 = new VernacularName();
 		n4.setVernacularName("starrslekta2");
 		n4.setLanguage(new Locale(""));
 		n4.setTaxon(taxon);
@@ -54,9 +54,9 @@ public class VernacularNamesTest {
 
 	@Test
 	public void testIncludesNamesFromSynonym() {
-		Taxon synonym = new Taxon();
+		var synonym = new Taxon();
 
-		VernacularName n1 = new VernacularName();
+		var n1 = new VernacularName();
 		n1.setVernacularName("Nut Sedge");
 		n1.setLanguage(new Locale("en"));
 		n1.setTaxon(synonym);

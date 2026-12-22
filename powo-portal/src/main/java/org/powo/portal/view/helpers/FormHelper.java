@@ -15,14 +15,14 @@ public class FormHelper {
 	Logger log = LoggerFactory.getLogger(FormHelper.class);
 
 	public CharSequence radioGroup(Object obj, String field, String values, Options options) {
-		StringBuilder radios = new StringBuilder();
-		String labelClass = options.hash("labelClass");
+		var radios = new StringBuilder();
+		var labelClass = options.hash("labelClass");
 
-		String tmpl = "<label class=\"%s\"><input type=\"radio\" name=\"%s\" value=\"%s\"%s>%s</label>";
+		var tmpl = "<label class=\"%s\"><input type=\"radio\" name=\"%s\" value=\"%s\"%s>%s</label>";
 
-		for(String value : values.split(",")) {
+		for(var value : values.split(",")) {
 			try {
-				String checked = "";
+				var checked = "";
 				if(BeanUtils.getSimpleProperty(obj, field).equalsIgnoreCase(value)) {
 					checked = " checked";
 				}

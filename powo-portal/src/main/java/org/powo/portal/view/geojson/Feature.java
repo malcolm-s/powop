@@ -55,7 +55,7 @@ public class Feature {
 	}
 
 	public static Feature fromTypeAndSpecimen(TypeAndSpecimen typeAndSpecimen) {
-		Feature feature = new Feature();
+		var feature = new Feature();
 		addProperty("catalogNumber",typeAndSpecimen.getCatalogNumber(),feature);
 		addProperty("collectionCode",typeAndSpecimen.getCollectionCode(),feature);
 		addProperty("institutionCode",typeAndSpecimen.getInstitutionCode(),feature);

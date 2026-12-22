@@ -25,13 +25,13 @@ public class SiteConfiguration {
 	@Bean
 	public Site currentSite(@Value("${site.variant}") String siteVariant) {
 		log.info("Running site as {} variant", siteVariant);
-		Site current = (Site) ctx.getBean(siteVariant);
+		var current = (Site) ctx.getBean(siteVariant);
 
 		return current;
 	}
 
 	@Bean LocaleResolver localeResolver(@Value("${site.variant}") String siteVariant) {
-		Site current = (Site) ctx.getBean(siteVariant);
+		var current = (Site) ctx.getBean(siteVariant);
 		log.info("Using locale: {}", current.defaultLocale());
 
 		return new FixedLocaleResolver(current.defaultLocale());

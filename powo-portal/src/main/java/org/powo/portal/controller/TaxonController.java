@@ -34,8 +34,6 @@ import org.powo.portal.view.Sources;
 import org.powo.portal.view.Summary;
 import org.powo.portal.view.VernacularNames;
 import org.powo.site.Site;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -49,9 +47,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @RequestMapping("/taxon")
 public class TaxonController extends LayoutController {
-
-	@SuppressWarnings("unused")
-	private static Logger logger = LoggerFactory.getLogger(TaxonController.class);
 
 	private final SiteTaxonService service;
 	private final ImageService imageService;

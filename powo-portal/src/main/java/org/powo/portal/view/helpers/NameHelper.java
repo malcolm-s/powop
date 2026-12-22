@@ -94,9 +94,9 @@ public class NameHelper {
 
 	public CharSequence taxonName(Taxon taxon) {
 		if (taxon != null && taxon.getScientificName() != null) {
-			String formatted = "<em lang='la'>" + taxon.getScientificName() + "</em>";
+			var formatted = "<em lang='la'>" + taxon.getScientificName() + "</em>";
 			// look for the rank part of a name string and de-italicise it
-			for (String rank : ranks) {
+			for (var rank : ranks) {
 				if (formatted.contains(rank)) {
 					formatted = formatted.replace(" " + rank + " ", "</em> " + rank + " <em lang='la'>");
 				}
@@ -109,31 +109,31 @@ public class NameHelper {
 	}
 
 	public CharSequence nameAndAuthor(final Taxon taxon, final Options options) {
-		String result = String.format("%s %s", taxonName(taxon), taxon.getScientificNameAuthorship());
+		var result = String.format("%s %s", taxonName(taxon), taxon.getScientificNameAuthorship());
 		return new Handlebars.SafeString(result);
 	}
 	
 	public CharSequence taxonNameAndAuthor(final Taxon taxon, final Options options) {
-		String result = String.format("%s <small>%s</small>", taxonName(taxon), taxon.getScientificNameAuthorship());
+		var result = String.format("%s <small>%s</small>", taxonName(taxon), taxon.getScientificNameAuthorship());
 		return new Handlebars.SafeString(result);
 	}
 
 	public CharSequence taxonLink(final Taxon taxon, final Options options) {
-		String result = String.format("<a href=\"/taxon/%s\">%s</a>",
+		var result = String.format("<a href=\"/taxon/%s\">%s</a>",
 				taxon.getIdentifier(),
 				options.param(0, nameAndAuthor(taxon, options)));
 		return new Handlebars.SafeString(result);
 	}
 
 	public CharSequence taxonLinkWithoutAuthor(final Taxon taxon, final Options options) {
-		String result = String.format("<a href=\"/taxon/%s\">%s</a>",
+		var result = String.format("<a href=\"/taxon/%s\">%s</a>",
 				taxon.getIdentifier(),
 				taxonName(taxon));
 		return new Handlebars.SafeString(result);
 	}
 
 	public CharSequence childRank(Taxon taxon, Options options) {
-		int index = Arrays.asList(Rank.LINNEAN_RANKS).indexOf(taxon.getTaxonRank());
+		var index = Arrays.asList(Rank.LINNEAN_RANKS).indexOf(taxon.getTaxonRank());
 		if(taxon.getTaxonRank() == Rank.FAMILY) {
 			return "Genera";
 		} else if(index == -1) {

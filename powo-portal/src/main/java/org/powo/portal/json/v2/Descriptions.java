@@ -6,7 +6,6 @@ import java.util.Map;
 import org.powo.model.Description;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
-import org.powo.model.registry.Organisation;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
@@ -17,19 +16,19 @@ public class Descriptions extends HashMap<String, DescriptionsBySource> {
 
 	public Descriptions(Taxon taxon) {
 		partitionBySource(taxon, false);
-		for(Taxon synonym : taxon.getSynonymNameUsages()) {
+		for(var synonym : taxon.getSynonymNameUsages()) {
 			partitionBySource(synonym, true);
 		}
 	}
 
 	private void partitionBySource(Taxon taxon, boolean fromSynonym) {
 		if (taxon.looksAccepted()) {
-			Map<Organisation, List<Description>> res = taxon.getDescriptions().stream()
+			var res = taxon.getDescriptions().stream()
 					.collect(groupingBy(Description::getAuthority, toList()));
 
-			for(Map.Entry<Organisation, List<Description>> entry : res.entrySet()) {
-				Organisation source = entry.getKey();
-				DescriptionsBySource dbs = new DescriptionsBySource();
+			for(var entry : res.entrySet()) {
+				var source = entry.getKey();
+				var dbs = new DescriptionsBySource();
 				dbs.setSource(source);
 				dbs.setAsTaxon(taxon);
 				dbs.setDescriptions(partitionByType(entry.getValue()));

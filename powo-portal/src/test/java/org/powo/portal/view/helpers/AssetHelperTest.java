@@ -11,7 +11,7 @@ public class AssetHelperTest extends AbstractHelperTest {
 
 	@Override
 	protected Handlebars newHandlebars() {
-		Handlebars handlebars = super.newHandlebars();
+		var handlebars = super.newHandlebars();
 		handlebars.registerHelpers(new AssetHelper(false, Clock.systemDefaultZone()));
 		return handlebars;
 	}

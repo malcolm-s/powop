@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.powo.api.job.JobExecutionInfo;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.stereotype.Service;
@@ -31,9 +30,9 @@ public class JobExecutionService {
 
 	public List<JobExecutionInfo> recentRuns(final int limit) {
 		var runs = new ArrayList<JobExecutionInfo>();
-		for (String jobName : jobExplorer.getJobNames()) {
-			for (JobInstance instance : jobExplorer.getJobInstances(jobName, 0, limit)) {
-				for (JobExecution execution : jobExplorer.getJobExecutions(instance)) {
+		for (var jobName : jobExplorer.getJobNames()) {
+			for (var instance : jobExplorer.getJobInstances(jobName, 0, limit)) {
+				for (var execution : jobExplorer.getJobExecutions(instance)) {
 					runs.add(new JobExecutionInfo(execution));
 				}
 			}

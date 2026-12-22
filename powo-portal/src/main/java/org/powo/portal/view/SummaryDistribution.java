@@ -4,11 +4,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.regex.Pattern;
 
 import org.gbif.ecat.voc.EstablishmentMeans;
-import org.powo.model.Distribution;
 import org.powo.model.Taxon;
 import org.powo.portal.naturalLanguage.PhraseUtilities;
 import org.springframework.context.MessageSource;
@@ -45,12 +43,12 @@ public class SummaryDistribution {
 	}
 
 	private String wcsDistribution() {
-		String distribution = taxon.getTaxonRemarks().trim();
-		boolean doubtful = false;
-		for (Entry<Pattern, String> transformer : transformerAbreviations.entrySet()) {
+		var distribution = taxon.getTaxonRemarks().trim();
+		var doubtful = false;
+		for (var transformer : transformerAbreviations.entrySet()) {
 			distribution = transformer.getKey().matcher(distribution).replaceAll(transformer.getValue());
 		}
-		for (Entry<Pattern, String> transformer : transformerDoubtful.entrySet()) {
+		for (var transformer : transformerDoubtful.entrySet()) {
 			if (transformer.getKey().matcher(distribution).find()) {
 				doubtful = true;
 				distribution = transformer.getKey().matcher(distribution).replaceAll(transformer.getValue());
@@ -63,31 +61,31 @@ public class SummaryDistribution {
 	}
 
 	private String tdwgDistribution() {
-		Map<String, List<String>> distributionsByContinent = new HashMap<String, List<String>>();
-		List<String> distributionList = new ArrayList<String>();
-		boolean onlyNativeData = true;
+		var distributionsByContinent = new HashMap<String, List<String>>();
+		var distributionList = new ArrayList<String>();
+		var onlyNativeData = true;
 		if (!taxon.getDistribution().isEmpty()) {
-			for (Distribution distribution : taxon.getDistribution()) {
+			for (var distribution : taxon.getDistribution()) {
 				if (distribution.getEstablishmentMeans() == null) {
 					onlyNativeData = onlyNativeData && distribution.getEstablishment() == EstablishmentMeans.Native;
-					String key = distribution.getLocation().getContinent().toString();
+					var key = distribution.getLocation().getContinent().toString();
 					if (distributionsByContinent.containsKey(key)) {
-						List<String> locations = distributionsByContinent.get(key);
+						var locations = distributionsByContinent.get(key);
 						locations.add(distribution.getLocation().toString());
 						distributionsByContinent.put(key, locations);
 					} else {
-						List<String> locations = new ArrayList<String>();
+						var locations = new ArrayList<String>();
 						locations.add(distribution.getLocation().toString());
 						distributionsByContinent.put(key, locations);
 					}
 				}
 			}
 		}
-		distributionsByContinent = phraseUtils.shortenToSuperType(distributionsByContinent);
-		for (List<String> list : distributionsByContinent.values()) {
+		var shortened = phraseUtils.shortenToSuperType(distributionsByContinent);
+		for (var list : shortened.values()) {
 			distributionList.addAll(list);
 		}
-		String distribution = phraseUtils.constructList(distributionList);
+		var distribution = phraseUtils.constructList(distributionList);
 		if (distribution != null && !distribution.isEmpty()) {
 			if (onlyNativeData) {
 				return String.format("is native to %s", distribution);

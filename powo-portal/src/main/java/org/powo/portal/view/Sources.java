@@ -27,7 +27,7 @@ public class Sources {
 
 		public boolean equals(Object o) {
 			if(o instanceof License) {
-				License other = (License)o;
+				var other = (License)o;
 				return Objects.equals(this.license, other.license)
 						&& Objects.equals(this.rights, other.rights);
 			} else {
@@ -58,7 +58,7 @@ public class Sources {
 		@Override
 		public boolean equals(Object other) {
 			if(other instanceof Source) {
-				Source otherSource = (Source)other;
+				var otherSource = (Source)other;
 				return Objects.equals(organisation.getIdentifier(), otherSource.organisation.getIdentifier());
 			} else {
 				return false;
@@ -95,7 +95,7 @@ public class Sources {
 		// some data is pulled from synonyms onto accepted pages
 		if(taxon.looksAccepted()) {
 			handleSources(taxon);
-			for (Taxon synonym : taxon.getSynonymNameUsages()) {
+			for (var synonym : taxon.getSynonymNameUsages()) {
 				handleSources(synonym);
 			}
 		}
@@ -112,7 +112,7 @@ public class Sources {
 	}
 
 	private void addSource(BaseData data) {
-		Source source = new Source(data);
+		var source = new Source(data);
 		if(sources.containsKey(source)) {
 			sources.get(source).licenses.add(new License(data.getLicense(), data.getRights()));
 		} else {

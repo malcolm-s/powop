@@ -44,7 +44,7 @@ public class TaxonImageService {
 		var images = new ArrayList<Image>();
 		images.addAll(taxon.getImages());
 
-		for (Taxon synonym : taxon.getSynonymNameUsages()) {
+		for (var synonym : taxon.getSynonymNameUsages()) {
 			images.addAll(synonym.getImages());
 		}
 

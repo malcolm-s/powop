@@ -89,7 +89,7 @@ public class Bibliography {
 	}
 
 	private String classify(Reference reference) {
-		String subject = Strings.nullToEmpty(reference.getSubject());
+		var subject = Strings.nullToEmpty(reference.getSubject());
 		String classification;
 
 		if(!Strings.isNullOrEmpty(subject)) {
@@ -133,7 +133,7 @@ public class Bibliography {
 	}
 
 	public String toString() {
-		StringBuilder sb = new StringBuilder();
+		var sb = new StringBuilder();
 		if(accepted != null) {
 			sb.append("\nAccepted: ");
 			sb.append(accepted.toString());

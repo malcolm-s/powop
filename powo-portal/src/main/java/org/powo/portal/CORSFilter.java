@@ -25,7 +25,7 @@ public class CORSFilter implements Filter {
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain filterChain)
             throws IOException, ServletException {
         if (res instanceof HttpServletResponse) {
-            HttpServletResponse response = (HttpServletResponse) res;
+            var response = (HttpServletResponse) res;
             response.setHeader("Access-Control-Allow-Origin", "*");
             response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS, HEAD");
         }

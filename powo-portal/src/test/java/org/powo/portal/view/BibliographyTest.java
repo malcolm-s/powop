@@ -40,32 +40,32 @@ public class BibliographyTest {
 
 	@Test
 	public void testAcceptedFilter() {
-		Reference acceptedIn = new Reference();
+		var acceptedIn = new Reference();
 		acceptedIn.setSubject("Accepted");
 		taxon.setReferences(ImmutableSet.<Reference>of(acceptedIn));
 
-		Bibliography bib = new Bibliography(taxon);
+		var bib = new Bibliography(taxon);
 		assertEquals(1, bib.getAccepted().size());
 		assertEquals(null, bib.getLiturature());
 	}
 
 	@Test
 	public void testSynonymFilter() {
-		Reference acceptedIn = new Reference();
+		var acceptedIn = new Reference();
 		acceptedIn.setSubject("Synonym");
 		taxon.setReferences(ImmutableSet.<Reference>of(acceptedIn));
 
-		Bibliography bib = new Bibliography(taxon);
+		var bib = new Bibliography(taxon);
 		assertEquals(1, bib.getNotAccepted().size());
 		assertEquals(null, bib.getLiturature());
 	}
 
 	@Test
 	public void testCollectingReferencesFromSynonyms() {
-		Reference nameReference = new Reference();
-		Reference descriptionReference = new Reference();
-		Description description = new Description();
-		Taxon synonym = new Taxon();
+		var nameReference = new Reference();
+		var descriptionReference = new Reference();
+		var description = new Description();
+		var synonym = new Taxon();
 
 		description.setReferences(ImmutableSet.<Reference>of(descriptionReference));
 		synonym.setTaxonomicStatus(TaxonomicStatus.Synonym);
@@ -73,23 +73,23 @@ public class BibliographyTest {
 		synonym.setDescriptions(ImmutableSet.<Description>of(description));
 		taxon.setSynonymNameUsages(ImmutableSet.<Taxon>of(synonym));
 
-		Bibliography bib = new Bibliography(taxon);
+		var bib = new Bibliography(taxon);
 		assertEquals(1, bib.getLiturature().size(), "accepted name should have description reference from synonym");
 		assertEquals(descriptionReference, Iterators.getOnlyElement(bib.getLiturature().get("Literature").iterator()));
 	}
 
 	@Test
 	public void testIgnoringReferencesInSynonyms() {
-		Reference nameReference = new Reference();
-		Reference descriptionReference = new Reference();
-		Description description = new Description();
+		var nameReference = new Reference();
+		var descriptionReference = new Reference();
+		var description = new Description();
 
 		description.setReferences(ImmutableSet.<Reference>of(descriptionReference));
 		taxon.setTaxonomicStatus(TaxonomicStatus.Synonym);
 		taxon.setReferences(ImmutableSet.<Reference>of(nameReference));
 		taxon.setDescriptions(ImmutableSet.<Description>of(description));
 
-		Bibliography bib = new Bibliography(taxon);
+		var bib = new Bibliography(taxon);
 		assertEquals(1, bib.getLiturature().size(), "synonym should have reference attached to name");
 		assertEquals(nameReference, Iterators.getOnlyElement(bib.getLiturature().get("Literature").iterator()));
 	}

@@ -5,6 +5,9 @@
 - Keep an explicit type only when `var` cannot work, for example `var x = null`.
 - Run `python3 config/checkstyle/check-var.py` before you push.
   CI runs the same check on new and changed Java lines.
+- Run `python3 config/checkstyle/check-var.py --all <module>` to check every
+  Java file in a module, not only changed lines. CI runs this check for
+  `powo-portal`.
 
 ## Code Formatting
 

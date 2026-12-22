@@ -85,7 +85,7 @@ public class Descriptions {
 			if(getClass() != other.getClass()) {
 				return false;
 			}
-			final DescriptionsBySource dbs = (DescriptionsBySource)other;
+			final var dbs = (DescriptionsBySource)other;
 			return Objects.equals(source, dbs.source)
 					&& Objects.equals(asTaxon, dbs.asTaxon);
 		}
@@ -129,11 +129,11 @@ public class Descriptions {
 
 	@JsonSerialize(contentUsing = BaseSerializer.class)
 	public List<Taxon> getSynonymsIncluded() {
-		List<Taxon> synonymsIncluded = new ArrayList<>();
+		var synonymsIncluded = new ArrayList<Taxon>();
 		if(descriptionsBySource == null) {
 			getBySource();
 		}
-		for(DescriptionsBySource desc : descriptionsBySource){
+		for(var desc : descriptionsBySource){
 			if(desc.isFromSynonym){
 				if(!synonymsIncluded.contains(desc.asTaxon)){
 					synonymsIncluded.add(desc.asTaxon);
@@ -149,7 +149,7 @@ public class Descriptions {
 
 			if(taxon.looksAccepted()) {
 				partitionBySource(taxon);
-				for(Taxon synonym : taxon.getSynonymNameUsages()) {
+				for(var synonym : taxon.getSynonymNameUsages()) {
 					partitionBySource(synonym);
 				}
 				descriptionsBySource.sort((dbs1, dbs2) -> {
@@ -167,9 +167,9 @@ public class Descriptions {
 	}
 
 	private void partitionBySource(Taxon tx) {
-		Map<DescriptionsBySource, List<Description>> map = new HashMap<>();
-		for(Description description : tx.getDescriptions()) {
-			DescriptionsBySource dbs = new DescriptionsBySource(description.getAuthority(), tx);
+		var map = new HashMap<DescriptionsBySource, List<Description>>();
+		for(var description : tx.getDescriptions()) {
+			var dbs = new DescriptionsBySource(description.getAuthority(), tx);
 			if(!map.containsKey(dbs)) {
 				map.put(dbs, new ArrayList<Description>());
 			}
@@ -177,8 +177,8 @@ public class Descriptions {
 			map.get(dbs).add(description);
 		}
 
-		for(Map.Entry<DescriptionsBySource, List<Description>> entry : map.entrySet()) {
-			DescriptionsBySource dbs = entry.getKey();
+		for(var entry : map.entrySet()) {
+			var dbs = entry.getKey();
 			dbs.byType = new ArrayList<>(descriptionsByType(entry.getValue()));
 
 			if(!dbs.asTaxon.looksAccepted()) {
@@ -188,7 +188,7 @@ public class Descriptions {
 			if(!dbs.byType.isEmpty()){
 				// set concept source unless it looks like a URL. We make the assumption that the source
 				// of every description for a given taxon is the same per organisation
-				String source = dbs.byType.get(0).descriptions.get(0).getSource();
+				var source = dbs.byType.get(0).descriptions.get(0).getSource();
 				if(!Strings.isNullOrEmpty(source)
 						&& !(source.startsWith("http://") || source.startsWith("https://")
 								|| source.startsWith("www."))) {
@@ -219,10 +219,10 @@ public class Descriptions {
 	};
 
 	private Collection<DescriptionsByType> descriptionsByType(List<Description> descriptions) {
-		Map<DescriptionType, DescriptionsByType> byType = new EnumMap<>(DescriptionType.class);
+		var byType = new EnumMap<DescriptionType, DescriptionsByType>(DescriptionType.class);
 
 		addDescriptions: for(Description description : descriptions) {
-			for(DescriptionType type : description.getTypes()) {
+			for(var type : description.getTypes()) {
 				// If any of described types are use types, we don't want to add it to the descriptions section
 				if(!isUses && type.isA(DescriptionType.use)) {
 					continue addDescriptions;
@@ -236,7 +236,7 @@ public class Descriptions {
 			addDescription(byType, description);
 		}
 
-		for(DescriptionsByType dbt : byType.values()) {
+		for(var dbt : byType.values()) {
 			Collections.sort(dbt.descriptions, generalDescriptionsFirst);
 		}
 
@@ -244,7 +244,7 @@ public class Descriptions {
 	}
 
 	private void addDescription(Map<DescriptionType, DescriptionsByType> byType, Description description) {
-		for(DescriptionType type : description.getTypes()) {
+		for(var type : description.getTypes()) {
 			if(descriptionTypes.contains(type)) {
 				if(!byType.containsKey(type)) {
 					byType.put(type, new DescriptionsByType(type));

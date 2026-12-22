@@ -3,7 +3,6 @@ package org.powo.portal.view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Collection;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,14 +62,14 @@ public class ScientificNamesTest {
 
 	@Test
 	public void testNameSort() {
-		ScientificNames sn = new ScientificNames(taxa);
-		List<Taxon> expected = ImmutableList.<Taxon>of(family, hybridGenus, genus, hybridSpecies, species, infraspecies);
+		var sn = new ScientificNames(taxa);
+		var expected = ImmutableList.<Taxon>of(family, hybridGenus, genus, hybridSpecies, species, infraspecies);
 		assertEquals(expected, sn.getSorted());
 	}
 
 	@Test
 	public void testNonHybridCount() {
-		ScientificNames sn = new ScientificNames(taxa);
+		var sn = new ScientificNames(taxa);
 		assertEquals(4, sn.getNonHybridCount());
 	}
 }

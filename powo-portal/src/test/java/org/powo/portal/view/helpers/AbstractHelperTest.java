@@ -43,8 +43,8 @@ public class AbstractHelperTest {
 
 		@Override
 		public TemplateSource sourceAt(final String uri) throws FileNotFoundException {
-			String location = resolve(normalize(uri));
-			String text = map.get(location);
+			var location = resolve(normalize(uri));
+			var text = map.get(location);
 			if (text == null) {
 				throw new FileNotFoundException(location);
 			}
@@ -58,8 +58,9 @@ public class AbstractHelperTest {
 
 	}
 
-	@SuppressWarnings("serial")
 	public static class Hash extends LinkedHashMap<String, Object> {
+
+		private static final long serialVersionUID = 1L;
 
 		public Hash $(final String name, final Object value) {
 			put(name, value);
@@ -79,7 +80,7 @@ public class AbstractHelperTest {
 
 	public void shouldCompileTo(final String template, final String context,
 			final String expected, final String message) throws IOException {
-		Object deserializedContext = context;
+		var deserializedContext = (Object) context;
 		if (deserializedContext != null) {
 			deserializedContext = new Yaml().load(context);
 		}
@@ -124,8 +125,8 @@ public class AbstractHelperTest {
 	public void shouldCompileTo(final String template, final Object context,
 			final Hash helpers, final Hash partials, final String expected, final String message)
 					throws IOException {
-		Template t = compile(template, helpers, partials);
-		String result = t.apply(configureContext(context));
+		var t = compile(template, helpers, partials);
+		var result = t.apply(configureContext(context));
 		org.junit.jupiter.api.Assertions.assertEquals(expected, result,
 				"'" + expected + "' should === '" + result + "': " + message);
 	}
@@ -139,7 +140,7 @@ public class AbstractHelperTest {
 	 * @throws IOException
 	 */
 	public String renderTemplate(final String template, final Object data) throws IOException {
-		Template t = compile(template, new Hash(), new Hash());
+		var t = compile(template, new Hash(), new Hash());
 		return t.apply(data);
 	}
 
@@ -169,16 +170,16 @@ public class AbstractHelperTest {
 	public Template compile(final String template, final Hash helpers, final Hash partials,
 			final boolean stringParams)
 					throws IOException {
-		MapTemplateLoader loader = new MapTemplateLoader();
-		for (Entry<String, Object> entry : partials.entrySet()) {
+		var loader = new MapTemplateLoader();
+		for (var entry : partials.entrySet()) {
 			loader.define(entry.getKey(), (String) entry.getValue());
 		}
-		Handlebars handlebars = newHandlebars().with(loader);
+		var handlebars = newHandlebars().with(loader);
 		configure(handlebars);
 		handlebars.setStringParams(stringParams);
 
-		for (Entry<String, Object> entry : helpers.entrySet()) {
-			final Object value = entry.getValue();
+		for (var entry : helpers.entrySet()) {
+			final var value = entry.getValue();
 			final Helper<?> helper;
 			if (!(value instanceof Helper)) {
 				helper = new Helper<Object>() {
@@ -192,7 +193,7 @@ public class AbstractHelperTest {
 			}
 			handlebars.registerHelper(entry.getKey(), helper);
 		}
-		Template t = handlebars.compileInline(template);
+		var t = handlebars.compileInline(template);
 		return t;
 	}
 
@@ -206,7 +207,7 @@ public class AbstractHelperTest {
 	public static final Object $ = new Object();
 
 	public static Hash $(final Object... attributes) {
-		Hash model = new Hash();
+		var model = new Hash();
 		for (int i = 0; i < attributes.length; i += 2) {
 			model.$((String) attributes[i], attributes[i + 1]);
 		}

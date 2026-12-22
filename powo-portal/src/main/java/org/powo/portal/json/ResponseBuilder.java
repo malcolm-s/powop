@@ -37,7 +37,7 @@ public class ResponseBuilder {
 	public SearchResponse buildJsonResponse(QueryResponse queryResponse) {
 		highlights = queryResponse.getHighlighting();
 		if(queryResponse.getResults() != null && !queryResponse.getResults().isEmpty()) {
-			for(SolrDocument document : queryResponse.getResults()) {
+			for(var document : queryResponse.getResults()) {
 				addResult(document);
 			}
 		}
@@ -47,10 +47,12 @@ public class ResponseBuilder {
 	}
 
 	private void setPageInfo(QueryResponse queryResponse) {
-		@SuppressWarnings("unchecked")
-		SimpleOrderedMap<String> params = (SimpleOrderedMap<String>) queryResponse.getResponseHeader().get("params");
-		Integer rows = Integer.parseInt(params.get("rows"));
-		int totalResults = (int)queryResponse.getResults().getNumFound();
+		var headerParams = queryResponse.getResponseHeader().get("params");
+		if (!(headerParams instanceof SimpleOrderedMap<?> params)) {
+			throw new IllegalStateException("Search response has no params");
+		}
+		var rows = Integer.parseInt((String) params.get("rows"));
+		var totalResults = (int)queryResponse.getResults().getNumFound();
 
 		response.perPage(rows);
 		response.totalPages(IntMath.divide(totalResults, rows, RoundingMode.CEILING));
@@ -59,7 +61,7 @@ public class ResponseBuilder {
 	}
 
 	private void addResult(SolrDocument document) {
-		SearchResultBuilder result = SearchResult.builder()
+		var result = SearchResult.builder()
 				.fqId(getStr(document, "taxon.identifier_s"))
 				.url("/taxon/" + getStr(document, "taxon.identifier_s"))
 				.name(getStr(document, "taxon.scientific_name_s_lower"))
@@ -69,7 +71,7 @@ public class ResponseBuilder {
 				.kingdom(getStr(document, "taxon.kingdom_s_lower"));
 
 		if(!getBool(document, "taxon.is_accepted_b") && document.containsKey("taxon.accepted.identifier_s")) {
-			SearchResult synonym = SearchResult.builder()
+			var synonym = SearchResult.builder()
 					.fqId(getStr(document, "taxon.accepted.identifier_s"))
 					.url("/taxon/" + document.get("taxon.accepted.identifier_s"))
 					.name(getStr(document, "taxon.accepted.scientific_name_s_lower"))
@@ -81,7 +83,7 @@ public class ResponseBuilder {
 		}
 
 		if(document.get("taxon.rank_s_lower") != null) {
-			String rank =  WordUtils.capitalizeFully((String)document.get("taxon.rank_s_lower"));
+			var rank =  WordUtils.capitalizeFully((String)document.get("taxon.rank_s_lower"));
 			result.rank(rank);
 		}
 
@@ -110,7 +112,7 @@ public class ResponseBuilder {
 			"taxon.synonyms_ss_lower");
 
 	private void addSnippets(SearchResultBuilder result, SolrDocument document) {
-		List<String> snippets = getHighlightSnippets(document);
+		var snippets = getHighlightSnippets(document);
 		if(snippets.isEmpty()){
 			snippets = defaultSnippet(document);
 		}
@@ -120,15 +122,15 @@ public class ResponseBuilder {
 	}
 
 	private List<String> getHighlightSnippets(SolrDocument document) {
-		List<String> snippets = new ArrayList<>();
+		var snippets = new ArrayList<String>();
 		if(highlights.get(document.get("id").toString()) == null) {
 			return snippets;
 		}
-		Map<String, List<String>> highlight = highlights.get(document.get("id"));
+		var highlight = highlights.get(document.get("id"));
 		if(highlight.isEmpty()) {
 			return snippets;
 		}
-		for(Entry<String, List<String>> entry : highlight.entrySet()) {
+		for(var entry : highlight.entrySet()) {
 			addHighlightSnippet(snippets, entry);
 		}
 		return snippets;
@@ -139,18 +141,18 @@ public class ResponseBuilder {
 			return;
 		}
 		if(fieldNames.containsKey(entry.getKey()) && !blacklist.contains(entry.getKey())) {
-			String key = WordUtils.capitalizeFully(fieldNames.get(entry.getKey()));
+			var key = WordUtils.capitalizeFully(fieldNames.get(entry.getKey()));
 			snippets.add(" <b>" + key + "</b>: " + entry.getValue().get(0));
 		}
 	}
 
 	private List<String> defaultSnippet(SolrDocument document){
-		List<String> snippets = new ArrayList<String>();
-		String defaultName = defaultCommonName(document);
-		String defaultDescription = defaultDescription(document);
+		var snippets = new ArrayList<String>();
+		var defaultName = defaultCommonName(document);
+		var defaultDescription = defaultDescription(document);
 		if(defaultName != null){
 			logger.debug("adding default name");
-			String key = WordUtils.capitalizeFully(fieldNames.get("taxon.vernacular_names_t"));
+			var key = WordUtils.capitalizeFully(fieldNames.get("taxon.vernacular_names_t"));
 			snippets.add(" <b>" + key + "</b>: " + defaultName);
 		}
 		if(defaultDescription != null){

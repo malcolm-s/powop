@@ -57,7 +57,7 @@ public class Distributions {
 	public Distributions(Taxon taxon) {
 		this.distributions = taxon.getDistribution();
 		this.sources = new HashSet<>();
-		for (Distribution d : distributions) {
+		for (var d : distributions) {
 			sources.add(d.getAuthority());
 		}
 		this.natives = filterBy(d -> Native.equals(d.getEstablishment()));

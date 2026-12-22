@@ -22,7 +22,7 @@ public class SummaryTest {
 	private Set<Distribution> oneDistribution = new HashSet<Distribution>(Arrays.asList(createDist(Location.ABT)));
 
 	private Set<Distribution> manyDistributions() {
-		Set<Distribution> distributions = new HashSet<Distribution>();
+		var distributions = new HashSet<Distribution>();
 
 		distributions.addAll(Arrays.asList(
 				createDist(Location.NORTHERN_EUROPE),
@@ -35,14 +35,14 @@ public class SummaryTest {
 	}
 
 	private Distribution createDist(Location location) {
-		Distribution dist = new Distribution();
+		var dist = new Distribution();
 		dist.setLocation(location);
 		return dist;
 	}
 
 	@Test
 	public void taxonAcceptedSummary() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonRank(Rank.SPECIES);
 		tax.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		assertEquals("This species is accepted.", new Summary(tax, messageSource).build());
@@ -50,28 +50,28 @@ public class SummaryTest {
 
 	@Test
 	public void taxonSynonoymSummary() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Synonym);
 		assertEquals("This is a synonym", new Summary(tax, messageSource).build());
 	}
 
 	@Test
 	public void taxonArtificialHybridSummary() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Artificial_Hybrid);
 		assertEquals("This taxon is an artifical hybrid.", new Summary(tax, messageSource).build());
 	}
 
 	@Test
 	public void taxonUnplacedSummary() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Unplaced);
 		assertEquals("This is an unplaced name.", new Summary(tax, messageSource).build());
 	}
 
 	@Test
 	public void taxonAcceptedSummaryWithDistribution() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		tax.setDistribution(oneDistribution);
 		System.out.println(new Summary(tax, messageSource).build());
@@ -81,28 +81,28 @@ public class SummaryTest {
 
 	@Test
 	public void taxonAcceptedSummaryWithUses() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		System.out.println(new Summary(tax, messageSource).build());
 	}
 
 	@Test
 	public void taxonAcceptedSummaryWithGeographicArea() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		System.out.println(new Summary(tax, messageSource).build());
 	}
 
 	@Test
 	public void taxonAcceptedSummaryWithGeographicAreaDistributionAndUses() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		System.out.println(new Summary(tax, messageSource).build());
 	}
 
 	@Test
 	public void taxonWCSDistribution() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		tax.setTaxonRemarks("Andaman Is., Thailand to W. Malesia.");
 		assertEquals("This taxon is accepted, and its native range is Andaman Islands, Thailand to W. Malesia.",
@@ -111,7 +111,7 @@ public class SummaryTest {
 
 	@Test
 	public void taxonWCSUncertainDistribution() {
-		Taxon tax = new Taxon();
+		var tax = new Taxon();
 		tax.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		tax.setTaxonRemarks("(Guatamala) ? (?)");
 		assertEquals("This taxon is accepted, and its native range is likely to be (Guatamala) ?.",

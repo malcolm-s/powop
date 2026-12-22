@@ -14,7 +14,7 @@ import com.github.jknack.handlebars.Handlebars;
 public class ImageHelperTest extends AbstractHelperTest {
 	@Override
 	protected Handlebars newHandlebars() {
-		String[] secureDomains = {"cdn.com"};
+		var secureDomains = new String[] {"cdn.com"};
 		var cdn = new CDNImageHelper("test", "https://cdn.com", secureDomains);
 		var handlebars = super.newHandlebars();
 		handlebars.registerHelpers(new ImageHelper(cdn));

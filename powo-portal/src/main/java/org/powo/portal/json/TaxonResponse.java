@@ -3,7 +3,6 @@ package org.powo.portal.json;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.powo.model.Distribution;
 import org.powo.model.Taxon;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -34,7 +33,7 @@ public class TaxonResponse {
 	public List<DistributionResponse> getDistributions() {
 		if (distributions == null && taxon != null) {
 			distributions = new ArrayList<>(taxon.getDistribution().size());
-			for (Distribution dist : taxon.getDistribution()) {
+			for (var dist : taxon.getDistribution()) {
 				distributions.add(new DistributionResponse(dist));
 			}
 		}
@@ -47,12 +46,12 @@ public class TaxonResponse {
 			return null;
 		}
 
-		List<Geometry> list = new ArrayList<Geometry>(taxon.getDistribution().size());
-		for (Distribution d : taxon.getDistribution()) {
+		var list = new ArrayList<Geometry>(taxon.getDistribution().size());
+		for (var d : taxon.getDistribution()) {
 			list.add(d.getLocation().getEnvelope());
 		}
 
-		GeometryCollection geometryCollection = new GeometryCollection(
+		var geometryCollection = new GeometryCollection(
 				list.toArray(new Geometry[list.size()]), new GeometryFactory());
 		return geometryCollection.getEnvelope().getCoordinates();
 	}

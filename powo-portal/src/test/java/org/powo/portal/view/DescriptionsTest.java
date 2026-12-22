@@ -7,8 +7,6 @@ import static org.hamcrest.Matchers.contains;
 import static org.powo.model.constants.DescriptionType.*;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 
 import org.powo.model.Description;
 import org.powo.model.Taxon;
@@ -17,8 +15,6 @@ import org.powo.model.registry.Organisation;
 import org.powo.model.constants.TaxonomicStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.portal.view.Descriptions.DescriptionsBySource;
-import org.powo.portal.view.Descriptions.DescriptionsByType;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedSet;
@@ -44,9 +40,9 @@ public class DescriptionsTest {
 
 	@Test
 	public void testBySource() {
-		Description d2 = new Description();
-		Description d3 = new Description();
-		Organisation o2 = new Organisation();
+		var d2 = new Description();
+		var d3 = new Description();
+		var o2 = new Organisation();
 
 		o2.setAbbreviation("FTEA");
 		o2.setTitle("Flora of Tropical East Africa");
@@ -67,12 +63,12 @@ public class DescriptionsTest {
 
 		taxon.setDescriptions(ImmutableSet.<Description>of(d1, d2, d3));
 
-		Descriptions ds = new Descriptions(taxon);
+		var ds = new Descriptions(taxon);
 
-		Collection<DescriptionsBySource> dbs = ds.getBySource();
+		var dbs = ds.getBySource();
 		assertEquals(2, dbs.size());
-		List<String> abbreviations = new ArrayList<>();
-		for(DescriptionsBySource d : dbs) {
+		var abbreviations = new ArrayList<>();
+		for(var d : dbs) {
 			abbreviations.add(d.source.getAbbreviation());
 		}
 
@@ -81,8 +77,8 @@ public class DescriptionsTest {
 
 	@Test
 	public void testBySourceWithPrimarySource() {
-		Description d2 = new Description();
-		Organisation o2 = new Organisation();
+		var d2 = new Description();
+		var o2 = new Organisation();
 
 		o2.setAbbreviation("FTEA");
 		o2.setTitle("Flora of Tropical East Africa");
@@ -98,11 +94,11 @@ public class DescriptionsTest {
 
 		taxon.setDescriptions(ImmutableSet.<Description>of(d1, d2));
 
-		Descriptions ds = new Descriptions(taxon, o1);
-		Collection<DescriptionsBySource> dbs = ds.getBySource();
+		var ds = new Descriptions(taxon, o1);
+		var dbs = ds.getBySource();
 		assertEquals(2, dbs.size());
-		List<String> abbreviations = new ArrayList<>();
-		for(DescriptionsBySource d : dbs) {
+		var abbreviations = new ArrayList<>();
+		for(var d : dbs) {
 			abbreviations.add(d.source.getAbbreviation());
 		}
 		assertThat(abbreviations, contains("FWTA", "FTEA"));
@@ -111,7 +107,7 @@ public class DescriptionsTest {
 		dbs = ds.getBySource();
 		assertEquals(2, dbs.size());
 		abbreviations = new ArrayList<>();
-		for(DescriptionsBySource d : dbs) {
+		for(var d : dbs) {
 			abbreviations.add(d.source.getAbbreviation());
 		}
 		assertThat(abbreviations, contains("FTEA", "FWTA"));
@@ -119,7 +115,7 @@ public class DescriptionsTest {
 
 	@Test
 	public void testDescriptionTypeFiltering() {
-		Description d2 = new Description();
+		var d2 = new Description();
 
 		d1.setType(useAnimalFoodBees);
 		d1.setDescription("BEES!!!");
@@ -130,7 +126,7 @@ public class DescriptionsTest {
 
 		taxon.setDescriptions(ImmutableSet.<Description>of(d1, d2));
 
-		Descriptions ds = new Descriptions(taxon, null, true);
+		var ds = new Descriptions(taxon, null, true);
 	}
 
 	@Test
@@ -140,22 +136,22 @@ public class DescriptionsTest {
 
 		taxon.setDescriptions(ImmutableSet.<Description>of(d1));
 
-		Descriptions uses = new Descriptions(taxon, null, true);
-		for(DescriptionsBySource dbs : uses.getBySource()) {
-			for(DescriptionsByType dbt : dbs.byType) {
+		var uses = new Descriptions(taxon, null, true);
+		for(var dbs : uses.getBySource()) {
+			for(var dbt : dbs.byType) {
 				assertEquals(DescriptionType.useAnimalFoodBees, dbt.type);
 			}
 		}
 
 		// Data tagged with use should not show up in the morphological descriptions
-		Descriptions desc = new Descriptions(taxon);
+		var desc = new Descriptions(taxon);
 		assertEquals(0, desc.getBySource().size());
 	}
 
 	@Test
 	public void testSynonymDescriptions() {
-		Description d2 = new Description();
-		Taxon synonym = new Taxon();
+		var d2 = new Description();
+		var synonym = new Taxon();
 		synonym.setScientificName("Eucalypton");
 		synonym.setTaxonomicStatus(TaxonomicStatus.Synonym);
 
@@ -170,8 +166,8 @@ public class DescriptionsTest {
 		taxon.setDescriptions(ImmutableSet.<Description>of(d1));
 		taxon.setSynonymNameUsages(ImmutableSet.<Taxon>of(synonym));
 
-		Descriptions ds = new Descriptions(taxon);
-		for(DescriptionsBySource dbs : ds.getBySource()) {
+		var ds = new Descriptions(taxon);
+		for(var dbs : ds.getBySource()) {
 			if(dbs.asTaxon.getScientificName().equals("Eucalypton")) {
 				assertEquals(d2, dbs.byType.get(0).descriptions.get(0));
 			} else {
@@ -182,8 +178,8 @@ public class DescriptionsTest {
 
 	@Test
 	public void testOrderingByDescriptionId() {
-		Description d2 = new Description();
-		Description d3 = new Description();
+		var d2 = new Description();
+		var d3 = new Description();
 
 		d1.setType(DescriptionType.morphologyGeneralHabit);
 		d1.setId(1L);
@@ -201,21 +197,21 @@ public class DescriptionsTest {
 
 		taxon.setDescriptions(ImmutableSet.<Description>of(d1, d2, d3));
 
-		Descriptions ds = new Descriptions(taxon);
+		var ds = new Descriptions(taxon);
 		print(ds);
 
-		DescriptionsBySource dbs = Iterators.getOnlyElement(ds.getBySource().iterator());
+		var dbs = Iterators.getOnlyElement(ds.getBySource().iterator());
 		assertEquals(d1.getType(), dbs.byType.get(0).type);
 		assertEquals(d3.getType(), dbs.byType.get(1).type);
 		assertEquals(d2.getType(), dbs.byType.get(2).type);
 	}
 
 	private void print(Descriptions descriptions) {
-		for(DescriptionsBySource dbs : descriptions.getBySource()) {
+		for(var dbs : descriptions.getBySource()) {
 			System.out.print("{" + dbs.source.getTitle() + " as " + dbs.asTaxon.getScientificName() + ": ");
-			for(DescriptionsByType dbt : dbs.byType) {
+			for(var dbt : dbs.byType) {
 				System.out.print(dbt.type + " [");
-				for(Description d : dbt.descriptions) {
+				for(var d : dbt.descriptions) {
 					System.out.print(d.getDescription() + " ");
 				}
 				System.out.print("] ");

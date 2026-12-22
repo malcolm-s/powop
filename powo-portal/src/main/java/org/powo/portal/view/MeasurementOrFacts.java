@@ -1,7 +1,5 @@
 package org.powo.portal.view;
 
-import java.util.Collection;
-
 import org.powo.api.job.WCSPTerm;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.Taxon;
@@ -21,7 +19,7 @@ public class MeasurementOrFacts {
 	}
 
 	public MeasurementOrFact getHabitat() {
-		Collection<MeasurementOrFact> habitat = Collections2.filter(taxon.getMeasurementsOrFacts(), new IsType(WCSPTerm.Habitat));
+		var habitat = Collections2.filter(taxon.getMeasurementsOrFacts(), new IsType(WCSPTerm.Habitat));
 		return habitat.size() == 1 ?
 				Iterables.getOnlyElement(habitat) :
 				null;

@@ -18,7 +18,7 @@ public class NameHelperTest extends AbstractHelperTest {
 
 	@Override
 	protected Handlebars newHandlebars() {
-		Handlebars handlebars = super.newHandlebars();
+		var handlebars = super.newHandlebars();
 		handlebars.registerHelpers(new NameHelper());
 		return handlebars;
 	}

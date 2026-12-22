@@ -13,7 +13,7 @@ public class AssetHelperTestDevelopmentMode extends AbstractHelperTest {
 
 	@Override
 	protected Handlebars newHandlebars() {
-		Handlebars handlebars = super.newHandlebars();
+		var handlebars = super.newHandlebars();
 		handlebars.registerHelpers(
 				new AssetHelper(true, Clock.fixed(Instant.parse("2020-01-18T17:26:00Z"), ZoneOffset.UTC)));
 		return handlebars;
