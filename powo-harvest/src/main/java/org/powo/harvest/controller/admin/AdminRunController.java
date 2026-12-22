@@ -1,7 +1,5 @@
 package org.powo.harvest.controller.admin;
 
-import java.util.List;
-
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.powo.harvest.service.HarvestRunService;
@@ -19,21 +17,18 @@ public class AdminRunController extends AdminControllerSupport {
 
 	private static final int RUN_HISTORY_LIMIT = 100;
 
-	private final HarvestRunService harvestRunService;
-
 	private final JobExecutionService jobExecutionService;
 
 	public AdminRunController(
 			final HarvestRunService harvestRunService,
 			final JobExecutionService jobExecutionService) {
 		super(harvestRunService);
-		this.harvestRunService = harvestRunService;
 		this.jobExecutionService = jobExecutionService;
 	}
 
 	@GetMapping
 	public String list(final HttpServletRequest request, final Model model) {
-		List<RunRow> runs = jobExecutionService.recentRuns(RUN_HISTORY_LIMIT).stream()
+		var runs = jobExecutionService.recentRuns(RUN_HISTORY_LIMIT).stream()
 				.map(run -> new RunRow(run, AdminFormat.date(run.getStartTime()),
 						AdminFormat.duration(run.getDuration())))
 				.toList();
@@ -45,7 +40,7 @@ public class AdminRunController extends AdminControllerSupport {
 	@PostMapping("/run-all")
 	public String runAll(final RedirectAttributes redirect) {
 		try {
-			harvestRunService.runAll();
+			startRunAll();
 			redirect.addFlashAttribute("message", "Started harvesting all resources");
 		} catch (IllegalStateException e) {
 			redirect.addFlashAttribute("error", "A harvest is already running");
@@ -56,7 +51,7 @@ public class AdminRunController extends AdminControllerSupport {
 	@PostMapping("/reindex")
 	public String reindex(final RedirectAttributes redirect) {
 		try {
-			harvestRunService.runReindex();
+			startRunReindex();
 			redirect.addFlashAttribute("message", "Started reindexing taxa");
 		} catch (IllegalStateException e) {
 			redirect.addFlashAttribute("error", "A harvest is already running");

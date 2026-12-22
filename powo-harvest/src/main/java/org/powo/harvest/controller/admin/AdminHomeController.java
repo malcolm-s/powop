@@ -7,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/admin")
@@ -23,14 +22,11 @@ public class AdminHomeController extends AdminControllerSupport {
 	}
 
 	@GetMapping("/login")
-	public String login(
-			@RequestParam(name = "error", required = false) final String error,
-			@RequestParam(name = "logout", required = false) final String logout,
-			final HttpServletRequest request,
-			final Model model) {
+	public String login(final HttpServletRequest request, final Model model) {
 		model.addAttribute("page", page("Login", "login", request, model));
-		model.addAttribute("loginError", error != null);
-		model.addAttribute("loggedOut", logout != null);
+		var parameters = request.getParameterMap();
+		model.addAttribute("loginError", parameters.containsKey("error"));
+		model.addAttribute("loggedOut", parameters.containsKey("logout"));
 		return "admin/login";
 	}
 }

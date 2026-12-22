@@ -241,6 +241,7 @@ The platform should compile and run before the admin pages are added.
   - Admin pages use form login with a session. `/admin/login` and `/admin/assets/**` are public, all other `/admin/**` pages require login. Admin forms use CSRF; `/api/1/**` ignores CSRF and keeps HTTP Basic auth. `GET /api/1/**` stays public. The old `/api/1/login` endpoint is removed.
   - The configuration import loop moves to `ConfigurationService`. Recent run queries move to `JobExecutionService` and are shared by the API and the admin pages.
   - The ingress proxies `/admin` to the harvester context (`/harvester/admin`). The `powo-static` admin files and the dashboard module are removed.
+  - Review fixes after the first push: last run for a resource scans all batch history instead of the newest 200 runs; HTTP Basic auth applies only to `/api/1/**` and admin pages use form login only; login error and logout messages render; `JobExecutionInfo` converts Spring Batch 6 `LocalDateTime` times to Joda time. Integration tests cover edit, organisation detail, logout, rendered CSRF tokens, multipart import with resources and the `/harvester` context path.
 
 Still open:
 
@@ -253,13 +254,13 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
 - `python3 config/checkstyle/check-var.py b85e6d8e3` passes.
 - Maven Checkstyle passes for `powo-core`, `powo-harvest` and `powo-portal`.
 - SpotBugs passes for `powo-core`, `powo-harvest` and `powo-portal`.
-- Unit tests pass: 127 core, 47 harvest and 58 portal tests, with 0 skipped.
-- MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests and 26 harvest tests pass, with 0 skipped. This profile excludes the `solr` tag.
+- Unit tests pass: 127 core, 48 harvest and 58 portal tests, with 0 skipped.
+- MariaDB integration tests pass with `-Pintegration`: 14 core persistence tests and 30 harvest tests pass, with 0 skipped. This profile excludes the `solr` tag.
 - Solr integration tests pass with `-Psolr` against Solr 7.5.0: harvest runs 11 tests, all pass and 0 skipped. The profile selects the `solr` tag.
   - `SearchIntegrationTest` checks indexing, search and autocomplete (7 tests).
   - `ReIndexingJobIntegrationTest` waits for the asynchronous job and checks that it completes and indexes 2 taxa. It also runs a Batch 6 job against the updated MariaDB schema.
   - `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` seed two taxa in different families, run the download jobs, check job completion, check that the archive has 7 entries, check the exported rows and check that the selected family filter excludes the other taxon.
-- Unit test line coverage: `powo-core` 55.96%, `powo-harvest` 28.80% and `powo-portal` 44.69%. The JaCoCo checks pass with floors 0.53, 0.26 and 0.43.
+- Unit test line coverage: `powo-core` 55.95%, `powo-harvest` 29.14% and `powo-portal` 44.69%. The JaCoCo checks pass with floors 0.53, 0.26 and 0.43.
 - CI starts the MariaDB 10.3.5 and Solr 7.5 containers for the integration test jobs.
 - Functional tests, the Docker containers and Tomcat deployment were not run in this VM. CI runs the MariaDB and Solr containers and builds the WARs.
 

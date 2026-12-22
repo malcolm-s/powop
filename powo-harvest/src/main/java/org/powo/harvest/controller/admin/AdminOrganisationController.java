@@ -1,6 +1,5 @@
 package org.powo.harvest.controller.admin;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -26,8 +25,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/organisations")
 public class AdminOrganisationController extends AdminControllerSupport {
-
-	private static final int RUN_HISTORY_LIMIT = 200;
 
 	private final OrganisationService organisationService;
 
@@ -175,16 +172,12 @@ public class AdminOrganisationController extends AdminControllerSupport {
 	}
 
 	private List<ResourceRow> resourceRows(final Organisation organisation) {
-		var runs = jobExecutionService.latestRunsByResource(RUN_HISTORY_LIMIT);
 		var resources = organisation.getResources() == null
 				? List.<Resource>of()
 				: organisation.getResources().stream().sorted(HarvestRunService.RUN_ORDER).toList();
-		var rows = new ArrayList<ResourceRow>();
-		int order = 1;
-		for (var resource : resources) {
-			rows.add(new ResourceRow(resource, order++, runs.get(resource.getIdentifier())));
-		}
-		return rows;
+		var runs = jobExecutionService.latestRunsByResource(
+				resources.stream().map(Resource::getIdentifier).toList());
+		return ResourceRow.rows(resources, runs);
 	}
 
 	private String formView(

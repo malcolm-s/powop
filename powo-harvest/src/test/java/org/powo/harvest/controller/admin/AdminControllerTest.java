@@ -28,6 +28,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.easymock.Capture;
+import org.easymock.EasyMock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.powo.api.OrganisationService;
@@ -50,7 +51,6 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.DefaultCsrfToken;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.servlet.ViewResolver;
 
 
 class AdminControllerTest {
@@ -106,7 +106,7 @@ class AdminControllerTest {
 		var engine = gg.jte.TemplateEngine.createPrecompiled(gg.jte.ContentType.Html);
 		var properties = new gg.jte.springframework.boot.autoconfigure.JteProperties();
 		properties.setTemplateSuffix(".jte");
-		ViewResolver viewResolver = new gg.jte.springframework.boot.autoconfigure.JteViewResolver(engine, properties);
+		var viewResolver = new gg.jte.springframework.boot.autoconfigure.JteViewResolver(engine, properties);
 
 		mvc = MockMvcBuilders.standaloneSetup(
 				new AdminHomeController(harvestRunService),
@@ -243,7 +243,7 @@ class AdminControllerTest {
 	void runResourceLaunchesHarvestAndRejectsSecondRun() throws Exception {
 		expect(resourceService.find("res-one")).andReturn(resource).anyTimes();
 		expect(resourceService.load("res-one")).andReturn(resource);
-		Capture<JobLaunchRequest> request = newCapture();
+		var request = EasyMock.<JobLaunchRequest>newCapture();
 		jobLauncher.launch(capture(request));
 		expectLastCall();
 		replay(organisationService, resourceService, jobLauncher, jobExplorer);
@@ -407,7 +407,7 @@ class AdminControllerTest {
 	void runsPageAndRunAll() throws Exception {
 		expect(jobExplorer.getJobNames()).andReturn(List.of());
 		expect(resourceService.list()).andReturn(List.of());
-		Capture<JobLaunchRequest> request = newCapture();
+		var request = EasyMock.<JobLaunchRequest>newCapture();
 		jobLauncher.launch(capture(request));
 		expectLastCall();
 		replay(organisationService, resourceService, jobLauncher, jobExplorer);
@@ -443,7 +443,7 @@ class AdminControllerTest {
 	}
 
 	private static MockHttpServletRequest csrf(MockHttpServletRequest request) {
-		CsrfToken token = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "test-token");
+		var token = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "test-token");
 		request.setAttribute(CsrfToken.class.getName(), token);
 		return request;
 	}

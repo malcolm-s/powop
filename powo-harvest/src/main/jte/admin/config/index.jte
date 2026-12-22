@@ -13,7 +13,7 @@
 
 <h2>Import</h2>
 <p>Load a configuration into an empty database.</p>
-<form method="post" enctype="multipart/form-data" action="${page.contextPath()}/admin/config/import">
+<form method="post" enctype="multipart/form-data" action="${page.contextPath()}/admin/config/import?${page.csrfParameterName()}=${page.csrfToken()}">
 	<input type="hidden" name="${page.csrfParameterName()}" value="${page.csrfToken()}">
 	<input type="file" name="file" accept="application/json">
 	<button type="submit">Import configuration</button>

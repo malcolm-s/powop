@@ -1,5 +1,9 @@
 package org.powo.harvest.controller.admin;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.powo.api.job.JobExecutionInfo;
@@ -10,6 +14,17 @@ import org.powo.model.registry.Resource;
  * One resource row in the admin resource lists.
  */
 public record ResourceRow(Resource resource, int runOrder, JobExecutionInfo lastRun) {
+
+	public static List<ResourceRow> rows(
+			final Collection<Resource> resources,
+			final Map<String, JobExecutionInfo> latestRuns) {
+		var rows = new ArrayList<ResourceRow>();
+		var order = 1;
+		for (var resource : resources) {
+			rows.add(new ResourceRow(resource, order++, latestRuns.get(resource.getIdentifier())));
+		}
+		return rows;
+	}
 
 	public String taxonModeLabel() {
 		var mode = resource.getTaxonMode() == null ? TaxonMode.NONE : resource.getTaxonMode();

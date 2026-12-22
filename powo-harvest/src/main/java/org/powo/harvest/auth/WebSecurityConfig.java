@@ -3,10 +3,12 @@ package org.powo.harvest.auth;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
@@ -29,17 +31,32 @@ public class WebSecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	@Order(1)
+	public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
 		http
-		.csrf(csrf -> csrf.ignoringRequestMatchers("/api/1/**"))
+		.securityMatcher("/api/1/**")
+		.csrf(AbstractHttpConfigurer::disable)
 		.exceptionHandling(exception -> exception.authenticationEntryPoint(entryPoint))
 		.authorizeHttpRequests(authorize -> authorize
-			.requestMatchers("/admin/login", "/admin/assets/**").permitAll()
-			.requestMatchers("/admin/**").authenticated()
 			.requestMatchers(HttpMethod.POST, "/api/1/**").authenticated()
 			.requestMatchers(HttpMethod.DELETE, "/api/1/**").authenticated()
 			.anyRequest().permitAll())
 		.httpBasic(Customizer.withDefaults())
+		.formLogin(AbstractHttpConfigurer::disable)
+		.logout(AbstractHttpConfigurer::disable);
+		return http.build();
+	}
+
+	@Bean
+	@Order(2)
+	public SecurityFilterChain adminSecurityFilterChain(HttpSecurity http) throws Exception {
+		http
+		.csrf(Customizer.withDefaults())
+		.exceptionHandling(exception -> exception.authenticationEntryPoint(entryPoint))
+		.authorizeHttpRequests(authorize -> authorize
+			.requestMatchers("/admin/login", "/admin/assets/**").permitAll()
+			.requestMatchers("/admin/**").authenticated()
+			.anyRequest().permitAll())
 		.formLogin(form -> form
 			.loginPage("/admin/login")
 			.loginProcessingUrl("/admin/login")

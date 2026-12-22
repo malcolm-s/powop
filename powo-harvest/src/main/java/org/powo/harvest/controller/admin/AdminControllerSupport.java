@@ -41,6 +41,18 @@ public abstract class AdminControllerSupport {
 				message(model, "error"));
 	}
 
+	protected void startResourceRun(final String identifier) {
+		harvestRunService.runResource(identifier);
+	}
+
+	protected void startRunAll() {
+		harvestRunService.runAll();
+	}
+
+	protected void startRunReindex() {
+		harvestRunService.runReindex();
+	}
+
 	protected static List<String> errors(final BindingResult result) {
 		return result.getAllErrors().stream()
 				.map(error -> error instanceof FieldError field

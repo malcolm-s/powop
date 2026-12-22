@@ -17,6 +17,8 @@
 package org.powo.api.job;
 
 import java.io.Serializable;
+import java.time.Duration;
+import java.time.ZoneId;
 
 import org.joda.time.DateTime;
 import org.powo.model.marshall.json.DateTimeSerializer;
@@ -77,11 +79,12 @@ public class JobExecutionInfo implements Serializable {
 		if (jobExecution.getJobParameters() != null) {
 			this.resource = jobExecution.getJobParameters().getString("resource.identifier");
 		}
-		if (jobExecution.getStartTime() != null) {
-			var start = new DateTime(jobExecution.getStartTime());
-			this.startTime = start;
-			if (jobExecution.getEndTime() != null) {
-				this.duration = new DateTime(jobExecution.getEndTime()).minus(start.getMillis());
+		var startTime = jobExecution.getStartTime();
+		if (startTime != null) {
+			this.startTime = new DateTime(startTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+			var endTime = jobExecution.getEndTime();
+			if (endTime != null) {
+				this.duration = new DateTime(Duration.between(startTime, endTime).toMillis());
 			}
 		}
 		for (StepExecution stepExecution : jobExecution.getStepExecutions()) {

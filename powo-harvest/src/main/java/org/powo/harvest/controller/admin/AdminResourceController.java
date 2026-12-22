@@ -1,6 +1,5 @@
 package org.powo.harvest.controller.admin;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,15 +27,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin/resources")
 public class AdminResourceController extends AdminControllerSupport {
 
-	private static final int RUN_HISTORY_LIMIT = 200;
-
 	private final ResourceService resourceService;
 
 	private final OrganisationService organisationService;
 
 	private final JobExecutionService jobExecutionService;
-
-	private final HarvestRunService harvestRunService;
 
 	public AdminResourceController(
 			final HarvestRunService harvestRunService,
@@ -44,7 +39,6 @@ public class AdminResourceController extends AdminControllerSupport {
 			final OrganisationService organisationService,
 			final JobExecutionService jobExecutionService) {
 		super(harvestRunService);
-		this.harvestRunService = harvestRunService;
 		this.resourceService = resourceService;
 		this.organisationService = organisationService;
 		this.jobExecutionService = jobExecutionService;
@@ -52,17 +46,13 @@ public class AdminResourceController extends AdminControllerSupport {
 
 	@GetMapping
 	public String list(final HttpServletRequest request, final Model model) {
-		var runs = jobExecutionService.latestRunsByResource(RUN_HISTORY_LIMIT);
 		var resources = resourceService.list().stream()
 				.sorted(HarvestRunService.RUN_ORDER)
 				.toList();
-		var rows = new ArrayList<ResourceRow>();
-		int order = 1;
-		for (var resource : resources) {
-			rows.add(new ResourceRow(resource, order++, runs.get(resource.getIdentifier())));
-		}
+		var runs = jobExecutionService.latestRunsByResource(
+				resources.stream().map(Resource::getIdentifier).toList());
 		model.addAttribute("page", page("Resources", "resources", request, model));
-		model.addAttribute("resources", rows);
+		model.addAttribute("resources", ResourceRow.rows(resources, runs));
 		return "admin/resources/list";
 	}
 
@@ -211,7 +201,7 @@ public class AdminResourceController extends AdminControllerSupport {
 			return "redirect:/admin/resources";
 		}
 		try {
-			harvestRunService.runResource(identifier);
+			startResourceRun(identifier);
 			redirect.addFlashAttribute("message", "Started harvesting " + resource.getTitle());
 		} catch (IllegalStateException e) {
 			redirect.addFlashAttribute("error", "A harvest is already running");
