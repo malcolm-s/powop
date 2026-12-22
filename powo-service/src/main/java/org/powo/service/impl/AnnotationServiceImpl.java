@@ -42,6 +42,7 @@ public class AnnotationServiceImpl extends SearchableServiceImpl<Annotation, Ann
 	@Override
 	@Transactional(readOnly = true)
 	public Annotation findAnnotation(RecordType recordType, Long id, Long jobId) {
-		return repository.findAnnotation(recordType == null ? null : recordType.name(), id, jobId).orElse(null);
+		var type = recordType == null ? RecordType.Taxon : recordType;
+		return repository.findAnnotation(type.name(), id, jobId).orElse(null);
 	}
 }

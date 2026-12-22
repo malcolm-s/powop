@@ -26,8 +26,6 @@ import org.apache.solr.client.solrj.SolrClient;
 import org.powo.api.SearchableObjectService;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.apache.solr.client.solrj.SolrQuery;
-import org.apache.solr.client.solrj.response.QueryResponse;
-import org.apache.solr.client.solrj.response.SuggesterResponse;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -82,7 +80,7 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 	@Test
 	public final void testSearch() throws Exception {
 		SolrQuery query = new QueryBuilder().addParam("any", "Aus").build();
-		QueryResponse results = searchableObjectService.search(query);
+		var results = searchableObjectService.search(query);
 		assertEquals("There should be 1 taxa matching Aus", 1, results.getResults().size());
 	}
 
@@ -92,14 +90,14 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 				.addParam("location", Location.AUSTRALASIA.getName())
 				.addParam("family", "Aaceae").build();
 
-		QueryResponse results = searchableObjectService.search(query);
+		var results = searchableObjectService.search(query);
 		assertEquals("There should be 2 taxa matching Aaceae found in AUSTRALASIA", 2, results.getResults().size());
 	}
 
 	@Test
 	public final void testSearchByHigherName() throws Exception {
 		SolrQuery query = new QueryBuilder().addParam("family", "Aaceae").build();
-		QueryResponse results = searchableObjectService.search(query);
+		var results = searchableObjectService.search(query);
 
 		assertEquals("There should be 4 results", 4, results.getResults().size());
 	}
@@ -107,7 +105,7 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 	@Test
 	public final void testSearchBySynonym() throws Exception {
 		SolrQuery query = new QueryBuilder().addParam("any", "Aus deus").build();
-		QueryResponse results = searchableObjectService.search(query);
+		var results = searchableObjectService.search(query);
 		assertEquals("There should be 2 results, the synonym and accepted name", 2, results.getResults().size());
 	}
 
@@ -119,7 +117,7 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 	@Test
 	public final void testSearchWithNulls() throws Exception {
 		SolrQuery query = new QueryBuilder().addParam("any", "").build();
-		QueryResponse results = searchableObjectService.search(query);
+		var results = searchableObjectService.search(query);
 
 		assertEquals("There should be 7 results", 7, results.getResults().size());
 
@@ -148,6 +146,6 @@ public class SearchIntegrationTest extends AbstractPersistenceTest {
 	public final void testAutocomplete() throws Exception {
 		List<String> suggesters = Arrays.asList("location");
 		SolrQuery query = new AutoCompleteBuilder().setQuery("Africa").pageSize(10).setSuggesters(suggesters).build();
-		SuggesterResponse matched = searchableObjectService.autocomplete(query);
+		var matched = searchableObjectService.autocomplete(query);
 	}
 }

@@ -22,10 +22,8 @@ import static org.junit.Assert.assertNotNull;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
-import org.powo.model.registry.Organisation;
 import org.powo.persistence.repository.ImageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
@@ -33,7 +31,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 
 @ContextConfiguration(classes = PersistenceTestConfiguration.class)
-public class FetchProfileIntegrationTest extends AbstractPersistenceTest {
+public class LazyLoadingIntegrationTest extends AbstractPersistenceTest {
 
 	@Autowired
 	private ImageRepository images;
@@ -50,21 +48,21 @@ public class FetchProfileIntegrationTest extends AbstractPersistenceTest {
 
 	@Override
 	public final void setUpTestData() {
-		Organisation organisation = createSource("testOrg1", "http://example.org", "Test Organisation");
-		createReference("urn:lsid:example.com:reference:1", "Test title", "Test author");
+		var organisation = createSource("testOrg1", "http://example.org", "Test Organisation");
+		var reference = createReference("urn:lsid:example.com:reference:1", "Test title", "Test author");
 
-		Taxon taxon1 = createTaxon("Aus", "urn:lsid:example.com:taxon:1", null,
+		var taxon1 = createTaxon("Aus", "urn:lsid:example.com:taxon:1", null,
 				null, null, organisation, new Location[] {});
-		createDescription(taxon1, DescriptionType.associations, "Lorem ipsum", null);
-		createTaxon("Aus bus", "urn:lsid:example.com:taxon:2",
+		createDescription(taxon1, DescriptionType.associations, "Lorem ipsum", reference);
+		var taxon2 = createTaxon("Aus bus", "urn:lsid:example.com:taxon:2",
 				taxon1, null, null, null, new Location[] {Location.AUSTRALASIA,
 				Location.BRAZIL, Location.CARIBBEAN });
-		createTaxon("Aus ceus", "urn:lsid:example.com:taxon:3",
+		var taxon3 = createTaxon("Aus ceus", "urn:lsid:example.com:taxon:3",
 				taxon1, null, null, null, new Location[] {Location.NEW_ZEALAND });
 		createTaxon("Aus deus", "urn:lsid:example.com:taxon:4",
-				null, taxon1, null, null, new Location[] {});
+				null, taxon2, null, null, new Location[] {});
 		createTaxon("Aus eus", "urn:lsid:example.com:taxon:5",
-				null, taxon1, null, null, new Location[] {});
+				null, taxon3, null, null, new Location[] {});
 		createImage("Aus aus", "image1", null, taxon1, null);
 	}
 
@@ -75,6 +73,10 @@ public class FetchProfileIntegrationTest extends AbstractPersistenceTest {
 			protected void doInTransactionWithoutResult(TransactionStatus status) {
 				var taxon = getTaxonRepository().findByIdentifier("urn:lsid:example.com:taxon:1").orElseThrow();
 				assertEquals(1, taxon.getDescriptions().size());
+				var description = taxon.getDescriptions().iterator().next();
+				assertEquals(1, description.getReferences().size());
+				assertEquals("urn:lsid:example.com:reference:1",
+						description.getReferences().iterator().next().getIdentifier());
 				assertEquals(1, taxon.getImages().size());
 				var image = images.findByIdentifier("image1").orElseThrow();
 				assertNotNull(image.getTaxon());
