@@ -1,9 +1,5 @@
-FROM tomcat:11.0-jdk17-temurin
+FROM eclipse-temurin:17-jre
 
-COPY docker/bin/ bin/
-COPY docker/conf/ conf/
+ADD target/powo-portal.jar /app/app.jar
 
-RUN chmod 775 bin/setenv.sh
-RUN rm -rf webapps/*
-
-ADD target/powo-portal.war webapps/ROOT.war
+ENTRYPOINT ["java", "-Djava.awt.headless=true", "-Xmx1800m", "-XX:+UseG1GC", "-jar", "/app/app.jar"]

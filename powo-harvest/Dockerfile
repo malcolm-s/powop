@@ -1,9 +1,7 @@
-FROM tomcat:11.0-jdk17-temurin
+FROM eclipse-temurin:17-jre
 
-COPY docker/bin/ bin/
-COPY docker/conf/ conf/
+RUN mkdir -p /data/powop/cache
 
-RUN rm -rf webapps/* \
-  && mkdir work/powop
+ADD target/powo-harvest.jar /app/app.jar
 
-ADD target/powo-harvest.war webapps/harvester.war
+ENTRYPOINT ["java", "-Djava.awt.headless=true", "-Xmx1g", "-XX:+HeapDumpOnOutOfMemoryError", "-jar", "/app/app.jar"]

@@ -9,7 +9,7 @@
 	</parent>
 
 	<artifactId>powo-harvest</artifactId>
-	<packaging>war</packaging>
+	<packaging>jar</packaging>
 	<name>powo harvesting</name>
 	<description>Backend Harvesting Routines</description>
 
@@ -39,7 +39,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-tomcat</artifactId>
-			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.powo</groupId>
@@ -225,14 +224,6 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-war-plugin</artifactId>
-				<configuration>
-					<useCache>true</useCache>
-				</configuration>
 			</plugin>
 
 			<plugin>

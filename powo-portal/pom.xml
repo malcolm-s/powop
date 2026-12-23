@@ -10,7 +10,7 @@
 	</parent>
 
 	<artifactId>powo-portal</artifactId>
-	<packaging>war</packaging>
+	<packaging>jar</packaging>
 	<name>powo portal</name>
 
 	<properties>
@@ -26,7 +26,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-tomcat</artifactId>
-			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.powo</groupId>
@@ -168,6 +167,16 @@
 	<build>
 		<finalName>powo-portal</finalName>
 
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>src/main/frontend/src/templates</directory>
+				<targetPath>templates</targetPath>
+			</resource>
+		</resources>
+
 		<testResources>
 			<testResource>
 				<directory>src/test/resources</directory>
@@ -176,28 +185,6 @@
 		</testResources>
 
 		<plugins>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-war-plugin</artifactId>
-				<configuration>
-					<webResources>
-						<resource>
-							<directory>src/main/frontend/src/templates</directory>
-						</resource>
-						<resource>
-							<directory>src/main/resources</directory>
-						</resource>
-						<resource>
-							<directory>src/main/frontend/dist</directory>
-							<include>rev-manifest.json</include>
-							<!-- targetPath must be as follows for the file to be in the classpath -->
-							<targetPath>WEB-INF/classes</targetPath>
-						</resource>
-					</webResources>
-					<encoding />
-				</configuration>
-			</plugin>
-
 			<plugin>
 				<groupId>com.github.eirslett</groupId>
 				<artifactId>frontend-maven-plugin</artifactId>
@@ -250,6 +237,31 @@
 						</goals>
 						<configuration>
 							<arguments>build</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-rev-manifest</id>
+						<phase>prepare-package</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+							<resources>
+								<resource>
+									<directory>src/main/frontend/dist</directory>
+									<includes>
+										<include>rev-manifest.json</include>
+									</includes>
+								</resource>
+							</resources>
 						</configuration>
 					</execution>
 				</executions>

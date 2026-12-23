@@ -13,8 +13,6 @@ import org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration
 import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 import org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
-import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
 @SpringBootApplication(exclude = {
 		BatchAutoConfiguration.class,
@@ -29,14 +27,9 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 		UserDetailsServiceAutoConfiguration.class,
 		WebMvcAutoConfiguration.class
 })
-public class HarvestApplication extends SpringBootServletInitializer {
+public class HarvestApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(HarvestApplication.class, args);
-	}
-
-	@Override
-	protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
-		return application.sources(HarvestApplication.class);
 	}
 }

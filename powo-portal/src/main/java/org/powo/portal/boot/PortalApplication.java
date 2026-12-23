@@ -6,8 +6,6 @@ import org.springframework.boot.autoconfigure.context.MessageSourceAutoConfigura
 import org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
-import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
 @SpringBootApplication(exclude = {
 		JacksonAutoConfiguration.class,
@@ -15,14 +13,9 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 		PropertyPlaceholderAutoConfiguration.class,
 		WebMvcAutoConfiguration.class
 })
-public class PortalApplication extends SpringBootServletInitializer {
+public class PortalApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(PortalApplication.class, args);
-	}
-
-	@Override
-	protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
-		return application.sources(PortalApplication.class);
 	}
 }

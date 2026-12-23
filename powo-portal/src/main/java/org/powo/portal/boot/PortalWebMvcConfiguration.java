@@ -91,6 +91,7 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 			TextHelper textHelper) {
 		var viewResolver = new HandlebarsViewResolver();
 		viewResolver.setOrder(1);
+		viewResolver.setPrefix("classpath:/templates/");
 		viewResolver.setFailOnMissingFile(false);
 		viewResolver.setValueResolvers(
 				JavaBeanValueResolver.INSTANCE,

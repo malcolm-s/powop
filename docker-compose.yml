@@ -18,11 +18,7 @@ services:
       - src/main/resources/docker/env/common.env
     environment:
       - CDN_KEY
-      - JPDA_OPTS=-agentlib:jdwp=transport=dt_socket,address=*:8000,server=y,suspend=n
-    command:
-      - catalina.sh
-      - jpda
-      - run
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,address=*:8000,server=y,suspend=n
     links:
       - db
       - geoserver
@@ -31,7 +27,7 @@ services:
     ports:
       - 8000:8000
     volumes:
-      - ./powo-portal/target/powo-portal.war:/usr/local/tomcat/webapps/ROOT.war
+      - ./powo-portal/target/powo-portal.jar:/app/app.jar
 
   harvester:
     image: eu.gcr.io/powop-1349/harvester:latest
@@ -39,11 +35,7 @@ services:
       - src/main/resources/docker/env/common.env
     environment:
       - CDN_KEY
-      - JPDA_OPTS=-agentlib:jdwp=transport=dt_socket,address=*:8000,server=y,suspend=n
-    command:
-      - catalina.sh
-      - jpda
-      - run
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,address=*:8000,server=y,suspend=n
     links:
       - db
       - geoserver
@@ -99,12 +91,8 @@ services:
       - src/main/resources/docker/env/common.env
     environment:
       - CDN_KEY
-      - JPDA_OPTS=-agentlib:jdwp=transport=dt_socket,address=*:8000,server=y,suspend=n
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,address=*:8000,server=y,suspend=n
       - SITE_VARIANT=ColPlantASite
-    command:
-      - catalina.sh
-      - jpda
-      - run
     links:
       - db
       - geoserver
@@ -113,7 +101,7 @@ services:
     ports:
       - 8002:8000
     volumes:
-      - ./powo-portal/target/powo-portal.war:/usr/local/tomcat/webapps/ROOT.war
+      - ./powo-portal/target/powo-portal.jar:/app/app.jar
 
   ingress-col:
     image: eu.gcr.io/powop-1349/ingress:latest
