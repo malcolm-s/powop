@@ -106,7 +106,7 @@ mvn -Pacceptance -pl powo-acceptance exec:java \
 mvn -Pacceptance -pl powo-acceptance verify
 ```
 
-The portal tests need the data in `powo-acceptance/src/test/resources/portal-fixture.sql` loaded into the database. The tests use `http://localhost:10081` by default; set `ACCEPTANCE_BASE_URL` to use another address.
+The portal tests need the data in `powo-acceptance/src/test/resources/portal-fixture.sql` loaded into the database. The tests use `http://localhost:10081` by default. To use another address, pass `-Dacceptance.baseUrl=http://host:port` to Maven.
 
 ### Issues with services hanging
 

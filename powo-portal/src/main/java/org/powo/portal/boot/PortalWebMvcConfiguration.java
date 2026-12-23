@@ -41,6 +41,8 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 
 	@Override
 	public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
+		// HTML view controllers must not declare produces = "text/html". Content
+		// negotiation defaults to JSON and ignores Accept, so they would return 406.
 		configurer.favorParameter(true);
 		configurer.ignoreAcceptHeader(true);
 		configurer.defaultContentType(MediaType.APPLICATION_JSON);

@@ -111,6 +111,13 @@ jobs:
           path: powo-portal/target/powo-portal.jar
           retention-days: 1
 
+      - name: Upload portal static files
+        uses: actions/upload-artifact@v7
+        with:
+          name: powo-portal-static
+          path: powo-portal/src/main/frontend/dist
+          retention-days: 1
+
       - name: Publish test results
         if: success() || failure()
         uses: mikepenz/action-junit-report@v6
@@ -311,6 +318,12 @@ jobs:
           name: powo-portal-jar
           path: powo-portal/target
 
+      - name: Download portal static files
+        uses: actions/download-artifact@v8
+        with:
+          name: powo-portal-static
+          path: powo-portal-static
+
       - name: Start MariaDB and Solr
         run: |
           set -euo pipefail
@@ -470,7 +483,8 @@ jobs:
             --add-host geoserver:127.0.0.1 \
             --volume "${GITHUB_WORKSPACE}/powo-static/nginx.conf:/etc/nginx/nginx.conf:ro" \
             --volume "${RUNNER_TEMP}/ingress.conf:/etc/nginx/conf.d/default.conf:ro" \
-            nginx:1.15-alpine
+            --volume "${GITHUB_WORKSPACE}/powo-portal-static:/www/data:ro" \
+            nginx:1.15-alpine nginx
 
           for url in http://127.0.0.1:10081/admin/login http://127.0.0.1:10081/ping; do
             for attempt in $(seq 1 30); do

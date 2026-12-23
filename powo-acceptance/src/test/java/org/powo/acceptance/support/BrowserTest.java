@@ -55,11 +55,8 @@ public abstract class BrowserTest {
 	}
 
 	protected static String baseUrl() {
-		var url = System.getProperty("acceptance.baseUrl");
-		if (url == null || url.isBlank()) {
-			url = System.getenv("ACCEPTANCE_BASE_URL");
-		}
-		return url == null || url.isBlank() ? DEFAULT_BASE_URL : url;
+		var url = System.getProperty("acceptance.baseUrl", DEFAULT_BASE_URL);
+		return url.isBlank() ? DEFAULT_BASE_URL : url;
 	}
 
 	protected static String url(final String path) {
