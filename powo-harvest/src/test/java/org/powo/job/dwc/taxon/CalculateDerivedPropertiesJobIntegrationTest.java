@@ -34,10 +34,8 @@ import org.powo.test.DataManagementSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParameter;
 import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -118,10 +116,10 @@ public class CalculateDerivedPropertiesJobIntegrationTest {
 		var job = jobRegistry
 				.getJob("CalculateDerivedProperties");
 		assertNotNull(job, "CalculateDerivedProperties must not be null");
-		JobExecution jobExecution = jobLauncher.run(job, jobParameters);
+		var jobExecution = jobLauncher.run(job, jobParameters);
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode(), "The job should complete successfully");
 
-		for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
+		for (var stepExecution : jobExecution.getStepExecutions()) {
 			logger.info(stepExecution.getStepName() + " "
 					+ stepExecution.getReadCount() + " "
 					+ stepExecution.getFilterCount() + " "

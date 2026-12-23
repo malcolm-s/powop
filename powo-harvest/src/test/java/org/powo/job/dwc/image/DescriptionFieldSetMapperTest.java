@@ -8,7 +8,6 @@ import static org.easymock.EasyMock.*;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -52,7 +51,7 @@ public class DescriptionFieldSetMapperTest {
 	@Test
 	public void testSimpleFieldMappings() throws BindException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
 		mockDependencies();
-		for(TestCase test : simpleTestCases) {
+		for(var test : simpleTestCases) {
 			mapper.mapField(description, test.fieldName, test.value);
 			assertEquals(test.expected, PropertyUtils.getSimpleProperty(description, test.propertyName));
 		}
@@ -60,8 +59,8 @@ public class DescriptionFieldSetMapperTest {
 
 	@Test
 	public void testMultiTypeMapping() throws BindException {
-		String inputString = "morphology:reproductive:fruits|sex:male";
-		SortedSet<DescriptionType> expected = new TreeSet<>(Arrays.asList(DescriptionType.morphologyReproductiveFruit, DescriptionType.sexMale));
+		var inputString = "morphology:reproductive:fruits|sex:male";
+		var expected = new TreeSet<DescriptionType>(Arrays.asList(DescriptionType.morphologyReproductiveFruit, DescriptionType.sexMale));
 		expect(conversionService.convert(inputString,
 				TypeDescriptor.valueOf(String.class),
 				TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))))
@@ -77,8 +76,8 @@ public class DescriptionFieldSetMapperTest {
 		mapper.mapField(description, "http://purl.org/dc/terms/references", "Reference 1,Reference 2");
 		assertEquals(description.getReferences().size(), 2);
 
-		List<String> ids = new ArrayList<>();
-		for(Reference reference : description.getReferences()) {
+		var ids = new ArrayList<String>();
+		for(var reference : description.getReferences()) {
 			ids.add(reference.getIdentifier());
 		}
 		assertEquals(ids, Arrays.asList("Reference 1", "Reference 2"));

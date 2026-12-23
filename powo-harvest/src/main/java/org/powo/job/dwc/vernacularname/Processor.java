@@ -27,8 +27,6 @@ import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.OwnedEntityProcessor;
 import org.powo.model.VernacularName;
 import org.powo.model.constants.RecordType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Component("vernacularNameProcessor")
 @StepScope
@@ -38,9 +36,6 @@ public class Processor extends OwnedEntityProcessor<VernacularName, VernacularNa
 			final TaxonService taxonService, final ResourceService resourceService, final VernacularNameService service) {
 		super(organisationService, validator, taxonService, resourceService, service);
 	}
-
-	@SuppressWarnings("unused")
-	private Logger logger = LoggerFactory.getLogger(Processor.class);
 
 	@Override
 	protected void doValidate(VernacularName t) {

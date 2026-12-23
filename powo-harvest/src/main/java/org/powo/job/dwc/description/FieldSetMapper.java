@@ -18,9 +18,9 @@ package org.powo.job.dwc.description;
 
 import java.util.Locale;
 import java.util.SortedSet;
+import java.util.TreeSet;
 
 import org.gbif.dwc.terms.DcTerm;
-import org.gbif.dwc.terms.Term;
 import org.powo.api.job.TermFactory;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.read.OwnedEntityFieldSetMapper;
@@ -41,13 +41,12 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
 
 	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public final void mapField(final Description object,
 			final String fieldName, final String value) throws BindException {
 		super.mapField(object, fieldName, value);
 
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
 			mapDcTerm(object, (DcTerm) term, value);
@@ -84,8 +83,8 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
 			break;
 		case references:
 			if (value.indexOf(",") != -1) {
-				String[] values = value.split(",");
-				for (String v : values) {
+				var values = value.split(",");
+				for (var v : values) {
 					addReference(object, v);
 				}
 			} else {
@@ -96,13 +95,24 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
 			object.setSource(value);
 			break;
 		case type:
-			object.setTypes((SortedSet<DescriptionType>) conversionService.convert(value,
-					TypeDescriptor.valueOf(String.class),
-					TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))));
+			object.setTypes(convertDescriptionTypes(value));
 			break;
 		default:
 			break;
 		}
+	}
+
+	private SortedSet<DescriptionType> convertDescriptionTypes(String value) {
+		var converted = conversionService.convert(value,
+				TypeDescriptor.valueOf(String.class),
+				TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class)));
+		var types = new TreeSet<DescriptionType>();
+		if (converted instanceof Iterable<?> values) {
+			for (var item : values) {
+				types.add(DescriptionType.class.cast(item));
+			}
+		}
+		return types;
 	}
 
 	private void addReference(Description object, String value) {

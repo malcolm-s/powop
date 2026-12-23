@@ -16,7 +16,6 @@
  */
 package org.powo.harvest.common;
 
-import java.io.File;
 import java.io.IOException;
 
 import org.apache.commons.io.FileUtils;
@@ -63,7 +62,7 @@ public class MultiResourceDeletingTasklet implements Tasklet {
 	 */
 	public void afterPropertiesSet() {
 		Assert.notNull(resources, "resources must be set");
-		for (Resource lResource : resources) {
+		for (var lResource : resources) {
 			Assert.isInstanceOf(
 					FileSystemResource.class,
 					lResource,
@@ -80,7 +79,7 @@ public class MultiResourceDeletingTasklet implements Tasklet {
 	 */
 	public RepeatStatus execute(final StepContribution contribution,
 			final ChunkContext chunkContext) throws Exception {
-		for (Resource lResource : resources) {
+		for (var lResource : resources) {
 			FileSystemResource lFileSystemResource
 			= new FileSystemResource(lResource.getFile().getAbsolutePath());
 			if (!lFileSystemResource.exists()) {
@@ -90,7 +89,7 @@ public class MultiResourceDeletingTasklet implements Tasklet {
 							+ " does not exist. The resource is ignored");
 				}
 			} else {
-				File lFile = lFileSystemResource.getFile();
+				var lFile = lFileSystemResource.getFile();
 				if (lFile.isDirectory()) {
 					// supprime le répertoire et son contenu
 					FileUtils.deleteDirectory(lFile);

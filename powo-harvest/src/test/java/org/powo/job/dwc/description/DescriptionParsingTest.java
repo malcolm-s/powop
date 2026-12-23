@@ -25,10 +25,8 @@ import static org.easymock.EasyMock.*;
 import org.joda.time.DateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.api.TaxonService;
 import org.powo.job.dwc.description.FieldSetMapper;
 import org.powo.model.Description;
-import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
@@ -49,7 +47,7 @@ public class DescriptionParsingTest {
 
 	@BeforeEach
 	public final void setUp() throws Exception {
-		String[] names = new String[] {
+		var names = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://purl.org/dc/terms/created",
 				"http://purl.org/dc/terms/modified",
@@ -58,16 +56,16 @@ public class DescriptionParsingTest {
 				"http://purl.org/dc/terms/references",
 				"http://purl.org/dc/terms/identifier",
 		};
-		DelimitedLineTokenizer tokenizer = new DelimitedLineTokenizer();
+		var tokenizer = new DelimitedLineTokenizer();
 		tokenizer.setDelimiter(DelimitedLineTokenizer.DELIMITER_TAB);
 		tokenizer.setNames(names);
 
 		conversionService = createMock(ConversionService.class);
 
-		FieldSetMapper fieldSetMapper = new FieldSetMapper(conversionService);
+		var fieldSetMapper = new FieldSetMapper(conversionService);
 		fieldSetMapper.setFieldNames(names);
 		fieldSetMapper.setDefaultValues(new HashMap<String, String>());
-		DefaultLineMapper<Description> lineMapper = new DefaultLineMapper<Description>();
+		var lineMapper = new DefaultLineMapper<Description>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 

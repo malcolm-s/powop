@@ -29,8 +29,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.http.Header;
-import org.apache.http.HttpEntity;
 import org.apache.http.HttpHost;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.ClientProtocolException;
@@ -40,7 +38,6 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.utils.DateUtils;
 import org.apache.http.entity.BufferedHttpEntity;
-import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.impl.conn.DefaultProxyRoutePlanner;
 import org.apache.http.util.EntityUtils;
@@ -163,13 +160,13 @@ public class GetResourceClient {
 		setIfModifiedSince(httpGet, ifModifiedSince);
 
 		try {
-			HttpResponse httpResponse = httpClient.execute(httpGet);
+			var httpResponse = httpClient.execute(httpGet);
 
 			switch (httpResponse.getStatusLine().getStatusCode()) {
 			case HttpURLConnection.HTTP_NOT_MODIFIED:
 				return new ExitStatus("NOT_MODIFIED");
 			case HttpURLConnection.HTTP_OK:
-				HttpEntity entity = httpResponse.getEntity();
+				var entity = httpResponse.getEntity();
 				if (entity != null) {
 					inputStreamReader = new InputStreamReader(
 							new BufferedInputStream(entity.getContent()), "UTF-8");
@@ -245,13 +242,13 @@ public class GetResourceClient {
 		setIfModifiedSince(httpGet, ifModifiedSince);
 
 		try {
-			HttpResponse httpResponse = httpClient.execute(httpGet);
+			var httpResponse = httpClient.execute(httpGet);
 
 			switch (httpResponse.getStatusLine().getStatusCode()) {
 			case HttpURLConnection.HTTP_NOT_MODIFIED:
 				return new ExitStatus("NOT_MODIFIED");
 			case HttpURLConnection.HTTP_OK:
-				HttpEntity entity = httpResponse.getEntity();
+				var entity = httpResponse.getEntity();
 				if (entity != null) {
 					bufferedInputStream = new BufferedInputStream(entity.getContent());
 					bufferedOutputStream = new BufferedOutputStream(
@@ -303,15 +300,15 @@ public class GetResourceClient {
 		var httpPost = new HttpPost(authorityURI.replace(" ", "%20"));
 
 		try {
-			HttpResponse httpResponse = httpClient.execute(httpPost);
+			var httpResponse = httpClient.execute(httpPost);
 
 			switch (httpResponse.getStatusLine().getStatusCode()) {
 			case HttpURLConnection.HTTP_CREATED:
 			case HttpURLConnection.HTTP_OK:
-				for (Header header : httpResponse.getAllHeaders()) {
+				for (var header : httpResponse.getAllHeaders()) {
 					responseHeaders.put(header.getName(), header.getValue());
 				}
-				HttpEntity entity = httpResponse.getEntity();
+				var entity = httpResponse.getEntity();
 				if (entity != null) {
 					var bufferedEntity = new BufferedHttpEntity(httpResponse.getEntity());
 					reader = new InputStreamReader(bufferedEntity.getContent(), StandardCharsets.UTF_8);
@@ -348,7 +345,7 @@ public class GetResourceClient {
 
 	private void copyChars(InputStreamReader reader, OutputStreamWriter writer) throws IOException {
 		int count;
-		char[] data = new char[BUFFER];
+		var data = new char[BUFFER];
 		while ((count = reader.read(data, 0, BUFFER)) != -1) {
 			writer.write(data, 0, count);
 		}
@@ -356,7 +353,7 @@ public class GetResourceClient {
 
 	private void readChars(InputStreamReader reader, StringBuffer buffer) throws IOException {
 		int count;
-		char[] content = new char[BUFFER];
+		var content = new char[BUFFER];
 		while ((count = reader.read(content, 0, BUFFER)) != -1) {
 			buffer.append(content);
 		}
@@ -365,7 +362,7 @@ public class GetResourceClient {
 	private void copyBytes(BufferedInputStream inputStream, BufferedOutputStream outputStream)
 			throws IOException {
 		int count;
-		byte[] data = new byte[BUFFER];
+		var data = new byte[BUFFER];
 		while ((count = inputStream.read(data, 0, BUFFER)) != -1) {
 			outputStream.write(data, 0, count);
 		}
@@ -423,7 +420,7 @@ public class GetResourceClient {
 	}
 
 	private IOException nullEntity(HttpResponse httpResponse) {
-		String message = "Server returned " + httpResponse.getStatusLine() + " but HttpEntity is null";
+		var message = "Server returned " + httpResponse.getStatusLine() + " but HttpEntity is null";
 		logger.warn(message);
 		return new IOException(message);
 	}
@@ -450,7 +447,7 @@ public class GetResourceClient {
 
 	private void logClientProtocolException(String resource, ClientProtocolException cpe) {
 		if (cpe instanceof HttpResponseException) {
-			HttpResponseException hre = (HttpResponseException) cpe;
+			var hre = (HttpResponseException) cpe;
 			logger.error("HttpResponse Exception getting document "
 					+ resource + " " + hre.getMessage()
 					+ " with status code " + hre.getStatusCode());
@@ -461,7 +458,7 @@ public class GetResourceClient {
 	}
 
 	public void prepareHttpClient() {
-		HttpClientBuilder builder = HttpClients.custom();
+		var builder = HttpClients.custom();
 		if (proxyHost != null && proxyPort != null) {
 			var proxy = new HttpHost(proxyHost, proxyPort);
 			builder.setRoutePlanner(new DefaultProxyRoutePlanner(proxy));

@@ -60,7 +60,7 @@ public class DataReloadController {
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	public void exportConfiguration(HttpServletResponse response) throws IOException {
-		ConfigurationExport export = ConfigurationExport.builder()
+		var export = ConfigurationExport.builder()
 				.organisations(organisationService.list())
 				.build();
 
@@ -80,7 +80,7 @@ public class DataReloadController {
 			configurationService.importConfiguration(conf);
 			return new ResponseEntity<>(mapper.writeValueAsString(conf), HttpStatus.CREATED);
 		} catch (DataIntegrityViolationException e) {
-			String response = "{\"error\":\"Configuration already loaded into database. "
+			var response = "{\"error\":\"Configuration already loaded into database. "
 					+ "This is designed to load an empty database\"}";
 			return new ResponseEntity<>(response, HttpStatus.OK);
 		}

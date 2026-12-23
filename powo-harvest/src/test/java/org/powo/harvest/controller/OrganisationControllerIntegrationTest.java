@@ -59,7 +59,7 @@ public class OrganisationControllerIntegrationTest {
 
 	@Test
 	public void testValidCreate() throws Exception {
-		Organisation org = Organisation.builder()
+		var org = Organisation.builder()
 				.description("blargedy blarg blarg")
 				.abbreviation("BLG")
 				.subject("stuff")
@@ -76,7 +76,7 @@ public class OrganisationControllerIntegrationTest {
 
 	@Test
 	public void testInvalidCreate() throws Exception {
-		Organisation org = Organisation.builder()
+		var org = Organisation.builder()
 				.description("blargedy blarg blarg")
 				.subject("stuff")
 				.title("Blarg")

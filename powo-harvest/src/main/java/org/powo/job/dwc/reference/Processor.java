@@ -29,8 +29,6 @@ import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.Reference;
 import org.powo.model.constants.RecordType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Component("referenceProcessor")
 @StepScope
@@ -45,9 +43,6 @@ public class Processor extends NonOwnedProcessor<Reference, ReferenceService> {
 		super(organisationService, validator, taxonService, resourceService, taxonRepository, referenceService);
 		this.referenceRepository = referenceRepository;
 	}
-
-	@SuppressWarnings("unused")
-	private Logger logger = LoggerFactory.getLogger(Processor.class);
 
 	@Override
 	protected void doUpdate(Reference persisted, Reference t) {

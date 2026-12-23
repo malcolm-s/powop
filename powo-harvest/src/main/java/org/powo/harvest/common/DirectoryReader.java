@@ -39,7 +39,7 @@ public class DirectoryReader implements ItemReader<File>, ItemStream {
 
 	@Override
 	public void open(ExecutionContext executionContext)	throws ItemStreamException {
-		File directory = new File(directoryName);
+		var directory = new File(directoryName);
 		if(directory.isDirectory()) {
 			this.files = directory.listFiles((FileFilter) FileFilterUtils.fileFileFilter());
 			if (this.files == null) {
@@ -64,7 +64,7 @@ public class DirectoryReader implements ItemReader<File>, ItemStream {
 
 	@Override
 	public File read() throws Exception {
-		int index = ++currentCount - 1;
+		var index = ++currentCount - 1;
 		if(index == files.length) {
 			return null;
 		}

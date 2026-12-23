@@ -39,9 +39,9 @@ public class ArchiveUnpackerTest {
 
 		archiveUnpacker.unpackArchive(content.getFile().getAbsolutePath(), unpackDirectoryName);
 
-		File unpackDirectory = new File(unpackDirectoryName);
-		String[] actualFiles = unpackDirectory.list();
-		String[] expectedFiles = new String[] {
+		var unpackDirectory = new File(unpackDirectoryName);
+		var actualFiles = unpackDirectory.list();
+		var expectedFiles = new String[] {
 				"description.txt",
 				"distribution.txt",
 				"eml.xml",
@@ -49,7 +49,7 @@ public class ArchiveUnpackerTest {
 				"meta.xml",
 				"taxa.txt"
 		};
-		for (String expectedFile : expectedFiles) {
+		for (var expectedFile : expectedFiles) {
 			assertThat(actualFiles,
 					hasItemInArray(expectedFile));
 		}

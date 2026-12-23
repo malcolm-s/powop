@@ -58,7 +58,7 @@ public final class DarwinCoreArchiveHarvestingJob extends AbstractJob {
 	}
 
 	private static Step requiredStep(Map<String, Step> availableSteps, String name) {
-		Step step = availableSteps.get(name);
+		var step = availableSteps.get(name);
 		if (step == null) {
 			throw new IllegalArgumentException("Missing step: " + name);
 		}

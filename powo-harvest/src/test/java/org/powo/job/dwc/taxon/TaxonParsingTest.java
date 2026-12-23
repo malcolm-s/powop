@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Set;
 
 import org.easymock.EasyMock;
 import org.gbif.ecat.voc.Rank;
@@ -38,7 +37,6 @@ import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
 import org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper;
 import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
 import org.springframework.context.support.ConversionServiceFactoryBean;
-import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -53,7 +51,7 @@ public class TaxonParsingTest {
 
 	@BeforeEach
 	public final void setUp() throws Exception {
-		String[] names = new String[] {
+		var names = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://rs.tdwg.org/dwc/terms/scientificName",
 				"http://rs.tdwg.org/dwc/terms/scientificNameID",
@@ -70,27 +68,26 @@ public class TaxonParsingTest {
 				"http://purl.org/dc/elements/1.1/modified",
 				"http://purl.org/dc/elements/1.1/source",
 		};
-		DelimitedLineTokenizer tokenizer = new DelimitedLineTokenizer();
+		var tokenizer = new DelimitedLineTokenizer();
 		tokenizer.setDelimiter(DelimitedLineTokenizer.DELIMITER_TAB);
 		tokenizer.setNames(names);
 
 		taxonService = EasyMock.createMock(TaxonService.class);
-		@SuppressWarnings("rawtypes")
-		Set<Converter> converters = new HashSet<>();
+		var converters = new HashSet<Converter<?, ?>>();
 		converters.add(new StringToIsoDateTimeConverter());
 		converters.add(new TaxonomicStatusConverter());
 		converters.add(new RankConverter());
 		converters.add(new NomenclaturalStatusConverter());
 
-		ConversionServiceFactoryBean factoryBean = new ConversionServiceFactoryBean();
+		var factoryBean = new ConversionServiceFactoryBean();
 		factoryBean.setConverters(converters);
 		factoryBean.afterPropertiesSet();
-		ConversionService conversionService = factoryBean.getObject();
+		var conversionService = factoryBean.getObject();
 
-		FieldSetMapper fieldSetMapper = new FieldSetMapper(conversionService);
+		var fieldSetMapper = new FieldSetMapper(conversionService);
 		fieldSetMapper.setFieldNames(names);
 		fieldSetMapper.setDefaultValues(new HashMap<String, String>());
-		DefaultLineMapper<Taxon> lineMapper = new DefaultLineMapper<Taxon>();
+		var lineMapper = new DefaultLineMapper<Taxon>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 
@@ -108,7 +105,7 @@ public class TaxonParsingTest {
 		EasyMock.expect(taxonService.find(EasyMock.isA(String.class))).andReturn(new Taxon()).anyTimes();
 		EasyMock.replay(taxonService);
 		flatFileItemReader.open(new ExecutionContext());
-		Taxon taxon = flatFileItemReader.read();
+		var taxon = flatFileItemReader.read();
 		assertEquals("Acontias conspurcatus",taxon.getScientificName());
 		assertEquals(Rank.SPECIES,taxon.getTaxonRank());
 	}

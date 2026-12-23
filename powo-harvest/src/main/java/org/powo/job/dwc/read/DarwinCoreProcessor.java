@@ -16,9 +16,7 @@
  */
 package org.powo.job.dwc.read;
 
-import java.util.Set;
 
-import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 
 import org.powo.api.OrganisationService;
@@ -38,7 +36,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.listener.ChunkListener;
 import org.springframework.batch.infrastructure.item.Chunk;
 import org.springframework.batch.core.listener.ItemWriteListener;
-import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.beans.factory.annotation.Value;
@@ -116,12 +113,12 @@ ItemProcessor<T, T>, ChunkListener, ItemWriteListener<T> {
 	}
 
 	protected void validate(T t) {
-		Set<ConstraintViolation<T>> violations = validator.validate(t);
+		var violations = validator.validate(t);
 		if(!violations.isEmpty()) {
-			StepExecution stepExecution = this.getStepExecution();
+			var stepExecution = this.getStepExecution();
 			var stringBuffer = new StringBuffer(t.getClass() + " has ");
 			stringBuffer.append(violations.size()).append(" constraint violations:");
-			for(ConstraintViolation<T> violation : violations) {
+			for(var violation : violations) {
 				stringBuffer.append(violation.getPropertyPath() +  " " + violation.getMessage());
 			}
 			throw new InvalidValuesException(stringBuffer.toString(), RecordType.forClass(t.getClass()),

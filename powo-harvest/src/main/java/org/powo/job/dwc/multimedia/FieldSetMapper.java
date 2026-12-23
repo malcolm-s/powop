@@ -17,7 +17,6 @@
 package org.powo.job.dwc.multimedia;
 
 import org.gbif.dwc.terms.DcTerm;
-import org.gbif.dwc.terms.Term;
 import org.powo.api.job.TermFactory;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.read.NonOwnedFieldSetMapper;
@@ -53,7 +52,7 @@ NonOwnedFieldSetMapper<Multimedia> {
 	public void mapField(Multimedia object, final String fieldName,
 			final String value) throws BindException {
 		super.mapField(object, fieldName, value);
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
 			mapDcTerm(object, (DcTerm) term, value);
 		}
@@ -99,7 +98,7 @@ NonOwnedFieldSetMapper<Multimedia> {
 			object.setTitle(HtmlSanitizer.sanitize(value));
 			break;
 		case type:
-			MediaType mediaType = conversionService.convert(value, MediaType.class);
+			var mediaType = conversionService.convert(value, MediaType.class);
 			if (mediaType != null) {
 				object.setType(mediaType);
 			} else {

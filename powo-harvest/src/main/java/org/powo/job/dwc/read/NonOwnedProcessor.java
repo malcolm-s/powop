@@ -70,7 +70,7 @@ public abstract class NonOwnedProcessor<T extends BaseData, TService extends Ser
 		taxon.addAuthorityToTaxonAndRelatedTaxa(getSource());
 
 		//TODO Simplify this lookup (abstract away whether it is retrieved from chuck of 'bound items' or DB)
-		T bound = lookupBound(entity);
+		var bound = lookupBound(entity);
 		if (bound != null) {
 			// We've already seen this object within this chunk and we'll
 			// update it with this taxon but that's it, assuming that it
@@ -83,7 +83,7 @@ public abstract class NonOwnedProcessor<T extends BaseData, TService extends Ser
 			return null;
 		}
 
-		T persisted = findPersisted(entity);
+		var persisted = findPersisted(entity);
 		if (persisted == null) {
 			return createEntity(entity);
 		}

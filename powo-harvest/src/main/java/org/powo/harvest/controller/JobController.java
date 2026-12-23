@@ -7,7 +7,6 @@ import org.powo.harvest.service.HarvestRunService;
 import org.powo.harvest.service.JobExecutionService;
 import org.powo.model.StepExecution;
 import org.powo.model.marshall.json.ApiErrorResponse;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -78,7 +77,7 @@ public class JobController {
 
 	@GetMapping(path = "/runs/{id}")
 	public ResponseEntity<String> getRun(@PathVariable Long id) throws JacksonException {
-		JobExecution execution = jobExplorer.getJobExecution(id);
+		var execution = jobExplorer.getJobExecution(id);
 		if (execution == null) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}

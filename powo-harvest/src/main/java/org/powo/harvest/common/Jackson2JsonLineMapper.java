@@ -21,6 +21,7 @@ import java.util.Map;
 import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
 import org.springframework.batch.infrastructure.item.file.LineMapper;
 
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 public class Jackson2JsonLineMapper implements LineMapper<Map<String,Object>>{
@@ -30,16 +31,12 @@ public class Jackson2JsonLineMapper implements LineMapper<Map<String,Object>>{
 	@Override
 	public Map<String, Object> mapLine(String line, int lineNumber)
 			throws Exception {
-		Map<String, Object> result;
 		try {
-			@SuppressWarnings("unchecked")
-			var token = (Map<String, Object>) mapper.readValue(line, Map.class);
-			result = token;
+			return mapper.readValue(line, new TypeReference<Map<String, Object>>() {});
 		}
 		catch (Exception e) {
 			throw new FlatFileParseException("Cannot parse line to JSON", e, line, lineNumber);
 		}
-		return result;
 	}
 
 }

@@ -86,14 +86,14 @@ public class GetResourceClientTest {
 	@Test
 	public final void testGetResourceSuccessfully() throws IOException,
 	SAXException {
-		File tempFile = File.createTempFile("test", "zip");
+		var tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 
 		EasyMock.expect(httpClient.execute(EasyMock.isA(HttpGet.class)))
 		.andReturn(httpResponse);
 		EasyMock.replay(httpClient);
 
-		ExitStatus exitStatus = getResourceClient
+		var exitStatus = getResourceClient
 				.getResource(testzip,
 						tempFile.getAbsolutePath(),
 						Long.toString(new Date().getTime()));
@@ -112,7 +112,7 @@ public class GetResourceClientTest {
 	 */
 	@Test
 	public final void testGetResourceNotModified() throws IOException {
-		File tempFile = File.createTempFile("test", "zip");
+		var tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 		httpResponse.setStatusLine(new BasicStatusLine(HttpVersion.HTTP_1_0,
 				HttpStatus.SC_NOT_MODIFIED, "Not Modified"));
@@ -121,7 +121,7 @@ public class GetResourceClientTest {
 		.andReturn(httpResponse);
 		EasyMock.replay(httpClient);
 
-		ExitStatus exitStatus = getResourceClient
+		var exitStatus = getResourceClient
 				.getResource(testzip,
 						tempFile.getAbsolutePath(),
 						Long.toString(new Date().getTime()));
@@ -140,7 +140,7 @@ public class GetResourceClientTest {
 	 */
 	@Test
 	public final void testGetDocumentAnyOtherStatus() throws IOException {
-		File tempFile = File.createTempFile("test", "zip");
+		var tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 		httpResponse.setStatusLine(new BasicStatusLine(HttpVersion.HTTP_1_0,
 				HttpStatus.SC_BAD_REQUEST, "Bad Request"));
@@ -149,7 +149,7 @@ public class GetResourceClientTest {
 		.andReturn(httpResponse).anyTimes();
 		EasyMock.replay(httpClient);
 
-		ExitStatus exitStatus = getResourceClient
+		var exitStatus = getResourceClient
 				.getResource(testzip,
 						tempFile.getAbsolutePath(),
 						Long.toString(new Date().getTime()));

@@ -19,7 +19,6 @@ package org.powo.job.dwc.write;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.powo.model.Image;
 import org.powo.model.Reference;
@@ -43,7 +42,7 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 
 	@Override
 	public void write(Chunk<? extends Taxon> chunk) throws Exception {
-		List items = new ArrayList();
+		var items = new ArrayList();
 
 		for (var t : chunk.getItems()) {
 			if (type.equals(Reference.class)) {
@@ -59,9 +58,9 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 	}
 
 	private void collectReferences(Taxon t, List items) {
-		Set<Taxon> taxaList = new HashSet<Taxon>();
+		var taxaList = new HashSet<Taxon>();
 		taxaList.add(t);
-		for (Reference r : t.getReferences()) {
+		for (var r : t.getReferences()) {
 			if (r.getLicense() != null && !r.getLicense().isEmpty()) {
 				r.setTaxa(taxaList);
 				items.add(r);
@@ -70,9 +69,9 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 	}
 
 	private void collectImages(Taxon t, List items) {
-		Set<Taxon> taxaList = new HashSet<Taxon>();
+		var taxaList = new HashSet<Taxon>();
 		taxaList.add(t);
-		for (Image i : t.getImages()) {
+		for (var i : t.getImages()) {
 			if (i.getLicense() != null && !i.getLicense().isEmpty()) {
 				i.setTaxa(taxaList);
 				items.add(i);
@@ -81,9 +80,9 @@ public class ManyToManyWriter extends FlatFileItemWriter<Taxon> {
 	}
 
 	private void collectTypesAndSpecimens(Taxon t, List items) {
-		Set<Taxon> taxaList = new HashSet<Taxon>();
+		var taxaList = new HashSet<Taxon>();
 		taxaList.add(t);
-		for (TypeAndSpecimen o : t.getTypesAndSpecimens()) {
+		for (var o : t.getTypesAndSpecimens()) {
 			if (o.getLicense() != null && !o.getLicense().isEmpty()) {
 				o.setTaxa(taxaList);
 				items.add(o);

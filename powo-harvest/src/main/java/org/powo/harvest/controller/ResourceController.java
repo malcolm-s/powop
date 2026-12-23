@@ -90,7 +90,7 @@ public class ResourceController {
 			throw new InvalidEntityException(Resource.class, result);
 		}
 
-		Resource existing = resourceService.load(identifier);
+		var existing = resourceService.load(identifier);
 		existing.setTitle(resource.getTitle());
 		existing.setUri(resource.getUri());
 		existing.setOrganisation(resource.getOrganisation());
@@ -106,7 +106,7 @@ public class ResourceController {
 
 	@DeleteMapping("/{identifier}")
 	public ResponseEntity<Resource> delete(@PathVariable String identifier) {
-		Resource resource = resourceService.find(identifier);
+		var resource = resourceService.find(identifier);
 		resourceService.delete(identifier);
 		return new ResponseEntity<>(resource, HttpStatus.OK);
 	}

@@ -30,7 +30,7 @@ public class SolrMissingObjectProcessor implements ItemProcessor<SolrDocument, S
 
 	@Override
 	public String process(SolrDocument item) throws Exception {
-		Object o = searchableObjectService.loadObjectForDocument(item);
+		var o = searchableObjectService.loadObjectForDocument(item);
 		if(o == null) {
 			return (String)item.get("id");
 		} else {

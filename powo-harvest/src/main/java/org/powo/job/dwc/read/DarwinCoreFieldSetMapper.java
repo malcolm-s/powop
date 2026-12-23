@@ -88,12 +88,12 @@ public abstract class DarwinCoreFieldSetMapper<T extends Base> implements FieldS
 			t = type.newInstance();
 		} catch (InstantiationException e) {
 			logger.info("Unable to create an instance of " + type, e);
-			BindException be = new BindException(this, "target");
+			var be = new BindException(this, "target");
 			be.reject("could not instantiate", e.getMessage());
 			throw be;
 		} catch (IllegalAccessException e) {
 			logger.info("Unable to create an instance of " + type, e);
-			BindException be = new BindException(this, "target");
+			var be = new BindException(this, "target");
 			be.reject("could not instantiate", e.getMessage());
 			throw be;
 		}
@@ -101,16 +101,16 @@ public abstract class DarwinCoreFieldSetMapper<T extends Base> implements FieldS
 		try {
 			// Default values go first, specific values override
 			logger.trace("Mapping default values");
-			for (Map.Entry<String, String> entry : defaultValues.entrySet()) {
+			for (var entry : defaultValues.entrySet()) {
 				mapField(t, entry.getKey(), entry.getValue());
 			}
 
 			logger.trace("Mapping fields");
 			for (int i = 0; i < fieldNames.length; i++) {
 				if(fieldNames[i].indexOf(" ") != -1) {
-					String fieldName = fieldNames[i].substring(0, fieldNames[i].indexOf(" "));
-					String defaultValue = fieldNames[i].substring(fieldNames[i].indexOf(" ") + 1);
-					String value = fieldSet.readString(i);
+					var fieldName = fieldNames[i].substring(0, fieldNames[i].indexOf(" "));
+					var defaultValue = fieldNames[i].substring(fieldNames[i].indexOf(" ") + 1);
+					var value = fieldSet.readString(i);
 					if (value == null || value.isEmpty()) {
 						mapField(t, fieldName, defaultValue);
 					} else {

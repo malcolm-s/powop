@@ -25,7 +25,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.step.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.tasklet.Tasklet;
-import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.repeat.RepeatStatus;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -48,14 +47,14 @@ public class SetTemporaryFilenamesTasklet implements Tasklet {
 	 * @throws Exception if there is a problem deleting the resources
 	 */
 	public final RepeatStatus execute(final StepContribution contribution, final ChunkContext chunkContext) throws Exception {
-		UUID uuid = UUID.randomUUID();
-		String unpackDirectoryName = harvesterSpoolDirectory + File.separator + uuid.toString();
-		String temporaryFileName = harvesterSpoolDirectory + File.separator + uuid.toString() + ".zip";
+		var uuid = UUID.randomUUID();
+		var unpackDirectoryName = harvesterSpoolDirectory + File.separator + uuid.toString();
+		var temporaryFileName = harvesterSpoolDirectory + File.separator + uuid.toString() + ".zip";
 
 		var unpackDirectory = new File(unpackDirectoryName);
 		Files.createDirectories(unpackDirectory.toPath());
 		var temporaryFile = new File(temporaryFileName);
-		ExecutionContext executionContext = chunkContext.getStepContext().getStepExecution()
+		var executionContext = chunkContext.getStepContext().getStepExecution()
 				.getJobExecution().getExecutionContext();
 		executionContext.put("temporary.file.name", temporaryFile.getAbsolutePath());
 		executionContext.put("unpack.directory.name", unpackDirectory.getAbsolutePath());

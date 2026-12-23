@@ -20,7 +20,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(NotFoundException.class)
 	protected ResponseEntity<ApiErrorResponse> handleNotFound(RuntimeException ex, WebRequest request) {
 		log.debug("handling not found exception");
-		ApiErrorResponse response = ApiErrorResponse.builder()
+		var response = ApiErrorResponse.builder()
 				.error("NotFound")
 				.message(ex.getMessage())
 				.build();
@@ -31,7 +31,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(InvalidEntityException.class)
 	protected ResponseEntity<ApiErrorResponse> handleInvalidEntity(InvalidEntityException ex, WebRequest request) {
 		log.debug("handling invalid entity exception");
-		ApiErrorResponse response = ApiErrorResponse.builder()
+		var response = ApiErrorResponse.builder()
 				.error("Invalid")
 				.validationErrors(ex.getErrors())
 				.build();

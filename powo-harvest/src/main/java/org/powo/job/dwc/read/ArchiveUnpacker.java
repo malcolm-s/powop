@@ -65,15 +65,15 @@ public class ArchiveUnpacker {
 			try (var zipfile = new ZipFile(archiveName)) {
 				Enumeration<? extends ZipEntry> entries = zipfile.entries();
 				while (entries.hasMoreElements()) {
-					ZipEntry entry = entries.nextElement();
+					var entry = entries.nextElement();
 					if (entry.getName().indexOf("/") != -1) {
 						// entry is in a subdir
-						String subDirectoryName = entry.getName().substring(0, entry.getName().indexOf("/"));
+						var subDirectoryName = entry.getName().substring(0, entry.getName().indexOf("/"));
 						Files.createDirectories(new File(directory, subDirectoryName).toPath());
 					}
 					logger.debug("Extracting: " + entry + " from " + archiveName);
 					int count;
-					byte[] data = new byte[BUFFER];
+					var data = new byte[BUFFER];
 					try (var bufferedInputStream = new BufferedInputStream(zipfile.getInputStream(entry));
 							var fileOutputStream = new FileOutputStream(new File(directory, entry.getName()));
 							var bufferedOutputStream = new BufferedOutputStream(fileOutputStream, BUFFER)) {

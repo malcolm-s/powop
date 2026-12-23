@@ -50,7 +50,7 @@ public class Processor extends DarwinCoreProcessor<Taxon> implements ChunkListen
 			throw new NoIdentifierException(t);
 		}
 
-		Taxon persisted = getTaxonService().find(t.getIdentifier());
+		var persisted = getTaxonService().find(t.getIdentifier());
 
 		if (persisted == null) {
 			// Taxon is new
@@ -69,7 +69,7 @@ public class Processor extends DarwinCoreProcessor<Taxon> implements ChunkListen
 		} else {
 			checkAuthority(RecordType.Taxon, t, persisted.getAuthority());
 			persisted.addAuthorityToTaxonAndRelatedTaxa(getSource());
-			boolean unchanged = skipUnmodified && persisted.getModified() != null && t.getModified() != null
+			var unchanged = skipUnmodified && persisted.getModified() != null && t.getModified() != null
 					&& !persisted.getModified().isBefore(t.getModified());
 			if (!unchanged) {
 				persisted.setAccessRights(t.getAccessRights());

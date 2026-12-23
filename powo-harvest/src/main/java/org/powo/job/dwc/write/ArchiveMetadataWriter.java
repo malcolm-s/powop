@@ -22,7 +22,6 @@ import java.nio.file.Files;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.gbif.dwc.terms.DwcTerm;
@@ -127,15 +126,15 @@ public class ArchiveMetadataWriter implements Tasklet {
 	private int ignoreHeaderLines = 0;
 
 	Map<String, String> toDefaultValues(String defaultValueList) {
-		Map<String, String> defaultValues = new HashMap<String, String>();
+		var defaultValues = new HashMap<String, String>();
 		if (defaultValueList != null && !defaultValueList.isEmpty()) {
-			Matcher matcher = defaultValuesPattern.matcher(defaultValueList);
+			var matcher = defaultValuesPattern.matcher(defaultValueList);
 			while (matcher.find()) {
-				String defaultValue = matcher.group(1);
+				var defaultValue = matcher.group(1);
 				if (defaultValue.indexOf("=") != -1) {
-					int i = defaultValue.indexOf("=");
-					String key = defaultValue.substring(0, i);
-					String value = defaultValue.substring(i + 1, defaultValue.length());
+					var i = defaultValue.indexOf("=");
+					var key = defaultValue.substring(0, i);
+					var value = defaultValue.substring(i + 1, defaultValue.length());
 					value = value.replace("\\", "");
 					defaultValues.put(key, value);
 				}
@@ -145,7 +144,7 @@ public class ArchiveMetadataWriter implements Tasklet {
 	}
 
 	public RepeatStatus execute(StepContribution stepContribution, final ChunkContext chunkContext) throws Exception {
-		Archive archive = new Archive();
+		var archive = new Archive();
 
 		archive.setCore(buildArchiveFile(taxonFields, taxonDefaultValues, DwcTerm.Taxon, DwcTerm.taxonID, "taxon.txt",
 				"UTF-8", quoteCharacter, delimiter));
@@ -168,20 +167,20 @@ public class ArchiveMetadataWriter implements Tasklet {
 				"identifier.txt");
 
 		archive.setMetadataLocation("eml.xml");
-		File workDirectory = new File(outputDirectory.getFile(), archiveFile);
+		var workDirectory = new File(outputDirectory.getFile(), archiveFile);
 		if (!workDirectory.exists()) {
 			Files.createDirectories(workDirectory.toPath());
 		}
 
-		File metaFile = new File(workDirectory, "meta.xml");
+		var metaFile = new File(workDirectory, "meta.xml");
 		try {
 			MetaDescriptorWriter.writeMetaFile(metaFile, archive);
 		} catch (TemplateException te) {
 			throw new IOException("Exception writing meta.xml", te);
 		}
 
-		File emlFile = new File(workDirectory, "eml.xml");
-		Eml eml = getEml();
+		var emlFile = new File(workDirectory, "eml.xml");
+		var eml = getEml();
 		try {
 			EmlWriter.writeEmlFile(emlFile, eml);
 		} catch (TemplateException te) {
@@ -192,15 +191,15 @@ public class ArchiveMetadataWriter implements Tasklet {
 	}
 
 	private Eml getEml() {
-		Eml eml = new Eml();
+		var eml = new Eml();
 		if (citationString != null) {
-			DateTime now = new DateTime();
-			Integer year = Integer.valueOf(now.getYear());
+			var now = new DateTime();
+			var year = Integer.valueOf(now.getYear());
 			citationString = citationString.replace("{0}", year.toString()).replace("{1}", dateTimeFormatter.print(now));
 		}
 
 		eml.setCitation(citationString, identifier);
-		Agent resourceCreator = new Agent();
+		var resourceCreator = new Agent();
 		resourceCreator.setEmail(creatorEmail);
 		resourceCreator.setFirstName(creatorName);
 		eml.setResourceCreator(resourceCreator);
@@ -210,7 +209,7 @@ public class ArchiveMetadataWriter implements Tasklet {
 		eml.setTitle(title);
 		eml.setSubject(subject);
 		eml.setPublished(new Date());
-		Agent metadataProvider = new Agent();
+		var metadataProvider = new Agent();
 		metadataProvider.setEmail(publisherEmail);
 		metadataProvider.setFirstName(publisherName);
 		eml.setMetadataProvider(metadataProvider);
@@ -230,15 +229,15 @@ public class ArchiveMetadataWriter implements Tasklet {
 	private ArchiveFile buildArchiveFile(String[] fieldNames, Map<String, String> defaultValues, Term rowType,
 			Term idTerm, String location, String encoding, Character fieldsEnclosedBy,
 			String fieldsTerminatedBy) {
-		ArchiveFile archiveFile = new ArchiveFile();
-		ArchiveField idField = new ArchiveField();
+		var archiveFile = new ArchiveFile();
+		var idField = new ArchiveField();
 		idField.setIndex(0);
 		idField.setTerm(idTerm);
 		archiveFile.setId(idField);
 
 		for (int i = 1; i < fieldNames.length; i++) {
-			Term term = TermFactory.findTerm(fieldNames[i]);
-			ArchiveField archiveField = new ArchiveField();
+			var term = TermFactory.findTerm(fieldNames[i]);
+			var archiveField = new ArchiveField();
 			archiveField.setTerm(term);
 			archiveField.setIndex(i);
 			if (defaultValues.containsKey(fieldNames[i])) {
@@ -248,9 +247,9 @@ public class ArchiveMetadataWriter implements Tasklet {
 			archiveFile.addField(archiveField);
 		}
 
-		for (Map.Entry<String, String> entry : defaultValues.entrySet()) {
-			Term term = TermFactory.findTerm(entry.getKey());
-			ArchiveField archiveField = new ArchiveField();
+		for (var entry : defaultValues.entrySet()) {
+			var term = TermFactory.findTerm(entry.getKey());
+			var archiveField = new ArchiveField();
 			archiveField.setTerm(term);
 			archiveField.setDefaultValue(entry.getValue());
 			archiveFile.addField(archiveField);

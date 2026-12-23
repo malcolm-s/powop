@@ -1,20 +1,14 @@
 package org.powo.job.dwc.identification;
 
 import org.gbif.dwc.terms.DwcTerm;
-import org.gbif.dwc.terms.Term;
 import org.joda.time.DateTime;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.read.OwnedEntityFieldSetMapper;
 import org.powo.model.Identification;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends OwnedEntityFieldSetMapper<Identification> {
-
-	@SuppressWarnings("unused")
-	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
 
 	public FieldSetMapper(final ConversionService conversionService) {
 		super(Identification.class, conversionService);
@@ -24,9 +18,9 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Identification> {
 	public final void mapField(final Identification identification, final String fieldName,
 			final String value) throws BindException {
 		super.mapField(identification, fieldName, value);
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DwcTerm) {
-			DwcTerm dwcTerm = (DwcTerm) term;
+			var dwcTerm = (DwcTerm) term;
 			switch(dwcTerm) {
 			case identificationQualifier:
 				identification.setIdentificationQualifier(value);

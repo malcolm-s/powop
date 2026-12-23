@@ -89,7 +89,7 @@ public class OrganisationController {
 
 	@DeleteMapping(value = "/{identifier}")
 	public ResponseEntity<Organisation> delete(@PathVariable String identifier, RedirectAttributes redirectAttributes) {
-		Organisation organisation = organisationService.find(identifier);
+		var organisation = organisationService.find(identifier);
 		organisationService.delete(identifier);
 
 		logger.debug("Deleting " + organisation);

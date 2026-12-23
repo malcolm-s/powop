@@ -57,7 +57,7 @@ public class HarvestRunService {
 	@Transactional(readOnly = true)
 	public synchronized void runAll() {
 		ensureNotRunning();
-		List<JobLaunchRequest> requests = resourceService.list().stream()
+		var requests = resourceService.list().stream()
 				.sorted(RUN_ORDER)
 				.map(JobRequestFactory::harvest)
 				.collect(Collectors.toList());
@@ -95,7 +95,7 @@ public class HarvestRunService {
 	}
 
 	private void launchNext() {
-		JobLaunchRequest request = queue.poll();
+		var request = queue.poll();
 		if (request == null) {
 			running = false;
 			return;

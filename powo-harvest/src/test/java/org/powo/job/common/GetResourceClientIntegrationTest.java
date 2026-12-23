@@ -81,10 +81,10 @@ public class GetResourceClientIntegrationTest {
 	@Test
 	public final void testGetResourceSuccessfully() throws IOException,
 	SAXException {
-		File tempFile = File.createTempFile("test", "zip");
+		var tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 
-		ExitStatus exitStatus = getResourceClient.getResource(mockHttpUrl + "/dwc.zip",
+		var exitStatus = getResourceClient.getResource(mockHttpUrl + "/dwc.zip",
 				tempFile.getAbsolutePath(),
 				Long.toString(PAST_DATETIME.getMillis()));
 
@@ -102,10 +102,10 @@ public class GetResourceClientIntegrationTest {
 		stubFor(get(urlEqualTo("/dwc.zip"))
 				.withHeader("If-Modified-Since", matching(".*"))
 				.willReturn(aResponse().withStatus(304)));
-		File tempFile = File.createTempFile("test", "zip");
+		var tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 
-		ExitStatus exitStatus = getResourceClient.getResource(mockHttpUrl + "/dwc.zip",
+		var exitStatus = getResourceClient.getResource(mockHttpUrl + "/dwc.zip",
 				tempFile.getAbsolutePath(),
 				Long.toString(new Date().getTime() - 60000L));
 
@@ -123,8 +123,8 @@ public class GetResourceClientIntegrationTest {
 	public final void testGetDocumentAnyOtherStatus() throws IOException {
 		stubFor(get(urlEqualTo("/test.zip"))
 				.willReturn(aResponse().withStatus(400)));
-		AttemptCountingRetryListener retryListener = new AttemptCountingRetryListener();
-		File tempFile = File.createTempFile("test", "zip");
+		var retryListener = new AttemptCountingRetryListener();
+		var tempFile = File.createTempFile("test", "zip");
 		tempFile.deleteOnExit();
 		getResourceClient.setRetryListeners(new RetryListener[] { retryListener });
 		getResourceClient.setBackoffPeriod(10L);

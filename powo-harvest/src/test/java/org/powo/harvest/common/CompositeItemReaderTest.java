@@ -41,12 +41,14 @@ public class CompositeItemReaderTest {
 	/**
 	 * @throws java.lang.Exception
 	 */
-	@SuppressWarnings("unchecked")
+	private interface ObjectItemReader extends ItemReader<Object> {
+	}
+
 	@BeforeEach
 	public void setUp() throws Exception {
 		delegates = new ArrayList<>();
-		for (int i = 0; i < 2; i++) {
-			delegates.add((ItemReader<Object>) EasyMock.createMock(ItemReader.class));
+		for (var i = 0; i < 2; i++) {
+			delegates.add(EasyMock.createMock(ObjectItemReader.class));
 		}
 	}
 
@@ -62,15 +64,15 @@ public class CompositeItemReaderTest {
 	 */
 	@Test
 	public void testRead() throws Exception {
-		ItemReader<Object> mock1 = delegates.get(0);
-		ItemReader<Object> mock2 = delegates.get(1);
+		var mock1 = delegates.get(0);
+		var mock2 = delegates.get(1);
 		EasyMock.expect(mock1.read()).andReturn("from 1st delegate");
 		EasyMock.expect(mock1.read()).andReturn("from 1st delegate");
 		EasyMock.expect(mock1.read()).andReturn(null);
 		EasyMock.expect(mock2.read()).andReturn("from 2nd delegate");
 		EasyMock.expect(mock2.read()).andReturn(null);
 		EasyMock.replay(mock1,mock2);
-		CompositeItemReader<Object> composite = new CompositeItemReader<>(new DefaultConversionService());
+		var composite = new CompositeItemReader<Object>(Object.class, new DefaultConversionService());
 		composite.setDelegates(delegates);
 
 		for (int i = 1; i <= 2; i++) {

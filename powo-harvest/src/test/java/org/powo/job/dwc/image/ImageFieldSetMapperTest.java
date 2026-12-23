@@ -76,7 +76,7 @@ public class ImageFieldSetMapperTest {
 
 	@Test
 	public void testSimpleFieldMappings() throws BindException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
-		for(TestCase test : simpleTestCases) {
+		for(var test : simpleTestCases) {
 			mapper.mapField(image, test.fieldName, test.value);
 			assertEquals(test.expected, PropertyUtils.getSimpleProperty(image, test.propertyName));
 		}

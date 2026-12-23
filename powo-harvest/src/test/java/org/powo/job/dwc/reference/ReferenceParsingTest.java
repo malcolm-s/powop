@@ -18,15 +18,11 @@ package org.powo.job.dwc.reference;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Set;
 
-import org.easymock.EasyMock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.api.TaxonService;
 import org.powo.job.dwc.reference.FieldSetMapper;
 import org.powo.model.Reference;
-import org.powo.model.Taxon;
 import org.powo.model.convert.ReferenceTypeConverter;
 import org.powo.model.convert.StringToIsoDateTimeConverter;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
@@ -34,7 +30,6 @@ import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
 import org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper;
 import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
 import org.springframework.context.support.ConversionServiceFactoryBean;
-import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -48,7 +43,7 @@ public class ReferenceParsingTest {
 	@BeforeEach
 	public final void setUp() throws Exception {
 
-		String[] names = new String[] {
+		var names = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://purl.org/dc/terms/modified",
 				"http://purl.org/dc/terms/created",
@@ -61,23 +56,22 @@ public class ReferenceParsingTest {
 				"http://purl.org/dc/terms/creator",
 		};
 
-		DelimitedLineTokenizer tokenizer = new DelimitedLineTokenizer();
+		var tokenizer = new DelimitedLineTokenizer();
 		tokenizer.setDelimiter(DelimitedLineTokenizer.DELIMITER_TAB);
 		tokenizer.setNames(names);
-		@SuppressWarnings("rawtypes")
-		Set<Converter> converters = new HashSet<>();
+		var converters = new HashSet<Converter<?, ?>>();
 		converters.add(new ReferenceTypeConverter());
 		converters.add(new StringToIsoDateTimeConverter());
 
-		ConversionServiceFactoryBean factoryBean = new ConversionServiceFactoryBean();
+		var factoryBean = new ConversionServiceFactoryBean();
 		factoryBean.setConverters(converters);
 		factoryBean.afterPropertiesSet();
-		ConversionService conversionService = factoryBean.getObject();
+		var conversionService = factoryBean.getObject();
 
-		FieldSetMapper fieldSetMapper = new FieldSetMapper(conversionService);
+		var fieldSetMapper = new FieldSetMapper(conversionService);
 		fieldSetMapper.setFieldNames(names);
 		fieldSetMapper.setDefaultValues(new HashMap<>());
-		DefaultLineMapper<Reference> lineMapper = new DefaultLineMapper<>();
+		var lineMapper = new DefaultLineMapper<Reference>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 

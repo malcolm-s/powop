@@ -23,11 +23,10 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Set;
 import java.util.SortedSet;
+import java.util.TreeSet;
 
 import org.gbif.dwc.terms.DcTerm;
-import org.gbif.dwc.terms.Term;
 import org.gbif.dwc.terms.XmpRightsTerm;
 import org.gbif.dwc.terms.XmpTerm;
 import org.powo.api.job.ExifTerm;
@@ -65,7 +64,7 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 	@Override
 	public void mapField(final Image object, final String fieldName, final String value) throws BindException {
 		super.mapField(object, fieldName, value);
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
 			mapDcTerm(object, (DcTerm) term, value);
 		}
@@ -129,7 +128,7 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 			object.setTitle(HtmlSanitizer.sanitize(value));
 			break;
 		case type:
-			MediaType mediaType = conversionService.convert(value, MediaType.class);
+			var mediaType = conversionService.convert(value, MediaType.class);
 			object.setType(mediaType);
 			break;
 		default:
@@ -152,16 +151,13 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 			object.setProviderManagedId(HtmlSanitizer.sanitize(value));
 			break;
 		case subjectPart:
-			object.setSubjectPart((Set<DescriptionType>) conversionService.convert(value,
-					TypeDescriptor.valueOf(String.class),
-					TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class))));
+			object.setSubjectPart(convertDescriptionTypes(value));
 			break;
 		default:
 			mapAcTermDetail(object, acTerm, value);
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	private void mapAcTermDetail(Image object, AcTerm acTerm, String value) {
 		switch (acTerm) {
 		case taxonCoverage:
@@ -259,6 +255,19 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 		default:
 			break;
 		}
+	}
+
+	private SortedSet<DescriptionType> convertDescriptionTypes(String value) {
+		var converted = conversionService.convert(value,
+				TypeDescriptor.valueOf(String.class),
+				TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class)));
+		var types = new TreeSet<DescriptionType>();
+		if (converted instanceof Iterable<?> values) {
+			for (var item : values) {
+				types.add(DescriptionType.class.cast(item));
+			}
+		}
+		return types;
 	}
 
 	/**

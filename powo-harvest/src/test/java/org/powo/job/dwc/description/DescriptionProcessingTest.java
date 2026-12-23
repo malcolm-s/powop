@@ -19,7 +19,6 @@ package org.powo.job.dwc.description;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
-import java.util.SortedSet;
 
 import com.google.common.collect.Sets;
 
@@ -59,7 +58,7 @@ public class DescriptionProcessingTest {
 		descriptionService = EasyMock.createMock(DescriptionService.class);
 		sourceService = EasyMock.createMock(OrganisationService.class);
 
-		LocalValidatorFactoryBean validatorFactory = new LocalValidatorFactoryBean();
+		var validatorFactory = new LocalValidatorFactoryBean();
 		validatorFactory.afterPropertiesSet();
 
 		descriptionProcessor = new Processor(sourceService, validatorFactory.getValidator(), taxonService, null,

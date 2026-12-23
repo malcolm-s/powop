@@ -18,7 +18,6 @@ package org.powo.harvest.common;
 
 import java.io.IOException;
 
-import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.common.SolrDocument;
 import org.powo.api.SearchableObjectService;
@@ -51,7 +50,7 @@ public class SolrDocumentItemReader extends AbstractPagingItemReader<SolrDocumen
 
 	private void applySelectedFacets() {
 		if(selectedFacets != null) {
-			for(String selectedFacet : selectedFacets) {
+			for(var selectedFacet : selectedFacets) {
 				var f = selectedFacet.split("=", 2);
 				if(f.length == 2) {
 					queryBuilder.addParam(f[0], f[1]);
@@ -78,7 +77,7 @@ public class SolrDocumentItemReader extends AbstractPagingItemReader<SolrDocumen
 		
 		queryBuilder.addParam("page.size", "" + getPageSize());
 		queryBuilder.addParam("page", "" + getPage());
-		SolrQuery query = queryBuilder.build();
+		var query = queryBuilder.build();
 		logger.debug(query.toString());
 		try {
 			results = searchableObjectService.searchForDocuments(query).getResults();

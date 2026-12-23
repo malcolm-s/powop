@@ -27,15 +27,10 @@ import org.powo.persistence.repository.TaxonRepository;
 import org.powo.job.dwc.read.NonOwnedProcessor;
 import org.powo.model.TypeAndSpecimen;
 import org.powo.model.constants.RecordType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Component("typeAndSpecimenProcessor")
 @StepScope
 public class Processor extends NonOwnedProcessor<TypeAndSpecimen, TypeAndSpecimenService> {
-
-	@SuppressWarnings("unused")
-	private Logger logger = LoggerFactory.getLogger(Processor.class);
 
 	public Processor(final OrganisationService organisationService, final Validator validator,
 			final TaxonService taxonService, final ResourceService resourceService,

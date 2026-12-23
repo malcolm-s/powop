@@ -43,9 +43,9 @@ public class ArchiveMetadataReaderTest {
 	 */
 	@Test
 	public final void testReadMetadata() throws Exception {
-		Organisation source = new Organisation();
+		var source = new Organisation();
 		source.setIdentifier("CATE-Araceae");
-		ExecutionContext executionContext = new ExecutionContext();
+		var executionContext = new ExecutionContext();
 
 		var jobExecution = new JobExecution(0L, new JobInstance(0L, "testjob"), new JobParameters());
 		jobExecution.setExecutionContext(executionContext);
@@ -58,8 +58,8 @@ public class ArchiveMetadataReaderTest {
 		assertEquals("UTF-8", executionContext.getString("dwca.core.encoding"), "encoding must be present");
 		assertEquals(0, executionContext.getInt("dwca.core.ignoreHeaderLines"), "ignoreHeaderLines must be present");
 		assertNotNull(executionContext.get("dwca.core.fieldNames"), "field names must be present");
-		String[] actualCoreFieldNames = (String[]) executionContext.get("dwca.core.fieldNames");
-		String[] expectedCoreFieldNames = new String[]{
+		var actualCoreFieldNames = (String[]) executionContext.get("dwca.core.fieldNames");
+		var expectedCoreFieldNames = new String[]{
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://rs.tdwg.org/dwc/terms/scientificName",
 				"http://rs.tdwg.org/dwc/terms/scientificNameID",
@@ -76,7 +76,7 @@ public class ArchiveMetadataReaderTest {
 				"http://purl.org/dc/terms/modified",
 				"http://purl.org/dc/terms/source"
 		};
-		for (String expectedCoreFieldName : expectedCoreFieldNames) {
+		for (var expectedCoreFieldName : expectedCoreFieldNames) {
 			assertThat(actualCoreFieldNames, hasItemInArray(expectedCoreFieldName));
 		}
 		assertNotNull(executionContext.getString("dwca.description.file"), "description file must be present");
@@ -85,7 +85,7 @@ public class ArchiveMetadataReaderTest {
 		assertEquals(0, executionContext.getInt("dwca.description.ignoreHeaderLines"), "ignoreHeaderLines must be present");
 		assertNotNull(executionContext.get("dwca.description.fieldNames"), "field names must be present");
 
-		String[] expectedDescriptionFieldNames = new String[] {
+		var expectedDescriptionFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://purl.org/dc/terms/created",
 				"http://purl.org/dc/terms/modified",
@@ -94,9 +94,9 @@ public class ArchiveMetadataReaderTest {
 				"http://purl.org/dc/terms/references"
 		};
 
-		String[] actualDescriptionFieldNames = (String[]) executionContext.get("dwca.description.fieldNames");
+		var actualDescriptionFieldNames = (String[]) executionContext.get("dwca.description.fieldNames");
 
-		for (String expectedDescriptionFieldName : expectedDescriptionFieldNames) {
+		for (var expectedDescriptionFieldName : expectedDescriptionFieldNames) {
 			assertThat(actualDescriptionFieldNames, hasItemInArray(expectedDescriptionFieldName));
 		}
 
@@ -106,7 +106,7 @@ public class ArchiveMetadataReaderTest {
 		assertEquals(0, executionContext.getInt("dwca.image.ignoreHeaderLines"), "ignoreHeaderLines must be present");
 		assertNotNull(executionContext.get("dwca.image.fieldNames"), "field names must be present");
 
-		String[] expectedImageFieldNames = new String[] {
+		var expectedImageFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://purl.org/dc/terms/created",
 				"http://purl.org/dc/terms/modified",
@@ -114,9 +114,9 @@ public class ArchiveMetadataReaderTest {
 				"http://purl.org/dc/terms/title"
 		};
 
-		String[] actualImageFieldNames = (String[]) executionContext.get("dwca.image.fieldNames");
+		var actualImageFieldNames = (String[]) executionContext.get("dwca.image.fieldNames");
 
-		for (String expectedImageFieldName : expectedImageFieldNames) {
+		for (var expectedImageFieldName : expectedImageFieldNames) {
 			assertThat(actualImageFieldNames, hasItemInArray(expectedImageFieldName));
 		}
 
@@ -126,7 +126,7 @@ public class ArchiveMetadataReaderTest {
 		assertEquals(0, executionContext.getInt("dwca.distribution.ignoreHeaderLines"), "ignoreHeaderLines must be present");
 		assertNotNull(executionContext.get("dwca.distribution.fieldNames"), "field names must be present");
 
-		String[] expectedDistributionFieldNames = new String[] {
+		var expectedDistributionFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://purl.org/dc/terms/created",
 				"http://purl.org/dc/terms/modified",
@@ -134,9 +134,9 @@ public class ArchiveMetadataReaderTest {
 				"http://rs.tdwg.org/dwc/terms/locationID"
 		};
 
-		String[] actualDistributionFieldNames = (String[]) executionContext.get("dwca.distribution.fieldNames");
+		var actualDistributionFieldNames = (String[]) executionContext.get("dwca.distribution.fieldNames");
 
-		for (String expectedDistributionFieldName : expectedDistributionFieldNames) {
+		for (var expectedDistributionFieldName : expectedDistributionFieldNames) {
 			assertThat(actualDistributionFieldNames, hasItemInArray(expectedDistributionFieldName));
 		}
 
@@ -146,7 +146,7 @@ public class ArchiveMetadataReaderTest {
 		assertEquals(0, executionContext.getInt("dwca.reference.ignoreHeaderLines"), "ignoreHeaderLines must be present");
 		assertNotNull(executionContext.get("dwca.reference.fieldNames"), "field names must be present");
 
-		String[] expectedReferenceFieldNames = new String[] {
+		var expectedReferenceFieldNames = new String[] {
 				"http://rs.tdwg.org/dwc/terms/taxonID",
 				"http://purl.org/dc/terms/created",
 				"http://purl.org/dc/terms/modified",
@@ -155,9 +155,9 @@ public class ArchiveMetadataReaderTest {
 				"http://purl.org/dc/terms/type"
 		};
 
-		String[] actualReferenceFieldNames = (String[]) executionContext.get("dwca.reference.fieldNames");
+		var actualReferenceFieldNames = (String[]) executionContext.get("dwca.reference.fieldNames");
 
-		for (String expectedReferenceFieldName : expectedReferenceFieldNames) {
+		for (var expectedReferenceFieldName : expectedReferenceFieldNames) {
 			assertThat(actualReferenceFieldNames, hasItemInArray(expectedReferenceFieldName));
 		}
 	}

@@ -33,10 +33,10 @@ public class RowToMapRowMapper implements RowMapper<Map<String,String>> {
 	@Override
 	public Map<String, String> mapRow(ResultSet resultSet, int rowNumber)
 			throws SQLException {
-		Map<String,String> row = new HashMap<String,String>();
+		var row = new HashMap<String,String>();
 		for(int i = 1; i <= resultSet.getMetaData().getColumnCount(); i++) {
-			String columnName = resultSet.getMetaData().getColumnName(i);
-			int type = resultSet.getMetaData().getColumnType(i);
+			var columnName = resultSet.getMetaData().getColumnName(i);
+			var type = resultSet.getMetaData().getColumnType(i);
 			switch(type) {
 			case Types.VARCHAR:
 				row.put(columnName, resultSet.getString(columnName));

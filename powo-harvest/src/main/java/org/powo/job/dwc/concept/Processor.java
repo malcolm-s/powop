@@ -84,12 +84,12 @@ public class Processor extends NonOwnedProcessor<Concept, ConceptService> implem
 	@Override
 	protected void doPersist(Concept t) {
 		if(t.getSource() != null) {
-			String sourceId = t.getSource().getIdentifier();
+			var sourceId = t.getSource().getIdentifier();
 			t.setSource(null);
 			resolveReference(t,sourceId);
 		}
 		if(t.getPrefSymbol() != null) {
-			String prefSymbolId = t.getPrefSymbol().getIdentifier();
+			var prefSymbolId = t.getPrefSymbol().getIdentifier();
 			t.setPrefSymbol(null);
 			resolveImage(t,prefSymbolId);
 		}
@@ -133,7 +133,7 @@ public class Processor extends NonOwnedProcessor<Concept, ConceptService> implem
 			if (boundReferences.containsKey(value)) {
 				object.setSource(boundReferences.get(value));
 			} else {
-				Reference r = referenceService.find(value);
+				var r = referenceService.find(value);
 				if (r == null) {
 					r = new Reference();
 					r.setIdentifier(value);
@@ -153,7 +153,7 @@ public class Processor extends NonOwnedProcessor<Concept, ConceptService> implem
 			if (boundImages.containsKey(value)) {
 				object.setPrefSymbol(boundImages.get(value));
 			} else {
-				Image i = imageService.find(value);
+				var i = imageService.find(value);
 				if (i == null) {
 					i = new Image();
 					i.setIdentifier(value);

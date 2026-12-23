@@ -45,8 +45,8 @@ public final class StepRunner {
 
 		lastStepExecution = stepExecution;
 
-		String exitCode = stepExecution.getExitStatus().getExitCode();
-		boolean completed = exitCode.equals(ExitStatus.COMPLETED.getExitCode());
+		var exitCode = stepExecution.getExitStatus().getExitCode();
+		var completed = exitCode.equals(ExitStatus.COMPLETED.getExitCode());
 		if (stepExecution.getStatus() != BatchStatus.COMPLETED
 				|| (!completed && !exitCode.equals("NOT_MODIFIED"))) {
 			failed = true;

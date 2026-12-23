@@ -27,7 +27,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -53,7 +52,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParameter;
 import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.configuration.JobRegistry;
@@ -149,15 +147,15 @@ public class DwcaCreationIntegrationTest {
 		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 		var archiveCreatorJob = jobRegistry.getJob("DarwinCoreArchiveCreation");
 		assertNotNull(archiveCreatorJob, "archiveCreatorJob must exist");
-		JobExecution jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
+		var jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
 
 		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
-		File workingDirectory = new File("target/output");
+		var workingDirectory = new File("target/output");
 		var outputFile = new File(workingDirectory, jobParameters.getString("download.file") + ".zip");
 		assertTrue(outputFile.exists(), "There should be an output file");
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
-		List<ZipEntry> entries = new ArrayList<ZipEntry>();
+		var entries = new ArrayList<ZipEntry>();
 		String taxonContent = null;
 		try (var zipStream = new ZipInputStream(new FileInputStream(outputFile))) {
 			for (var e = zipStream.getNextEntry(); e != null; e = zipStream.getNextEntry()) {
@@ -193,16 +191,16 @@ public class DwcaCreationIntegrationTest {
 		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 		var archiveCreatorJob = jobRegistry.getJob("DarwinCoreArchiveCreation");
 		assertNotNull(archiveCreatorJob, "archiveCreatorJob must exist");
-		JobExecution jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
+		var jobExecution = jobLauncher.run(archiveCreatorJob, jobParameters);
 
 		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus(), "The Job should be sucessful");
 
-		File workingDirectory = new File("target/output");
+		var workingDirectory = new File("target/output");
 		var outputFile = new File(workingDirectory, jobParameters.getString("download.file") + ".zip");
 		assertTrue(outputFile.exists(), "There should be an output file");
 		logger.info("Zip file created at " + outputFile.getAbsolutePath());
 
-		List<ZipEntry> entries = new ArrayList<ZipEntry>();
+		var entries = new ArrayList<ZipEntry>();
 		String taxonContent = null;
 		try (var zipStream = new ZipInputStream(new FileInputStream(outputFile))) {
 			for (var e = zipStream.getNextEntry(); e != null; e = zipStream.getNextEntry()) {
@@ -219,10 +217,10 @@ public class DwcaCreationIntegrationTest {
 	}
 
 	private String toParameter(Collection<Term> terms) {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		if (terms != null && !terms.isEmpty()) {
-			boolean isFirst = true;
-			for (Term term : terms) {
+			var isFirst = true;
+			for (var term : terms) {
 				if(!isFirst) {
 					stringBuffer.append(",");
 				} else {

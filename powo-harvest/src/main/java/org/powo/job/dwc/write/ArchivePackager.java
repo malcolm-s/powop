@@ -55,8 +55,8 @@ public class ArchivePackager implements Tasklet {
 	private String[] typeAndSpecimenFields;
 
 	public RepeatStatus execute(StepContribution stepContribution, final ChunkContext chunkContext) throws Exception {
-		File archive = new File(outputDirectory.getFile(), archiveFile + ".zip");
-		File workDirectory = new File(outputDirectory.getFile(), archiveFile);
+		var archive = new File(outputDirectory.getFile(), archiveFile + ".zip");
+		var workDirectory = new File(outputDirectory.getFile(), archiveFile);
 		if (!workDirectory.exists()) {
 			Files.createDirectories(workDirectory.toPath());
 		}
@@ -96,8 +96,8 @@ public class ArchivePackager implements Tasklet {
 	}
 
 	private void addFile(File workDirectory, String fileName, ZipOutputStream zipOutputStream) throws Exception {
-		byte[] buffer = new byte[1024];
-		File file = new File(workDirectory, fileName);
+		var buffer = new byte[1024];
+		var file = new File(workDirectory, fileName);
 		try (var fileInputStream = new FileInputStream(file)) {
 			zipOutputStream.putNextEntry(new ZipEntry(fileName));
 			int length;

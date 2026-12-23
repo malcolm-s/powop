@@ -40,10 +40,10 @@ public class ItemCheckerTasklet implements Tasklet{
 
 
 	private Map<String, List<String>> GetTablesContainingIdColumn() throws SQLException{ //done
-		Map<String, List<String>> columntablemap = new HashMap<String, List<String>>();
-		String dbsql = "select database()";
+		var columntablemap = new HashMap<String, List<String>>();
+		var dbsql = "select database()";
 
-		String databasename = jdbcTemplate.query(dbsql, new ResultSetExtractor<String>() {
+		var databasename = jdbcTemplate.query(dbsql, new ResultSetExtractor<String>() {
 			@Override
 			public String extractData(ResultSet rs) throws SQLException, DataAccessException {
 				// TODO Auto-generated method stub
@@ -56,16 +56,16 @@ public class ItemCheckerTasklet implements Tasklet{
 			throw new SQLException("Could not find current database name");
 		}
 		logger.debug("Database name is currently" + databasename);
-		String tablesql = "select TABLE_NAME from information_schema.tables where table_schema = '" + databasename + "'" ;
-		List<String> tablelist = jdbcTemplate.queryForList(tablesql, String.class);
-		for(String table : tablelist){
+		var tablesql = "select TABLE_NAME from information_schema.tables where table_schema = '" + databasename + "'" ;
+		var tablelist = jdbcTemplate.queryForList(tablesql, String.class);
+		for(var table : tablelist){
 			logger.debug("Table name is currently" + table);
-			String columnsql = "select *  from " + table + " where 1=0";
-			ResultSetMetaData md = jdbcTemplate.query(columnsql, new ResultSetExtractor<ResultSetMetaData>() {
+			var columnsql = "select *  from " + table + " where 1=0";
+			var md = jdbcTemplate.query(columnsql, new ResultSetExtractor<ResultSetMetaData>() {
 
 				@Override
 				public ResultSetMetaData extractData(ResultSet results) throws SQLException, DataAccessException {
-					ResultSetMetaData md = results.getMetaData();
+					var md = results.getMetaData();
 					return md;
 				}
 
@@ -75,17 +75,17 @@ public class ItemCheckerTasklet implements Tasklet{
 				}
 
 				for (int i=1; i<=md.getColumnCount(); i++){
-				String columnname = md.getColumnLabel(i);
+				var columnname = md.getColumnLabel(i);
 				if(columnname.endsWith("_id")){
 					logger.debug("Column name is currently" + columnname);
 					if(columntablemap.containsKey(columnname)){
 						logger.debug("adding column name");
-						List<String> tableMapList = columntablemap.get(columnname);
+						var tableMapList = columntablemap.get(columnname);
 						tableMapList.add(table);
 						columntablemap.put(columnname, tableMapList);
 
 					}else{
-						List<String> tableMapList = new ArrayList<String>();
+						var tableMapList = new ArrayList<String>();
 						tableMapList.add(table);
 						columntablemap.put(columnname, tableMapList);
 					}
@@ -99,21 +99,21 @@ public class ItemCheckerTasklet implements Tasklet{
 
 
 	private List<Long> getIdsFromTable(String tablename, Long lastId){
-		String sql = "SELECT id FROM " + tablename + " WHERE resource_id = " + resource_id
+		var sql = "SELECT id FROM " + tablename + " WHERE resource_id = " + resource_id
 				+ " AND id > " + lastId + " ORDER BY id LIMIT 1000";
-		List<Long> idList =  jdbcTemplate.queryForList(sql, Long.class);
+		var idList =  jdbcTemplate.queryForList(sql, Long.class);
 		return idList;
 
 	}
 
 	private void checkTablesforId(String tablename, String row_id,
 			Map<String, List<String>> columnTableMap) throws ResourceIsNotDeletableException{
-		String column_id = tablename + "_id";
-		List<String> tableMapList = columnTableMap.get(column_id);
+		var column_id = tablename + "_id";
+		var tableMapList = columnTableMap.get(column_id);
 		if(tableMapList == null){
 			return;
 		}
-		for(String table : tableMapList){
+		for(var table : tableMapList){
 			if(isReferencedByOtherResource(table, column_id, row_id)){
 				checkBlockingResource(table, column_id, row_id, columnTableMap);
 			}
@@ -121,28 +121,28 @@ public class ItemCheckerTasklet implements Tasklet{
 	}
 
 	private boolean isReferencedByOtherResource(String table, String columnId, String rowId){
-		String sql = "SELECT id FROM " + table + " WHERE " + columnId + " = " + rowId
+		var sql = "SELECT id FROM " + table + " WHERE " + columnId + " = " + rowId
 				+ " AND resource_id != " + resource_id + " LIMIT 1";
-		List<String> selectedId = jdbcTemplate.queryForList(sql, String.class);
+		var selectedId = jdbcTemplate.queryForList(sql, String.class);
 		return !selectedId.isEmpty();
 	}
 
 	private void checkBlockingResource(String table, String columnId, String rowId,
 			Map<String, List<String>> columnTableMap) throws ResourceIsNotDeletableException{
-		List<String> tablesWithResourceId = columnTableMap.get("resource_id");
+		var tablesWithResourceId = columnTableMap.get("resource_id");
 		if(!tablesWithResourceId.contains(table)){
 			return;
 		}
-		String resourcesql = "SELECT resource_id FROM " + table + " WHERE " + columnId + " = " + rowId
+		var resourcesql = "SELECT resource_id FROM " + table + " WHERE " + columnId + " = " + rowId
 				+ " AND resource_id != " + resource_id + " LIMIT 1";
-		List<String> blockingResourceId = jdbcTemplate.queryForList(resourcesql, String.class);
+		var blockingResourceId = jdbcTemplate.queryForList(resourcesql, String.class);
 		if(blockingResourceId.isEmpty()){
 			logger.debug("Resource not deleteable due to null resource_id");
 			throw new ResourceIsNotDeletableException("Due to null resource_id");
 		}
 		logger.debug("Blocking resource id is" + blockingResourceId.get(0));
-		String resourcenamesql = "SELECT title from resource where id = " + blockingResourceId.get(0);
-		List<String> blockingResourceName = jdbcTemplate.queryForList(resourcenamesql, String.class);
+		var resourcenamesql = "SELECT title from resource where id = " + blockingResourceId.get(0);
+		var blockingResourceName = jdbcTemplate.queryForList(resourcenamesql, String.class);
 		if(!blockingResourceName.isEmpty()){
 			logger.debug("Delete " + blockingResourceName.get(0) + " first");
 			throw new ResourceIsNotDeletableException("Delete " + blockingResourceName.get(0) + " first");
@@ -156,24 +156,24 @@ public class ItemCheckerTasklet implements Tasklet{
 		this.resource_id = (String) chunkcontext.getStepContext().getStepExecution()
 				.getJobExecution().getJobParameters().getString("resource_id");
 
-		Map<String, List<String>> columnTableMap = GetTablesContainingIdColumn();
-		List<String> tablesWithResource = columnTableMap.get("resource_id");
+		var columnTableMap = GetTablesContainingIdColumn();
+		var tablesWithResource = columnTableMap.get("resource_id");
 		//reorder so taxon comes first, helps attempt to fail quickly
 		if(tablesWithResource.contains("taxon")){
 			tablesWithResource.remove("taxon");
 			tablesWithResource.add(0, "taxon");
 		}
 
-		for(String table : tablesWithResource){	
-			Long lastId = 0L;
+		for(var table : tablesWithResource){	
+			var lastId = Long.valueOf(0L);
 			logger.debug("table with resouce_id is " + table );
 
-			List<Long> idList = getIdsFromTable(table, lastId);
+			var idList = getIdsFromTable(table, lastId);
 			while(idList != null && !idList.isEmpty()){
 				logger.debug("Last Id Checked is" + lastId.toString());	
 				lastId = idList.get(idList.size() -1);
 				idList = getIdsFromTable(table, lastId);
-				for(Long id : idList){
+				for(var id : idList){
 					checkTablesforId(table, id.toString(), columnTableMap);
 				}
 			}

@@ -60,7 +60,7 @@ public class CopyFileTasklet implements Tasklet {
 		try {
 			inputStream = from.getInputStream();
 			outputStream = new FileOutputStream(to.getFile(),append);
-			byte[] buffer = new byte[4096];
+			var buffer = new byte[4096];
 			int bytes_read;
 
 			while ((bytes_read = inputStream.read(buffer)) != -1) {

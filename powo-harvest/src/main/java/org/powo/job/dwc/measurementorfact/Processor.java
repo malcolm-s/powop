@@ -27,8 +27,6 @@ import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.job.dwc.read.OwnedEntityProcessor;
 import org.powo.model.MeasurementOrFact;
 import org.powo.model.constants.RecordType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Component("measurementOrFactProcessor")
 @StepScope
@@ -38,9 +36,6 @@ public class Processor extends OwnedEntityProcessor<MeasurementOrFact, Measureme
 			final TaxonService taxonService, final ResourceService resourceService, final MeasurementOrFactService service) {
 		super(organisationService, validator, taxonService, resourceService, service);
 	}
-
-	@SuppressWarnings("unused")
-	private Logger logger = LoggerFactory.getLogger(Processor.class);
 
 	@Override
 	protected void doValidate(MeasurementOrFact t) {

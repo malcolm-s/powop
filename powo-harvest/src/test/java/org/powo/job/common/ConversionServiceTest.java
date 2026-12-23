@@ -19,7 +19,6 @@ package org.powo.job.common;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashSet;
-import java.util.Set;
 
 import org.powo.model.constants.TaxonomicStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,9 +33,8 @@ public class ConversionServiceTest {
 
 	@BeforeEach
 	public final void setUp() {
-		@SuppressWarnings("rawtypes")
-		Set<Converter> converters = new HashSet<>();
-		ConversionServiceFactoryBean factoryBean = new ConversionServiceFactoryBean();
+		var converters = new HashSet<Converter<?, ?>>();
+		var factoryBean = new ConversionServiceFactoryBean();
 		converters.add(new TaxonomicStatusConverter());
 		factoryBean.setConverters(converters);
 		factoryBean.afterPropertiesSet();

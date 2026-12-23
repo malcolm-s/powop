@@ -24,9 +24,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
-import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
 import org.apache.commons.io.IOCase;
@@ -39,7 +37,6 @@ import org.gbif.dwc.text.ArchiveField;
 import org.gbif.dwc.text.ArchiveField.DataType;
 import org.gbif.dwc.text.ArchiveFile;
 import org.gbif.dwc.text.UnsupportedArchiveException;
-import org.gbif.file.CSVReader;
 import org.gbif.file.CSVReaderFactory;
 import org.gbif.file.DownloadUtil;
 import org.gbif.metadata.handler.BasicMetadataSaxHandler;
@@ -93,12 +90,12 @@ public class ArchiveFactory {
 
 		private static void makeLocationPathsAbsolute(ArchiveFile af, File root) {
 			// I know this is verbose and stupid, but its easy coded now without the hassle of deep copying lists, etc...
-			List<String> newLocs = new ArrayList<String>();
-			for (String loc : af.getLocations()) {
+			var newLocs = new ArrayList<String>();
+			for (var loc : af.getLocations()) {
 				newLocs.add(new File(root, af.getLocation()).getAbsolutePath());
 			}
 			af.getLocations().clear();
-			for (String loc : newLocs) {
+			for (var loc : newLocs) {
 				af.getLocations().add(loc);
 			}
 		}
@@ -112,7 +109,7 @@ public class ArchiveFactory {
 		}
 
 		private ArchiveFile buildArchiveFile(Attributes attr) throws UnsupportedArchiveException {
-			ArchiveFile dwcFile = new ArchiveFile();
+			var dwcFile = new ArchiveFile();
 
 			// extract the File attributes
 			if (getAttr(attr, "encoding") != null) {
@@ -130,7 +127,7 @@ public class ArchiveFactory {
 			if (getAttr(attr, "rowType") != null) {
 				dwcFile.setRowType(getAttr(attr, "rowType"));
 			}
-			String ignoreHeaderLines = getAttr(attr, "ignoreHeaderLines");
+			var ignoreHeaderLines = getAttr(attr, "ignoreHeaderLines");
 			try {
 				dwcFile.setIgnoreHeaderLines(Integer.parseInt(ignoreHeaderLines));
 			} catch (NumberFormatException ignored) { // swallow null or bad value
@@ -143,13 +140,13 @@ public class ArchiveFactory {
 		 */
 		private ArchiveField buildField(Attributes attributes) {
 			// build field
-			Term term = TermFactory.findTerm(getAttr(attributes, "term"));
-			String defaultValue = getAttr(attributes, "default");
-			DataType type = DataType.findByXmlSchemaType(getAttr(attributes, "type"));
+			var term = TermFactory.findTerm(getAttr(attributes, "term"));
+			var defaultValue = getAttr(attributes, "default");
+			var type = DataType.findByXmlSchemaType(getAttr(attributes, "type"));
 			if (type == null) {
 				type = DataType.string;
 			}
-			String indexAsString = getAttr(attributes, "index");
+			var indexAsString = getAttr(attributes, "index");
 			Integer index = null;
 			if (indexAsString != null) {
 				// let bad errors be thrown up
@@ -212,7 +209,7 @@ public class ArchiveFactory {
 		}
 
 		private void handleIdField(String localName, Attributes attributes) {
-			ArchiveField field = buildField(attributes);
+			var field = buildField(attributes);
 			if (af != null) {
 				af.setId(field);
 			} else {
@@ -221,7 +218,7 @@ public class ArchiveFactory {
 		}
 
 		private void handleField(Attributes attributes) {
-			ArchiveField field = buildField(attributes);
+			var field = buildField(attributes);
 			if (af != null) {
 				af.addField(field);
 			} else {
@@ -249,8 +246,8 @@ public class ArchiveFactory {
 	 * @param workingDir writable directory to download to and decompress archive
 	 */
 	public static Archive openArchive(URL archiveUrl, File workingDir) throws IOException, UnsupportedArchiveException {
-		File downloadTo = new File(workingDir, "dwca-download");
-		File dwca = new File(workingDir, "dwca");
+		var downloadTo = new File(workingDir, "dwca-download");
+		var dwca = new File(workingDir, "dwca");
 		DownloadUtil.download(archiveUrl, downloadTo);
 		return openArchive(downloadTo, dwca);
 	}
@@ -265,7 +262,7 @@ public class ArchiveFactory {
 	public static Archive openArchive(File archiveFile, File archiveDir) throws IOException, UnsupportedArchiveException {
 		// try to decompress archive
 		try {
-			List<File> files = CompressionUtil.decompressFile(archiveDir, archiveFile);
+			var files = CompressionUtil.decompressFile(archiveDir, archiveFile);
 			// continue to read archive from the tmp dir
 			return openArchive(archiveDir);
 
@@ -280,13 +277,13 @@ public class ArchiveFactory {
 	 * @param unzippedFolderLocation the location of an expanded archive directory or just a single dwc text file
 	 */
 	public static Archive openArchive(File unzippedFolderLocation) throws IOException, UnsupportedArchiveException {
-		Archive archive = new Archive();
+		var archive = new Archive();
 		archive.setLocation(unzippedFolderLocation);
 
 		File mf = null;
 		// see if we can find a meta.xml descriptor file
 		if (unzippedFolderLocation.isFile()) {
-			String suffix = unzippedFolderLocation.getName().substring(unzippedFolderLocation.getName().lastIndexOf("."));
+			var suffix = unzippedFolderLocation.getName().substring(unzippedFolderLocation.getName().lastIndexOf("."));
 			if (suffix.equalsIgnoreCase(".xml")) {
 				// could be a metafile on its own pointing to remote data files...
 				mf = unzippedFolderLocation;
@@ -306,29 +303,29 @@ public class ArchiveFactory {
 			// try to detect data files ourselves as best as we can...
 			// currently support a single data file or a folder which contains a single data file
 			if (unzippedFolderLocation.isFile()) {
-				ArchiveFile coreFile = readFileHeaders(unzippedFolderLocation);
+				var coreFile = readFileHeaders(unzippedFolderLocation);
 				archive.setCore(coreFile);
 			} else {
 				// folder. see if we got only 1 file in there...
-				List<File> dataFiles = new ArrayList<File>();
-				FilenameFilter ff = new SuffixFileFilter(".csv", IOCase.INSENSITIVE);
-				File[] files = unzippedFolderLocation.listFiles(ff);
+				var dataFiles = new ArrayList<File>();
+				var ff = new SuffixFileFilter(".csv", IOCase.INSENSITIVE);
+				var files = unzippedFolderLocation.listFiles((FilenameFilter) ff);
 				if (files != null) {
 					dataFiles.addAll(Arrays.asList(files));
 				}
 				ff = new SuffixFileFilter(".txt", IOCase.INSENSITIVE);
-				files = unzippedFolderLocation.listFiles(ff);
+				files = unzippedFolderLocation.listFiles((FilenameFilter) ff);
 				if (files != null) {
 					dataFiles.addAll(Arrays.asList(files));
 				}
 
 				if (dataFiles.size() == 1) {
 					// set pointer to data file
-					File dataFile = new File(unzippedFolderLocation, dataFiles.get(0).getName());
+					var dataFile = new File(unzippedFolderLocation, dataFiles.get(0).getName());
 					archive.setLocation(unzippedFolderLocation);
 					// search for known metadata filenames
 					setDefaultMetadataLocation(archive, unzippedFolderLocation);
-					ArchiveFile coreFile = readFileHeaders(dataFile);
+					var coreFile = readFileHeaders(dataFile);
 					coreFile.getLocations().clear();
 					coreFile.addLocation(dataFile.getName());
 					archive.setCore(coreFile);
@@ -359,11 +356,11 @@ public class ArchiveFactory {
 	}
 
 	private static ArchiveFile readFileHeaders(File dataFile) throws UnsupportedArchiveException, IOException {
-		ArchiveFile dwcFile = new ArchiveFile();
+		var dwcFile = new ArchiveFile();
 		dwcFile.addLocation(null);
 		dwcFile.setIgnoreHeaderLines(1);
 
-		CSVReader reader = CSVReaderFactory.build(dataFile);
+		var reader = CSVReaderFactory.build(dataFile);
 
 		// copy found delimiters & encoding
 		dwcFile.setEncoding(reader.encoding);
@@ -371,14 +368,14 @@ public class ArchiveFactory {
 		dwcFile.setFieldsEnclosedBy(reader.quoteChar);
 
 		// detect dwc terms as good as we can based on header row
-		String[] headers = reader.header;
-		int index = 0;
-		for (String head : headers) {
+		var headers = reader.header;
+		var index = 0;
+		for (var head : headers) {
 			// there are never any quotes in term names - remove them just in case the csvreader didnt recognize them
 			if (head != null && head.length() > 1) {
-				Term dt = TERM_FACTORY.findTerm(head);
+				var dt = TERM_FACTORY.findTerm(head);
 				if (dt != null) {
-					ArchiveField field = new ArchiveField(index, dt, null, DataType.string);
+					var field = new ArchiveField(index, dt, null, DataType.string);
 					if (dwcFile.getId() == null && isIdTerm(dt)) {
 						dwcFile.setId(field);
 					} else {
@@ -396,8 +393,8 @@ public class ArchiveFactory {
 			throws UnsupportedArchiveException {
 
 		try {
-			SAXParser p = SAX_FACTORY.newSAXParser();
-			MetaHandler mh = new MetaHandler(archive);
+			var p = SAX_FACTORY.newSAXParser();
+			var mh = new MetaHandler(archive);
 			LOG.debug("Reading archive metadata file");
 			//    p.parse(metaDescriptor, mh);
 			p.parse(new BomSafeInputStreamWrapper(metaDescriptor), mh);
@@ -409,7 +406,7 @@ public class ArchiveFactory {
 
 	private static void setDefaultMetadataLocation(Archive archive, File directory) {
 		if (archive.getMetadataLocation() == null) {
-			File emlFile = new File(directory, "eml.xml");
+			var emlFile = new File(directory, "eml.xml");
 			if (emlFile.exists()) {
 				archive.setMetadataLocation("eml.xml");
 			}
@@ -422,7 +419,7 @@ public class ArchiveFactory {
 
 	private static void validateArchive(Archive archive) throws UnsupportedArchiveException {
 		validateCoreFile(archive.getCore(), !archive.getExtensions().isEmpty());
-		for (ArchiveFile af : archive.getExtensions()) {
+		for (var af : archive.getExtensions()) {
 			validateExtensionFile(af);
 		}
 	}

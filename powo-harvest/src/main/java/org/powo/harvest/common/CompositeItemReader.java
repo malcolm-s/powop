@@ -18,17 +18,16 @@ package org.powo.harvest.common;
 
 import java.util.List;
 
-import org.powo.model.BaseData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.item.ItemReader;
 import org.springframework.batch.infrastructure.item.ItemStream;
+import org.springframework.batch.infrastructure.item.file.LineMapper;
+import org.springframework.batch.infrastructure.item.file.MultiResourceItemReader;
 import org.springframework.batch.infrastructure.item.NonTransientResourceException;
 import org.springframework.batch.infrastructure.item.ParseException;
 import org.springframework.batch.infrastructure.item.UnexpectedInputException;
-import org.springframework.batch.infrastructure.item.file.LineMapper;
-import org.springframework.batch.infrastructure.item.file.MultiResourceItemReader;
 import org.springframework.core.convert.ConversionService;
 
 /**
@@ -45,11 +44,12 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 
 	private List<ItemReader<T>> delegates;
 
-	private Class<? extends BaseData> targetType;
+	private Class<T> targetType;
 
 	private final ConversionService conversionService;
 
-	public CompositeItemReader(final ConversionService conversionService) {
+	public CompositeItemReader(Class<T> targetType, final ConversionService conversionService) {
+		this.targetType = targetType;
 		this.conversionService = conversionService;
 	}
 
@@ -61,15 +61,13 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 		this.delegates = delegates;
 	}
 
-	@SuppressWarnings({ "rawtypes", "unchecked" })
-	public void setTargetType(Class targetType) {
+	public void setTargetType(Class<T> targetType) {
 		this.targetType = targetType;
 	}
 
 	/* (non-Javadoc)
 	 * @see org.springframework.batch.item.ItemReader#read()
 	 */
-	@SuppressWarnings({"rawtypes", "unchecked"})
 	@Override
 	public T read() throws Exception, UnexpectedInputException, ParseException,
 	NonTransientResourceException {
@@ -78,13 +76,13 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 		if(currentDelegate == null || (item = currentDelegate.read()) == null) {
 			logger.debug("Loading new item reader");
 			try {
-				if(currentDelegate != null && ItemStream.class.isAssignableFrom(currentDelegate.getClass())) {
-					((ItemStream) currentDelegate).close();
+				if(currentDelegate instanceof ItemStream itemStream) {
+					itemStream.close();
 				}
 				currentDelegate = delegates.remove(0);
 				logger.info("The current ItemReader is now " +  currentDelegate);
-				if(currentDelegate != null && ItemStream.class.isAssignableFrom(currentDelegate.getClass())) {
-					((ItemStream) currentDelegate).open(new ExecutionContext());
+				if(currentDelegate instanceof ItemStream itemStream) {
+					itemStream.open(new ExecutionContext());
 				}
 			} catch (IndexOutOfBoundsException e) {
 				//if there are no more delegates
@@ -93,14 +91,9 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 			}
 			item = read();
 		}
-		//If targetType is null use the first delegate to define the expected type
-		if (targetType == null) {
-			targetType = (Class) item.getClass();
-		} else {
-			if(!targetType.isInstance(item)) {
-				logger.debug("Attempting to cast " + item + " to " + targetType);
-				item = (T) conversionService.convert(item, targetType);
-			}
+		if (targetType != null && !targetType.isInstance(item)) {
+			logger.debug("Attempting to cast " + item + " to " + targetType);
+			item = conversionService.convert(item, targetType);
 		}
 		logger.debug("Returning " + item);
 		return item;

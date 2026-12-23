@@ -19,7 +19,6 @@ package org.powo.job.dwc.read;
 import com.google.common.base.Strings;
 
 import org.gbif.dwc.terms.DwcTerm;
-import org.gbif.dwc.terms.Term;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.model.BaseData;
@@ -43,11 +42,11 @@ public class NonOwnedFieldSetMapper<T extends BaseData> extends BaseDataFieldSet
 			throws BindException {
 		super.mapField(object, fieldName, value);
 
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 
 		// DwcTerms
 		if (term instanceof DwcTerm) {
-			DwcTerm dwcTerm = (DwcTerm) term;
+			var dwcTerm = (DwcTerm) term;
 			switch (dwcTerm) {
 			case taxonID:
 				if (Strings.isNullOrEmpty(value)) {

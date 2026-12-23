@@ -36,10 +36,10 @@ public class MapFieldExtractor implements FieldExtractor<Map<String,String>> {
 
 	@Override
 	public Object[] extract(Map<String, String> item) {
-		Object[] row = new Object[names.length];
+		var row = new Object[names.length];
 
 		for(int i = 0; i < names.length; i++) {
-			String name = names[i];
+			var name = names[i];
 			if(item.containsKey(name)) {
 				row[i] = quoteCharacter + item.get(name) + quoteCharacter;
 			}

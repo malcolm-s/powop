@@ -51,7 +51,7 @@ public final class DarwinCoreArchiveCreatorJob extends AbstractJob {
 	}
 
 	private static Step requiredStep(Map<String, Step> availableSteps, String name) {
-		Step step = availableSteps.get(name);
+		var step = availableSteps.get(name);
 		if (step == null) {
 			throw new IllegalArgumentException("Missing step: " + name);
 		}
@@ -139,7 +139,7 @@ public final class DarwinCoreArchiveCreatorJob extends AbstractJob {
 		var jobParameters = execution.getJobParameters();
 		logger.debug(jobParameterName + " Setting download.fields to " + jobParameters.getString(jobParameterName));
 		executionContext.put("download.fields", jobParameters.getString(jobParameterName));
-		String downloadFileName = jobParameters.getString("download.file");
+		var downloadFileName = jobParameters.getString("download.file");
 		if (downloadFileName == null) {
 			throw new IllegalArgumentException("Missing job parameter: download.file");
 		}

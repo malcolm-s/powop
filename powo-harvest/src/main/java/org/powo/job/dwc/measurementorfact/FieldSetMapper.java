@@ -53,7 +53,7 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<MeasurementOrFact>
 			final String fieldName, final String value) throws BindException {
 		super.mapField(object, fieldName, value);
 
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
 			mapDcTerm(object, (DcTerm) term, value);

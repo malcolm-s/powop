@@ -78,7 +78,7 @@ public class Processor extends OwnedEntityProcessor<Description, DescriptionServ
 		persisted.setTypes(t.getTypes());
 
 		persisted.getReferences().clear();
-		for(Reference r : t.getReferences()) {
+		for(var r : t.getReferences()) {
 			resolveReference(persisted,r.getIdentifier());
 		}
 	}
@@ -89,7 +89,7 @@ public class Processor extends OwnedEntityProcessor<Description, DescriptionServ
 		references.addAll(t.getReferences());
 		t.getReferences().clear();
 
-		for(Reference r : references) {
+		for(var r : references) {
 			resolveReference(t,r.getIdentifier());
 		}
 	}
@@ -127,7 +127,7 @@ public class Processor extends OwnedEntityProcessor<Description, DescriptionServ
 			if (boundReferences.containsKey(value)) {
 				object.getReferences().add(boundReferences.get(value));
 			} else {
-				Reference r = referenceService.find(value);
+				var r = referenceService.find(value);
 				if (r == null) {
 					r = new Reference();
 					r.setIdentifier(value);

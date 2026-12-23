@@ -20,14 +20,11 @@ import java.util.Locale;
 
 import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.DwcTerm;
-import org.gbif.dwc.terms.Term;
 import org.powo.api.job.TermFactory;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.read.NonOwnedFieldSetMapper;
 import org.powo.model.Reference;
 import org.powo.model.constants.ReferenceType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
@@ -37,15 +34,12 @@ public class FieldSetMapper extends  NonOwnedFieldSetMapper<Reference> {
 		super(Reference.class, conversionService);
 	}
 
-	@SuppressWarnings("unused")
-	private Logger logger = LoggerFactory.getLogger(FieldSetMapper.class);
-
 	@Override
 	public final void mapField(final Reference object, final String fieldName,
 			final String value) throws BindException {
 		super.mapField(object, fieldName, value);
 
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm) {
 			mapDcTerm(object, (DcTerm) term, value);
 		}

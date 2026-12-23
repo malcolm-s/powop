@@ -18,7 +18,6 @@ package org.powo.harvest.common;
 
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,13 +56,13 @@ public class ParameterConvertingTasklet implements Tasklet {
 
 	public final RepeatStatus execute(final StepContribution contribution,
 			final ChunkContext chunkContext) throws Exception {
-		Map<String,String> defaultValuesMap = new HashMap<String,String>();
+		var defaultValuesMap = new HashMap<String,String>();
 		if(this.defaultValues != null) {
-			String values = defaultValues.substring(1, this.defaultValues.length() - 1);
-			for(String defaultValue : values.split(",")) {
+			var values = defaultValues.substring(1, this.defaultValues.length() - 1);
+			for(var defaultValue : values.split(",")) {
 				if(defaultValue.indexOf("=") > -1) {
-					String field = defaultValue.substring(0,defaultValue.indexOf("="));
-					String value = defaultValue.substring(defaultValue.indexOf("=") + 1, defaultValue.length());
+					var field = defaultValue.substring(0,defaultValue.indexOf("="));
+					var value = defaultValue.substring(defaultValue.indexOf("=") + 1, defaultValue.length());
 					defaultValuesMap.put(field,value);
 				}
 			}
@@ -71,8 +70,8 @@ public class ParameterConvertingTasklet implements Tasklet {
 		chunkContext.getStepContext().getStepExecution()
 		.getJobExecution().getExecutionContext().put(defaultValuesKey, defaultValuesMap);
 		logger.debug("SETTING " + defaultValuesKey + " as " + defaultValuesMap);
-		String names = fieldNames.substring(1, this.fieldNames.length() - 1);
-		String[] fieldNamesArray = names.split(",");
+		var names = fieldNames.substring(1, this.fieldNames.length() - 1);
+		var fieldNamesArray = names.split(",");
 		chunkContext.getStepContext().getStepExecution()
 		.getJobExecution().getExecutionContext().put(fieldNamesKey, fieldNamesArray);
 		logger.debug("SETTING " + fieldNamesKey + " as " + Arrays.toString(fieldNamesArray));

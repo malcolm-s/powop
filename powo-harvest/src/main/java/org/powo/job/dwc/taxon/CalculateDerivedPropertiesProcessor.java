@@ -44,7 +44,7 @@ ItemProcessor<Long, Taxon> {
 
 		applyOwnRank(taxon, taxon.getTaxonRank(), taxon.getScientificName());
 		applyOwnRankRemaining(taxon, taxon.getTaxonRank(), taxon.getScientificName());
-		for (Taxon higher : taxon.getHigherClassification()) {
+		for (var higher : taxon.getHigherClassification()) {
 			applyHigherRank(taxon, higher.getTaxonRank(), higher.getScientificName());
 			applyHigherRankRemaining(taxon, higher.getTaxonRank(), higher.getScientificName());
 		}

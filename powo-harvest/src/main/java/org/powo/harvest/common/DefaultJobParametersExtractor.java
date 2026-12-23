@@ -54,16 +54,16 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 
 	@Override
 	public JobParameters getJobParameters(Job job, StepExecution stepExecution) {
-		JobParametersBuilder builder = new JobParametersBuilder();
+		var builder = new JobParametersBuilder();
 		var jobParameters = stepExecution.getJobExecution().getJobParameters();
-		ExecutionContext stepExecutionContext = stepExecution.getExecutionContext();
-		ExecutionContext jobExecutionContext = stepExecution.getJobExecution().getExecutionContext();
+		var stepExecutionContext = stepExecution.getExecutionContext();
+		var jobExecutionContext = stepExecution.getJobExecution().getExecutionContext();
 		if (useAllParentParameters) {
 			for (var parameter : jobParameters) {
 				builder.addJobParameter(parameter);
 			}
 		}
-		for (String key : keys) {
+		for (var key : keys) {
 			addParameter(builder, key, jobParameters, jobExecutionContext, stepExecutionContext);
 		}
 		return builder.toJobParameters();
@@ -162,13 +162,13 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 			ExecutionContext stepExecutionContext) {
 		key = key.replace("(date)", "");
 		if (jobExecutionContext.containsKey(key)) {
-			Date value = (Date) jobExecutionContext.get(key);
+			var value = (Date) jobExecutionContext.get(key);
 			if (value != null) {
 				builder.addDate(key, value);
 			}
 		}
 		if (stepExecutionContext.containsKey(key)) {
-			Date value = (Date) stepExecutionContext.get(key);
+			var value = (Date) stepExecutionContext.get(key);
 			if (value != null) {
 				builder.addDate(key, value);
 			}
@@ -195,13 +195,13 @@ public class DefaultJobParametersExtractor implements JobParametersExtractor {
 			JobParameters jobParameters, ExecutionContext jobExecutionContext,
 			ExecutionContext stepExecutionContext) {
 		if (jobExecutionContext.containsKey(key)) {
-			Object value = jobExecutionContext.get(key);
+			var value = jobExecutionContext.get(key);
 			if (value != null) {
 				builder.addString(key, value.toString());
 			}
 		}
 		if (stepExecutionContext.containsKey(key)) {
-			Object value = stepExecutionContext.get(key);
+			var value = stepExecutionContext.get(key);
 			if (value != null) {
 				builder.addString(key, value.toString());
 			}

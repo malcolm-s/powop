@@ -20,10 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.Arrays;
-import java.util.List;
 
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrQuery;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,14 +78,14 @@ public class SearchIntegrationTest {
 
 	@Test
 	public final void testSearch() throws Exception {
-		SolrQuery query = new QueryBuilder().addParam("any", "Aus").build();
+		var query = new QueryBuilder().addParam("any", "Aus").build();
 		var results = searchableObjectService.search(query);
 		assertEquals(1, results.getResults().size(), "There should be 1 taxa matching Aus");
 	}
 
 	@Test
 	public final void testRestrictedSearch() throws Exception {
-		SolrQuery query = new QueryBuilder()
+		var query = new QueryBuilder()
 				.addParam("location", Location.AUSTRALASIA.getName())
 				.addParam("family", "Aaceae").build();
 
@@ -97,7 +95,7 @@ public class SearchIntegrationTest {
 
 	@Test
 	public final void testSearchByHigherName() throws Exception {
-		SolrQuery query = new QueryBuilder().addParam("family", "Aaceae").build();
+		var query = new QueryBuilder().addParam("family", "Aaceae").build();
 		var results = searchableObjectService.search(query);
 
 		assertEquals(4, results.getResults().size(), "There should be 4 results");
@@ -105,7 +103,7 @@ public class SearchIntegrationTest {
 
 	@Test
 	public final void testSearchBySynonym() throws Exception {
-		SolrQuery query = new QueryBuilder().addParam("any", "Aus deus").build();
+		var query = new QueryBuilder().addParam("any", "Aus deus").build();
 		var results = searchableObjectService.search(query);
 		assertEquals(2, results.getResults().size(), "There should be 2 results, the synonym and accepted name");
 	}
@@ -117,7 +115,7 @@ public class SearchIntegrationTest {
 	 */
 	@Test
 	public final void testSearchWithNulls() throws Exception {
-		SolrQuery query = new QueryBuilder().addParam("any", "").build();
+		var query = new QueryBuilder().addParam("any", "").build();
 		var results = searchableObjectService.search(query);
 
 		assertEquals(7, results.getResults().size(), "There should be 7 results");
@@ -130,8 +128,8 @@ public class SearchIntegrationTest {
 	 */
 	@Test
 	public final void testLeadingWhitespace() {
-		boolean exceptionThrown = false;
-		SolrQuery query = new QueryBuilder().addParam("any", "              Aus bus").build();
+		var exceptionThrown = false;
+		var query = new QueryBuilder().addParam("any", "              Aus bus").build();
 		try {
 			searchableObjectService.search(query);
 		} catch(Exception e) {
@@ -145,8 +143,8 @@ public class SearchIntegrationTest {
 	 */
 	@Test
 	public final void testAutocomplete() throws Exception {
-		List<String> suggesters = Arrays.asList("location");
-		SolrQuery query = new AutoCompleteBuilder().setQuery("Africa").pageSize(10).setSuggesters(suggesters).build();
+		var suggesters = Arrays.asList("location");
+		var query = new AutoCompleteBuilder().setQuery("Africa").pageSize(10).setSuggesters(suggesters).build();
 		var matched = searchableObjectService.autocomplete(query);
 	}
 }

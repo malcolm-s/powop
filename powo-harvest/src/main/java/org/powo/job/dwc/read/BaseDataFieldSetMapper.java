@@ -17,7 +17,6 @@
 package org.powo.job.dwc.read;
 
 import org.gbif.dwc.terms.DcTerm;
-import org.gbif.dwc.terms.Term;
 import org.joda.time.DateTime;
 import org.powo.api.job.TermFactory;
 import org.powo.model.BaseData;
@@ -40,10 +39,10 @@ public class BaseDataFieldSetMapper<T extends BaseData> extends DarwinCoreFieldS
 	@Override
 	public void mapField(T object, String fieldName, String value)
 			throws BindException {
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		logger.debug("Mapping " + term.toString() + " " + " " + value + " to " + object);
 		if (term instanceof DcTerm) {
-			DcTerm dcTerm = (DcTerm) term;
+			var dcTerm = (DcTerm) term;
 			switch (dcTerm) {
 			case accessRights:
 				object.setAccessRights(value);

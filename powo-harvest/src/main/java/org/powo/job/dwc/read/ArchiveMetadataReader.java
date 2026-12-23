@@ -26,9 +26,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
-import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 
 import org.gbif.dwc.terms.DwcTerm;
@@ -39,7 +37,6 @@ import org.gbif.dwc.text.ArchiveField;
 import org.gbif.dwc.text.ArchiveFile;
 import org.gbif.dwc.text.UnsupportedArchiveException;
 import org.gbif.metadata.BasicMetadata;
-import org.gbif.metadata.eml.Eml;
 import org.gbif.metadata.eml.EmlFactory;
 import org.powo.api.OrganisationService;
 import org.powo.api.job.ExtendedAcTerm;
@@ -82,22 +79,22 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 */
 	public final ExitStatus readMetadata(final String archiveDirectoryName, final String sourceName, String metaErrorsFail) {
 		this.sourceName = sourceName;
-		boolean failOnError = !"false".equalsIgnoreCase(metaErrorsFail);
+		var failOnError = !"false".equalsIgnoreCase(metaErrorsFail);
 		try {
 			var archiveDirectory = new File(archiveDirectoryName);
-			File metaDir = getMetaDirectory(archiveDirectory);
+			var metaDir = getMetaDirectory(archiveDirectory);
 			if(metaDir == null) {
 				logger.error("Could not find metadata directory in " +  archiveDirectoryName);
 				return ExitStatus.FAILED;
 			}
-			Archive archive = ArchiveFactory.openArchive(metaDir);
+			var archive = ArchiveFactory.openArchive(metaDir);
 
-			ArchiveFile core = archive.getCore();
+			var core = archive.getCore();
 
 			if (archive.getMetadataLocation() != null) {
-				String metadataFileName = metaDir.getCanonicalPath() + File.separator  + archive.getMetadataLocation();
+				var metadataFileName = metaDir.getCanonicalPath() + File.separator  + archive.getMetadataLocation();
 				try {
-					Eml eml = EmlFactory.build(new FileInputStream(metadataFileName));
+					var eml = EmlFactory.build(new FileInputStream(metadataFileName));
 					updateSourceMetadata(eml);
 				} catch (SAXException e) {
 					logger.error(e.getMessage(), e);
@@ -134,7 +131,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 
 	private void readExtensionMetadata(Archive archive, Term extTerm, String prefix, Term identifierTerm,
 			boolean failOnError) throws IOException {
-		ArchiveFile extension = archive.getExtension(extTerm);
+		var extension = archive.getExtension(extTerm);
 		if (extension != null) {
 			getMetadata(extension, prefix, identifierTerm, failOnError);
 		}
@@ -148,16 +145,16 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 * @return a file or null if no meta.xml file can be found
 	 */
 	private File getMetaDirectory(File archiveDirectory) {
-		File[] files = archiveDirectory.listFiles();
+		var files = archiveDirectory.listFiles();
 		if (files == null) {
 			return null;
 		}
-		for(File f : files) {
+		for(var f : files) {
 			if(f.getName().endsWith(".xml")) {
 				return archiveDirectory;
 			} else {
 				if(f.isDirectory()) {
-					File dir = getMetaDirectory(f);
+					var dir = getMetaDirectory(f);
 					if(dir != null) {
 						return dir;
 					}
@@ -168,13 +165,13 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	}
 
 	private void updateSourceMetadata(final BasicMetadata basicMetadata) {
-		boolean update = false;
+		var update = false;
 		if (organisationService == null) {
 			logger.warn("No organisation service.");
 			return;
 		}
 
-		Organisation source = organisationService.find(sourceName);
+		var source = organisationService.find(sourceName);
 
 		if (source == null) {
 			logger.warn("Unable to find organisation {} to update", sourceName);
@@ -211,12 +208,12 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 
 	private void validateAndSaveSource(Organisation source, boolean update) {
 		if (update) {
-			Set<ConstraintViolation<Organisation>> violations = validator.validate(source);
+			var violations = validator.validate(source);
 			if (violations.isEmpty()) {
 				logger.info("Updating metadata for source " + sourceName);
 				organisationService.save(source);
 			} else {
-				for (ConstraintViolation<Organisation> violation : violations) {
+				for (var violation : violations) {
 					logger.error(violation.getMessage());
 				}
 			}
@@ -252,22 +249,22 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 			final String prefix, final Term identifierTerm, boolean failOnError) throws IOException {
 		logger.debug("Processing " + archiveFile.getRowType());
 
-		ExecutionContext executionContext = this.stepExecution.getJobExecution().getExecutionContext();
-		Integer headerLinesToSkip = putArchiveFileMetadata(executionContext, archiveFile, prefix);
-		ArchiveField idField = archiveFile.getId();
+		var executionContext = this.stepExecution.getJobExecution().getExecutionContext();
+		var headerLinesToSkip = putArchiveFileMetadata(executionContext, archiveFile, prefix);
+		var idField = archiveFile.getId();
 		idField.setTerm(identifierTerm);
 
-		List<ArchiveField> fields = archiveFile.getFieldsSorted();
+		var fields = archiveFile.getFieldsSorted();
 		/**
 		 * Its not clear if you should include the id field twice but if it is
 		 * present twice, ignore it.
 		 */
-		boolean idListed = isIdListed(fields, idField);
+		var idListed = isIdListed(fields, idField);
 		if (!idListed) {
 			fields.add(idField.getIndex(), idField);
 		}
 
-		File file = archiveFile.getLocationFile();
+		var file = archiveFile.getLocationFile();
 		String firstDataLine = null;
 		try (var lineNumberReader = new LineNumberReader(
 				new InputStreamReader(new FileInputStream(file), Charset.forName(archiveFile.getEncoding())))) {
@@ -288,7 +285,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 			}
 
 			if ((maxIndex + 1) > totalColumns) {
-				String message = "Metadata for " + archiveFile.getRowType()
+				var message = "Metadata for " + archiveFile.getRowType()
 						+ " indicates that there should be at least " + (maxIndex + 1)
 						+ " columns but the first data line in the file has only "
 						+ totalColumns + " values";
@@ -320,7 +317,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		}
 		executionContext.put("dwca." + prefix + ".encoding", archiveFile.getEncoding());
 
-		Integer headerLinesToSkip = 0;
+		var headerLinesToSkip = 0;
 		if (archiveFile.getIgnoreHeaderLines() != null) {
 			headerLinesToSkip = archiveFile.getIgnoreHeaderLines();
 		}
@@ -329,7 +326,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	}
 
 	private boolean isIdListed(List<ArchiveField> fields, ArchiveField idField) {
-		for (ArchiveField field : fields) {
+		for (var field : fields) {
 			if (field.getIndex() != null && field.getIndex().equals(idField.getIndex())) {
 				return true;
 			}
@@ -338,8 +335,8 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	}
 
 	private Integer findMaxIndex(List<ArchiveField> fields) {
-		Integer maxIndex = 0;
-		for (ArchiveField field : fields) {
+		var maxIndex = 0;
+		for (var field : fields) {
 			if (field.getIndex() != null && field.getIndex() > maxIndex) {
 				maxIndex = field.getIndex();
 			}
@@ -357,7 +354,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 */
 	private Map<String, String> getDefaultValues(final List<ArchiveField> fields) {
 		var defaultValues = new HashMap<String, String>();
-		for (ArchiveField field : fields) {
+		for (var field : fields) {
 			if (field.getDefaultValue() != null && field.getIndex() == null) {
 				defaultValues.put(field.getTerm().qualifiedName(),
 						field.getDefaultValue());
@@ -382,7 +379,7 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 			names.add("");
 		}
 
-		for (ArchiveField field : fields) {
+		for (var field : fields) {
 			logger.debug("Archive contains field " + field.getTerm().qualifiedName());
 			if(field.getIndex() != null) {
 				if(field.getDefaultValue() != null) {

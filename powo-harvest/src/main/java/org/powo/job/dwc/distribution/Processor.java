@@ -72,7 +72,7 @@ public class Processor extends OwnedEntityProcessor<Distribution, DistributionSe
 		persisted.setThreatStatus(t.getThreatStatus());
 
 		persisted.getReferences().clear();
-		for(Reference r : t.getReferences()) {
+		for(var r : t.getReferences()) {
 			resolveReference(persisted,r.getIdentifier());
 		}
 	}
@@ -88,7 +88,7 @@ public class Processor extends OwnedEntityProcessor<Distribution, DistributionSe
 		references.addAll(t.getReferences());
 		t.getReferences().clear();
 
-		for(Reference r : references) {
+		for(var r : references) {
 			resolveReference(t,r.getIdentifier());
 		}
 	}
@@ -108,7 +108,7 @@ public class Processor extends OwnedEntityProcessor<Distribution, DistributionSe
 			if (boundReferences.containsKey(value)) {
 				object.getReferences().add(boundReferences.get(value));
 			} else {
-				Reference r = referenceService.find(value);
+				var r = referenceService.find(value);
 				if (r == null) {
 					r = new Reference();
 					r.setIdentifier(value);

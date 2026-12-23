@@ -16,14 +16,11 @@
  */
 package org.powo.job.dwc.write;
 
-import java.util.Map;
 
-import org.gbif.dwc.terms.Term;
 import org.powo.api.job.DarwinCorePropertyMap;
 import org.powo.api.job.TermFactory;
 import org.powo.model.BaseData;
 import org.springframework.batch.infrastructure.item.file.transform.FieldExtractor;
-import org.springframework.beans.BeanWrapper;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.NullValueInNestedPathException;
 import org.springframework.beans.PropertyAccessException;
@@ -44,16 +41,16 @@ public class DwcFieldExtractor implements FieldExtractor<BaseData> {
 
 	@Override
 	public Object[] extract(BaseData item) {
-		Object[] values = new Object[names.length];
-		Term extensionTerm = TermFactory.findTerm(extension);
-		Map<Term, String> propertyMap = DarwinCorePropertyMap.getPropertyMap(extensionTerm);
-		BeanWrapper beanWrapper = new BeanWrapperImpl(item);
+		var values = new Object[names.length];
+		var extensionTerm = TermFactory.findTerm(extension);
+		var propertyMap = DarwinCorePropertyMap.getPropertyMap(extensionTerm);
+		var beanWrapper = new BeanWrapperImpl(item);
 		for (int i = 0; i < names.length; i++) {
-			String property = names[i];
-			Term propertyTerm = TermFactory.findTerm(property);
-			String propertyName = propertyMap.get(propertyTerm);
+			var property = names[i];
+			var propertyTerm = TermFactory.findTerm(property);
+			var propertyName = propertyMap.get(propertyTerm);
 			try {
-				String value = conversionService.convert(beanWrapper.getPropertyValue(propertyName), String.class);
+				var value = conversionService.convert(beanWrapper.getPropertyValue(propertyName), String.class);
 				if (quoteCharacter == null) {
 					values[i] = value;
 				} else if (value != null) {

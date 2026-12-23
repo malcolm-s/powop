@@ -78,7 +78,7 @@ public class HttpGetMatcher implements IArgumentMatcher {
 			return false;
 		}
 		actual = (HttpGet) o;
-		String actualRequestString = actual.getRequestLine().toString();
+		var actualRequestString = actual.getRequestLine().toString();
 		return actualRequestString.equals(expected.getRequestLine()
 				.toString());
 	}

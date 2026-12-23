@@ -26,8 +26,6 @@ import org.powo.api.OrganisationService;
 import org.powo.job.dwc.read.OwnedEntityProcessor;
 import org.powo.model.Identifier;
 import org.powo.model.constants.RecordType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Component("identifierProcessor")
 @StepScope
@@ -37,9 +35,6 @@ public class Processor extends OwnedEntityProcessor<Identifier, IdentifierServic
 			final TaxonService taxonService, final ResourceService resourceService, final IdentifierService service) {
 		super(organisationService, validator, taxonService, resourceService, service);
 	}
-
-	@SuppressWarnings("unused")
-	private Logger logger = LoggerFactory.getLogger(Processor.class);
 
 	@Override
 	protected void doValidate(Identifier t) throws Exception {

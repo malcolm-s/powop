@@ -54,7 +54,7 @@ public class ReferenceProcessingTest {
 		referenceService = EasyMock.createMock(ReferenceRepository.class);
 		sourceService = EasyMock.createMock(OrganisationService.class);
 
-		LocalValidatorFactoryBean validatorFactory = new LocalValidatorFactoryBean();
+		var validatorFactory = new LocalValidatorFactoryBean();
 		validatorFactory.afterPropertiesSet();
 
 		referenceValidator = new Processor(sourceService, validatorFactory.getValidator(), null, null,

@@ -111,7 +111,7 @@ public class ResourceControllerIntegrationTest {
 
 	@Test
 	public void createResource() throws Exception {
-		Resource resource = Resource.builder()
+		var resource = Resource.builder()
 				.taxonMode(TaxonMode.NAMES)
 				.uri("http://blargedy.org/test.zip")
 				.title("Creation Test")
@@ -130,7 +130,7 @@ public class ResourceControllerIntegrationTest {
 
 	@Test
 	public void invalidUri() throws Exception {
-		Resource resource = Resource.builder()
+		var resource = Resource.builder()
 				.title("Creation Test")
 				.organisation(org)
 				.build();
@@ -156,7 +156,7 @@ public class ResourceControllerIntegrationTest {
 
 	@Test
 	public void updateResourceKeepsIdentifierAndSavesOptions() throws Exception {
-		Resource update = new Resource();
+		var update = new Resource();
 		update.setIdentifier("a-different-identifier");
 		update.setTitle("Updated title");
 		update.setUri("http://foogleboogle.org/blargedy.zip");

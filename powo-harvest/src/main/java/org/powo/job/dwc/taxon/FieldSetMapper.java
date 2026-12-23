@@ -18,7 +18,6 @@ package org.powo.job.dwc.taxon;
 
 import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.DwcTerm;
-import org.gbif.dwc.terms.Term;
 import org.gbif.ecat.voc.NomenclaturalCode;
 import org.gbif.ecat.voc.NomenclaturalStatus;
 import org.gbif.ecat.voc.Rank;
@@ -53,7 +52,7 @@ public class FieldSetMapper extends BaseDataFieldSetMapper<Taxon> {
 	public final void mapField(final Taxon object, final String fieldName, final String value) throws BindException {
 		super.mapField(object, fieldName, value);
 
-		Term term = TermFactory.findTerm(fieldName);
+		var term = TermFactory.findTerm(fieldName);
 		logger.debug("Mapping " + fieldName + " " + " " + value + " to "
 				+ object);
 		if (term instanceof DcTerm) {

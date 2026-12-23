@@ -43,7 +43,6 @@ import org.powo.test.DataManagementSupport;
 import org.powo.persistence.hibernate.SolrIndexingInterceptor;
 import org.powo.harvest.boot.HarvestBatchTestConfiguration;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParameter;
 import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.configuration.JobRegistry;
@@ -139,7 +138,7 @@ public class FlatFileCreatorIntegrationTest {
 		var jobParameters = new JobParameters(java.util.Set.copyOf(parameters.values()));
 		var archiveCreatorJob = jobRegistry.getJob("FlatFileCreation");
 		assertNotNull(archiveCreatorJob, "flatFileCreatorJob must exist");
-		JobExecution jobExecution = jobLauncher.run(archiveCreatorJob,
+		var jobExecution = jobLauncher.run(archiveCreatorJob,
 				jobParameters);
 
 		
@@ -156,10 +155,10 @@ public class FlatFileCreatorIntegrationTest {
 
 	private String toParameter(Collection<Term> terms) {
 
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		if (terms != null && !terms.isEmpty()) {
-			boolean isFirst = true;
-			for (Term term : terms) {
+			var isFirst = true;
+			for (var term : terms) {
 				if(!isFirst) {
 					stringBuffer.append(",");
 				} else {

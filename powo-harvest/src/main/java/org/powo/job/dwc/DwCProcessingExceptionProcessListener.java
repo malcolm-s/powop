@@ -174,7 +174,7 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 	}
 
 	private void applyParseExceptionCause(Annotation annotation, FlatFileParseException parseException) {
-		Throwable cause = parseException.getCause();
+		var cause = parseException.getCause();
 		if (cause == null) {
 			annotation.setCode(AnnotationCode.BadRecord);
 		} else if (CannotFindRecordException.class.equals(cause.getClass())) {
@@ -182,7 +182,7 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 			annotation.setValue(((CannotFindRecordException) cause).getValue());
 		} else if (BindException.class.equals(cause.getClass())) {
 			annotation.setCode(AnnotationCode.BadField);
-			BindException be = (BindException) cause;
+			var be = (BindException) cause;
 			var fieldError = be.getFieldError();
 			annotation.setValue(fieldError == null ? null : fieldError.getField());
 		} else {

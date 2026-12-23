@@ -36,7 +36,7 @@ public class FileResourceZipper {
 	 * @throws IOException
 	 */
 	public static final void zip(final String source, final String target) throws IOException, ZipException {
-		File sourceFile = new File(source);
+		var sourceFile = new File(source);
 		if (!sourceFile.exists()) {
 			throw new FileNotFoundException("Unable to find filesystem resource - " + source);
 		}
@@ -90,7 +90,7 @@ public class FileResourceZipper {
 
 		logger.info("Attempting to pack " + source + " to " + target);
 		try { // to wrap things we can de-reference immediately
-			File sourceDir = new File(source);
+			var sourceDir = new File(source);
 			if (!sourceDir.exists()) {
 				throw new FileNotFoundException("Unable to find filesystem resource - " + source);
 			}

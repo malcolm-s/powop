@@ -1,6 +1,5 @@
 package org.powo.job.delete;
 
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,13 +13,13 @@ public class CheckingStepExcutionListener implements StepExecutionListener{
 	
 	@Override
 	public ExitStatus afterStep(StepExecution step) {
-		List<Throwable> exceptions = step.getFailureExceptions();
+		var exceptions = step.getFailureExceptions();
 		
 		if(exceptions != null && !exceptions.isEmpty()){
-			ExitStatus exitStatus = new ExitStatus("DELETE FAILED");
-			for(Throwable exception : exceptions){
+			var exitStatus = new ExitStatus("DELETE FAILED");
+			for(var exception : exceptions){
 				if(ResourceIsNotDeletableException.class.isInstance(exception.getCause())){
-					String message = exception.getMessage();
+					var message = exception.getMessage();
 					if(message != null){
 						exitStatus = exitStatus.addExitDescription(message);
 						logger.debug(exitStatus.toString());

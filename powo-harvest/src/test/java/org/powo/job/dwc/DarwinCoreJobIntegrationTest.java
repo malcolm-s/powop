@@ -44,7 +44,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.powo.harvest.boot.HarvestTestConfiguration;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,11 +99,11 @@ public class DarwinCoreJobIntegrationTest {
 
 	@BeforeEach
 	public void setUp() throws Exception {
-		File spoolDirectory = new File("target/spool");
+		var spoolDirectory = new File("target/spool");
 		spoolDirectory.mkdirs();
 		spoolDirectory.deleteOnExit();
 
-		for(String archive : sampleArchives) {
+		for(var archive : sampleArchives) {
 			stubFor(get(urlEqualTo(archive))
 					.willReturn(aResponse()
 							.withStatus(200)
@@ -159,11 +158,11 @@ public class DarwinCoreJobIntegrationTest {
 	}
 
 	private boolean harvestSuccessful(Resource resource) {
-		DateTime start = DateTime.now();
+		var start = DateTime.now();
 
 		while(new Period(start, DateTime.now()).getSeconds() < 20) {
 			for (JobInstance instance : jobExplorer.getJobInstances(JobRequestFactory.HARVEST_JOB, 0, 100)) {
-				for (JobExecution execution : jobExplorer.getJobExecutions(instance)) {
+				for (var execution : jobExplorer.getJobExecutions(instance)) {
 					if (!resource.getIdentifier().equals(
 							execution.getJobParameters().getString("resource.identifier"))) {
 						continue;
