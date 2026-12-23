@@ -22,6 +22,8 @@ import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.util.NamedList;
 import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
+import org.powo.model.Image;
+import org.powo.model.SearchableObject;
 import org.powo.model.Taxon;
 
 public class SolrSearchSupportTest {
@@ -130,6 +132,34 @@ public class SolrSearchSupportTest {
 		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(null, null), entityManager, Taxon.class);
 		assertSame(taxon, support.loadObjectForDocument(documentFor(Taxon.class, 3L)),
 				"Entity should be loaded by class and id");
+		EasyMock.verify(entityManager);
+	}
+
+	@Test
+	public void loadObjectForDocumentAcceptsSubtypeForSupertypeService() {
+		var entityManager = EasyMock.<EntityManager>createMock(EntityManager.class);
+		var taxon = new Taxon();
+		EasyMock.expect(entityManager.find(Taxon.class, 4L)).andReturn(taxon);
+		EasyMock.replay(entityManager);
+
+		var support = new SolrSearchSupport<SearchableObject>(
+				new StubSolrClient(null, null), entityManager, SearchableObject.class);
+		assertSame(taxon, support.loadObjectForDocument(documentFor(Taxon.class, 4L)),
+				"Entity should load when it is a subtype of the service type");
+		EasyMock.verify(entityManager);
+	}
+
+	@Test
+	public void loadObjectForDocumentRejectsClassOutsideServiceType() {
+		var entityManager = EasyMock.<EntityManager>createMock(EntityManager.class);
+		var image = new Image();
+		EasyMock.expect(entityManager.find(Image.class, 5L)).andReturn(image);
+		EasyMock.replay(entityManager);
+
+		var support = new SolrSearchSupport<Taxon>(
+				new StubSolrClient(null, null), entityManager, Taxon.class);
+		assertThrows(ClassCastException.class,
+				() -> support.loadObjectForDocument(documentFor(Image.class, 5L)));
 		EasyMock.verify(entityManager);
 	}
 
