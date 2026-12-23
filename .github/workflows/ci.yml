@@ -521,14 +521,25 @@ jobs:
       - name: Show container logs on failure
         if: failure()
         run: |
-          for container in db solr harvester portal ingress; do
-            echo "::group::${container} logs"
-            docker logs "$container" 2>&1 | tail -n 40 | while IFS= read -r line; do
-              line="${line//%/%25}"
-              line="${line//$'\r'/}"
-              echo "::error title=${container} log::${line}"
+          {
+            echo "## Acceptance stack state"
+            echo '```'
+            docker ps -a --format '{{.Names}} {{.Status}}' || true
+            docker inspect -f '{{.Name}} status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}} error={{.State.Error}}' ingress portal harvester solr db 2>&1 || true
+            echo '```'
+            for container in ingress portal harvester solr db; do
+              echo "## ${container} logs"
+              echo '```'
+              docker logs "$container" 2>&1 | tail -n 80 || true
+              echo '```'
             done
-            echo "::endgroup::"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "::error title=Ingress state::$(docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' ingress 2>&1)"
+          docker logs ingress 2>&1 | tail -n 4 | while IFS= read -r line; do
+            line="${line//%/%25}"
+            line="${line//$'\r'/}"
+            echo "::error title=ingress log::${line}"
           done
 
       - name: Publish test results
