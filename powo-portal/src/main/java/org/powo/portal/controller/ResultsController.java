@@ -19,7 +19,7 @@ public class ResultsController extends LayoutController {
 		this.messages = messages;
 	}
 
-	@RequestMapping(method = RequestMethod.GET, produces = "text/html")
+	@RequestMapping(method = RequestMethod.GET)
 	public String results(Model model) {
 		model.addAttribute("title", messages.getMessage("site.results.title", null, site.defaultLocale()));
 		model.addAllAttributes(site.getFormattedTaxonCounts());

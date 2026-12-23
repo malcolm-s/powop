@@ -36,7 +36,7 @@ public class IndexController extends LayoutController {
 		this.messages = messages;
 	}
 
-	@RequestMapping(method = RequestMethod.GET, produces = "text/html")
+	@RequestMapping(method = RequestMethod.GET)
 	public String index(
 		Model model,
 		@RequestParam(name = "q", required = false) String query,

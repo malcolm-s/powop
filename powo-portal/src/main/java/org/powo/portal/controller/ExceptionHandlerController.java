@@ -16,13 +16,13 @@ public class ExceptionHandlerController extends LayoutController {
 		super(site);
 	}
 
-	@RequestMapping(value = "/not-found-error", method = RequestMethod.GET, produces = {"text/html"})
+	@RequestMapping(value = "/not-found-error", method = RequestMethod.GET)
 	public String notFoundError(HttpServletResponse response, Model model) {
 		response.setStatus(404);
 		return "/not_found_error";
 	}
 
-	@RequestMapping(value = "/generic-error", method = RequestMethod.GET, produces = {"text/html"})
+	@RequestMapping(value = "/generic-error", method = RequestMethod.GET)
 	public String error(HttpServletResponse response, Model model) {
 		response.setStatus(500);
 		return "/generic_error";

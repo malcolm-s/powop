@@ -20,13 +20,13 @@ public class StaticController extends LayoutController {
 		this.messages = messages;
 	}
 	
-	@RequestMapping(value = "/what-we-do", method = RequestMethod.GET, produces = {"text/html"})
+	@RequestMapping(value = "/what-we-do", method = RequestMethod.GET)
   public String whatWeDo(Model model) {
 		model.addAttribute("title", messages.getMessage("site.static.title", new Object[] { "What we do" }, site.defaultLocale()));
     return "static/what_we_do";
   }
 	
-	@RequestMapping(value = "/cite-us", method = RequestMethod.GET, produces = {"text/html"})
+	@RequestMapping(value = "/cite-us", method = RequestMethod.GET)
   public String citeUs(Model model) {
 		var yearFormat = new SimpleDateFormat("yyyy");
 		var dateFormat = new SimpleDateFormat("dd MMMMM yyyy");
@@ -37,18 +37,18 @@ public class StaticController extends LayoutController {
     return "static/cite_us";
   }
 
-	@RequestMapping(value = "/about", method = RequestMethod.GET, produces = {"text/html"})
+	@RequestMapping(value = "/about", method = RequestMethod.GET)
 	public String about(Model model) {
 		model.addAttribute("title", messages.getMessage("site.static.title", new Object[] { "About" }, site.defaultLocale()));
 		return "static/about";
 	}
 
-	@RequestMapping(value = "/search-help", method = RequestMethod.GET, produces = {"text/html"})
+	@RequestMapping(value = "/search-help", method = RequestMethod.GET)
 	public String searchHelp(Model model) {
 		model.addAttribute("title", messages.getMessage("site.static.title", new Object[] { "Help" }, site.defaultLocale()));
 		return "static/search_help";
 	}
-	@RequestMapping(value = "/contact", method = RequestMethod.GET, produces = {"text/html"})
+	@RequestMapping(value = "/contact", method = RequestMethod.GET)
 	public String contact(Model model) {
 		model.addAttribute("title", messages.getMessage("site.static.title", new Object[] { "Contact" }, site.defaultLocale()));
 		return "static/contact";

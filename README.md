@@ -90,6 +90,24 @@ yarn dev
 yarn dev --backend-port=20080
 ```
 
+### Browser acceptance tests
+
+`powo-acceptance` contains Playwright browser tests written in Java. They test the running stack through the ingress and do not run in the normal Maven build. CI starts MariaDB, Solr, the harvester JAR, the portal JAR and nginx, then runs:
+
+```
+mvn -Pacceptance -pl powo-acceptance verify
+```
+
+To run the tests locally against the docker-compose stack (ingress on port 10081), install Chromium once and then run the tests:
+
+```
+mvn -Pacceptance -pl powo-acceptance exec:java \
+  -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
+mvn -Pacceptance -pl powo-acceptance verify
+```
+
+The portal tests need the data in `powo-acceptance/src/test/resources/portal-fixture.sql` loaded into the database. The tests use `http://localhost:10081` by default; set `ACCEPTANCE_BASE_URL` to use another address.
+
 ### Issues with services hanging
 
 If the `portal` and `harvester` services are hanging and failing to startup, it can be an issue with an unreleased lock on a Liquibase managed table. This can happen when services are stopped and don't properly release the locks. To fix this you can run:
