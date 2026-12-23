@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.powo.model.compare.LocationComparator;
@@ -43,7 +42,7 @@ public class LocationComparatorTest {
 	 */
 	@Test
 	public final void testCompareGeography() {
-		List<Location> list = new ArrayList<Location>();
+		var list = new ArrayList<Location>();
 		list.add(Location.EUROPE);
 		list.add(Location.AFRICA);
 		list.add(Location.CHINA);

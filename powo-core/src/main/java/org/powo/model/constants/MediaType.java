@@ -47,7 +47,7 @@ public enum MediaType {
 
 	public static MediaType fromString(String type) {
 		if(type != null) {
-			for(MediaType mt : values()) {
+			for(var mt : values()) {
 				if(type.equalsIgnoreCase(mt.name())) {
 					return mt;
 				}

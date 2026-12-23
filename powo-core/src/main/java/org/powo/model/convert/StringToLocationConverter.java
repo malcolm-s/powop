@@ -39,7 +39,7 @@ Converter<String, Location> {
 			return null;
 		}
 		if(identifier.startsWith(StringToLocationConverter.DWC_VOCABULARY_PREFIX)) {
-			String code = identifier.substring(StringToLocationConverter.DWC_VOCABULARY_PREFIX.length());
+			var code = identifier.substring(StringToLocationConverter.DWC_VOCABULARY_PREFIX.length());
 			return Location.fromString(code);
 		} else {
 			return Location.fromString(identifier);

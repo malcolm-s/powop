@@ -13,7 +13,7 @@ public class MultiFieldQuery extends BaseQueryOption {
 
 	public MultiFieldQuery(Set<String> fields) {
 		this.searchFields = new ArrayList<String>(fields.size());
-		for(String field : fields) {
+		for(var field : fields) {
 			searchFields.add(String.format("%s:%s", field, prepareValue(field, "%1$s")));
 		}
 	}
@@ -21,7 +21,7 @@ public class MultiFieldQuery extends BaseQueryOption {
 	@Override
 	public void addQueryOption(String key, String value, SolrQuery query) {
 		if(value != null && !value.isEmpty()){
-			String newQuery = String.format(Joiner.on(" OR ").join(searchFields), value);
+			var newQuery = String.format(Joiner.on(" OR ").join(searchFields), value);
 			if(query.getQuery() == null) {
 				query.setQuery("(" + newQuery + ")");
 			} else {

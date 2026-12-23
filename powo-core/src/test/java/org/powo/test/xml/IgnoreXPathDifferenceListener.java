@@ -54,7 +54,7 @@ public class IgnoreXPathDifferenceListener implements DifferenceListener {
 	 */
 	public final int differenceFound(final Difference difference) {
 		logger.info(difference.getControlNodeDetail().getXpathLocation());
-		for (String xpath : xpaths) {
+		for (var xpath : xpaths) {
 			if (difference.getControlNodeDetail().getXpathLocation()
 					.equals(xpath)) {
 				return RETURN_IGNORE_DIFFERENCE_NODES_IDENTICAL;

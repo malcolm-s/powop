@@ -189,10 +189,10 @@ public class Concept extends SearchableObject implements NonOwned {
 
 	@Override
 	public SolrInputDocument toSolrInputDocument(ApplicationContext ctx) {
-		SolrInputDocument sid = super.toSolrInputDocument();
+		var sid = super.toSolrInputDocument();
 		sid.addField("searchable.label_sort", getPrefLabel());
 
-		StringBuilder summary = new StringBuilder().append(getAltLabel())
+		var summary = new StringBuilder().append(getAltLabel())
 				.append(" ").append(getCreator()).append(" ")
 				.append(getDefinition()).append(" ").append(getSource());
 		sid.addField("searchable.solrsummary_t", summary.toString());
@@ -202,7 +202,7 @@ public class Concept extends SearchableObject implements NonOwned {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		stringBuffer.append(identifier);
 		if(prefLabel != null) {
 			stringBuffer.append(": \"" + prefLabel + "\"");

@@ -14,7 +14,7 @@ public class AutoCompleteBuilder {
 	private boolean suggesterSet = false;
 
 	public AutoCompleteBuilder setSuggesters(List<String> suggesters) {
-		for(String suggester : suggesters) {
+		for(var suggester : suggesters) {
 			query.add("suggest.dictionary", suggester);
 			suggesterSet = true;
 		}

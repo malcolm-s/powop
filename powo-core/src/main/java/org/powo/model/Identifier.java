@@ -183,7 +183,7 @@ public class Identifier extends OwnedEntity {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		stringBuffer.append(identifier);
 		if(title != null) {
 			stringBuffer.append(": \"" + title + "\"");

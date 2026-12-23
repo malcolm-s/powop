@@ -227,7 +227,7 @@ public class Multimedia extends SearchableObject implements NonOwned, Media {
 
 	 @Override
 	 public SolrInputDocument toSolrInputDocument(ApplicationContext ctx) {
-		 SolrInputDocument sid = super.toSolrInputDocument();
+		 var sid = super.toSolrInputDocument();
 		 sid.addField("searchable.label_sort", getTitle());
 
 		 return sid;

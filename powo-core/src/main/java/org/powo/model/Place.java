@@ -218,14 +218,14 @@ public class Place extends SearchableObject {
 
 	@Override
 	public SolrInputDocument toSolrInputDocument(ApplicationContext ctx) {
-		SolrInputDocument sid = super.toSolrInputDocument();
+		var sid = super.toSolrInputDocument();
 		sid.addField("searchable.label_sort", getTitle());
 		//addField(sid,"place.fips_code_t", getFipsCode());
-		StringBuilder summary = new StringBuilder().append(getTitle()).append(" ").append(getFipsCode());
+		var summary = new StringBuilder().append(getTitle()).append(" ").append(getFipsCode());
 		sid.addField("searchable.solrsummary_t", summary.toString());
 		if (getShape() != null) {
 			try {
-				WKTWriter wktWriter = new WKTWriter();
+				var wktWriter = new WKTWriter();
 				sid.addField("geo", wktWriter
 						.write(TopologyPreservingSimplifier.simplify(
 								getShape(), 0.01)));

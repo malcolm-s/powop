@@ -1,26 +1,20 @@
 package org.powo.persistence.solr;
 
-import java.util.List;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.StringContains.containsString;
-import org.apache.solr.client.solrj.SolrQuery;
 import org.junit.jupiter.api.Test;
 import org.powo.persistence.solr.QueryBuilder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class QueryBuilderTest {
 
-	@SuppressWarnings("unused")
-	private static Logger logger = LoggerFactory.getLogger(QueryBuilderTest.class);
 	
 	@Test
 	public void BasicFilterQuery() {
-		QueryBuilder queryBuilder = new QueryBuilder().addParam("test", "blarg");
+		var queryBuilder = new QueryBuilder().addParam("test", "blarg");
 		assertEquals("test:blarg", queryBuilder.build().getQuery());
 		queryBuilder.addParam("anotherParam", "blarg");
 		assertEquals("test:blarg AND anotherParam:blarg", queryBuilder.build().getQuery());
@@ -28,17 +22,17 @@ public class QueryBuilderTest {
 
 	@Test
 	public void RangeFacet() {
-		QueryBuilder querybuilder = new QueryBuilder();
-		SolrQuery query = querybuilder.addParam("published", "blarg TO blarg").build();
-		List<String> filterQueries = Arrays.asList(query.getFilterQueries());
+		var querybuilder = new QueryBuilder();
+		var query = querybuilder.addParam("published", "blarg TO blarg").build();
+		var filterQueries = Arrays.asList(query.getFilterQueries());
 		assertTrue(filterQueries.contains("taxon.name_published_in_year_i:[blarg TO blarg]"));
 	}
 
 	@Test
 	public void MainFilterQuery() {
-		QueryBuilder querybuilder = new QueryBuilder();
-		SolrQuery query = querybuilder.addParam("q", "blarg").build();
-		String[] expectedTerms = {
+		var querybuilder = new QueryBuilder();
+		var query = querybuilder.addParam("q", "blarg").build();
+		var expectedTerms = new String[] {
 				"taxon.scientific_name_s_lower:\"blarg\"",
 				"taxon.family_s_lower:\"blarg\"",
 				"taxon.genus_s_lower:\"blarg\"",
@@ -55,14 +49,14 @@ public class QueryBuilderTest {
 				"taxon.description_vegitativePropagation_t:\"blarg\"~10",
 				"taxon.distribution_ss_lower:\"blarg\""};
 
-		for(String term : expectedTerms) {
+		for(var term : expectedTerms) {
 			assertThat(query.getQuery(), containsString(term));
 		}
 	}
 
 	@Test
 	public void compoundQuery() {
-		SolrQuery q = new QueryBuilder().addParam("q", "leaf:pinnately compound,location:africa,blarg").build();
+		var q = new QueryBuilder().addParam("q", "leaf:pinnately compound,location:africa,blarg").build();
 		assertThat(q.getQuery(), containsString("taxon.description_leaf_t:\"pinnately compound\"~10"));
 		assertThat(q.getQuery(), containsString("taxon.distribution_ss_lower:\"africa\""));
 		assertThat(q.getQuery(), containsString("taxon.scientific_name_s_lower:\"blarg\""));

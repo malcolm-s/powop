@@ -27,7 +27,7 @@ public class Cube {
 	private String defaultLevel;
 
 	public Level getLevel(String field) {
-		for(Dimension d : dimensions) {
+		for(var d : dimensions) {
 			if(d.containsLevel(field)) {
 				return d.getLevel(field);
 			}

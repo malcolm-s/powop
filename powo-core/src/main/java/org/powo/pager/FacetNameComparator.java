@@ -35,8 +35,8 @@ public class FacetNameComparator implements Comparator<String> {
 	 *         o2 are equal
 	 */
 	public final int compare(final String o1, final String o2) {
-		FacetName fn1 = FacetName.fromString(o1);
-		FacetName fn2 = FacetName.fromString(o2);
+		var fn1 = FacetName.fromString(o1);
+		var fn2 = FacetName.fromString(o2);
 		return fn1.compareTo(fn2);
 	}
 

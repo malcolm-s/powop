@@ -29,7 +29,7 @@ Converter<NomenclaturalStatus, String> {
 	private static final Map<NomenclaturalStatus, String> LABELS_BY_STATUS = createLabelMap();
 
 	private static Map<NomenclaturalStatus, String> createLabelMap() {
-		Map<NomenclaturalStatus, String> labelsByStatus = new HashMap<>();
+		var labelsByStatus = new HashMap<NomenclaturalStatus, String>();
 		labelsByStatus.put(NomenclaturalStatus.Nomen_Abortivum, "abortivum");
 		labelsByStatus.put(NomenclaturalStatus.Alternative, "alternativum");
 		labelsByStatus.put(NomenclaturalStatus.Ambiguous, "ambigua");

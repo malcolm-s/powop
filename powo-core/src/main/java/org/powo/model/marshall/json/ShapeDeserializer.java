@@ -35,7 +35,7 @@ public class ShapeDeserializer extends ValueDeserializer<Geometry> {
 	@Override
 	public Geometry deserialize(JsonParser jp, DeserializationContext ctxt) {
 
-		String wkt = jp.readValueAs(String.class);
+		var wkt = jp.readValueAs(String.class);
 		try {
 			return new WKTReader().read(wkt);
 		} catch (ParseException e) {

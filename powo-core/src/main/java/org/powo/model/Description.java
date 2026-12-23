@@ -311,7 +311,7 @@ public class Description extends OwnedEntity {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		if(types != null) {
 			stringBuffer.append(types.toString());
 		}

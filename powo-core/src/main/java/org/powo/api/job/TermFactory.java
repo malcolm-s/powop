@@ -82,12 +82,12 @@ public class TermFactory {
 		}
 		// try known term enums first
 		for (var lookup : KnownTermLookups.LOOKUPS) {
-			Term term = findTermInEnum(normTermName, lookup.vocab, lookup.prefixes);
+			var term = findTermInEnum(normTermName, lookup.vocab, lookup.prefixes);
 			if (term != null) {
 				return term;
 			}
 		}
-		Term term = findTermInEnum(normTermName, unkownTerms);
+		var term = findTermInEnum(normTermName, unkownTerms);
 		if (term == null) {
 			term = UnknownTerm.build(termName);
 			unkownTerms.add(term);
@@ -107,7 +107,7 @@ public class TermFactory {
 
 	private static Term findTermInEnum(String termName,
 			Collection<Term> vocab) {
-		for (Term term : vocab) {
+		for (var term : vocab) {
 			if (term.qualifiedName().equalsIgnoreCase(termName)) {
 				return term;
 			}
@@ -120,7 +120,7 @@ public class TermFactory {
 
 	private static Term findTermInEnum(String termName, Term[] vocab,
 			String[] prefixes) {
-		for (String prefix : prefixes) {
+		for (var prefix : prefixes) {
 			if (termName.startsWith(prefix)) {
 				termName = termName.substring(prefix.length());
 				break;

@@ -2,11 +2,9 @@ package org.powo.model.solr;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.HashSet;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -17,13 +15,10 @@ import org.apache.solr.common.SolrInputDocument;
 import org.gbif.ecat.voc.Rank;
 import org.powo.api.ImageService;
 import org.powo.common.HtmlSanitizer;
-import org.powo.model.Description;
-import org.powo.model.Image;
-import org.powo.model.MeasurementOrFact;
 import org.powo.model.Taxon;
-import org.powo.model.VernacularName;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.helpers.CDNImageHelper;
+import org.powo.model.Image;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
@@ -40,7 +35,7 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	public static String solrFieldToProperty(String field) {
-		Matcher matcher = fieldPattern.matcher(field);
+		var matcher = fieldPattern.matcher(field);
 		return CaseFormat.LOWER_UNDERSCORE.to(CaseFormat.LOWER_CAMEL, matcher.matches() ? matcher.group(1) : field);
 	}
 
@@ -102,8 +97,8 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 
 		log.trace("indexSynonymNameUsages");
 		if(taxon.getSynonymNameUsages() != null && !taxon.getSynonymNameUsages().isEmpty()) {
-			Set<Taxon> synonymList = taxon.getSynonymNameUsages();
-			for(Taxon synonym : synonymList){
+			var synonymList = taxon.getSynonymNameUsages();
+			for(var synonym : synonymList){
 				addField(sid, "taxon.synonyms_ss_lower", synonym.getScientificName());
 			}
 		}
@@ -146,10 +141,10 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private void indexContext() {
-		for (String source : sources) {
+		for (var source : sources) {
 			sid.addField("searchable.context_ss", normalized(source));
 		}
-		for (String c : additionalSuggesterContext) {
+		for (var c : additionalSuggesterContext) {
 			sid.addField("searchable.context_ss", c);
 		}
 		sid.addField("searchable.context_ss", normalized(taxon.getKingdom()));
@@ -158,7 +153,7 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private void indexSources() {
-		for (String source : sources) {
+		for (var source : sources) {
 			sid.addField("searchable.sources_ss", source);
 		}
 
@@ -166,7 +161,7 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private void buildSortField() {
-		StringBuilder sortable = new StringBuilder();
+		var sortable = new StringBuilder();
 		if(taxon.getTaxonRank() != null) {
 			sortable.append(taxon.getTaxonRank().termID());
 		}
@@ -180,7 +175,7 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private void addSuggestionWeight() {
-		int value = 0;
+		var value = 0;
 		if(taxon.getTaxonRank() != null) {
 			value = 875 - taxon.getTaxonRank().termID();
 		}
@@ -189,12 +184,12 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private void indexImages() {
-		int numImages = 3;
-		List<Image> images = new ArrayList<>();
+		var numImages = 3;
+		var images = new ArrayList<Image>();
 
 		if(taxon.looksAccepted()) {
 			images.addAll(taxon.getImages());
-			for(Taxon synonym : taxon.getSynonymNameUsages()) {
+			for(var synonym : taxon.getSynonymNameUsages()) {
 				images.addAll(synonym.getImages());
 			}
 
@@ -202,14 +197,14 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 				logger.warn("ImageService is null, not adding images from subordinate taxa");
 			} else {
 				if(images.size() < numImages) {
-					List<Image> img = imageService.getTopImages(taxon, numImages - images.size());
+					var img = imageService.getTopImages(taxon, numImages - images.size());
 					images.addAll(img);
 				}
 			}
 		}
 
-		int index = 0;
-		for(Image img : images) {
+		var index = 0;
+		for(var img : images) {
 			if(index++ < numImages) {
 				if(cdn == null) {
 					logger.warn("CNDImageAdaptor is null, not adding image urls to index");
@@ -226,12 +221,12 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 
 	private void indexMeasurementOrFacts() {
 		sid.addField("taxon.measurements_or_facts_not_empty_b", !taxon.getMeasurementsOrFacts().isEmpty());
-		for(MeasurementOrFact m : taxon.getMeasurementsOrFacts()) {
-			String typeName = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, m.getMeasurementType().simpleName());
+		for(var m : taxon.getMeasurementsOrFacts()) {
+			var typeName = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, m.getMeasurementType().simpleName());
 			// If a unit is specified, assume it is a numeric measurement
 			if(m.getMeasurementUnit() != null) {
 				try {
-					Double value = Double.parseDouble(m.getMeasurementValue());
+					var value = Double.parseDouble(m.getMeasurementValue());
 					sid.addField("taxon.measurement_" + typeName + "_ds", value);
 				} catch (NumberFormatException e) {
 					logger.warn("Could not parse {} as a double", m.getMeasurementValue());
@@ -243,13 +238,13 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private void indexDescriptions() {
-		boolean hasDescriptions = false;
+		var hasDescriptions = false;
 		// Only index the descriptions if the taxon looks accepted (Accepted, Doubtful or unknown)
 		// or if we don't have the accepted name. This is so that all the information
 		// about a taxon is found on the page for the accepted name, not on the synonyms.
 		if(taxon.looksAccepted() || taxon.getAcceptedNameUsage() == null) {
 			hasDescriptions |= doIndexDescriptions(taxon);
-			for(Taxon synonym : taxon.getSynonymNameUsages()) {
+			for(var synonym : taxon.getSynonymNameUsages()) {
 				hasDescriptions |= doIndexDescriptions(synonym);
 			}
 		}
@@ -258,10 +253,10 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private boolean doIndexDescriptions(Taxon t) {
-		boolean hasDescriptions = false;
-		for(Description d : t.getDescriptions()) {
+		var hasDescriptions = false;
+		for(var d : t.getDescriptions()) {
 			hasDescriptions = true;
-			String htmlStripped = HtmlSanitizer.strip(d.getDescription());
+			var htmlStripped = HtmlSanitizer.strip(d.getDescription());
 			if(d.getType() != null) {
 				if(d.getType().hasSearchCategory()) {
 					sid.addField(String.format("taxon.description_%s_t", d.getType().getSearchCategory()),
@@ -293,7 +288,7 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 	}
 
 	private void indexRank(Rank rank, String property) {
-		String solrField = propertyToSolrField(property, "s_lower");
+		var solrField = propertyToSolrField(property, "s_lower");
 		try {
 			if(rank.equals(taxon.getTaxonRank()) && BeanUtils.getProperty(taxon, property) == null) {
 				addField(sid, solrField, taxon.getScientificName());
@@ -307,7 +302,7 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 
 	private void indexVernacularNames() {
 		sid.addField("taxon.vernacular_names_not_empty_b", !taxon.getVernacularNames().isEmpty());
-		for(VernacularName v : taxon.getVernacularNames()) {
+		for(var v : taxon.getVernacularNames()) {
 			sid.addField("taxon.vernacular_names_t", v.getVernacularName());
 		}
 	}

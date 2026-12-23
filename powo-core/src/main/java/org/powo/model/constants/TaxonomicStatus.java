@@ -48,7 +48,7 @@ public enum TaxonomicStatus implements KnownTerm {
 	}
 
 	public static TaxonomicStatus valueOfTermID(Integer termID) {
-		for (TaxonomicStatus term : TaxonomicStatus.values()) {
+		for (var term : TaxonomicStatus.values()) {
 			if (termID != null && term.termID() == termID) {
 				return term;
 			}
@@ -64,7 +64,7 @@ public enum TaxonomicStatus implements KnownTerm {
 		if (x.isEmpty()) {
 			return null;
 		}
-		for (TaxonomicStatus term : TaxonomicStatus.values()) {
+		for (var term : TaxonomicStatus.values()) {
 			if (normalise(term.toString()).equals(x)) {
 				return term;
 			}

@@ -7,7 +7,7 @@
   CI runs the same check on new and changed Java lines.
 - Run `python3 config/checkstyle/check-var.py --all <module>` to check every
   Java file in a module, not only changed lines. CI runs this check for
-  `powo-portal`.
+  `powo-portal` and `powo-core`.
 
 ## Code Formatting
 

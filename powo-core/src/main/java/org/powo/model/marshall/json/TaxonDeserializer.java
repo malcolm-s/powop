@@ -41,7 +41,7 @@ public class TaxonDeserializer extends BaseDeserializer<Taxon> {
 	@Override
 	public final Taxon deserialize(final JsonParser jsonParser,
 			final DeserializationContext deserializationContext) {
-		String identifier = jsonParser.getText();
+		var identifier = jsonParser.getText();
 		if (service != null) {
 			var t = service.load(identifier);
 			logger.debug("service is not null, returning " + t + " for identifier " + identifier);

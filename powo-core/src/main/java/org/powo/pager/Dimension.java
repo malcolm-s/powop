@@ -31,7 +31,7 @@ public class Dimension implements Comparable<Dimension> {
 	}
 
 	public Level getLevel(String facet) {
-		for(Level level : levels) {
+		for(var level : levels) {
 			if(level.getFacet().equals(facet)) {
 				return level;
 			}
@@ -40,7 +40,7 @@ public class Dimension implements Comparable<Dimension> {
 	}
 
 	public boolean containsLevel(String facet) {
-		for(Level level : levels) {
+		for(var level : levels) {
 			if(level.getFacet().equals(facet)) {
 				return true;
 			}
@@ -53,7 +53,7 @@ public class Dimension implements Comparable<Dimension> {
 	}
 
 	public Level getLowerLevel(Level level) {
-		int i = levels.indexOf(level);
+		var i = levels.indexOf(level);
 		if((i + 1) == levels.size()) {
 			return null;
 		} else {
@@ -63,7 +63,7 @@ public class Dimension implements Comparable<Dimension> {
 	}
 
 	public Level getHigherLevel(Level level) {
-		int i = levels.indexOf(level);
+		var i = levels.indexOf(level);
 		if(i == 0) {
 			return null;
 		} else {

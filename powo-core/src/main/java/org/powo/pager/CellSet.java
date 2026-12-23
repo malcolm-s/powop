@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.solr.client.solrj.response.FacetField;
-import org.apache.solr.client.solrj.response.PivotField;
 import org.apache.solr.client.solrj.response.QueryResponse;
 
 
@@ -102,12 +101,12 @@ public class CellSet {
 
 	private void initColumns(String rows, String columns, QueryResponse response) {
 		this.columns = cube.getLevel(columns);
-		FacetField rowField = response.getFacetField(rows);
+		var rowField = response.getFacetField(rows);
 		nRows = rowField.getValues().size();
 		for(int i = 0; i < nRows; i++) {
 			this.rows.addMember(i, rows, rowField.getValues().get(i).getName());
 		}
-		FacetField colField = response.getFacetField(columns);
+		var colField = response.getFacetField(columns);
 		if(colField.getValueCount() < firstCol) {
 			nCols = 0;
 		} else if(colField.getValueCount() < firstCol + maxCols) {
@@ -119,13 +118,13 @@ public class CellSet {
 			this.columns.addMember(i, columns, colField.getValues().get(firstCol + i).getName());
 		}
 		cells = new Number[nRows][nCols];
-		for(PivotField rField : response.getFacetPivot().get(rows + "," + columns)) {
-			Member rMember = getMember(this.rows, rField.getValue());
-			int i = rMember.getOrdinal();
-			for(PivotField cField : rField.getPivot()) {
-				Member cMember = getMember(this.columns, cField.getValue());
+		for(var rField : response.getFacetPivot().get(rows + "," + columns)) {
+			var rMember = getMember(this.rows, rField.getValue());
+			var i = rMember.getOrdinal();
+			for(var cField : rField.getPivot()) {
+				var cMember = getMember(this.columns, cField.getValue());
 				if(cMember != null) {
-					int j = cMember.getOrdinal();
+					var j = cMember.getOrdinal();
 					cells[i][j] = cField.getCount();
 				}
 			}
@@ -187,9 +186,9 @@ public class CellSet {
 	 * The list of ${member.facet}:${member.value} filters to apply to the data - slices
 	 */
 	public List<String> getFilters() {
-		List<String> filters = new ArrayList<String>();
+		var filters = new ArrayList<String>();
 		if (selectedFacets != null && !selectedFacets.isEmpty()) {
-			for (Map.Entry<String, String> entry : selectedFacets.entrySet()) {
+			for (var entry : selectedFacets.entrySet()) {
 				filters.add(entry.getKey() + ":" + entry.getValue());
 			}
 		}
@@ -201,7 +200,7 @@ public class CellSet {
 	}
 
 	public String getValue(Level level) {
-		for(String filter : getFilters()) {
+		for(var filter : getFilters()) {
 			if(filter.startsWith(level.getFacet())) {
 				return filter.substring(level.getFacet().length() + 1);
 			}
@@ -246,8 +245,8 @@ public class CellSet {
 	}
 
 	public List<String> getFacetNames() {
-		List<String> facetNames = new ArrayList<String>();
-		for(FacetField facetField : queryResponse.getFacetFields()) {
+		var facetNames = new ArrayList<String>();
+		for(var facetField : queryResponse.getFacetFields()) {
 			if(!columns.isRelatedFacet(facetField.getName()) && !rows.isRelatedFacet(facetField.getName())) {
 				facetNames.add(facetField.getName());
 			}
@@ -279,7 +278,7 @@ public class CellSet {
 
 	public Long getRowTotal(Member row) {
 		FacetField.Count count = null;
-		for(FacetField.Count c : totalRows.getValues()) {
+		for(var c : totalRows.getValues()) {
 			if(c.getName() == null) {
 				if(row.getValue() == null){
 					count = c;
@@ -299,7 +298,7 @@ public class CellSet {
 
 	public Long getColumnTotal(Member col) {
 		FacetField.Count count = null;
-		for(FacetField.Count c : totalCols.getValues()) {
+		for(var c : totalCols.getValues()) {
 			if(c.getName() == null) {
 				if(col.getValue() == null) {
 					count = c;
@@ -321,7 +320,7 @@ public class CellSet {
 		if((totalCols.getValueCount() -1) < from) {
 			return 0L;
 		} else {
-			long remainder = 0;
+			var remainder = 0L;
 			for(int i = from; i < totalCols.getValueCount(); i++) {
 				remainder += totalCols.getValues().get(i).getCount();
 			}
@@ -333,7 +332,7 @@ public class CellSet {
 		if((totalRows.getValueCount() -1) < from) {
 			return 0L;
 		} else {
-			long remainder = 0;
+			var remainder = 0L;
 			for(int i = from; i < totalRows.getValueCount(); i++) {
 				remainder += totalRows.getValues().get(i).getCount();
 			}

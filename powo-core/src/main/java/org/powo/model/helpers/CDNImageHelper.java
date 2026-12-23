@@ -75,7 +75,7 @@ public class CDNImageHelper {
 		var url = String.format("%s_%s.jpg", img.getAccessUri(), size);
 		try {
 			var uri = URI.create(url);
-			boolean hasSecureDomain = Arrays.stream(secureDomains).anyMatch(d -> uri.getHost().contains(d));
+			var hasSecureDomain = Arrays.stream(secureDomains).anyMatch(d -> uri.getHost().contains(d));
 			if (!hasSecureDomain) {
 				return uri.toString();
 			}

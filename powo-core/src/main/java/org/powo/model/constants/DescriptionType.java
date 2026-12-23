@@ -752,7 +752,7 @@ public enum DescriptionType {
 					});
 
 	public static Set<DescriptionType> getAll(final DescriptionType type){
-		for(DescriptionType description : DescriptionType.values()){
+		for(var description : DescriptionType.values()){
 			if(description.term.startsWith(type.term)){
 				sublists.getUnchecked(type).add(description);
 			}
@@ -769,7 +769,7 @@ public enum DescriptionType {
 	}
 
 	private static DescriptionType lookup(final String string) {
-		for (DescriptionType f : DescriptionType.values()) {
+		for (var f : DescriptionType.values()) {
 			if ((f.uri != null && f.uri.equals(string)) || (f.term != null && f.term.equals(string))) {
 				return f;
 			}

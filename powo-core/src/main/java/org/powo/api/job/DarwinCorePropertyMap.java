@@ -324,7 +324,7 @@ public class DarwinCorePropertyMap {
 	private static final Map<Term, Map<Term, String>> CONCEPT_MAPS = createConceptMaps();
 
 	private static Map<Term, Map<Term, String>> createConceptMaps() {
-		Map<Term, Map<Term, String>> conceptMaps = new HashMap<>();
+		var conceptMaps = new HashMap<Term, Map<Term, String>>();
 		conceptMaps.put(DwcTerm.Taxon, taxonTerms);
 		conceptMaps.put(GbifTerm.Description, descriptionTerms);
 		conceptMaps.put(GbifTerm.Distribution, distributionTerms);
@@ -339,7 +339,7 @@ public class DarwinCorePropertyMap {
 	}
 
 	private static Map<Term, String> getConceptMap(Term conceptTerm) {
-		Map<Term, String> conceptMap = CONCEPT_MAPS.get(conceptTerm);
+		var conceptMap = CONCEPT_MAPS.get(conceptTerm);
 		if (conceptMap == null) {
 			throw new IllegalArgumentException(conceptTerm.qualifiedName() + " is not a supported term");
 		}
@@ -351,7 +351,7 @@ public class DarwinCorePropertyMap {
 	}
 
 	public static SortedSet<Term> getConceptTerms(Term conceptTerm) {
-		SortedSet<Term> conceptTerms = new TreeSet<Term>(new TermComparator());
+		var conceptTerms = new TreeSet<Term>(new TermComparator());
 		conceptTerms.addAll(getConceptMap(conceptTerm).keySet());
 		return conceptTerms;
 	}

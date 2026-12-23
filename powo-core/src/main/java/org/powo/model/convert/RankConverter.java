@@ -27,7 +27,7 @@ public class RankConverter implements Converter<String, Rank> {
 			return null;
 		}
 		source = source.toLowerCase().trim();
-		for (Rank term : Rank.values()) {
+		for (var term : Rank.values()) {
 			if (term.toString().toLowerCase().equals(source)) {
 				return term;
 			}

@@ -63,7 +63,7 @@ public enum License {
 	 * @return A license instance
 	 */
 	public static License fromString(final String string) {
-		for (License l : License.values()) {
+		for (var l : License.values()) {
 			if (l.uri.equals(string)) {
 				return l;
 			}

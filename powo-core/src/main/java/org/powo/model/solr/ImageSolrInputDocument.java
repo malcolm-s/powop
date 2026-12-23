@@ -14,7 +14,7 @@ public class ImageSolrInputDocument extends BaseSolrInputDocument {
 	}
 	
 	public SolrInputDocument build() {
-		StringBuilder summary = new StringBuilder().append(image.getAudience())
+		var summary = new StringBuilder().append(image.getAudience())
 				.append(" ").append(image.getCreator()).append(" ")
 				.append(image.getDescription()).append(" ").append(image.getPublisher())
 				.append(" ").append(image.getReferences()).append(" ")

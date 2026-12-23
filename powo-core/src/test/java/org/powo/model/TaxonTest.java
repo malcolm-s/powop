@@ -3,7 +3,6 @@ package org.powo.model;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
-import java.util.List;
 
 import com.google.common.collect.Sets;
 
@@ -31,10 +30,10 @@ public class TaxonTest {
 
 	@Test
 	public void testIsTaxonSynonym() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		assertFalse(taxon.isSynonym(), "Taxon with blank taxonomic status should not be a synonym");
-		List<TaxonomicStatus> synonymList = Arrays.asList(synonyms);
-		for (TaxonomicStatus status : TaxonomicStatus.values()) {
+		var synonymList = Arrays.asList(synonyms);
+		for (var status : TaxonomicStatus.values()) {
 			taxon.setTaxonomicStatus(status);
 			if (synonymList.contains(status)) {
 				assertTrue(taxon.isSynonym(), "Taxon with " + status.toString() + " status should be a synonym");
@@ -46,9 +45,9 @@ public class TaxonTest {
 
 	@Test
 	public void testIsTaxonAccepted() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		assertFalse(taxon.isAccepted(), "Taxon with blank taxonomic status should not be accepted");
-		for (TaxonomicStatus status : TaxonomicStatus.values()) {
+		for (var status : TaxonomicStatus.values()) {
 			taxon.setTaxonomicStatus(status);
 			if (status == TaxonomicStatus.Accepted || status == TaxonomicStatus.PartiallyAccepted) {
 				assertTrue(taxon.isAccepted(), "Taxon with " + status.toString() + " status should be accepted");
@@ -60,10 +59,10 @@ public class TaxonTest {
 
 	@Test
 	public void testDoesTaxonLookAccepted() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		assertTrue(taxon.looksAccepted(), "Taxon with blank taxonomic status should look accepted");
-		List<TaxonomicStatus> acceptedList = Arrays.asList(appearsAccepted);
-		for (TaxonomicStatus status : TaxonomicStatus.values()) {
+		var acceptedList = Arrays.asList(appearsAccepted);
+		for (var status : TaxonomicStatus.values()) {
 			taxon.setTaxonomicStatus(status);
 			if (acceptedList.contains(status)) {
 				assertTrue(taxon.looksAccepted(), "Taxon with " + status.toString() + " status should appear accepted");

@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.validation.BindingResult;
-import org.springframework.validation.FieldError;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -22,7 +21,7 @@ public class InvalidEntityException extends RuntimeException {
 	public InvalidEntityException(Class<?> type, BindingResult binding) {
 		errors = new HashMap<>();
 
-		for(FieldError error : binding.getFieldErrors()) {
+		for(var error : binding.getFieldErrors()) {
 			errors.put(error.getField(), error.getDefaultMessage());
 		}
 

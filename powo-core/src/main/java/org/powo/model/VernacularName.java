@@ -253,7 +253,7 @@ public class VernacularName extends OwnedEntity {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		stringBuffer.append(vernacularName);
 		if (language != null && !language.getDisplayLanguage().isEmpty()) {
 			stringBuffer.append(" (" + language.getDisplayLanguage() + ")");

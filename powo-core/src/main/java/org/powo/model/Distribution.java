@@ -296,7 +296,7 @@ public class Distribution extends OwnedEntity {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		if(location != null) {
 			stringBuffer.append(location.toString());
 		}

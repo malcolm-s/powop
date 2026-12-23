@@ -1,22 +1,17 @@
 package org.powo.persistence.solr;
 
 import java.util.Map;
-import java.util.Map.Entry;
 
 import org.apache.solr.client.solrj.SolrQuery;
 import org.powo.model.solr.DefaultQueryOption;
 import org.powo.model.solr.QueryOption;
 import org.powo.model.solr.SolrFieldNameMappings;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 
 public class QueryBuilder {
 
-	@SuppressWarnings("unused")
-	private static Logger logger = LoggerFactory.getLogger(QueryBuilder.class);
 	private SolrQuery query = new SolrQuery().setRequestHandler("/powop_search");
 	private static final BiMap<String, String> fieldNames = SolrFieldNameMappings.map;
 
@@ -74,7 +69,7 @@ public class QueryBuilder {
 		// Default to cursor start
 		addParam("cursor", "*");
 
-		for(Entry<String, String> entry : params.entrySet()){
+		for(var entry : params.entrySet()){
 			addParam(entry.getKey(), entry.getValue());
 		}
 	}
@@ -96,8 +91,8 @@ public class QueryBuilder {
 	 * It is a comma delimited list of either a single search term or key:value term
 	 * terms without a key are treated as if they had key = any */
 	private void parseQuery(String q) {
-		for(String term : q.split("\\s*,\\s*")) {
-			String[] terms = term.split("\\s*:\\s*");
+		for(var term : q.split("\\s*,\\s*")) {
+			var terms = term.split("\\s*:\\s*");
 			String key, value;
 			if(terms.length == 2) {
 				key = terms[0];
@@ -112,12 +107,14 @@ public class QueryBuilder {
 	}
 
 	private void mapParams(String key, String value) {
-		if(fieldNames.containsKey(key.toLowerCase())){
-			key = fieldNames.get(key.toLowerCase());
+		var mappedKey = fieldNames.get(key.toLowerCase());
+		if(mappedKey != null){
+			key = mappedKey;
 		}
 
-		if(queryMappings.containsKey(key)) {
-			queryMappings.get(key).addQueryOption(key, value, query);
+		var queryOption = queryMappings.get(key);
+		if(queryOption != null) {
+			queryOption.addQueryOption(key, value, query);
 		} else {
 			basicMapper.addQueryOption(key, value, query);
 		}

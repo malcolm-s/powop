@@ -665,7 +665,7 @@ public class Taxon extends SearchableObject {
 	@JsonProperty("classification")
 	public List<Taxon> getHigherClassification() {
 		if(higherClassification == null) {
-			List<Taxon> ancestors = new ArrayList<Taxon>();
+			var ancestors = new ArrayList<Taxon>();
 			getAncestors(this, ancestors);
 			this.setHigherClassification(ancestors);
 		}
@@ -849,14 +849,14 @@ public class Taxon extends SearchableObject {
 	@Transient
 	public boolean looksAccepted() {
 		// This method controls if a taxon displays a complete profile, like an accepted name.
-		TaxonomicStatus status = getTaxonomicStatus();
+		var status = getTaxonomicStatus();
 		return status == null || !NON_ACCEPTED_LOOKING_STATUSES.contains(status);
 	}
 
 	@Transient
 	public boolean isAccepted() {
 		// This method controls if a taxon appears in an accepted names search and is displayed as accepted.
-		TaxonomicStatus status = getTaxonomicStatus();
+		var status = getTaxonomicStatus();
 		return status != null
 				&& (status == TaxonomicStatus.Accepted || status == TaxonomicStatus.PartiallyAccepted);
 	}
@@ -865,7 +865,7 @@ public class Taxon extends SearchableObject {
 	public boolean isSynonym() {
 		//we want doubtful names to look like an accepted name,
 		//but not show up in an accepted names search, or say that the name is accepted.
-		TaxonomicStatus status = getTaxonomicStatus();
+		var status = getTaxonomicStatus();
 		return status != null && SYNONYM_STATUSES.contains(status);
 	}
 
@@ -880,7 +880,7 @@ public class Taxon extends SearchableObject {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		stringBuffer.append(scientificName);
 		if(scientificNameAuthorship != null) {
 			stringBuffer.append(" " + scientificNameAuthorship);

@@ -22,7 +22,6 @@ import java.util.Collection;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.response.UpdateResponse;
 import org.apache.solr.common.SolrInputDocument;
 import org.hibernate.Interceptor;
 import org.hibernate.type.Type;
@@ -46,14 +45,14 @@ public class SolrIndexingInterceptor implements Interceptor {
 
 	public void indexObjects(Collection<? extends Searchable> searchableObjects) {
 		var documents = new ArrayList<SolrInputDocument>();
-		for (Searchable searchable : searchableObjects) {
+		for (var searchable : searchableObjects) {
 			documents.add(searchable.toSolrInputDocument(ctx));
 		}
 		if (documents.isEmpty()) {
 			return;
 		}
 		try {
-			UpdateResponse updateResponse = solrClient.add(documents);
+			var updateResponse = solrClient.add(documents);
 			if (updateResponse.getStatus() != 0) {
 				logger.error("Exception adding solr documents " + updateResponse.toString());
 				updateResponse = solrClient.rollback();
@@ -62,12 +61,12 @@ public class SolrIndexingInterceptor implements Interceptor {
 			}
 		} catch (SolrServerException sse) {
 			logger.error(sse.getLocalizedMessage());
-			for(StackTraceElement ste : sse.getStackTrace()) {
+			for(var ste : sse.getStackTrace()) {
 				logger.error(ste.toString());
 			}
 		} catch(IOException ioe) {
 			logger.error(ioe.getLocalizedMessage());
-			for(StackTraceElement ste : ioe.getStackTrace()) {
+			for(var ste : ioe.getStackTrace()) {
 				logger.error(ste.toString());
 			}
 		}

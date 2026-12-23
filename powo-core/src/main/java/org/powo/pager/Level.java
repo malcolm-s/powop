@@ -19,7 +19,6 @@ package org.powo.pager;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.slf4j.Logger;
@@ -46,7 +45,7 @@ public class Level {
 
 	public boolean isRelatedFacet(String facet) {
 		if(dimension != null) {
-			for(Level level : dimension.getLevels()) {
+			for(var level : dimension.getLevels()) {
 				if(level.getFacet().equals(facet)) {
 					return true;
 				}
@@ -56,7 +55,7 @@ public class Level {
 	}
 
 	public void addMember(int ordinal, String field, String value) {
-					Member member = new Member(ordinal, field, value);
+					var member = new Member(ordinal, field, value);
 		this.members.put(value, member);
 		if(value == null) {
 			this.nullMember = member;
@@ -79,7 +78,7 @@ public class Level {
 	 * Return the members of this dimension
 	 */
 	public Collection<Member> getMembers() {
-		SortedSet<Member> sortedMembers = new TreeSet<Member>();
+		var sortedMembers = new TreeSet<Member>();
 		sortedMembers.addAll(members.values());
 		return sortedMembers;
 	}

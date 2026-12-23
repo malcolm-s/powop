@@ -23,9 +23,7 @@ import org.springframework.core.io.ClassPathResource;
 
 import org.locationtech.spatial4j.context.jts.JtsSpatialContext;
 import org.locationtech.spatial4j.context.jts.JtsSpatialContextFactory;
-import org.locationtech.spatial4j.shape.Shape;
 import org.locationtech.spatial4j.shape.jts.JtsGeometry;
-import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.WKTReader;
 
 public class JtsGeometryTest {
@@ -45,22 +43,22 @@ public class JtsGeometryTest {
 	 */
 	@Test
 	public void testCountries() throws Exception {
-		JtsSpatialContextFactory factory = new JtsSpatialContextFactory();
+		var factory = new JtsSpatialContextFactory();
 		factory.geo = false;
-		JtsSpatialContext ctx = new JtsSpatialContext(factory);
-		SampleDataReader sampleDataReader = new SampleDataReader(countriesResource.getInputStream());
-		WKTReader wktreader = new WKTReader();
+		var ctx = new JtsSpatialContext(factory);
+		var sampleDataReader = new SampleDataReader(countriesResource.getInputStream());
+		var wktreader = new WKTReader();
 
 		while(sampleDataReader.hasNext()) {
-			SampleData sampleData = sampleDataReader.next();
+			var sampleData = sampleDataReader.next();
 
-			Geometry geom = wktreader.read(sampleData.shape);
+			var geom = wktreader.read(sampleData.shape);
 			if(!geom.isValid()) {
 				logger.warn(sampleData.name + " is not valid");
 			}
 
 
-			Shape shape = new JtsGeometry(geom, ctx, true, false);
+			var shape = new JtsGeometry(geom, ctx, true, false);
 		}
 	}
 
@@ -73,21 +71,21 @@ public class JtsGeometryTest {
 	 */
 	@Test
 	public void testRegions() throws Exception {
-		JtsSpatialContextFactory factory = new JtsSpatialContextFactory();
+		var factory = new JtsSpatialContextFactory();
 		factory.geo = false;
-		JtsSpatialContext ctx = new JtsSpatialContext(factory);
-		SampleDataReader sampleDataReader = new SampleDataReader(regionsResource.getInputStream());
-		WKTReader wktreader = new WKTReader();
+		var ctx = new JtsSpatialContext(factory);
+		var sampleDataReader = new SampleDataReader(regionsResource.getInputStream());
+		var wktreader = new WKTReader();
 
 		while(sampleDataReader.hasNext()) {
-			SampleData sampleData = sampleDataReader.next();
+			var sampleData = sampleDataReader.next();
 
-			Geometry geom = wktreader.read(sampleData.shape);
+			var geom = wktreader.read(sampleData.shape);
 			if(!geom.isValid()) {
 				logger.warn(sampleData.name + " is not valid");
 			}
 
-			Shape shape = new JtsGeometry(geom, ctx, true, false);
+			var shape = new JtsGeometry(geom, ctx, true, false);
 		}
 	}
 

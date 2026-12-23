@@ -378,7 +378,7 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		if(institutionCode != null) {
 			stringBuffer.append(institutionCode);
 		}
@@ -406,14 +406,14 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 
 	@Override
 	public SolrInputDocument toSolrInputDocument(ApplicationContext ctx) {
-		SolrInputDocument sid = new SolrInputDocument();
+		var sid = new SolrInputDocument();
 		sid.addField("id", getDocumentId());
 		sid.addField("base.id_l", getId());
 		sid.addField("base.class_searchable_b", false);
 		sid.addField("base.class_s", getClass().getName());
 		sid.addField("searchable.label_sort", toString());
 
-		StringBuilder summary = new StringBuilder().append(getCatalogNumber()).append(" ")
+		var summary = new StringBuilder().append(getCatalogNumber()).append(" ")
 				.append(getCollectionCode()).append(" ").append(getInstitutionCode()).append(" ").append(getLocality())
 				.append(" ").append(getRecordedBy()).append(" ").append(getScientificName()).append(" ").append(getSex())
 				.append(" ").append(getTypeDesignatedBy()).append(" ").append(getVerbatimEventDate())
@@ -423,8 +423,8 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 				.append(" ").append(getTypeDesignationType()).append(" ").append(getTypeStatus());
 
 		if(!getTaxa().isEmpty()) {
-			boolean first = true;
-			for(Taxon t : getTaxa()) {
+			var first = true;
+			for(var t : getTaxa()) {
 
 				addField(sid,"taxon.family_ss", t.getFamily());
 				addField(sid,"taxon.subfamily_ss", t.getSubfamily());

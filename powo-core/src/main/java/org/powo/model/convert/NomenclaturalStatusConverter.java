@@ -32,7 +32,7 @@ public class NomenclaturalStatusConverter implements Converter<String, Nomenclat
 	private static final Map<String, NomenclaturalStatus> STATUS_BY_KEY = createStatusMap();
 
 	private static Map<String, NomenclaturalStatus> createStatusMap() {
-		Map<String, NomenclaturalStatus> statusByKey = new HashMap<>();
+		var statusByKey = new HashMap<String, NomenclaturalStatus>();
 		statusByKey.put("abortivum", NomenclaturalStatus.Nomen_Abortivum);
 		statusByKey.put("alternativum", NomenclaturalStatus.Alternative);
 		statusByKey.put("ambigua", NomenclaturalStatus.Ambiguous);
@@ -72,7 +72,7 @@ public class NomenclaturalStatusConverter implements Converter<String, Nomenclat
 			logger.debug("Returning null");
 			return null;
 		}
-		String key = source.toLowerCase();
+		var key = source.toLowerCase();
 		if(STATUS_BY_KEY.containsKey(key)) {
 			return STATUS_BY_KEY.get(key);
 		}

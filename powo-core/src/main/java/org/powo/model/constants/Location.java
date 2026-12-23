@@ -23,8 +23,6 @@ import org.geotools.geometry.jts.JTS;
 import org.geotools.referencing.CRS;
 import org.geotools.api.geometry.MismatchedDimensionException;
 import org.geotools.api.referencing.FactoryException;
-import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
-import org.geotools.api.referencing.operation.MathTransform;
 import org.geotools.api.referencing.operation.TransformException;
 
 import org.locationtech.jts.geom.Coordinate;
@@ -1122,7 +1120,7 @@ public enum Location {
 			this.parent.children.add(this);
 		}
 		this.featureId = featureId;
-		WKTReader wktReader = new WKTReader();
+		var wktReader = new WKTReader();
 		try {
 			this.envelope = (Polygon) wktReader.read(envelope);
 		} catch (ParseException e) {
@@ -1183,19 +1181,19 @@ public enum Location {
 	 */
 	public Polygon getEnvelopeForSolr() {
 		try {
-			CoordinateReferenceSystem epsg4326 = CRS.decode("EPSG:4326");
-			CoordinateReferenceSystem epsg3857 = CRS.decode("EPSG:3857");
+			var epsg4326 = CRS.decode("EPSG:4326");
+			var epsg3857 = CRS.decode("EPSG:3857");
 
-			MathTransform transform = CRS.findMathTransform(epsg3857, epsg4326);
-			CoordinateFilter coordinateInverter = new CoordinateFilter() {
+			var transform = CRS.findMathTransform(epsg3857, epsg4326);
+			var coordinateInverter = new CoordinateFilter() {
 				public void filter(Coordinate coord) {
-					double oldX = coord.x;
+					var oldX = coord.x;
 					coord.x = coord.y;
 					coord.y = oldX;
 				}
 			};
 
-			Polygon transformed = (Polygon) JTS.transform(envelope, transform).getEnvelope();
+			var transformed = (Polygon) JTS.transform(envelope, transform).getEnvelope();
 			transformed.apply(coordinateInverter);
 
 			return transformed;
@@ -1263,7 +1261,7 @@ public enum Location {
 	}
 
 	private Location ancestorAt(int targetLevel) {
-		Location current = this;
+		var current = this;
 		while (current.level > targetLevel) {
 			current = current.parent;
 		}
@@ -1318,7 +1316,7 @@ public enum Location {
 	}
 
 	public static Location fromString(String string) {
-		for(Location l : Location.values()) {
+		for(var l : Location.values()) {
 			if(l.code.equals(string)) {
 				return l;
 			}

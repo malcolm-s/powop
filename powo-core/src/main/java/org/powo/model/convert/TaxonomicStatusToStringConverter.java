@@ -28,7 +28,7 @@ public class TaxonomicStatusToStringConverter implements Converter<TaxonomicStat
 	private static final Map<TaxonomicStatus, String> LABELS_BY_STATUS = createLabelMap();
 
 	private static Map<TaxonomicStatus, String> createLabelMap() {
-		Map<TaxonomicStatus, String> labelsByStatus = new HashMap<>();
+		var labelsByStatus = new HashMap<TaxonomicStatus, String>();
 		labelsByStatus.put(TaxonomicStatus.Accepted, "accepted");
 		labelsByStatus.put(TaxonomicStatus.PartiallyAccepted, "partiallyAccepted");
 		labelsByStatus.put(TaxonomicStatus.DeterminationSynonym, "determinationSynonym");

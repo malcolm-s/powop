@@ -33,7 +33,7 @@ public class StringToConceptTermConverter implements Converter<String, Term> {
 		if (source.isEmpty()) {
 			return null;
 		}
-		Term conceptTerm = termFactory.findTerm(source);
+		var conceptTerm = termFactory.findTerm(source);
 
 		return conceptTerm;
 	}

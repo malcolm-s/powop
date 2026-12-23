@@ -28,21 +28,21 @@ public class SolrSearchSupportTest {
 
 	@Test
 	public void searchReturnsNullForNullQuery() {
-		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(null, null), null);
+		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(null, null), null, Taxon.class);
 		assertNull(support.search(null), "Null query should return null");
 	}
 
 	@Test
 	public void searchReturnsResponse() {
 		var response = responseWith(new SolrDocumentList());
-		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(response, null), null);
+		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(response, null), null, Taxon.class);
 		assertSame(response, support.search(new SolrQuery("*:*")), "Response should be returned");
 	}
 
 	@Test
 	public void searchReturnsNullOnIOException() {
 		var support = new SolrSearchSupport<Taxon>(
-				new StubSolrClient(null, new IOException("offline")), null);
+				new StubSolrClient(null, new IOException("offline")), null, Taxon.class);
 		assertNull(support.search(new SolrQuery("*:*")), "Solr errors should return null");
 	}
 
@@ -56,7 +56,7 @@ public class SolrSearchSupportTest {
 		EasyMock.replay(entityManager);
 
 		var support = new SolrSearchSupport<Taxon>(
-				new StubSolrClient(responseWith(documentList(document)), null), entityManager);
+				new StubSolrClient(responseWith(documentList(document)), null), entityManager, Taxon.class);
 		var query = new SolrQuery("*:*");
 		query.setRows(10);
 		query.setStart(20);
@@ -75,7 +75,7 @@ public class SolrSearchSupportTest {
 		EasyMock.replay(entityManager);
 
 		var support = new SolrSearchSupport<Taxon>(
-				new StubSolrClient(responseWith(documentList(document)), null), entityManager);
+				new StubSolrClient(responseWith(documentList(document)), null), entityManager, Taxon.class);
 		var query = new SolrQuery("*:*");
 		query.setRows(5);
 		var page = support.searchObjects(query);
@@ -88,7 +88,7 @@ public class SolrSearchSupportTest {
 		var entityManager = EasyMock.<EntityManager>createMock(EntityManager.class);
 		EasyMock.replay(entityManager);
 		var support = new SolrSearchSupport<Taxon>(
-				new StubSolrClient(responseWith(new SolrDocumentList()), null), entityManager);
+				new StubSolrClient(responseWith(new SolrDocumentList()), null), entityManager, Taxon.class);
 		var page = support.searchObjects(new SolrQuery("*:*"));
 		assertEquals(0, page.getPage(), "Page should default to zero");
 		assertEquals(24, page.getPerPage(), "Page size should default to 24");
@@ -99,7 +99,7 @@ public class SolrSearchSupportTest {
 	public void searchForDocumentsReturnsDocuments() throws Exception {
 		var document = documentFor(Taxon.class, 1L);
 		var support = new SolrSearchSupport<Taxon>(
-				new StubSolrClient(responseWith(documentList(document)), null), null);
+				new StubSolrClient(responseWith(documentList(document)), null), null, Taxon.class);
 		var query = new SolrQuery("*:*");
 		query.setRows(5);
 		query.setStart(10);
@@ -113,7 +113,7 @@ public class SolrSearchSupportTest {
 	@Test
 	public void searchForDocumentsDefaultsPagingWhenUnset() throws Exception {
 		var support = new SolrSearchSupport<Taxon>(
-				new StubSolrClient(responseWith(new SolrDocumentList()), null), null);
+				new StubSolrClient(responseWith(new SolrDocumentList()), null), null, Taxon.class);
 		var page = support.searchForDocuments(new SolrQuery("*:*"));
 		assertEquals(0, page.getPage(), "Page should default to zero");
 		assertEquals(24, page.getPerPage(), "Page size should default to 24");
@@ -127,7 +127,7 @@ public class SolrSearchSupportTest {
 		EasyMock.expect(entityManager.find(Taxon.class, 3L)).andReturn(taxon);
 		EasyMock.replay(entityManager);
 
-		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(null, null), entityManager);
+		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(null, null), entityManager, Taxon.class);
 		assertSame(taxon, support.loadObjectForDocument(documentFor(Taxon.class, 3L)),
 				"Entity should be loaded by class and id");
 		EasyMock.verify(entityManager);
@@ -135,7 +135,7 @@ public class SolrSearchSupportTest {
 
 	@Test
 	public void loadObjectForDocumentRejectsUnknownClass() {
-		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(null, null), null);
+		var support = new SolrSearchSupport<Taxon>(new StubSolrClient(null, null), null, Taxon.class);
 		var document = new SolrDocument();
 		document.setField("base.class_s", "org.powo.DoesNotExist");
 		document.setField("base.id_l", 1L);

@@ -215,7 +215,7 @@ public class Annotation extends Base implements Searchable {
 
 	@Override
 	public SolrInputDocument toSolrInputDocument(ApplicationContext ctx) {
-		SolrInputDocument sid = new SolrInputDocument();
+		var sid = new SolrInputDocument();
 		sid.addField("id", getClassName() + "_" + getId());
 		sid.addField("base.id_l", getId());
 		sid.addField("base.class_searchable_b", false);
@@ -224,7 +224,7 @@ public class Annotation extends Base implements Searchable {
 		sid.addField("annotation.type_s", Objects.toString(getType(), null));
 		sid.addField("annotation.record_type_s", Objects.toString(getRecordType(), null));
 		sid.addField("annotation.code_s", Objects.toString(getCode(), null));
-		StringBuilder summary = new StringBuilder().append(getType()).append(" ")
+		var summary = new StringBuilder().append(getType()).append(" ")
 				.append(getRecordType()).append(" ").append(getCode()).append(" ").append(getText());
 
 		if(getAuthority() != null) {

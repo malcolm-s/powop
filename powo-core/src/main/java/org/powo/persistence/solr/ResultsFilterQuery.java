@@ -11,10 +11,10 @@ import org.gbif.ecat.voc.Rank;
 public class ResultsFilterQuery extends BaseQueryOption {
 	@Override
 	public void addQueryOption(String key, String value, SolrQuery query) {
-		String[] facets = value.split(",");
-		List<String> selectedFacets = new ArrayList<String>();
-		List<Rank> selectedRanks = new ArrayList<Rank>();
-		for(String facet: facets){
+		var facets = value.split(",");
+		var selectedFacets = new ArrayList<String>();
+		var selectedRanks = new ArrayList<Rank>();
+		for(var facet: facets){
 			addFacet(facet, selectedFacets, selectedRanks);
 		}
 

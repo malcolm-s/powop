@@ -68,7 +68,7 @@ public class DistributionComparatorTest {
 	}
 
 	private Distribution createDistribution(String identifier, Location location, String locality) {
-		Distribution d = new Distribution();
+		var d = new Distribution();
 		d.setIdentifier(identifier);
 		d.setLocation(location);
 		d.setLocality(locality);

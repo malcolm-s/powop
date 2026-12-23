@@ -6,16 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
-import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.solr.common.SolrInputDocument;
 import org.gbif.ecat.voc.Rank;
 import org.powo.model.constants.TaxonomicStatus;
 import org.powo.model.registry.Organisation;
@@ -69,14 +65,14 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void higherOrderTaxa() throws Exception {
-		for(TestCase test : higerOrderTestCases) {
+		for(var test : higerOrderTestCases) {
 			testIndexRank(test);
 		}
 	}
 
 	@Test
 	public void simpleStringMappings() throws Exception {
-		String[] fields = {
+		var fields = new String[] {
 				"taxon.infraspecific_epithet_s_lower",
 				"taxon.kingdom_s_lower",
 				"taxon.order_s_lower",
@@ -85,13 +81,13 @@ public class TaxonSolrInputDocumentTest {
 				"taxon.specific_epithet_s_lower",
 		};
 
-		for(String field : fields) {
-			Taxon taxon = new Taxon();
-			String taxonField = TaxonSolrInputDocument.solrFieldToProperty(field);
-			String expected = "Test Property " + taxonField;
+		for(var field : fields) {
+			var taxon = new Taxon();
+			var taxonField = TaxonSolrInputDocument.solrFieldToProperty(field);
+			var expected = "Test Property " + taxonField;
 			BeanUtils.setProperty(taxon, taxonField, expected);
 
-			SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+			var doc = new TaxonSolrInputDocument(taxon).build();
 
 			assertTrue(doc.containsKey(field), "Expected " + field);
 			assertEquals(expected, doc.getFieldValue(field));
@@ -100,22 +96,22 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void taxonRank() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setTaxonRank(Rank.KINGDOM);
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
-		String field = "taxon.rank_s_lower";
+		var field = "taxon.rank_s_lower";
 		assertTrue(doc.containsKey(field), "Expected " + field);
 		assertEquals(Rank.KINGDOM.toString(), doc.getFieldValue(field));
 	}
 
 	@Test
 	public void taxonomicStatus() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setTaxonomicStatus(TaxonomicStatus.Doubtful);
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
-		String field = "taxon.taxonomic_status_s_lower";
+		var field = "taxon.taxonomic_status_s_lower";
 		assertTrue(doc.containsKey(field), "Expected " + field);
 		assertEquals(TaxonomicStatus.Doubtful.toString(), doc.getFieldValue(field));
 	}
@@ -123,7 +119,7 @@ public class TaxonSolrInputDocumentTest {
 	@Test
 	public void descriptions() throws Exception {
 		// solr field names need to match those in suggester definitions in solrconfig.xml
-		TestCase[] descriptionTests = {
+		var descriptionTests = new TestCase[] {
 				new TestCase().withDescription("Appearance description", DescriptionType.morphologyGeneral).andSolrFieldName("taxon.description_appearance_t"),
 				new TestCase().withDescription("Flower description", DescriptionType.morphologyReproductiveFlower).andSolrFieldName("taxon.description_flower_t"),
 				new TestCase().withDescription("Leaf description", DescriptionType.morphologyLeaf).andSolrFieldName("taxon.description_leaf_t"),
@@ -134,10 +130,10 @@ public class TaxonSolrInputDocumentTest {
 				new TestCase().withDescription("Use description", DescriptionType.useAnimalFoodHerbage).andSolrFieldName("taxon.description_use_t")
 		};
 
-		for(TestCase test : descriptionTests) {
-			Taxon taxon = new Taxon();
+		for(var test : descriptionTests) {
+			var taxon = new Taxon();
 			taxon.setDescriptions(ImmutableSet.<Description>of(test.description));
-			SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+			var doc = new TaxonSolrInputDocument(taxon).build();
 			assertTrue(doc.containsKey(test.solrFieldName), "Expected " + test.solrFieldName);
 			assertEquals(test.description.getDescription(), doc.getFieldValue(test.solrFieldName));
 		}
@@ -145,15 +141,15 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void measurements() {
-		MeasurementOrFact measurement = new MeasurementOrFact();
+		var measurement = new MeasurementOrFact();
 		measurement.setMeasurementUnit(MeasurementUnit.METERS);
 		measurement.setMeasurementType(WCSPTerm.Lifeform);
 		measurement.setMeasurementValue("42");
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setMeasurementsOrFacts(ImmutableSet.<MeasurementOrFact>of(measurement));
 
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
-		String expected = "taxon.measurement_lifeform_ds";
+		var doc = new TaxonSolrInputDocument(taxon).build();
+		var expected = "taxon.measurement_lifeform_ds";
 
 		assertTrue(doc.containsKey(expected), "Expected " + expected);
 		assertEquals(42.0, doc.getFieldValue(expected));
@@ -161,14 +157,14 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void facts() {
-		MeasurementOrFact measurement = new MeasurementOrFact();
+		var measurement = new MeasurementOrFact();
 		measurement.setMeasurementType(WCSPTerm.Habitat);
 		measurement.setMeasurementValue("Xeric Scrubland");
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setMeasurementsOrFacts(ImmutableSet.<MeasurementOrFact>of(measurement));
 
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
-		String expected = "taxon.fact_habitat_ss";
+		var doc = new TaxonSolrInputDocument(taxon).build();
+		var expected = "taxon.fact_habitat_ss";
 
 		assertTrue(doc.containsKey(expected), "Expected " + expected);
 		assertEquals("Xeric Scrubland", doc.getFieldValue(expected));
@@ -177,20 +173,20 @@ public class TaxonSolrInputDocumentTest {
 	private String[] expectedDistributionKeys = {"taxon.distribution_ss_lower"};
 	@Test
 	public void level0Distribution() {
-		Distribution level0 = new Distribution();
+		var level0 = new Distribution();
 		level0.setLocation(Location.ANTARCTICA);
 
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setDistribution(ImmutableSet.<Distribution>of(level0));
 
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
-		for(String expectedKey : expectedDistributionKeys) {
+		for(var expectedKey : expectedDistributionKeys) {
 			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All subregions (level 1, 2, 3) should be indexed
-		Object[] expectedLocationNames = {
+		var expectedLocationNames = new String[] {
 				"Amsterdam-St.Paul Is.",
 				"Antarctic",
 				"Antarctic Continent",
@@ -216,20 +212,20 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void level1Distribution() {
-		Distribution level1 = new Distribution();
+		var level1 = new Distribution();
 		level1.setLocation(Location.SUBANTARCTIC_ISLANDS);
 
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setDistribution(ImmutableSet.<Distribution>of(level1));
 
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
-		for(String expectedKey : expectedDistributionKeys) {
+		for(var expectedKey : expectedDistributionKeys) {
 			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All subregions (level 2, 3) should be indexed, plus parent regions to level 0
-		Object[] expectedLocationNames = {
+		var expectedLocationNames = new String[] {
 				"Amsterdam-St.Paul Is.",
 				"Antarctic",
 				"Bouvet I.",
@@ -253,20 +249,20 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void level2Distribution() {
-		Distribution level2 = new Distribution();
+		var level2 = new Distribution();
 		level2.setLocation(Location.SSA);
 
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setDistribution(ImmutableSet.<Distribution>of(level2));
 
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
-		for(String expectedKey : expectedDistributionKeys) {
+		for(var expectedKey : expectedDistributionKeys) {
 			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All subregions (level 3) should be indexed, plus parent regions to level 0
-		Object[] expectedLocationNames = {
+		var expectedLocationNames = new String[] {
 				"Antarctic", "South Sandwich Is.","Subantarctic Islands"
 		};
 
@@ -278,20 +274,20 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void level3Distribution() {
-		Distribution level3 = new Distribution();
+		var level3 = new Distribution();
 		level3.setLocation(Location.SSA_OO);
 
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setDistribution(ImmutableSet.<Distribution>of(level3));
 
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
-		for(String expectedKey : expectedDistributionKeys) {
+		for(var expectedKey : expectedDistributionKeys) {
 			assertTrue(doc.containsKey(expectedKey), "Expected " + expectedKey);
 		}
 
 		// All parent regions to level 0 should be indexed
-		Object[] expectedLocationNames = {
+		var expectedLocationNames = new String[] {
 				"Antarctic", "South Sandwich Is.","Subantarctic Islands"
 		};
 
@@ -303,10 +299,10 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void testIndexingSynonymDataUnderAcceptedName() {
-		Taxon taxon = new Taxon();
-		Taxon synonym = new Taxon();
-		Description description = buildDescription("Blarg", DescriptionType.general);
-		Image image = new Image();
+		var taxon = new Taxon();
+		var synonym = new Taxon();
+		var description = buildDescription("Blarg", DescriptionType.general);
+		var image = new Image();
 
 		synonym.setDescriptions(ImmutableSet.<Description>of(description));
 		synonym.setImages(ImmutableList.<Image>of(image));
@@ -314,8 +310,8 @@ public class TaxonSolrInputDocumentTest {
 		synonym.setAcceptedNameUsage(taxon);
 		taxon.setSynonymNameUsages(ImmutableSet.<Taxon>of(synonym));
 
-		SolrInputDocument taxonDoc = new TaxonSolrInputDocument(taxon).build();
-		SolrInputDocument synonymDoc = new TaxonSolrInputDocument(synonym).build();
+		var taxonDoc = new TaxonSolrInputDocument(taxon).build();
+		var synonymDoc = new TaxonSolrInputDocument(synonym).build();
 		assertTrue(taxonDoc.containsKey("taxon.description_t"), "Expected taxon.description_t");
 		assertTrue((Boolean)taxonDoc.getFieldValue("taxon.descriptions_not_empty_b"), "Expected taxon.descriptions_not_empty_b to be true");
 		assertTrue((Boolean)taxonDoc.getFieldValue("taxon.images_not_empty_b"), "Expected taxon.images_not_empty_b to be true");
@@ -327,44 +323,44 @@ public class TaxonSolrInputDocumentTest {
 
 	@Test
 	public void testFamilySortable() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setTaxonRank(Rank.FAMILY);
 		taxon.setFamily("Asteraceae");
 		taxon.setScientificName("Asteraceae");
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
 		assertEquals("325Asteraceae", doc.getFieldValue("sortable"));
 	}
 
 	@Test
 	public void testGenusSortable() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setTaxonRank(Rank.GENUS);
 		taxon.setFamily("Asteraceae");
 		taxon.setScientificName("Echinacea");
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
 		assertEquals("425AsteraceaeEchinacea", doc.getFieldValue("sortable"));
 	}
 
 	@Test
 	public void testBinomialSortable() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setTaxonRank(Rank.SPECIES);
 		taxon.setFamily("Asteraceae");
 		taxon.setScientificName("Echinacea purpurea");
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
 		assertEquals("600AsteraceaeEchinaceapurpurea", doc.getFieldValue("sortable"));
 	}
 
 	@Test
 	public void testTrinomialSortable() {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setTaxonRank(Rank.Form);
 		taxon.setFamily("Asteraceae");
 		taxon.setScientificName("Hieracium sabaudum f. bladonii");
-		SolrInputDocument doc = new TaxonSolrInputDocument(taxon).build();
+		var doc = new TaxonSolrInputDocument(taxon).build();
 
 		assertEquals("750AsteraceaeHieraciumsabaudumf.bladonii", doc.getFieldValue("sortable"));
 	}
@@ -449,7 +445,7 @@ public class TaxonSolrInputDocumentTest {
 	}
 
 	private Description buildDescription(String description, DescriptionType... types) {
-		Description desc = new Description();
+		var desc = new Description();
 		desc.setDescription(description);
 		desc.setTypes(new TreeSet<>(Arrays.asList(types)));
 		return desc;
@@ -457,11 +453,11 @@ public class TaxonSolrInputDocumentTest {
 
 
 	private void testIndexRank(TestCase test) {
-		Taxon family = new Taxon();
+		var family = new Taxon();
 		family.setTaxonRank(test.rank);
 		family.setScientificName(test.rank + ": Orchidacae");
 
-		SolrInputDocument doc = new TaxonSolrInputDocument(family).build();
+		var doc = new TaxonSolrInputDocument(family).build();
 
 		assertTrue(doc.containsKey(test.solrFieldName), "Expected " + test.solrFieldName);
 		assertEquals(test.rank + ": Orchidacae", doc.getFieldValue(test.solrFieldName));

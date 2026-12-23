@@ -31,6 +31,6 @@ public class SearchableObjectServiceImpl extends SolrSearchSupport<SearchableObj
 		implements SearchableObjectService {
 
 	public SearchableObjectServiceImpl(SolrClient solrClient, EntityManager entityManager) {
-		super(solrClient, entityManager);
+		super(solrClient, entityManager, SearchableObject.class);
 	}
 }

@@ -81,7 +81,7 @@ public class CustomHandlerInstantiator extends HandlerInstantiator {
 		logger.debug("deserializerInstance " +  deserializerConfig + " " + jsonDeserializerClass);
 		try {
 			if (jsonDeserializerClass.equals(TaxonDeserializer.class)) {
-				TaxonDeserializer taxonDeserializer = TaxonDeserializer.class
+				var taxonDeserializer = TaxonDeserializer.class
 						.newInstance();
 				taxonDeserializer.setService(taxonService);
 				return taxonDeserializer;

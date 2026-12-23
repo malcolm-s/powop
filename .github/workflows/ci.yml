@@ -41,6 +41,7 @@ jobs:
           fi
           python3 config/checkstyle/check-var.py "$BASE"
           python3 config/checkstyle/check-var.py --all powo-portal
+          python3 config/checkstyle/check-var.py --all powo-core
 
   build_and_test:
     name: Build, test and build Docker images

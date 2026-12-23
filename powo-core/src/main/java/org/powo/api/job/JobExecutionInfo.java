@@ -24,7 +24,6 @@ import org.joda.time.DateTime;
 import org.powo.model.marshall.json.DateTimeSerializer;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.step.StepExecution;
 
 import tools.jackson.databind.annotation.JsonSerialize;
 
@@ -87,7 +86,7 @@ public class JobExecutionInfo implements Serializable {
 				this.duration = new DateTime(Duration.between(startTime, endTime).toMillis());
 			}
 		}
-		for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
+		for (var stepExecution : jobExecution.getStepExecutions()) {
 			recordsRead += stepExecution.getReadCount();
 			readSkip += stepExecution.getReadSkipCount();
 			processSkip += stepExecution.getProcessSkipCount();

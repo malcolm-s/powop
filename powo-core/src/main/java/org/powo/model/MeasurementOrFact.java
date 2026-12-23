@@ -224,7 +224,7 @@ public class MeasurementOrFact extends OwnedEntity {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		if(measurementType != null) {
 			stringBuffer.append(measurementType.toString());
 		}

@@ -25,7 +25,7 @@ public class SampleData {
 	public String shape;
 
 	public SampleData(String line) {
-		String[] vals = line.split("\t");
+		var vals = line.split("\t");
 		id = vals[0];
 		code = vals[1];
 		name = vals[2];

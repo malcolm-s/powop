@@ -44,7 +44,7 @@ public abstract class BaseDeserializer<T extends Base> extends ValueDeserializer
 
 	@Override
 	public T deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) {
-		String identifier = jsonParser.getText();
+		var identifier = jsonParser.getText();
 		/**
 		 * Hack for now should allow client side to
 		 * set "return lazy initialized proxy objs"
@@ -62,7 +62,7 @@ public abstract class BaseDeserializer<T extends Base> extends ValueDeserializer
 
 		try {
 			logger.debug("returning new object");
-			T t = type.newInstance();
+			var t = type.newInstance();
 			t.setIdentifier(identifier);
 			return t;
 		} catch (InstantiationException ie) {

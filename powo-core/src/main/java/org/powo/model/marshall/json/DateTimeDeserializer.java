@@ -31,7 +31,7 @@ public class DateTimeDeserializer extends ValueDeserializer<DateTime> {
 	@Override
 	public final DateTime deserialize(final JsonParser jsonParser,
 			final DeserializationContext deserializationContext) {
-		String value = jsonParser.getText();
+		var value = jsonParser.getText();
 		return dateTimeFormatter.parseDateTime(value);
 	}
 

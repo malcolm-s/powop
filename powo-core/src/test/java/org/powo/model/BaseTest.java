@@ -90,12 +90,12 @@ public class BaseTest {
 		implementation.setIdentifier("test");
 		implementation.setId(1L);
 
-		LazyInitializer initializer = EasyMock.createMock(LazyInitializer.class);
+		var initializer = EasyMock.<LazyInitializer>createMock(LazyInitializer.class);
 		EasyMock.expect(initializer.getImplementation())
 				.andReturn(implementation);
 		EasyMock.replay(initializer);
 
-		ProxyAnnotation proxy = new ProxyAnnotation(initializer);
+		var proxy = new ProxyAnnotation(initializer);
 		proxy.setIdentifier("test");
 		proxy.setId(1L);
 

@@ -40,7 +40,7 @@ public class PermissionDeserializer extends ValueDeserializer<Permission> {
 	@Override
 	public final Permission deserialize(final JsonParser jsonParser,
 			final DeserializationContext deserializationContext) {
-		String permission = jsonParser.getText();
+		var permission = jsonParser.getText();
 		try {
 			return converter.convert(permission);
 		} catch (IllegalArgumentException iae) {

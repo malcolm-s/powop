@@ -25,7 +25,7 @@ public class Member implements Comparable<Member> {
 
 	private static final NullSafeComparator<String> nullSafeStringComparator;
 	static {
-		Comparator<String> stringComparator = new Comparator<String>() {
+		var stringComparator = new Comparator<String>() {
 
 			@Override
 			public int compare(String o1, String o2) {

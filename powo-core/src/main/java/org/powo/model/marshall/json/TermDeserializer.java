@@ -30,7 +30,7 @@ public class TermDeserializer extends ValueDeserializer<Term> {
 
 	@Override
 	public Term deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
-		String value = jsonParser.getText();
+		var value = jsonParser.getText();
 		return termFactory.findTerm(value);
 	}
 

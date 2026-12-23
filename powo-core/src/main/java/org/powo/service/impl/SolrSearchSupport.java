@@ -28,9 +28,12 @@ public class SolrSearchSupport<T extends Base> {
 
 	private final EntityManager entityManager;
 
-	public SolrSearchSupport(SolrClient solrClient, EntityManager entityManager) {
+	private final Class<T> entityType;
+
+	public SolrSearchSupport(SolrClient solrClient, EntityManager entityManager, Class<T> entityType) {
 		this.solrClient = solrClient;
 		this.entityManager = entityManager;
+		this.entityType = entityType;
 	}
 
 	@Transactional(readOnly = true)
@@ -71,13 +74,12 @@ public class SolrSearchSupport<T extends Base> {
 		return new DefaultPageImpl<>(response.getResults(), pageNumber, pageSize);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Transactional(readOnly = true)
 	public T loadObjectForDocument(SolrDocument solrDocument) {
 		try {
-			var clazz = (Class<? extends Base>) Class.forName((String) solrDocument.getFieldValue("base.class_s"));
+			var clazz = Class.forName((String) solrDocument.getFieldValue("base.class_s")).asSubclass(Base.class);
 			var id = (Number) solrDocument.getFieldValue("base.id_l");
-			return (T) entityManager.find(clazz, id.longValue());
+			return entityType.cast(entityManager.find(clazz, id.longValue()));
 		} catch (ClassNotFoundException e) {
 			throw new RuntimeException("Could not instantiate search result", e);
 		}

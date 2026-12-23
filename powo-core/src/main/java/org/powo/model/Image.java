@@ -46,8 +46,6 @@ import org.powo.model.constants.DescriptionType;
 import org.powo.model.marshall.json.TaxonDeserializer;
 import org.powo.model.marshall.json.TaxonSerializer;
 import org.powo.model.solr.ImageSolrInputDocument;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -58,8 +56,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 @Entity
 public class Image extends Multimedia {
 
-	@SuppressWarnings("unused")
-	private static Logger logger = LoggerFactory.getLogger(Image.class);
 
 	private static final long serialVersionUID = 3341900807619517602L;
 
@@ -271,7 +267,7 @@ public class Image extends Multimedia {
 
 	@Override
 	public String toString() {
-		StringBuffer stringBuffer = new StringBuffer();
+		var stringBuffer = new StringBuffer();
 		stringBuffer.append(identifier);
 		if(getTitle() != null) {
 			stringBuffer.append(": \"" + getTitle() + "\"");

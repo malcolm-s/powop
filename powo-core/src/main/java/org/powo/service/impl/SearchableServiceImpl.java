@@ -53,7 +53,7 @@ public abstract class SearchableServiceImpl<T extends Base, R extends BaseReposi
 			EntityManager entityManager, SolrIndexingInterceptor solrIndexingInterceptor) {
 		super(repository, type);
 		this.solrIndexingInterceptor = solrIndexingInterceptor;
-		this.solrSupport = new SolrSearchSupport<>(solrClient, entityManager);
+		this.solrSupport = new SolrSearchSupport<>(solrClient, entityManager, type);
 	}
 
 	@Override
@@ -89,7 +89,7 @@ public abstract class SearchableServiceImpl<T extends Base, R extends BaseReposi
 	@Override
 	@Transactional(readOnly = true)
 	public void index(Long id) {
-		T t = load(id);
+		var t = load(id);
 		solrIndexingInterceptor.indexObject((Searchable) t);
 	}
 }

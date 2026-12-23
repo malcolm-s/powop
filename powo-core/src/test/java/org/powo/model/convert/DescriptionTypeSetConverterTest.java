@@ -20,7 +20,7 @@ public class DescriptionTypeSetConverterTest {
 	};
 	@Test
 	public void testDescriptionTypeListConverter() {
-		for(TestCase test : testCases) {
+		for(var test : testCases) {
 			assertEquals(converter.convert(test.input), test.expected);
 		}
 	}

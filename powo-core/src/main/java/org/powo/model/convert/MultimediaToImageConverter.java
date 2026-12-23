@@ -36,7 +36,7 @@ public class MultimediaToImageConverter implements Converter<Multimedia, Image> 
 		if(source instanceof Image) {
 			return (Image) source;
 		} else {
-			Image image = new Image();
+			var image = new Image();
 			image.setAccessRights(source.getAccessRights());
 			image.setAudience(source.getAudience());
 			image.setAuthority(source.getAuthority());

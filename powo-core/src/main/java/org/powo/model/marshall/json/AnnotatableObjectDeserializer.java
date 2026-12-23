@@ -51,12 +51,12 @@ public class AnnotatableObjectDeserializer extends ValueDeserializer<Base> {
 	@Override
 	public final Base deserialize(final JsonParser jsonParser,
 			final DeserializationContext deserializationContext) {
-		String identifier = jsonParser.getText();
+		var identifier = jsonParser.getText();
 		if (identifier == null) {
 			return null;
 		}
-		for (Service<? extends Base> service : services) {
-			Base base = service.find(identifier);
+		for (var service : services) {
+			var base = service.find(identifier);
 			if (base != null) {
 				return base;
 			}

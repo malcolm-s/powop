@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -28,7 +27,6 @@ import org.powo.model.constants.Location;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryCollection;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -40,7 +38,7 @@ public class LocationTest {
 	private static Logger logger = LoggerFactory.getLogger(LocationTest.class);
 
 	public final void testCompareGeography() throws Exception {
-		List<Geometry> list = new ArrayList<Geometry>();
+		var list = new ArrayList<Geometry>();
 		list.add(Location.EUROPE.getEnvelope());
 		list.add(Location.AFRICA.getEnvelope());
 		list.add(Location.CHINA.getEnvelope());
@@ -52,19 +50,19 @@ public class LocationTest {
 		list.add(Location.IRE.getEnvelope());
 		list.add(Location.ALG.getEnvelope());
 
-		GeometryCollection geometryCollection = new GeometryCollection(
+		var geometryCollection = new GeometryCollection(
 				list.toArray(new Geometry[list.size()]), new GeometryFactory());
 
-		Coordinate[] envelope = geometryCollection.getEnvelope().getCoordinates();
-		for (Coordinate c : envelope) {
+		var envelope = geometryCollection.getEnvelope().getCoordinates();
+		for (var c : envelope) {
 			logger.debug(Math.round(c.x) + " " + Math.round(c.y));
 		}
 	}
 
 	@Test
 	public final void testGetEnvelopeForSolr() throws Exception {
-		String paraguayWKT = "POLYGON ((-62.64372600000005 -27.588293504882838, -54.24392600000006 -27.588293504882838, -54.24392600000006 -19.296693504882825, -62.64372600000005 -19.296693504882825, -62.64372600000005 -27.588293504882838))";
-		Polygon paraguay = (Polygon) (new WKTReader().read(paraguayWKT));
+		var paraguayWKT = "POLYGON ((-62.64372600000005 -27.588293504882838, -54.24392600000006 -27.588293504882838, -54.24392600000006 -19.296693504882825, -62.64372600000005 -19.296693504882825, -62.64372600000005 -27.588293504882838))";
+		var paraguay = (Polygon) (new WKTReader().read(paraguayWKT));
 		assertTrue(Location.PAR.getEnvelopeForSolr().equalsExact(paraguay, 1e-9),
 				"Paraguay envelope should match the expected polygon");
 	}

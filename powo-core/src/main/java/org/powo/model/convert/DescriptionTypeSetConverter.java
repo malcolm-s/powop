@@ -10,9 +10,9 @@ public class DescriptionTypeSetConverter implements Converter<String, SortedSet<
 	@Override
 	public SortedSet<DescriptionType> convert(String source) {
 		source = source.trim();
-		SortedSet<DescriptionType> result = new TreeSet<>();
+		var result = new TreeSet<DescriptionType>();
 		if(source != null && !source.isEmpty()) {
-			for(String type : source.split("\\|")) {
+			for(var type : source.split("\\|")) {
 				result.add(DescriptionType.fromString(type.trim()));
 			}
 		}

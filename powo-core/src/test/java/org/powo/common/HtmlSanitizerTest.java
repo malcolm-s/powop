@@ -38,8 +38,8 @@ public class HtmlSanitizerTest {
 
 	@Test
 	public void testNeotropikeyGlossaryLinksArePreserved() {
-		String input = "<strong>Leaves</strong><a href=\"http://www.kew.org/science/tropamerica/neotropikey/families/glossary.htm#Alternate\" title=\"[Leaf arrangement] -- Of leaves or other lateral organs, borne singly at different heights on the axis, when used to describe leaf insertion, often vague and including the more precise spiral and distichous.\"> alternate </a>";
-		String result = "<strong>Leaves</strong>\n<a href=\"http://www.kew.org/science/tropamerica/neotropikey/families/glossary.htm#Alternate\" title=\"[Leaf arrangement] -- Of leaves or other lateral organs, borne singly at different heights on the axis, when used to describe leaf insertion, often vague and including the more precise spiral and distichous.\" rel=\"nofollow\"> alternate </a>";
+		var input = "<strong>Leaves</strong><a href=\"http://www.kew.org/science/tropamerica/neotropikey/families/glossary.htm#Alternate\" title=\"[Leaf arrangement] -- Of leaves or other lateral organs, borne singly at different heights on the axis, when used to describe leaf insertion, often vague and including the more precise spiral and distichous.\"> alternate </a>";
+		var result = "<strong>Leaves</strong>\n<a href=\"http://www.kew.org/science/tropamerica/neotropikey/families/glossary.htm#Alternate\" title=\"[Leaf arrangement] -- Of leaves or other lateral organs, borne singly at different heights on the axis, when used to describe leaf insertion, often vague and including the more precise spiral and distichous.\" rel=\"nofollow\"> alternate </a>";
 		assertEquals(result, sanitize(input));
 	}
 
@@ -52,7 +52,7 @@ public class HtmlSanitizerTest {
 
 	@Test
 	public void testStripRemovesAllHtml() {
-		String input = "<strong>Leaves</strong><a href=\"http://www.kew.org/science/tropamerica/neotropikey/families/glossary.htm#Alternate\" title=\"[Leaf arrangement] -- Of leaves or other lateral organs, borne singly at different heights on the axis, when used to describe leaf insertion, often vague and including the more precise spiral and distichous.\"> alternate </a>";
+		var input = "<strong>Leaves</strong><a href=\"http://www.kew.org/science/tropamerica/neotropikey/families/glossary.htm#Alternate\" title=\"[Leaf arrangement] -- Of leaves or other lateral organs, borne singly at different heights on the axis, when used to describe leaf insertion, often vague and including the more precise spiral and distichous.\"> alternate </a>";
 		assertEquals("Leaves alternate", strip(input));
 	}
 }

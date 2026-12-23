@@ -181,7 +181,7 @@ public class DataManagementSupport {
 	 * @return a new place
 	 */
 	public Place createPlace(String identifier, String name) {
-		Place place = new Place();
+		var place = new Place();
 		place.setIdentifier(identifier);
 		place.setTitle(name);
 		setUp.add(place);
@@ -201,7 +201,7 @@ public class DataManagementSupport {
 	public Annotation createAnnotation(Long jobId,
 			Base object, AnnotationType type,
 			RecordType recordType, AnnotationCode code, Organisation source) {
-		Annotation annotation = new Annotation();
+		var annotation = new Annotation();
 		annotation.setAnnotatedObj(object);
 		annotation.setJobId(jobId);
 		annotation.setType(type);
@@ -222,7 +222,7 @@ public class DataManagementSupport {
 	public Description createDescription(Taxon taxon,
 			DescriptionType feature, String content,
 			Reference reference) {
-		Description description = new Description();
+		var description = new Description();
 		description.setIdentifier(UUID.randomUUID().toString());
 		description.setType(feature);
 		description.setDescription(content);
@@ -256,13 +256,13 @@ public class DataManagementSupport {
 			Taxon parent, Taxon accepted, String family,
 			Organisation source,
 			Location... distributions) {
-		Taxon taxon = new Taxon();
+		var taxon = new Taxon();
 		taxon.setScientificName(name);
 		taxon.setFamily(family);
 		taxon.setIdentifier(identifier);
 		taxon.setAuthority(source);
 
-		Reference reference = new Reference();
+		var reference = new Reference();
 		reference.setIdentifier(UUID.randomUUID().toString());
 		taxon.setNamePublishedIn(reference);
 		if (parent != null) {
@@ -276,8 +276,8 @@ public class DataManagementSupport {
 			accepted.getSynonymNameUsages().add(taxon);
 		}
 
-		for (Location region : distributions) {
-			Distribution distribution = new Distribution();
+		for (var region : distributions) {
+			var distribution = new Distribution();
 			distribution.setIdentifier(UUID.randomUUID().toString());
 			distribution.setLocation(region);
 			distribution.setTaxon(taxon);
@@ -293,7 +293,7 @@ public class DataManagementSupport {
 	 * @return a new annotation
 	 */
 	public Annotation createAnnotation(Base base) {
-		Annotation annotation = new Annotation();
+		var annotation = new Annotation();
 		annotation.setAnnotatedObj(base);
 		return annotation;
 	}
@@ -311,7 +311,7 @@ public class DataManagementSupport {
 	 */
 	public Image createImage(String caption,
 			String identifier, Organisation source, Taxon taxon, Organisation[] sources) {
-		Image image = new Image();
+		var image = new Image();
 		image.setTitle(caption);
 		image.setIdentifier(identifier);
 		image.setTaxon(taxon);
@@ -330,7 +330,7 @@ public class DataManagementSupport {
 	 */
 	public Reference createReference(String identifier,
 			String title, String author) {
-		Reference reference = new Reference();
+		var reference = new Reference();
 		reference.setIdentifier(identifier);
 		reference.setTitle(title);
 		reference.setCreator(author);
@@ -361,7 +361,7 @@ public class DataManagementSupport {
 	 * @return a job instance
 	 */
 	public JobInstance createJobInstance(Long id, String jobName) {
-		JobInstance jobInstance = new JobInstance(id, jobName);
+		var jobInstance = new JobInstance(id, jobName);
 		setUp.add(jobInstance);
 		return jobInstance;
 	}
@@ -373,7 +373,7 @@ public class DataManagementSupport {
 	 * @return a source object
 	 */
 	public Organisation createSource(String identifier, String uri, String title) {
-		Organisation source = new Organisation();
+		var source = new Organisation();
 		source.setIdentifier(identifier);
 		source.setAbbreviation(identifier);
 		source.setTitle(title);
@@ -382,7 +382,7 @@ public class DataManagementSupport {
 	}
 
 	public Resource createResource(Organisation org, String identifier, String url) {
-		Resource resource = new Resource();
+		var resource = new Resource();
 		resource.setOrganisation(org);
 		resource.setUri(url);
 		resource.setIdentifier(identifier);

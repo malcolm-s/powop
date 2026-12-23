@@ -34,8 +34,8 @@ public class ShapeSerializer extends ValueSerializer<Geometry> {
 	public void serialize(Geometry value, JsonGenerator jgen,
 			SerializationContext provider) {
 
-		WKTWriter shapeWriter = new WKTWriter();
-		String wkt = shapeWriter.write(value);
+		var shapeWriter = new WKTWriter();
+		var wkt = shapeWriter.write(value);
 		jgen.writeString(wkt);
 	}
 

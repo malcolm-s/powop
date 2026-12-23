@@ -94,7 +94,7 @@ public enum FacetName {
 	}
 
 	public static FacetName fromString(String string) {
-		for(FacetName facetName : FacetName.values()) {
+		for(var facetName : FacetName.values()) {
 			if(facetName.solrField.equals(string)) {
 				return facetName;
 			}
