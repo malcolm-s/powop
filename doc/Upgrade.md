@@ -29,7 +29,7 @@ The JTE admin pages are now in place in harvest.
 - Spring MVC 7: remove `favorPathExtension`. Register `JacksonJsonHttpMessageConverter` with the custom `objectMapper` bean in `HarvestWebMvcConfiguration.configureMessageConverters`, because the default converter no longer gets the application context's custom mapper. `CustomObjectMapperFactory` receives its services through `@Autowired` setters.
 - Spring Boot 4 auto-configuration: update exclusions to the new module packages. `HarvestApplication` also excludes `BatchJdbcAutoConfiguration` and `DataSourceInitializationAutoConfiguration` because harvest configures Batch, Liquibase and its data source by hand. `PortalApplication` excludes only auto-configuration modules on the portal classpath.
 - Boot 4 error pages use `org.springframework.boot.web.error.ErrorPage` and `ErrorPageRegistrar`. Replace removed `MediaType.APPLICATION_JSON_UTF8` constants with `MediaType.APPLICATION_JSON`.
-- Update harvest and portal Docker base images to `tomcat:11.0-jdk17-temurin`.
+- Package harvest and portal as executable Spring Boot JARs on `eclipse-temurin:17-jre`. Harvest keeps the `/harvester` context path, and portal templates and message bundles load from the classpath.
 
 ## Version map
 

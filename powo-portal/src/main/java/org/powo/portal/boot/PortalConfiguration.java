@@ -25,7 +25,7 @@ public class PortalConfiguration {
 	@Bean
 	public ReloadableResourceBundleMessageSource messageSource() {
 		var messageSource = new ReloadableResourceBundleMessageSource();
-		messageSource.setBasenames("WEB-INF/i18n/messages", "WEB-INF/i18n/application");
+		messageSource.setBasenames("classpath:i18n/messages", "classpath:i18n/application");
 		messageSource.setDefaultEncoding("UTF-8");
 		messageSource.setUseCodeAsDefaultMessage(true);
 		return messageSource;

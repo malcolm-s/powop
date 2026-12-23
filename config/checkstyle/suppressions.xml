@@ -25,4 +25,11 @@
   -->
   <suppress checks="ClassFanOutComplexity"
     files=".*[/\\]model[/\\]TypeAndSpecimen\.java$"/>
+  <!--
+    The portal message bundles are translation data, not code. They now live
+    on the classpath so the JAR can load them, which puts them under the
+    Checkstyle file size and line length limits.
+  -->
+  <suppress checks="LineLength|FileLength"
+    files=".*[/\\]resources[/\\]i18n[/\\]messages.*\.properties$"/>
 </suppressions>

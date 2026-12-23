@@ -26,9 +26,9 @@ docker-compose up
 
 Once you have the application up and running you will need to load some data to interact with. To do this:
 
-1. Go to `http://localhost:10080/admin/resources` and log in with username `admin` and password `password`
-2. Go to `http://localhost:10080/admin/config` and import the `powo-harvest/local-development-data-configuration.json` file
-3. Go to `http://localhost:10080/admin/runs` and click `Harvest all` [Note: if you want images in search results, first follow the Images instructions below]
+1. Go to `http://localhost:10081/admin/resources` and log in with username `admin` and password `password`
+2. Go to `http://localhost:10081/admin/config` and import the `powo-harvest/local-development-data-configuration.json` file
+3. Go to `http://localhost:10081/admin/runs` and click `Harvest all` [Note: if you want images in search results, first follow the Images instructions below]
 
 This loads a subset of the full data onto your development machine. It can take several hours to complete.
 
