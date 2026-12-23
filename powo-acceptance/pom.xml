@@ -14,7 +14,7 @@
 	<properties>
 		<jacoco.skip>true</jacoco.skip>
 		<spotbugs.skip>true</spotbugs.skip>
-		<acceptance.baseUrl>http://localhost:10081</acceptance.baseUrl>
+		<acceptance.baseUrl>http://127.0.0.1:10081</acceptance.baseUrl>
 	</properties>
 
 	<dependencies>

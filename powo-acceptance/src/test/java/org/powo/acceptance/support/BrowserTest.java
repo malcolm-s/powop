@@ -17,7 +17,7 @@ import com.microsoft.playwright.Playwright;
  */
 public abstract class BrowserTest {
 
-	private static final String DEFAULT_BASE_URL = "http://localhost:10081";
+	private static final String DEFAULT_BASE_URL = "http://127.0.0.1:10081";
 
 	protected static Playwright playwright;
 	protected static Browser browser;
