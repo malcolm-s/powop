@@ -17,17 +17,18 @@
 package org.powo.harvest.common;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.item.ItemReader;
 import org.springframework.batch.infrastructure.item.ItemStream;
-import org.springframework.batch.infrastructure.item.file.LineMapper;
-import org.springframework.batch.infrastructure.item.file.MultiResourceItemReader;
 import org.springframework.batch.infrastructure.item.NonTransientResourceException;
 import org.springframework.batch.infrastructure.item.ParseException;
 import org.springframework.batch.infrastructure.item.UnexpectedInputException;
+import org.springframework.batch.infrastructure.item.file.LineMapper;
+import org.springframework.batch.infrastructure.item.file.MultiResourceItemReader;
 import org.springframework.core.convert.ConversionService;
 
 /**
@@ -36,7 +37,7 @@ import org.springframework.core.convert.ConversionService;
  * with the difference of supporting different file structures by allowing different {@link LineMapper}s etc. to be used
  * N.B. Not designed for use with
  */
-public class CompositeItemReader<T> implements ItemReader<T> {
+public final class CompositeItemReader<T> implements ItemReader<T> {
 
 	private Logger logger = LoggerFactory.getLogger(CompositeItemReader.class);
 
@@ -44,12 +45,12 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 
 	private List<ItemReader<T>> delegates;
 
-	private Class<T> targetType;
+	private final Class<? extends T> targetType;
 
 	private final ConversionService conversionService;
 
-	public CompositeItemReader(Class<T> targetType, final ConversionService conversionService) {
-		this.targetType = targetType;
+	public <S extends T> CompositeItemReader(Class<S> targetType, final ConversionService conversionService) {
+		this.targetType = Objects.requireNonNull(targetType);
 		this.conversionService = conversionService;
 	}
 
@@ -59,10 +60,6 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 
 	public void setDelegates(List<ItemReader<T>> delegates) {
 		this.delegates = delegates;
-	}
-
-	public void setTargetType(Class<T> targetType) {
-		this.targetType = targetType;
 	}
 
 	/* (non-Javadoc)
@@ -91,7 +88,7 @@ public class CompositeItemReader<T> implements ItemReader<T> {
 			}
 			item = read();
 		}
-		if (targetType != null && !targetType.isInstance(item)) {
+		if (!targetType.isInstance(item)) {
 			logger.debug("Attempting to cast " + item + " to " + targetType);
 			item = conversionService.convert(item, targetType);
 		}

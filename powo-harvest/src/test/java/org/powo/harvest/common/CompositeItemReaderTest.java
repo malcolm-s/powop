@@ -18,6 +18,7 @@ package org.powo.harvest.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -80,6 +81,30 @@ public class CompositeItemReaderTest {
 		}
 		assertEquals("from 2nd delegate", composite.read(), "Read 3 should have returned an object");
 		assertNull(composite.read(), "There should be no more items to read");
+	}
+
+	private interface CharSequenceItemReader extends ItemReader<CharSequence> {
+	}
+
+	@Test
+	public void testReadConvertsItemToTargetType() throws Exception {
+		var mock = EasyMock.<CharSequenceItemReader>createMock(CharSequenceItemReader.class);
+		EasyMock.expect(mock.read()).andReturn(new StringBuilder("from delegate"));
+		EasyMock.expect(mock.read()).andReturn(null);
+		EasyMock.replay(mock);
+		var composite = new CompositeItemReader<CharSequence>(String.class, new DefaultConversionService());
+		composite.setDelegates(new ArrayList<ItemReader<CharSequence>>(List.of(mock)));
+
+		var item = composite.read();
+		assertEquals("from delegate", item);
+		assertEquals(String.class, item.getClass());
+		assertNull(composite.read());
+	}
+
+	@Test
+	public void testRejectsNullTargetType() {
+		assertThrows(NullPointerException.class,
+				() -> new CompositeItemReader<Object>(null, new DefaultConversionService()));
 	}
 
 	//Test case of a preceding delegate with no records but a later one does

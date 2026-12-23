@@ -17,8 +17,6 @@
 package org.powo.job.dwc.description;
 
 import java.util.Locale;
-import java.util.SortedSet;
-import java.util.TreeSet;
 
 import org.gbif.dwc.terms.DcTerm;
 import org.powo.api.job.TermFactory;
@@ -26,11 +24,9 @@ import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.read.OwnedEntityFieldSetMapper;
 import org.powo.model.Description;
 import org.powo.model.Reference;
-import org.powo.model.constants.DescriptionType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
-import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
@@ -100,19 +96,6 @@ public class FieldSetMapper extends OwnedEntityFieldSetMapper<Description> {
 		default:
 			break;
 		}
-	}
-
-	private SortedSet<DescriptionType> convertDescriptionTypes(String value) {
-		var converted = conversionService.convert(value,
-				TypeDescriptor.valueOf(String.class),
-				TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class)));
-		var types = new TreeSet<DescriptionType>();
-		if (converted instanceof Iterable<?> values) {
-			for (var item : values) {
-				types.add(DescriptionType.class.cast(item));
-			}
-		}
-		return types;
 	}
 
 	private void addReference(Description object, String value) {

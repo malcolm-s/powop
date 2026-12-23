@@ -23,8 +23,6 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.SortedSet;
-import java.util.TreeSet;
 
 import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.XmpRightsTerm;
@@ -37,14 +35,12 @@ import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.read.NonOwnedFieldSetMapper;
 import org.powo.model.Image;
 import org.powo.model.Taxon;
-import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.MediaFormat;
 import org.powo.model.constants.MediaType;
 import org.gbif.dwc.terms.AcTerm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
-import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
 public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
@@ -255,19 +251,6 @@ public class FieldSetMapper extends NonOwnedFieldSetMapper<Image> {
 		default:
 			break;
 		}
-	}
-
-	private SortedSet<DescriptionType> convertDescriptionTypes(String value) {
-		var converted = conversionService.convert(value,
-				TypeDescriptor.valueOf(String.class),
-				TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class)));
-		var types = new TreeSet<DescriptionType>();
-		if (converted instanceof Iterable<?> values) {
-			for (var item : values) {
-				types.add(DescriptionType.class.cast(item));
-			}
-		}
-		return types;
 	}
 
 	/**

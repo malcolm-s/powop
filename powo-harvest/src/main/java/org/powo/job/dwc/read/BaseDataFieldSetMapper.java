@@ -16,13 +16,18 @@
  */
 package org.powo.job.dwc.read;
 
+import java.util.SortedSet;
+import java.util.TreeSet;
+
 import org.gbif.dwc.terms.DcTerm;
 import org.joda.time.DateTime;
 import org.powo.api.job.TermFactory;
 import org.powo.model.BaseData;
+import org.powo.model.constants.DescriptionType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
+import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
 public class BaseDataFieldSetMapper<T extends BaseData> extends DarwinCoreFieldSetMapper<T> {
@@ -34,6 +39,24 @@ public class BaseDataFieldSetMapper<T extends BaseData> extends DarwinCoreFieldS
 	public BaseDataFieldSetMapper(final Class<T> newType, final ConversionService conversionService) {
 		super(newType);
 		this.conversionService = conversionService;
+	}
+
+	/**
+	 * Convert a pipe separated list of description types to a sorted set.
+	 * Returns null when no value is present.
+	 */
+	protected SortedSet<DescriptionType> convertDescriptionTypes(String value) {
+		var converted = conversionService.convert(value,
+				TypeDescriptor.valueOf(String.class),
+				TypeDescriptor.collection(SortedSet.class, TypeDescriptor.valueOf(DescriptionType.class)));
+		if (converted == null) {
+			return null;
+		}
+		var types = new TreeSet<DescriptionType>();
+		for (var item : (Iterable<?>) converted) {
+			types.add(DescriptionType.class.cast(item));
+		}
+		return types;
 	}
 
 	@Override
