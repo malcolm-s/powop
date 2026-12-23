@@ -67,6 +67,7 @@
 		<argLine></argLine>
 		<node.version>v14.15.3</node.version>
 		<yarn.version>v1.22.10</yarn.version>
+		<playwright.version>1.66.1</playwright.version>
 	</properties>
 
 	<inceptionYear>2010</inceptionYear>
@@ -716,6 +717,14 @@
 				</plugins>
 
 			</build>
+		</profile>
+
+		<!-- Browser acceptance tests. Run with -Pacceptance against a deployed stack. -->
+		<profile>
+			<id>acceptance</id>
+			<modules>
+				<module>powo-acceptance</module>
+			</modules>
 		</profile>
 
 		<profile>

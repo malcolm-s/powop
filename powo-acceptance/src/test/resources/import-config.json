@@ -1,0 +1,18 @@
+{
+  "organisations": [
+    {
+      "identifier": "acceptance-imported-org",
+      "title": "Acceptance Imported Org",
+      "abbreviation": "AIO",
+      "resources": [
+        {
+          "identifier": "acceptance-imported-resource",
+          "title": "Acceptance Imported Resource",
+          "uri": "https://example.org/imported.zip",
+          "taxonMode": "TAXONOMY",
+          "skippedContentTypes": ["Image"]
+        }
+      ]
+    }
+  ]
+}
