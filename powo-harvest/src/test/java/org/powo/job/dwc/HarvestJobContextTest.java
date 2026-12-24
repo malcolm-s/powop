@@ -81,7 +81,7 @@ public class HarvestJobContextTest {
 
 	@Configuration
 	@Import(HarvestConversionConfiguration.class)
-	static class TestConfig {
+	static class HarvestJobTestConfiguration {
 
 		@Bean
 		public static StepScope stepScope() {
@@ -262,7 +262,7 @@ public class HarvestJobContextTest {
 		});
 		server.start();
 		try (var context = new AnnotationConfigApplicationContext()) {
-			context.register(TestConfig.class, DarwinCoreArchiveHarvestingJobConfiguration.class);
+			context.register(HarvestJobTestConfiguration.class, DarwinCoreArchiveHarvestingJobConfiguration.class);
 			context.refresh();
 			var job = context.getBean(Job.class);
 			var parameters = new JobParametersBuilder()
@@ -293,7 +293,7 @@ public class HarvestJobContextTest {
 		});
 		server.start();
 		try (var context = new AnnotationConfigApplicationContext()) {
-			context.register(TestConfig.class, DarwinCoreArchiveHarvestingJobConfiguration.class);
+			context.register(HarvestJobTestConfiguration.class, DarwinCoreArchiveHarvestingJobConfiguration.class);
 			context.refresh();
 			var organisations = context.getBean(OrganisationRepository.class);
 			var resources = context.getBean(ResourceRepository.class);
