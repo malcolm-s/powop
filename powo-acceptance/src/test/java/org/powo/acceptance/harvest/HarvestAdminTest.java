@@ -16,7 +16,7 @@ public abstract class HarvestAdminTest extends BrowserTest {
 	protected static final String PASSWORD = "password";
 
 	protected void login() {
-		page.navigate(url("/admin/login"));
+		page.navigate(url("/harvester/admin/login"));
 		page.getByLabel("Username").fill(USERNAME);
 		page.getByLabel("Password").fill(PASSWORD);
 		page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Log in")).click();

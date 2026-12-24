@@ -23,7 +23,9 @@ The `Reindex` job uses the data from the database to populate a Solr index.
 
 ## Managing jobs
 
-A resource is the only harvest unit. Each resource stores its organisation, archive URL and harvest options. A full run builds the order from the resources: names first, then taxonomy, then content only, then a reindex. Operators use the server-rendered admin pages at `/harvester/admin` (or `/admin` through the ingress). The runs page is at `/harvester/admin/runs`.
+A resource is the only harvest unit. Each resource stores its organisation, archive URL and harvest options. A full run builds the order from the resources: names first, then taxonomy, then content only, then a reindex. Operators use the server-rendered admin pages at `/harvester/admin`. The ingress redirects `/admin` to this path. The runs page is at `/harvester/admin/runs`.
+
+Harvest data is stored under `/data/powop` by default. Set `POWOP_DATA_DIR` to use a different directory.
 
 See [Data Model](./doc/DataModel.md) for the model, order rules and API.
 

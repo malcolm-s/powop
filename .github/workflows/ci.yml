@@ -488,7 +488,7 @@ jobs:
             --volume "${GITHUB_WORKSPACE}/powo-portal-static:/www/data:ro" \
             nginx:1.15-alpine nginx
 
-          for url in http://127.0.0.1:10081/admin/login http://127.0.0.1:10081/ping; do
+          for url in http://127.0.0.1:10081/harvester/admin/login http://127.0.0.1:10081/ping; do
             for attempt in $(seq 1 30); do
               if curl -fsS -o /dev/null "$url"; then
                 break

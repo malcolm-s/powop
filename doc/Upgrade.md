@@ -67,10 +67,10 @@ Test the old geospatial and Solr client libraries before choosing them.
 | Module | Role and main technology | Runs as | Upgrade impact |
 |---|---|---|---|
 | `powo-core` | Shared library. Domain model, data access and services: JPA entities, validation, Jackson, Joda-Time, Solr documents, JTS and GeoTools, Spring Data JPA repositories, SolrJ queries, Liquibase changelogs, services and permissions. | Java library | High. Jakarta names, Hibernate 6 mappings and custom types, new JTS/GeoTools packages, Hibernate Criteria removal, JPA setup, SolrJ pin, Batch 6 schema changes, `@PreAuthorize` API changes. |
-| `powo-harvest` | Harvester app. Spring Boot web, security and batch. Job configuration, JPA, SolrJ, Liquibase. Home of the JTE admin pages. | WAR on Tomcat | High. Security 7, Batch 6, Hibernate 7, Tomcat 11, new batch schema, JTE setup. |
-| `powo-portal` | Public web app. Spring Boot web, server and client Handlebars, JAXB, SolrJ, Gulp/Node 14. | WAR on Tomcat | High. Handlebars upgrade, servlet and JAXB names, Hibernate 6, Tomcat 10. |
+| `powo-harvest` | Harvester app. Spring Boot web, security and batch. Job configuration, JPA, SolrJ, Liquibase. Home of the JTE admin pages. | Spring Boot JAR on Java 17 | High. Security 7, Batch 6, Hibernate 7, embedded Tomcat 11, new batch schema, JTE setup. |
+| `powo-portal` | Public web app. Spring Boot web, server and client Handlebars, JAXB, SolrJ, Gulp/Node 14. | Spring Boot JAR on Java 17 | High. Handlebars upgrade, servlet and JAXB names, Hibernate 6 to 7, embedded Tomcat 11. |
 | `powo-dashboard` | Removed. The old Vue 2 admin SPA is replaced by JTE pages in harvest. | Removed | Removed in this change. The Node 10/14 build and CI Yarn cache entry are gone. |
-| `powo-static` | Nginx ingress and static files. Serves portal assets and proxies `/admin` to harvest. | Nginx container | Low for Java. Admin path now proxies to harvest; admin files are removed. |
+| `powo-static` | Nginx ingress and static files. Serves portal assets and redirects `/admin` to harvest. | Nginx container | Low for Java. Admin path now redirects to harvest; admin files are removed. |
 | `powo-db` | MariaDB 10.3 image. | Container | Low for Java. JDBC driver changes; old database image is a separate risk. |
 | `powo-solr` | Solr 7.5 image and core config. | Container | Medium. SolrJ is used by the Java apps. Test the client against Solr 7.5. Server upgrade is separate. |
 | `powo-geoserver` | GeoServer 2.12.2 on Tomcat 8 and Java 8. | Container | Low for Java. It does not use the app libraries. It is old and end of life in its own right. |
@@ -93,7 +93,7 @@ Severity:
 | Java and compiler | 11 to 17 | All Java modules, Docker, CI | High | Required by Boot 3. Update `java.version`, CI Java version and Tomcat base images. Java 11 APIs and libraries may need checks. |
 | Spring Boot | 2.7.18 to 3.5.16 | Root, harvest, portal | High | Changes the managed versions of most libraries. Boot 3.5 no longer manages some dependencies used here. See the POM table below. |
 | Jakarta EE packages | `javax.*` to `jakarta.*` | Model, persistence, harvest, portal | High | Update JPA, validation, servlet and JAXB imports and coordinates. Do not replace `javax.sql` or `javax.xml.parsers`; they remain in the JDK. This is broad but mechanical. |
-| Tomcat | 9 to 10.1 | Harvest and portal WARs and Dockerfiles | High | Tomcat 9 is Servlet 4 and `javax.servlet`. Tomcat 10.1 is Servlet 6 and `jakarta.servlet`. Both Dockerfiles use `tomcat:9-jre11-slim`. The deployed Tomcat must be 10.1. |
+| Tomcat | 9 to 11.0 (embedded) | Harvest and portal JARs and Dockerfiles | High | Tomcat 9 is Servlet 4 and `javax.servlet`. Spring Boot 4 embeds Tomcat 11 (Servlet 6.1) with `jakarta.servlet`. Both apps run as executable JARs on `eclipse-temurin:17-jre`. |
 | Spring Security | 5.7 to 6.5 | Harvest security config, service, model | Medium | `antMatchers` is removed. Use `requestMatchers`, the lambda DSL and the new CSRF setup. The ACL permission classes and `@PreAuthorize` checks should still work. |
 | Spring Batch | 4.3 to 5.2 | Harvest jobs and tests | High | `JobBuilderFactory` and `StepBuilderFactory` must be replaced by `JobBuilder` and `StepBuilder`. Pass the `JobRepository` and transaction manager. `ItemWriter.write(List)` becomes `write(Chunk)`. `HibernateCursorItemReader` and `HibernateItemWriter` are removed in 5.2. Use JPA readers and writers. `JobExecutionListenerSupport` needs the interface form. |
 | Batch metadata schema | Batch 4 tables to Batch 5 tables | Persistence changelogs | High | The current tables use the Batch 4 layout. `batch_job_execution_params` has `TYPE_CD` and `KEY_NAME`; Batch 5 uses `PARAMETER_NAME`, `PARAMETER_TYPE`, `PARAMETER_VALUE` and `IDENTIFYING`. `batch_step_execution.START_TIME` becomes `CREATE_TIME`. `batch_job_execution.job_configuration_location` is no longer used. Add a Liquibase changeset and decide whether to keep old run history. |
@@ -127,7 +127,7 @@ Severity:
 |---|---|---|---|---|
 | Maven plugins | Surefire 2.8.1, JAR 2.2, WAR 3.2.0, compiler 3.8.0, frontend 1.6, Dockerfile 1.4.2, buildnumber 1.4 | Root | Medium | Several plugins are very old for Java 17. Upgrade Surefire, JAR, WAR, compiler and frontend plugins. Test the Dockerfile plugin on Java 17 or replace it. Boot 3.5 requires Maven 3.6.3 or later. |
 | CI | Java 11, Yarn cache, PhantomJS libraries | `.github/workflows/ci.yml` | Medium | Set up Java 17. Keep the Node and Yarn steps while the portal still needs them. The dashboard Yarn cache entry is removed. Review the PhantomJS library step after that. |
-| Docker images | `tomcat:9-jre11-slim` | Harvest and portal | High | Move both WAR images to Tomcat 10.1 and Java 17. Keep the existing context paths. |
+| Docker images | `tomcat:9-jre11-slim` | Harvest and portal | High | Move both apps to executable Spring Boot JARs on `eclipse-temurin:17-jre` with Java 17. Harvest keeps the `/harvester` context path. |
 | Static ingress | Nginx 1.15 | Static | Low | No Java change. The `/admin` files and location rules change with the admin migration. |
 | Vue dashboard | Vue 2, Vuetify 1, Node 10/14 | Dashboard | Removed | Replaced by JTE admin pages. The build and CI cache work are gone. |
 | Python builder | Python 3 | Builder | Low | No Java change. It calls the harvest API. Check the admin path and authentication only when those change. |
@@ -198,8 +198,8 @@ The platform should compile and run before the admin pages are added.
    Move to Handlebars 4.6.1, Jakarta servlet and JAXB.
    Test the main pages and the JSON/XML API.
 6. **Update deployment images.**
-   Move harvest and portal to Tomcat 10.1 on Java 17.
-   Build and run both WARs in the target container.
+   Move harvest and portal to executable Spring Boot JARs on Java 17.
+   Build and run both JARs in the target container.
 7. **Prepare the Boot 4 decision.**
    Either schedule Boot 4.2 soon after, or buy support for Boot 3.5.
    Boot 4 adds Jackson 3, Hibernate 7, Batch 6 and Tomcat 11.
@@ -238,10 +238,17 @@ The platform should compile and run before the admin pages are added.
   - Resources are the main list. The list uses the same run order as `HarvestRunService`, shows the last run and has create, edit, delete and run actions.
   - Organisations have a list and an edit page that shows the resources of each organisation.
   - Runs shows recent executions with harvest all and reindex. Config shows login, export and import.
-  - Admin pages use form login with a session. `/admin/login` and `/admin/assets/**` are public, all other `/admin/**` pages require login. Admin forms use CSRF; `/api/1/**` ignores CSRF and keeps HTTP Basic auth. `GET /api/1/**` stays public. The old `/api/1/login` endpoint is removed.
+  - Admin pages live at `/harvester/admin` and use form login with a session. `/harvester/admin/login` and `/harvester/admin/assets/**` are public, all other `/harvester/admin/**` pages require login. Admin forms use CSRF; `/harvester/api/1/**` ignores CSRF and keeps HTTP Basic auth. `GET /harvester/api/1/**` stays public. The old `/api/1/login` endpoint is removed.
   - The configuration import loop moves to `ConfigurationService`. Recent run queries move to `JobExecutionService` and are shared by the API and the admin pages.
-  - The ingress proxies `/admin` to the harvester context (`/harvester/admin`). The `powo-static` admin files and the dashboard module are removed.
+  - The ingress redirects `/admin` to `/harvester/admin`. The `powo-static` admin files and the dashboard module are removed.
   - Review fixes after the first push: last run for a resource scans all batch history instead of the newest 200 runs; HTTP Basic auth applies only to `/api/1/**` and admin pages use form login only; login error and logout messages render; `JobExecutionInfo` converts Spring Batch 6 `LocalDateTime` times to Joda time. Integration tests cover edit, organisation detail, logout, rendered CSRF tokens, multipart import with resources and the `/harvester` context path.
+
+- Clean-up after the upgrade:
+  - `docker-compose.yml` gives the portal containers `2500M`, so the `1800m` heap fits.
+  - Remove the unused Apache configs `powo-static/conf/tomcat.conf` and `powo-static/conf/httpd.conf`.
+  - Harvest data paths use `powop.data.dir` with the default `/data/powop`. Set `POWOP_DATA_DIR` to change it.
+  - The ingress redirects `/admin` to `/harvester/admin`, so the admin pages have one URL.
+  - The docs describe harvest and portal as executable JARs, not WARs.
 
 Still open:
 
@@ -262,7 +269,7 @@ Checked on 22 December 2026 with Java 17, MariaDB 10.11.6 and Solr 7.5.0:
   - `DwcaCreationIntegrationTest` and `FlatFileCreatorIntegrationTest` seed two taxa in different families, run the download jobs, check job completion, check that the archive has 7 entries, check the exported rows and check that the selected family filter excludes the other taxon.
 - Unit test line coverage: `powo-core` 55.95%, `powo-harvest` 29.14% and `powo-portal` 44.69%. The JaCoCo checks pass with floors 0.53, 0.26 and 0.43.
 - CI starts the MariaDB 10.3.5 and Solr 7.5 containers for the integration test jobs.
-- Functional tests, the Docker containers and Tomcat deployment were not run in this VM. CI runs the MariaDB and Solr containers and builds the WARs.
+- Functional tests and the Docker containers were not run in this VM. CI runs the MariaDB and Solr containers, builds the JARs and runs the browser acceptance tests.
 
 ## Future work
 

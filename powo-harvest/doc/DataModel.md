@@ -197,8 +197,8 @@ The pages are:
 - Config: login, export and import.
 - No job pages and no job list pages.
 
-The pages live under `/admin` on the harvester context (`/harvester/admin`).
-The ingress sends `/admin` to the harvester.
+The pages live at `/harvester/admin` on the harvester context.
+The ingress redirects `/admin` to `/harvester/admin`.
 Admin pages use form login with a session.
 The JSON API keeps HTTP Basic auth.
 
