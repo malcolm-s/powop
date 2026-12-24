@@ -13,6 +13,7 @@ import org.apache.commons.beanutils.PropertyUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.TestCase;
+import org.powo.job.dwc.pipeline.DwcaRecordMapper;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.model.Image;
 import org.powo.model.constants.DescriptionType;
@@ -72,7 +73,7 @@ public class ImageFieldSetMapperTest {
 
 	private final ConversionService conversionService = createMock(ConversionService.class);
 
-	private final FieldSetMapper mapper = new FieldSetMapper(conversionService);
+	private final DwcaRecordMapper<Image> mapper = new DwcaRecordMapper<>(new ImageMapper(conversionService), conversionService, new String[0], new java.util.HashMap<>());
 
 	@Test
 	public void testSimpleFieldMappings() throws BindException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {

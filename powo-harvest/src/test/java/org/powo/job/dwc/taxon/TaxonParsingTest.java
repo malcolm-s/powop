@@ -26,7 +26,7 @@ import org.gbif.ecat.voc.Rank;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.powo.api.TaxonService;
-import org.powo.job.dwc.taxon.FieldSetMapper;
+import org.powo.job.dwc.pipeline.DwcaRecordMapper;
 import org.powo.model.Taxon;
 import org.powo.model.convert.NomenclaturalStatusConverter;
 import org.powo.model.convert.RankConverter;
@@ -84,9 +84,7 @@ public class TaxonParsingTest {
 		factoryBean.afterPropertiesSet();
 		var conversionService = factoryBean.getObject();
 
-		var fieldSetMapper = new FieldSetMapper(conversionService);
-		fieldSetMapper.setFieldNames(names);
-		fieldSetMapper.setDefaultValues(new HashMap<String, String>());
+		var fieldSetMapper = new DwcaRecordMapper<>(new TaxonMapper(conversionService), conversionService, names, new HashMap<String, String>());
 		var lineMapper = new DefaultLineMapper<Taxon>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);

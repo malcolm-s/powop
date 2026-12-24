@@ -1,26 +1,7 @@
-/*
- * This is eMonocot, a global online biodiversity information resource.
- *
- * Copyright © 2011–2015 The Board of Trustees of the Royal Botanic Gardens, Kew and The University of Oxford
- *
- * eMonocot is free software: you can redistribute it and/or modify it under the terms of the
- * GNU Affero General Public License as published by the Free Software Foundation, either version 3
- * of the License, or (at your option) any later version.
- *
- * eMonocot is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
- * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
- *
- * The complete text of the GNU Affero General Public License is in the source repository as the file
- * ‘COPYING’.  It is also available from <http://www.gnu.org/licenses/>.
- */
 package org.powo.job.dwc;
 
 import java.util.Map;
 
-import org.powo.api.AnnotationService;
-import org.powo.api.OrganisationService;
-import org.powo.harvest.common.AbstractRecordAnnotator;
 import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.model.Annotation;
@@ -28,67 +9,83 @@ import org.powo.model.Base;
 import org.powo.model.constants.AnnotationCode;
 import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
+import org.powo.persistence.repository.AnnotationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.listener.ItemProcessListener;
 import org.springframework.batch.core.listener.ItemReadListener;
 import org.springframework.batch.core.listener.ItemWriteListener;
+import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.infrastructure.item.Chunk;
 import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.BindException;
 
 /**
- *
- * @author ben
- *
+ * Records annotations for read and process errors in a harvest step.
  */
 @Component("processingExceptionProcessListener")
 @StepScope
-public class DwCProcessingExceptionProcessListener extends
-AbstractRecordAnnotator implements ItemProcessListener<Base, Base>,
-ItemReadListener<Base>, ItemWriteListener<Base> {
+public class DwCProcessingExceptionProcessListener implements ItemProcessListener<Base, Base>,
+		ItemReadListener<Base>, ItemWriteListener<Base>, StepExecutionListener {
 
 	private static final Map<String, RecordType> STEP_RECORD_TYPES = Map.ofEntries(
-			Map.entry("processCoreFile", RecordType.Taxon),
+			Map.entry("importCoreFile", RecordType.Taxon),
+			Map.entry("importLinksOnly", RecordType.Taxon),
 			Map.entry("processDescriptionFile", RecordType.Description),
 			Map.entry("processIdentifierFile", RecordType.Identifier),
 			Map.entry("processIdentificationFile", RecordType.Identification),
 			Map.entry("processImageFile", RecordType.Image),
-			Map.entry("handleBinaryImages", RecordType.Image),
+			Map.entry("processTermFile", RecordType.Concept),
 			Map.entry("processReferenceFile", RecordType.Reference),
 			Map.entry("processDistributionFile", RecordType.Distribution),
 			Map.entry("processMeasurementOrFactFile", RecordType.MeasurementOrFact),
 			Map.entry("processVernacularNameFile", RecordType.VernacularName),
 			Map.entry("processTypeAndSpecimenFile", RecordType.TypeAndSpecimen));
 
-	private Logger logger = LoggerFactory.getLogger(DwCProcessingExceptionProcessListener.class);
+	private static final Logger logger = LoggerFactory.getLogger(DwCProcessingExceptionProcessListener.class);
 
-	public DwCProcessingExceptionProcessListener(final OrganisationService organisationService,
-			final AnnotationService annotationService) {
-		super(organisationService, annotationService);
+	private final AnnotationRepository annotationRepository;
+
+	private StepExecution stepExecution;
+
+	public DwCProcessingExceptionProcessListener(final AnnotationRepository annotationRepository) {
+		this.annotationRepository = annotationRepository;
 	}
 
+	@Override
+	public void beforeStep(StepExecution stepExecution) {
+		this.stepExecution = stepExecution;
+	}
+
+	@Override
+	public ExitStatus afterStep(StepExecution stepExecution) {
+		return null;
+	}
+
+	@Override
 	public void beforeProcess(final Base item) {
-
 	}
 
+	@Override
 	public void afterProcess(final Base item, final Base result) {
-
 	}
 
+	@Override
 	public final void onProcessError(final Base item, final Exception e) {
 		var annotation = new Annotation();
 		annotation.setRecordType(recordTypeFor(item));
 		annotation.setJobId(stepExecution.getJobExecutionId());
-		if (e instanceof DarwinCoreProcessingException) {
-			applyDarwinCoreProcessingException(annotation, (DarwinCoreProcessingException) e);
+		if (e instanceof DarwinCoreProcessingException processingException) {
+			applyDarwinCoreProcessingException(annotation, processingException);
 		} else {
 			applyGenericProcessError(annotation, item, e);
 		}
 		annotation.setText(e.getMessage());
-		super.annotate(annotation);
+		annotationRepository.save(annotation);
 	}
 
 	private RecordType recordTypeFor(final Base item) {
@@ -110,7 +107,7 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 
 	private void applyGenericProcessError(final Annotation annotation, final Base item, final Exception e) {
 		logger.error("Process error " + e.getMessage(), e);
-		annotation.setCode(AnnotationCode.BadData);//TODO Replace with generic 'Something went wrong'
+		annotation.setCode(AnnotationCode.BadData);
 		annotation.setValue(stepExecution.getStepName() + " for "
 				+ (item == null ? " unparsed item" : item.getIdentifier()));
 		annotation.setType(AnnotationType.Error);
@@ -120,56 +117,46 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 		return DwCProcessingExceptionProcessListener.stepNameToRecordType(stepExecution.getStepName());
 	}
 
-	/**
-	 *
-	 * @return the record type we are currently processing
-	 */
 	public static RecordType stepNameToRecordType(String stepName) {
 		return STEP_RECORD_TYPES.get(stepName);
 	}
 
+	@Override
 	public void afterRead(final Base base) {
-
 	}
 
+	@Override
 	public void beforeRead() {
-
 	}
 
+	@Override
 	public final void onReadError(final Exception e) {
 		if (e instanceof FlatFileParseException) {
 			var parseException = (FlatFileParseException) e;
-
 			if (parseException.getCause() != null) {
 				logger.error("Read error at line {} - {}", parseException.getLineNumber(),
 						parseException.getCause().getMessage());
 			} else {
 				logger.error(parseException.getMessage());
 			}
-
-			var annotation = buildAnnotation(parseException);
-			super.annotate(annotation);
+			annotationRepository.save(buildAnnotation(parseException));
 		}
 	}
-	
-	private Annotation buildAnnotation(FlatFileParseException parseException) {		
-		var annotation = new Annotation();
 
+	private Annotation buildAnnotation(FlatFileParseException parseException) {
+		var annotation = new Annotation();
 		var message = new StringBuffer();
 		message.append(parseException.getMessage());
-
 		if (parseException.getCause() != null) {
 			message.append(" " + parseException.getCause().getMessage());
 			logger.debug("FlatFileParseException | " + parseException.getMessage()
 					+ " Cause " + parseException.getCause().getMessage());
 			applyParseExceptionCause(annotation, parseException);
 		}
-
 		annotation.setJobId(stepExecution.getJobExecutionId());
 		annotation.setRecordType(getRecordType());
 		annotation.setType(AnnotationType.Error);
 		annotation.setText(message.toString());
-
 		return annotation;
 	}
 
@@ -192,12 +179,10 @@ ItemReadListener<Base>, ItemWriteListener<Base> {
 
 	@Override
 	public void beforeWrite(Chunk<? extends Base> items) {
-
 	}
 
 	@Override
 	public void afterWrite(Chunk<? extends Base> items) {
-
 	}
 
 	@Override

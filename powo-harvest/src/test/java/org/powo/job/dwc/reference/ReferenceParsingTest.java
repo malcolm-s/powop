@@ -21,7 +21,7 @@ import java.util.HashSet;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.reference.FieldSetMapper;
+import org.powo.job.dwc.pipeline.DwcaRecordMapper;
 import org.powo.model.Reference;
 import org.powo.model.convert.ReferenceTypeConverter;
 import org.powo.model.convert.StringToIsoDateTimeConverter;
@@ -68,9 +68,7 @@ public class ReferenceParsingTest {
 		factoryBean.afterPropertiesSet();
 		var conversionService = factoryBean.getObject();
 
-		var fieldSetMapper = new FieldSetMapper(conversionService);
-		fieldSetMapper.setFieldNames(names);
-		fieldSetMapper.setDefaultValues(new HashMap<>());
+		var fieldSetMapper = new DwcaRecordMapper<>(new ReferenceMapper(conversionService), conversionService, names, new HashMap<>());
 		var lineMapper = new DefaultLineMapper<Reference>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);

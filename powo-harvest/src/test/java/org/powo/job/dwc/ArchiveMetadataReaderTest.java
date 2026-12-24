@@ -24,10 +24,6 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.read.ArchiveMetadataReader;
 import org.powo.model.registry.Organisation;
-import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.job.JobInstance;
-import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -47,11 +43,7 @@ public class ArchiveMetadataReaderTest {
 		source.setIdentifier("CATE-Araceae");
 		var executionContext = new ExecutionContext();
 
-		var jobExecution = new JobExecution(0L, new JobInstance(0L, "testjob"), new JobParameters());
-		jobExecution.setExecutionContext(executionContext);
-
-		archiveMetadataReader.beforeStep(new StepExecution("test", jobExecution));
-		archiveMetadataReader.readMetadata(content.getFile().getAbsolutePath(), "test", "false");
+		archiveMetadataReader.readMetadata(content.getFile().getAbsolutePath(), "test", "false", executionContext);
 
 		assertNotNull(executionContext.getString("dwca.core.file"), "core file must be present");
 		assertEquals("\t", executionContext.getString("dwca.core.fieldsTerminatedBy"), "fieldsTerminatedBy must be present");

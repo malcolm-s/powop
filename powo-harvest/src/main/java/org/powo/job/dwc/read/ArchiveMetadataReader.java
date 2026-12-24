@@ -38,33 +38,27 @@ import org.gbif.dwc.text.ArchiveFile;
 import org.gbif.dwc.text.UnsupportedArchiveException;
 import org.gbif.metadata.BasicMetadata;
 import org.gbif.metadata.eml.EmlFactory;
-import org.powo.api.OrganisationService;
 import org.powo.api.job.ExtendedAcTerm;
 import org.powo.api.job.SkosTerm;
 import org.powo.model.registry.Organisation;
+import org.powo.persistence.repository.OrganisationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.step.StepExecution;
-import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.stereotype.Component;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.xml.sax.SAXException;
 
 @Component("dwcArchiveMetadataReader")
-public class ArchiveMetadataReader implements StepExecutionListener {
+public class ArchiveMetadataReader {
 	private Logger logger = LoggerFactory.getLogger(ArchiveMetadataReader.class);
 
-	private StepExecution stepExecution;
-
-	private String sourceName;
-
-	private final OrganisationService organisationService;
+	private final OrganisationRepository organisationRepository;
 
 	private final Validator validator;
 
-	public ArchiveMetadataReader(final OrganisationService organisationService, final Validator validator) {
-		this.organisationService = organisationService;
+	public ArchiveMetadataReader(final OrganisationRepository organisationRepository, final Validator validator) {
+		this.organisationRepository = organisationRepository;
 		this.validator = validator;
 	}
 
@@ -77,8 +71,8 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 * @return An exit status indicating whether the step has been completed or
 	 *         failed
 	 */
-	public final ExitStatus readMetadata(final String archiveDirectoryName, final String sourceName, String metaErrorsFail) {
-		this.sourceName = sourceName;
+	public final ExitStatus readMetadata(final String archiveDirectoryName, final String sourceName,
+			String metaErrorsFail, final ExecutionContext executionContext) {
 		var failOnError = !"false".equalsIgnoreCase(metaErrorsFail);
 		try {
 			var archiveDirectory = new File(archiveDirectoryName);
@@ -95,27 +89,34 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 				var metadataFileName = metaDir.getCanonicalPath() + File.separator  + archive.getMetadataLocation();
 				try {
 					var eml = EmlFactory.build(new FileInputStream(metadataFileName));
-					updateSourceMetadata(eml);
+					updateSourceMetadata(eml, sourceName);
 				} catch (SAXException e) {
 					logger.error(e.getMessage(), e);
 				}
 			}
-			getMetadata(core, "core", DwcTerm.taxonID, failOnError);
+			getMetadata(core, "core", DwcTerm.taxonID, failOnError, executionContext);
 
-			readExtensionMetadata(archive, GbifTerm.Description, "description", DwcTerm.taxonID, failOnError);
-			readExtensionMetadata(archive, GbifTerm.Distribution, "distribution", DwcTerm.taxonID, failOnError);
-			readExtensionMetadata(archive, ExtendedAcTerm.Multimedia, "image", DwcTerm.taxonID, failOnError);
-			readExtensionMetadata(archive, GbifTerm.Reference, "reference", DwcTerm.taxonID, failOnError);
-			readExtensionMetadata(archive, GbifTerm.Identifier, "identifier", DwcTerm.taxonID, failOnError);
-			readExtensionMetadata(archive, DwcTerm.Identification, "identification", DwcTerm.taxonID, failOnError);
+			readExtensionMetadata(archive, GbifTerm.Description, "description", DwcTerm.taxonID, failOnError,
+					executionContext);
+			readExtensionMetadata(archive, GbifTerm.Distribution, "distribution", DwcTerm.taxonID, failOnError,
+					executionContext);
+			readExtensionMetadata(archive, ExtendedAcTerm.Multimedia, "image", DwcTerm.taxonID, failOnError,
+					executionContext);
+			readExtensionMetadata(archive, GbifTerm.Reference, "reference", DwcTerm.taxonID, failOnError,
+					executionContext);
+			readExtensionMetadata(archive, GbifTerm.Identifier, "identifier", DwcTerm.taxonID, failOnError,
+					executionContext);
+			readExtensionMetadata(archive, DwcTerm.Identification, "identification", DwcTerm.taxonID, failOnError,
+					executionContext);
 			readExtensionMetadata(archive, DwcTerm.MeasurementOrFact, "measurementOrFact", DwcTerm.taxonID,
-					failOnError);
+					failOnError, executionContext);
 			readExtensionMetadata(archive, GbifTerm.VernacularName, "vernacularName", DwcTerm.taxonID,
-					failOnError);
+					failOnError, executionContext);
 			readExtensionMetadata(archive, GbifTerm.TypesAndSpecimen, "typeAndSpecimen", DwcTerm.taxonID,
-					failOnError);
-			readExtensionMetadata(archive, SkosTerm.Concept, "term", DwcTerm.taxonID, failOnError);
-			readExtensionMetadata(archive, GbifTerm.Multimedia, "multimedia", DwcTerm.taxonID, failOnError);
+					failOnError, executionContext);
+			readExtensionMetadata(archive, SkosTerm.Concept, "term", DwcTerm.taxonID, failOnError, executionContext);
+			readExtensionMetadata(archive, GbifTerm.Multimedia, "multimedia", DwcTerm.taxonID, failOnError,
+					executionContext);
 		} catch (UnsupportedArchiveException uae) {
 			logger.error("Unsupported Archive Exception reading "
 					+ archiveDirectoryName + " " + uae.getLocalizedMessage());
@@ -130,10 +131,10 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	}
 
 	private void readExtensionMetadata(Archive archive, Term extTerm, String prefix, Term identifierTerm,
-			boolean failOnError) throws IOException {
+			boolean failOnError, ExecutionContext executionContext) throws IOException {
 		var extension = archive.getExtension(extTerm);
 		if (extension != null) {
-			getMetadata(extension, prefix, identifierTerm, failOnError);
+			getMetadata(extension, prefix, identifierTerm, failOnError, executionContext);
 		}
 	}
 
@@ -164,14 +165,14 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		return null;
 	}
 
-	private void updateSourceMetadata(final BasicMetadata basicMetadata) {
+	private void updateSourceMetadata(final BasicMetadata basicMetadata, String sourceName) {
 		var update = false;
-		if (organisationService == null) {
-			logger.warn("No organisation service.");
+		if (organisationRepository == null) {
+			logger.warn("No organisation repository.");
 			return;
 		}
 
-		var source = organisationService.find(sourceName);
+		var source = organisationRepository.findByIdentifier(sourceName).orElse(null);
 
 		if (source == null) {
 			logger.warn("Unable to find organisation {} to update", sourceName);
@@ -203,15 +204,15 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 			update = true;
 		}
 
-		validateAndSaveSource(source, update);
+		validateAndSaveSource(source, update, sourceName);
 	}
 
-	private void validateAndSaveSource(Organisation source, boolean update) {
+	private void validateAndSaveSource(Organisation source, boolean update, String sourceName) {
 		if (update) {
 			var violations = validator.validate(source);
 			if (violations.isEmpty()) {
 				logger.info("Updating metadata for source " + sourceName);
-				organisationService.save(source);
+				organisationRepository.save(source);
 			} else {
 				for (var violation : violations) {
 					logger.error(violation.getMessage());
@@ -246,10 +247,10 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 	 * @throws IOException
 	 */
 	private void getMetadata(final ArchiveFile archiveFile,
-			final String prefix, final Term identifierTerm, boolean failOnError) throws IOException {
+			final String prefix, final Term identifierTerm, boolean failOnError,
+			final ExecutionContext executionContext) throws IOException {
 		logger.debug("Processing " + archiveFile.getRowType());
 
-		var executionContext = this.stepExecution.getJobExecution().getExecutionContext();
 		var headerLinesToSkip = putArchiveFileMetadata(executionContext, archiveFile, prefix);
 		var idField = archiveFile.getId();
 		idField.setTerm(identifierTerm);
@@ -391,14 +392,6 @@ public class ArchiveMetadataReader implements StepExecutionListener {
 		}
 		logger.info("Archive contains field names " + names);
 		return names.toArray(new String[names.size()]);
-	}
-
-	public final ExitStatus afterStep(final StepExecution newStepExecution) {
-		return null;
-	}
-
-	public final void beforeStep(final StepExecution newStepExecution) {
-		this.stepExecution = newStepExecution;
 	}
 
 }

@@ -15,7 +15,8 @@ import java.util.TreeSet;
 import org.apache.commons.beanutils.PropertyUtils;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.TestCase;
-import org.powo.job.dwc.description.FieldSetMapper;
+import org.powo.job.dwc.description.DescriptionMapper;
+import org.powo.job.dwc.pipeline.DwcaRecordMapper;
 import org.powo.job.dwc.exception.RequiredFieldException;
 import org.powo.model.Description;
 import org.powo.model.Reference;
@@ -40,7 +41,7 @@ public class DescriptionFieldSetMapperTest {
 
 	private final ConversionService conversionService = createMock(ConversionService.class);
 
-	private final FieldSetMapper mapper = new FieldSetMapper(conversionService);
+	private final DwcaRecordMapper<Description> mapper = new DwcaRecordMapper<>(new DescriptionMapper(conversionService), conversionService, new String[0], new java.util.HashMap<>());
 
 	public void mockDependencies() {
 		expect(conversionService.convert("en", Locale.class)).andReturn(Locale.ENGLISH);

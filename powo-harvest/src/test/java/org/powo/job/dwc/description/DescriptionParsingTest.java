@@ -25,7 +25,7 @@ import static org.easymock.EasyMock.*;
 import org.joda.time.DateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.description.FieldSetMapper;
+import org.powo.job.dwc.pipeline.DwcaRecordMapper;
 import org.powo.model.Description;
 import org.powo.model.constants.DescriptionType;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
@@ -62,9 +62,7 @@ public class DescriptionParsingTest {
 
 		conversionService = createMock(ConversionService.class);
 
-		var fieldSetMapper = new FieldSetMapper(conversionService);
-		fieldSetMapper.setFieldNames(names);
-		fieldSetMapper.setDefaultValues(new HashMap<String, String>());
+		var fieldSetMapper = new DwcaRecordMapper<>(new DescriptionMapper(conversionService), conversionService, names, new HashMap<String, String>());
 		var lineMapper = new DefaultLineMapper<Description>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
