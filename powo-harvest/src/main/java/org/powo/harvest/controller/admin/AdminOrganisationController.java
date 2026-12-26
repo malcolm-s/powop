@@ -24,7 +24,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin/organisations")
-public class AdminOrganisationController extends AdminControllerSupport {
+public class AdminOrganisationController {
+
+	private final AdminControllerSupport support;
 
 	private final OrganisationService organisationService;
 
@@ -34,7 +36,7 @@ public class AdminOrganisationController extends AdminControllerSupport {
 			final HarvestRunService harvestRunService,
 			final OrganisationService organisationService,
 			final JobExecutionService jobExecutionService) {
-		super(harvestRunService);
+		this.support = new AdminControllerSupport(harvestRunService);
 		this.organisationService = organisationService;
 		this.jobExecutionService = jobExecutionService;
 	}
@@ -45,7 +47,7 @@ public class AdminOrganisationController extends AdminControllerSupport {
 				.sorted(Comparator.comparing(Organisation::getTitle,
 						Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
 				.toList();
-		model.addAttribute("page", page("Organisations", "organisations", request, model));
+		model.addAttribute("page", support.page("Organisations", "organisations", request, model));
 		model.addAttribute("organisations", organisations);
 		return "admin/organisations/list";
 	}
@@ -65,7 +67,7 @@ public class AdminOrganisationController extends AdminControllerSupport {
 		if (result.hasErrors()) {
 			return formView(model, form, result, List.of(), request, "New organisation", false);
 		}
-		var identifier = slugify(form.getTitle());
+		var identifier = AdminControllerSupport.slugify(form.getTitle());
 		if (identifier.isEmpty()) {
 			result.rejectValue("title", "identifier", "must contain letters or numbers");
 			return formView(model, form, result, List.of(), request, "New organisation", false);
@@ -147,7 +149,7 @@ public class AdminOrganisationController extends AdminControllerSupport {
 			redirect.addFlashAttribute("error", "Organisation not found: " + identifier);
 			return "redirect:/admin/organisations";
 		}
-		model.addAttribute("page", page("Delete organisation", "organisations", request, model));
+		model.addAttribute("page", support.page("Delete organisation", "organisations", request, model));
 		model.addAttribute("heading", "Delete " + organisation.getTitle() + "?");
 		model.addAttribute("text", "This is irreversible and will delete all associated resources and data.");
 		model.addAttribute("action", request.getContextPath()
@@ -188,10 +190,10 @@ public class AdminOrganisationController extends AdminControllerSupport {
 			final HttpServletRequest request,
 			final String title,
 			final boolean editing) {
-		model.addAttribute("page", page(title, "organisations", request, model));
+		model.addAttribute("page", support.page(title, "organisations", request, model));
 		model.addAttribute("form", form);
 		model.addAttribute("resources", resources);
-		model.addAttribute("errors", result == null ? List.of() : errors(result));
+		model.addAttribute("errors", result == null ? List.of() : AdminControllerSupport.errors(result));
 		model.addAttribute("editing", editing);
 		return "admin/organisations/form";
 	}

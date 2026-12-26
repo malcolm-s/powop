@@ -22,7 +22,9 @@ import tools.jackson.databind.ObjectMapper;
 
 @Controller
 @RequestMapping("/admin/config")
-public class AdminConfigController extends AdminControllerSupport {
+public class AdminConfigController {
+
+	private final AdminControllerSupport support;
 
 	private final ConfigurationService configurationService;
 
@@ -32,7 +34,7 @@ public class AdminConfigController extends AdminControllerSupport {
 			final HarvestRunService harvestRunService,
 			final ConfigurationService configurationService,
 			final ObjectMapper objectMapper) {
-		super(harvestRunService);
+		this.support = new AdminControllerSupport(harvestRunService);
 		this.configurationService = configurationService;
 		this.objectMapper = objectMapper;
 	}
@@ -42,7 +44,7 @@ public class AdminConfigController extends AdminControllerSupport {
 			final Principal principal,
 			final HttpServletRequest request,
 			final Model model) {
-		model.addAttribute("page", page("Configuration", "config", request, model));
+		model.addAttribute("page", support.page("Configuration", "config", request, model));
 		model.addAttribute("username", principal == null ? "" : principal.getName());
 		return "admin/config/index";
 	}

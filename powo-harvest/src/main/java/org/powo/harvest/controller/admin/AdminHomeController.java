@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequestMapping("/admin")
-public class AdminHomeController extends AdminControllerSupport {
+public class AdminHomeController {
+
+	private final AdminControllerSupport support;
 
 	public AdminHomeController(final HarvestRunService harvestRunService) {
-		super(harvestRunService);
+		this.support = new AdminControllerSupport(harvestRunService);
 	}
 
 	@GetMapping
@@ -23,7 +25,7 @@ public class AdminHomeController extends AdminControllerSupport {
 
 	@GetMapping("/login")
 	public String login(final HttpServletRequest request, final Model model) {
-		model.addAttribute("page", page("Login", "login", request, model));
+		model.addAttribute("page", support.page("Login", "login", request, model));
 		var parameters = request.getParameterMap();
 		model.addAttribute("loginError", parameters.containsKey("error"));
 		model.addAttribute("loggedOut", parameters.containsKey("logout"));

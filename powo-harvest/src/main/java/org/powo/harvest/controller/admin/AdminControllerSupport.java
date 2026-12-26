@@ -14,17 +14,17 @@ import org.springframework.validation.FieldError;
 /**
  * Shared helpers for the server-rendered admin pages.
  */
-public abstract class AdminControllerSupport {
+public final class AdminControllerSupport {
 
 	private static final String DEFAULT_CSRF_PARAMETER = "_csrf";
 
 	private final HarvestRunService harvestRunService;
 
-	protected AdminControllerSupport(final HarvestRunService harvestRunService) {
+	public AdminControllerSupport(final HarvestRunService harvestRunService) {
 		this.harvestRunService = harvestRunService;
 	}
 
-	protected AdminPage page(
+	public AdminPage page(
 			final String title,
 			final String active,
 			final HttpServletRequest request,
@@ -41,19 +41,19 @@ public abstract class AdminControllerSupport {
 				message(model, "error"));
 	}
 
-	protected void startResourceRun(final String identifier) {
+	public void startResourceRun(final String identifier) {
 		harvestRunService.runResource(identifier);
 	}
 
-	protected void startRunAll() {
+	public void startRunAll() {
 		harvestRunService.runAll();
 	}
 
-	protected void startRunReindex() {
+	public void startRunReindex() {
 		harvestRunService.runReindex();
 	}
 
-	protected static List<String> errors(final BindingResult result) {
+	public static List<String> errors(final BindingResult result) {
 		return result.getAllErrors().stream()
 				.map(error -> error instanceof FieldError field
 						? field.getField() + " " + field.getDefaultMessage()
@@ -61,7 +61,7 @@ public abstract class AdminControllerSupport {
 				.collect(Collectors.toList());
 	}
 
-	protected static String slugify(final String title) {
+	public static String slugify(final String title) {
 		if (title == null) {
 			return "";
 		}

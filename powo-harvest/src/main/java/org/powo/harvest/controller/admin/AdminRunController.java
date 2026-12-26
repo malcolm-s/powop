@@ -13,16 +13,18 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin/runs")
-public class AdminRunController extends AdminControllerSupport {
+public class AdminRunController {
 
 	private static final int RUN_HISTORY_LIMIT = 100;
+
+	private final AdminControllerSupport support;
 
 	private final JobExecutionService jobExecutionService;
 
 	public AdminRunController(
 			final HarvestRunService harvestRunService,
 			final JobExecutionService jobExecutionService) {
-		super(harvestRunService);
+		this.support = new AdminControllerSupport(harvestRunService);
 		this.jobExecutionService = jobExecutionService;
 	}
 
@@ -32,7 +34,7 @@ public class AdminRunController extends AdminControllerSupport {
 				.map(run -> new RunRow(run, AdminFormat.date(run.getStartTime()),
 						AdminFormat.duration(run.getDuration())))
 				.toList();
-		model.addAttribute("page", page("Runs", "runs", request, model));
+		model.addAttribute("page", support.page("Runs", "runs", request, model));
 		model.addAttribute("runs", runs);
 		return "admin/runs/list";
 	}
@@ -40,7 +42,7 @@ public class AdminRunController extends AdminControllerSupport {
 	@PostMapping("/run-all")
 	public String runAll(final RedirectAttributes redirect) {
 		try {
-			startRunAll();
+			support.startRunAll();
 			redirect.addFlashAttribute("message", "Started harvesting all resources");
 		} catch (IllegalStateException e) {
 			redirect.addFlashAttribute("error", "A harvest is already running");
@@ -51,7 +53,7 @@ public class AdminRunController extends AdminControllerSupport {
 	@PostMapping("/reindex")
 	public String reindex(final RedirectAttributes redirect) {
 		try {
-			startRunReindex();
+			support.startRunReindex();
 			redirect.addFlashAttribute("message", "Started reindexing taxa");
 		} catch (IllegalStateException e) {
 			redirect.addFlashAttribute("error", "A harvest is already running");

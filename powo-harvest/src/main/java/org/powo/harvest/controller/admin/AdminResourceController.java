@@ -25,7 +25,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin/resources")
-public class AdminResourceController extends AdminControllerSupport {
+public class AdminResourceController {
+
+	private final AdminControllerSupport support;
 
 	private final ResourceService resourceService;
 
@@ -38,7 +40,7 @@ public class AdminResourceController extends AdminControllerSupport {
 			final ResourceService resourceService,
 			final OrganisationService organisationService,
 			final JobExecutionService jobExecutionService) {
-		super(harvestRunService);
+		this.support = new AdminControllerSupport(harvestRunService);
 		this.resourceService = resourceService;
 		this.organisationService = organisationService;
 		this.jobExecutionService = jobExecutionService;
@@ -51,7 +53,7 @@ public class AdminResourceController extends AdminControllerSupport {
 				.toList();
 		var runs = jobExecutionService.latestRunsByResource(
 				resources.stream().map(Resource::getIdentifier).toList());
-		model.addAttribute("page", page("Resources", "resources", request, model));
+		model.addAttribute("page", support.page("Resources", "resources", request, model));
 		model.addAttribute("resources", ResourceRow.rows(resources, runs));
 		return "admin/resources/list";
 	}
@@ -81,7 +83,7 @@ public class AdminResourceController extends AdminControllerSupport {
 			result.reject("organisation", "Organisation not found");
 			return formView(model, form, result, request, "New resource", false);
 		}
-		var identifier = slugify(form.getTitle());
+		var identifier = AdminControllerSupport.slugify(form.getTitle());
 		if (identifier.isEmpty()) {
 			result.rejectValue("title", "identifier", "must contain letters or numbers");
 			return formView(model, form, result, request, "New resource", false);
@@ -168,7 +170,7 @@ public class AdminResourceController extends AdminControllerSupport {
 			redirect.addFlashAttribute("error", "Resource not found: " + identifier);
 			return "redirect:/admin/resources";
 		}
-		model.addAttribute("page", page("Delete resource", "resources", request, model));
+		model.addAttribute("page", support.page("Delete resource", "resources", request, model));
 		model.addAttribute("heading", "Delete " + resource.getTitle() + "?");
 		model.addAttribute("text", "This is irreversible and will delete all associated data.");
 		model.addAttribute("action", request.getContextPath()
@@ -201,7 +203,7 @@ public class AdminResourceController extends AdminControllerSupport {
 			return "redirect:/admin/resources";
 		}
 		try {
-			startResourceRun(identifier);
+			support.startResourceRun(identifier);
 			redirect.addFlashAttribute("message", "Started harvesting " + resource.getTitle());
 		} catch (IllegalStateException e) {
 			redirect.addFlashAttribute("error", "A harvest is already running");
@@ -216,10 +218,10 @@ public class AdminResourceController extends AdminControllerSupport {
 			final HttpServletRequest request,
 			final String title,
 			final boolean editing) {
-		model.addAttribute("page", page(title, "resources", request, model));
+		model.addAttribute("page", support.page(title, "resources", request, model));
 		model.addAttribute("form", form);
 		model.addAttribute("organisations", organisationService.list());
-		model.addAttribute("errors", result == null ? List.of() : errors(result));
+		model.addAttribute("errors", result == null ? List.of() : AdminControllerSupport.errors(result));
 		model.addAttribute("editing", editing);
 		return "admin/resources/form";
 	}
