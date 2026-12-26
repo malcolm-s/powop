@@ -8,7 +8,6 @@ import org.gbif.ecat.voc.Rank;
 import org.powo.api.job.EmonocotTerm;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonomicStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +15,7 @@ import org.springframework.core.convert.ConversionException;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
-public class TaxonMapper implements RecordMapping<Taxon> {
+public class TaxonMapper implements RecordMapping<TaxonRecord> {
 
 	private final Logger logger = LoggerFactory.getLogger(TaxonMapper.class);
 
@@ -27,12 +26,13 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 	}
 
 	@Override
-	public Taxon newRecord() {
-		return new Taxon();
+	public TaxonRecord newRecord() {
+		return new TaxonRecord();
 	}
 
 	@Override
-	public void mapField(final Taxon object, final String fieldName, final String value) throws BindException {
+	public void mapField(final TaxonRecord object, final String fieldName, final String value)
+			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
 			mapDcTerm(object, dcTerm, value);
@@ -45,7 +45,7 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 		}
 	}
 
-	private void mapDcTerm(Taxon object, DcTerm dcTerm, String value) {
+	private void mapDcTerm(TaxonRecord object, DcTerm dcTerm, String value) {
 		switch (dcTerm) {
 		case bibliographicCitation:
 			object.setBibliographicCitation(value);
@@ -61,7 +61,7 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 		}
 	}
 
-	private void mapDwcTerm(Taxon object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTerm(TaxonRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case class_:
 			object.setClazz(value);
@@ -92,7 +92,7 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 		}
 	}
 
-	private void mapDwcTermRemaining(Taxon object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTermRemaining(TaxonRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case nomenclaturalStatus:
 			object.setNomenclaturalStatus(conversionService.convert(value, NomenclaturalStatus.class));
@@ -123,7 +123,7 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 		}
 	}
 
-	private void mapDwcTermMore(Taxon object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTermMore(TaxonRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case subgenus:
 			object.setSubgenus(value);
@@ -153,7 +153,7 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 		}
 	}
 
-	private void mapDwcTermUsage(Taxon object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTermUsage(TaxonRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case acceptedNameUsageID:
 			setAcceptedNameUsageIdentifier(object, value);
@@ -178,7 +178,7 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 		}
 	}
 
-	private void mapEmonocotTerm(Taxon object, EmonocotTerm emonocotTerm, String value) {
+	private void mapEmonocotTerm(TaxonRecord object, EmonocotTerm emonocotTerm, String value) {
 		switch (emonocotTerm) {
 		case subfamily:
 			object.setSubfamily(value);
@@ -194,57 +194,39 @@ public class TaxonMapper implements RecordMapping<Taxon> {
 		}
 	}
 
-	private void setAcceptedNameUsageIdentifier(Taxon object, String value) {
+	private void setAcceptedNameUsageIdentifier(TaxonRecord object, String value) {
 		if (hasValue(value)) {
-			if (object.getAcceptedNameUsage() == null) {
-				object.setAcceptedNameUsage(new Taxon());
-			}
-			object.getAcceptedNameUsage().setIdentifier(value);
+			object.setAcceptedNameUsageIdentifier(value);
 		}
 	}
 
-	private void setAcceptedNameUsageName(Taxon object, String value) {
+	private void setAcceptedNameUsageName(TaxonRecord object, String value) {
 		if (hasValue(value)) {
-			if (object.getAcceptedNameUsage() == null) {
-				object.setAcceptedNameUsage(new Taxon());
-			}
-			object.getAcceptedNameUsage().setScientificName(value);
+			object.setAcceptedNameUsageName(value);
 		}
 	}
 
-	private void setOriginalNameUsageIdentifier(Taxon object, String value) {
+	private void setOriginalNameUsageIdentifier(TaxonRecord object, String value) {
 		if (hasValue(value)) {
-			if (object.getOriginalNameUsage() == null) {
-				object.setOriginalNameUsage(new Taxon());
-			}
-			object.getOriginalNameUsage().setIdentifier(value);
+			object.setOriginalNameUsageIdentifier(value);
 		}
 	}
 
-	private void setOriginalNameUsageName(Taxon object, String value) {
+	private void setOriginalNameUsageName(TaxonRecord object, String value) {
 		if (hasValue(value)) {
-			if (object.getOriginalNameUsage() == null) {
-				object.setOriginalNameUsage(new Taxon());
-			}
-			object.getOriginalNameUsage().setScientificName(value);
+			object.setOriginalNameUsageName(value);
 		}
 	}
 
-	private void setParentNameUsageIdentifier(Taxon object, String value) {
+	private void setParentNameUsageIdentifier(TaxonRecord object, String value) {
 		if (hasValue(value)) {
-			if (object.getParentNameUsage() == null) {
-				object.setParentNameUsage(new Taxon());
-			}
-			object.getParentNameUsage().setIdentifier(value);
+			object.setParentNameUsageIdentifier(value);
 		}
 	}
 
-	private void setParentNameUsageName(Taxon object, String value) {
+	private void setParentNameUsageName(TaxonRecord object, String value) {
 		if (hasValue(value)) {
-			if (object.getParentNameUsage() == null) {
-				object.setParentNameUsage(new Taxon());
-			}
-			object.getParentNameUsage().setScientificName(value);
+			object.setParentNameUsageName(value);
 		}
 	}
 

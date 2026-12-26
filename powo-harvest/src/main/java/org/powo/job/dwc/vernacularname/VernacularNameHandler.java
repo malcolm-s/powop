@@ -1,6 +1,6 @@
 package org.powo.job.dwc.vernacularname;
 
-import org.powo.job.dwc.exception.RequiredFieldException;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportSession;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.VernacularName;
@@ -10,7 +10,7 @@ import org.powo.persistence.repository.VernacularNameRepository;
 /**
  * Validates and updates vernacular name specific fields.
  */
-public final class VernacularNameHandler implements OwnedRecordHandler<VernacularName> {
+public final class VernacularNameHandler implements OwnedRecordHandler<VernacularName, VernacularNameRecord> {
 
 	private final ImportSession session;
 
@@ -22,41 +22,46 @@ public final class VernacularNameHandler implements OwnedRecordHandler<Vernacula
 	}
 
 	@Override
-	public RecordType recordType() {
-		return RecordType.VernacularName;
-	}
-
-	@Override
 	public VernacularName find(String identifier) {
 		return repository.findByIdentifier(identifier).orElse(null);
 	}
 
 	@Override
-	public void validate(VernacularName record) {
+	public void validate(VernacularNameRecord record) {
 		if (record.getVernacularName() == null) {
-			throw new RequiredFieldException(record + " has no vernacular name set",
+			throw DarwinCoreProcessingException.requiredField(
+					record.getIdentifier() + " has no vernacular name set",
 					RecordType.VernacularName, session.readCount());
 		}
 	}
 
 	@Override
-	public void create(VernacularName record) {
+	public VernacularName create(VernacularNameRecord record) {
+		var vernacularName = new VernacularName();
+		apply(vernacularName, record);
+		return vernacularName;
 	}
 
 	@Override
-	public void update(VernacularName persisted, VernacularName record) {
-		persisted.setCountryCode(record.getCountryCode());
-		persisted.setLanguage(record.getLanguage());
-		persisted.setLifeStage(record.getLifeStage());
-		persisted.setLocation(record.getLocation());
-		persisted.setOrganismPart(record.getOrganismPart());
-		persisted.setPlural(record.getPlural());
-		persisted.setPreferredName(record.getPreferredName());
-		persisted.setSex(record.getSex());
-		persisted.setSource(record.getSource());
-		persisted.setTaxonRemarks(record.getTaxonRemarks());
-		persisted.setTemporal(record.getTemporal());
-		persisted.setVernacularName(record.getVernacularName());
+	public void update(VernacularName persisted, VernacularNameRecord record) {
+		apply(persisted, record);
+	}
+
+	private void apply(VernacularName vernacularName, VernacularNameRecord record) {
+		vernacularName.setIdentifier(record.getIdentifier());
+		vernacularName.setCountryCode(record.getCountryCode());
+		vernacularName.setLanguage(record.getLanguage());
+		vernacularName.setLifeStage(record.getLifeStage());
+		vernacularName.setLocation(record.getLocation());
+		vernacularName.setLocality(record.getLocality());
+		vernacularName.setOrganismPart(record.getOrganismPart());
+		vernacularName.setPlural(record.getPlural());
+		vernacularName.setPreferredName(record.getPreferredName());
+		vernacularName.setSex(record.getSex());
+		vernacularName.setSource(record.getSource());
+		vernacularName.setTaxonRemarks(record.getTaxonRemarks());
+		vernacularName.setTemporal(record.getTemporal());
+		vernacularName.setVernacularName(record.getVernacularName());
 	}
 
 }

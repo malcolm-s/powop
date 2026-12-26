@@ -26,7 +26,6 @@ import org.joda.time.DateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.pipeline.DwcaRecordMapper;
-import org.powo.model.Description;
 import org.powo.model.constants.DescriptionType;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
@@ -43,7 +42,7 @@ public class DescriptionParsingTest {
 
 	private ConversionService conversionService = null;
 
-	private FlatFileItemReader<Description> flatFileItemReader;
+	private FlatFileItemReader<DescriptionRecord> flatFileItemReader;
 
 	@BeforeEach
 	public final void setUp() throws Exception {
@@ -63,7 +62,7 @@ public class DescriptionParsingTest {
 		conversionService = createMock(ConversionService.class);
 
 		var fieldSetMapper = new DwcaRecordMapper<>(new DescriptionMapper(conversionService), conversionService, names, new HashMap<String, String>());
-		var lineMapper = new DefaultLineMapper<Description>();
+		var lineMapper = new DefaultLineMapper<DescriptionRecord>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 

@@ -4,25 +4,27 @@ import java.util.List;
 
 import org.powo.model.BaseData;
 import org.powo.model.NonOwned;
-import org.powo.model.constants.RecordType;
+import org.powo.model.Taxon;
 
 /**
  * Type specific behaviour for a non owned entity.
  */
-public interface NonOwnedRecordHandler<T extends BaseData & NonOwned> {
+public interface NonOwnedRecordHandler<T extends BaseData & NonOwned, R extends NonOwnedRecord> {
 
-	RecordType recordType();
+	boolean filter(R record);
 
-	boolean filter(T record);
+	String lookupKey(R record);
 
-	String lookupKey(T record);
+	List<String> bindKeys(R record);
 
-	List<String> bindKeys(T record);
+	T findPersisted(R record);
 
-	T findPersisted(T record);
+	T create(R record);
 
-	void persist(T record);
+	void update(T persisted, R record);
 
-	void update(T persisted, T incoming);
+	default void linkTaxon(T entity, Taxon taxon) {
+		entity.getTaxa().add(taxon);
+	}
 
 }

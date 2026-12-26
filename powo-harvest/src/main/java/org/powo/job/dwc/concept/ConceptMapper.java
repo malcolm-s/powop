@@ -5,23 +5,21 @@ import org.powo.api.job.SkosTerm;
 import org.powo.api.job.TermFactory;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.Concept;
-import org.powo.model.Image;
-import org.powo.model.Reference;
 import org.springframework.validation.BindException;
 
-public class ConceptMapper implements RecordMapping<Concept> {
+public class ConceptMapper implements RecordMapping<ConceptRecord> {
 
 	public ConceptMapper() {
 	}
 
 	@Override
-	public Concept newRecord() {
-		return new Concept();
+	public ConceptRecord newRecord() {
+		return new ConceptRecord();
 	}
 
 	@Override
-	public void mapField(final Concept object, final String fieldName, final String value) throws BindException {
+	public void mapField(final ConceptRecord object, final String fieldName, final String value)
+			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
 			switch (dcTerm) {
@@ -32,7 +30,7 @@ public class ConceptMapper implements RecordMapping<Concept> {
 				object.setIdentifier(value);
 				break;
 			case source:
-				addReference(object, value);
+				object.setSourceIdentifier(value);
 				break;
 			default:
 				break;
@@ -50,24 +48,12 @@ public class ConceptMapper implements RecordMapping<Concept> {
 				object.setPrefLabel(HtmlSanitizer.sanitize(value));
 				break;
 			case prefSymbol:
-				addImage(object, value);
+				object.setPrefSymbolIdentifier(value);
 				break;
 			default:
 				break;
 			}
 		}
-	}
-
-	private void addReference(Concept object, String value) {
-		var reference = new Reference();
-		reference.setIdentifier(value);
-		object.setSource(reference);
-	}
-
-	private void addImage(Concept object, String value) {
-		var image = new Image();
-		image.setIdentifier(value);
-		object.setPrefSymbol(image);
 	}
 
 }

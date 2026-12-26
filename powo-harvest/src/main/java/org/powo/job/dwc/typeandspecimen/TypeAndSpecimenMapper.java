@@ -8,12 +8,11 @@ import org.gbif.ecat.voc.Sex;
 import org.gbif.ecat.voc.TypeStatus;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.TypeAndSpecimen;
 import org.powo.model.constants.TypeDesignationType;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
-public class TypeAndSpecimenMapper implements RecordMapping<TypeAndSpecimen> {
+public class TypeAndSpecimenMapper implements RecordMapping<TypeAndSpecimenRecord> {
 
 	private final ConversionService conversionService;
 
@@ -22,12 +21,12 @@ public class TypeAndSpecimenMapper implements RecordMapping<TypeAndSpecimen> {
 	}
 
 	@Override
-	public TypeAndSpecimen newRecord() {
-		return new TypeAndSpecimen();
+	public TypeAndSpecimenRecord newRecord() {
+		return new TypeAndSpecimenRecord();
 	}
 
 	@Override
-	public void mapField(final TypeAndSpecimen object, final String fieldName, final String value)
+	public void mapField(final TypeAndSpecimenRecord object, final String fieldName, final String value)
 			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
@@ -41,7 +40,7 @@ public class TypeAndSpecimenMapper implements RecordMapping<TypeAndSpecimen> {
 		}
 	}
 
-	private void mapDcTerm(TypeAndSpecimen object, DcTerm dcTerm, String value) {
+	private void mapDcTerm(TypeAndSpecimenRecord object, DcTerm dcTerm, String value) {
 		switch (dcTerm) {
 		case bibliographicCitation:
 			object.setBibliographicCitation(value);
@@ -54,7 +53,7 @@ public class TypeAndSpecimenMapper implements RecordMapping<TypeAndSpecimen> {
 		}
 	}
 
-	private void mapDwcTerm(TypeAndSpecimen object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTerm(TypeAndSpecimenRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case catalogNumber:
 			object.setCatalogNumber(value);
@@ -85,7 +84,7 @@ public class TypeAndSpecimenMapper implements RecordMapping<TypeAndSpecimen> {
 		}
 	}
 
-	private void mapDwcTermRemaining(TypeAndSpecimen object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTermRemaining(TypeAndSpecimenRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case scientificName:
 			object.setScientificName(value);
@@ -113,7 +112,7 @@ public class TypeAndSpecimenMapper implements RecordMapping<TypeAndSpecimen> {
 		}
 	}
 
-	private void mapGbifTerm(TypeAndSpecimen object, GbifTerm gbifTerm, String value) {
+	private void mapGbifTerm(TypeAndSpecimenRecord object, GbifTerm gbifTerm, String value) {
 		switch (gbifTerm) {
 		case typeDesignatedBy:
 			object.setTypeDesignatedBy(value);

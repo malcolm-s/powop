@@ -1,6 +1,6 @@
 package org.powo.job.dwc.description;
 
-import org.powo.job.dwc.exception.RequiredFieldException;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportSession;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.Description;
@@ -10,7 +10,7 @@ import org.powo.persistence.repository.DescriptionRepository;
 /**
  * Validates and updates description specific fields and references.
  */
-public final class DescriptionHandler implements OwnedRecordHandler<Description> {
+public final class DescriptionHandler implements OwnedRecordHandler<Description, DescriptionRecord> {
 
 	private final ImportSession session;
 
@@ -22,42 +22,48 @@ public final class DescriptionHandler implements OwnedRecordHandler<Description>
 	}
 
 	@Override
-	public RecordType recordType() {
-		return RecordType.Description;
-	}
-
-	@Override
 	public Description find(String identifier) {
 		return repository.findByIdentifier(identifier).orElse(null);
 	}
 
 	@Override
-	public void validate(Description description) {
-		if (description.getTypes() == null) {
-			throw new RequiredFieldException("Description " + description + " at line " + session.lineNumber()
-					+ " has no Feature set", RecordType.Description, session.readCount());
+	public void validate(DescriptionRecord record) {
+		if (record.getTypes() == null) {
+			throw DarwinCoreProcessingException.requiredField(
+					"Description " + record.getIdentifier() + " at line " + session.lineNumber()
+							+ " has no Feature set",
+					RecordType.Description, session.readCount());
 		}
-		if (description.getDescription() == null || description.getDescription().length() == 0) {
-			throw new RequiredFieldException("Description " + description + " at line " + session.lineNumber()
-					+ " has no Content set", RecordType.Description, session.readCount());
+		if (record.getDescription() == null || record.getDescription().length() == 0) {
+			throw DarwinCoreProcessingException.requiredField(
+					"Description " + record.getIdentifier() + " at line " + session.lineNumber()
+							+ " has no Content set",
+					RecordType.Description, session.readCount());
 		}
 	}
 
 	@Override
-	public void create(Description description) {
-		session.replaceReferences(description.getReferences(), description.getReferences());
+	public Description create(DescriptionRecord record) {
+		var description = new Description();
+		apply(description, record);
+		return description;
 	}
 
 	@Override
-	public void update(Description persisted, Description description) {
-		persisted.setAudience(description.getAudience());
-		persisted.setContributor(description.getContributor());
-		persisted.setCreator(description.getCreator());
-		persisted.setDescription(description.getDescription());
-		persisted.setLanguage(description.getLanguage());
-		persisted.setSource(description.getSource());
-		persisted.setTypes(description.getTypes());
-		session.replaceReferences(persisted.getReferences(), description.getReferences());
+	public void update(Description persisted, DescriptionRecord record) {
+		apply(persisted, record);
+	}
+
+	private void apply(Description description, DescriptionRecord record) {
+		description.setIdentifier(record.getIdentifier());
+		description.setAudience(record.getAudience());
+		description.setContributor(record.getContributor());
+		description.setCreator(record.getCreator());
+		description.setDescription(record.getDescription());
+		description.setLanguage(record.getLanguage());
+		description.setSource(record.getSource());
+		description.setTypes(record.getTypes());
+		session.replaceReferences(description.getReferences(), record.getReferenceIdentifiers());
 	}
 
 }

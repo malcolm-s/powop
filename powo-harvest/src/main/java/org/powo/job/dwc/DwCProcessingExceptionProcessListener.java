@@ -2,10 +2,10 @@ package org.powo.job.dwc;
 
 import java.util.Map;
 
-import org.powo.job.dwc.exception.CannotFindRecordException;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
+import org.powo.job.dwc.pipeline.DarwinCoreRecord;
 import org.powo.model.Annotation;
-import org.powo.model.Base;
+import org.powo.model.BaseData;
 import org.powo.model.constants.AnnotationCode;
 import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
@@ -29,8 +29,8 @@ import org.springframework.validation.BindException;
  */
 @Component("processingExceptionProcessListener")
 @StepScope
-public class DwCProcessingExceptionProcessListener implements ItemProcessListener<Base, Base>,
-		ItemReadListener<Base>, ItemWriteListener<Base>, StepExecutionListener {
+public class DwCProcessingExceptionProcessListener implements ItemProcessListener<DarwinCoreRecord, BaseData>,
+		ItemReadListener<DarwinCoreRecord>, ItemWriteListener<BaseData>, StepExecutionListener {
 
 	private static final Map<String, RecordType> STEP_RECORD_TYPES = Map.ofEntries(
 			Map.entry("importCoreFile", RecordType.Taxon),
@@ -67,17 +67,17 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 	}
 
 	@Override
-	public void beforeProcess(final Base item) {
+	public void beforeProcess(final DarwinCoreRecord item) {
 	}
 
 	@Override
-	public void afterProcess(final Base item, final Base result) {
+	public void afterProcess(final DarwinCoreRecord item, final BaseData result) {
 	}
 
 	@Override
-	public final void onProcessError(final Base item, final Exception e) {
+	public final void onProcessError(final DarwinCoreRecord item, final Exception e) {
 		var annotation = new Annotation();
-		annotation.setRecordType(recordTypeFor(item));
+		annotation.setRecordType(item == null ? getRecordType() : item.recordType());
 		annotation.setJobId(stepExecution.getJobExecutionId());
 		if (e instanceof DarwinCoreProcessingException processingException) {
 			applyDarwinCoreProcessingException(annotation, processingException);
@@ -86,14 +86,6 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 		}
 		annotation.setText(e.getMessage());
 		annotationRepository.save(annotation);
-	}
-
-	private RecordType recordTypeFor(final Base item) {
-		try {
-			return RecordType.valueOf(item.getClass().getSimpleName());
-		} catch (Exception ex) {
-			return getRecordType();
-		}
 	}
 
 	private void applyDarwinCoreProcessingException(final Annotation annotation,
@@ -105,7 +97,8 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 		annotation.setType(e.getType());
 	}
 
-	private void applyGenericProcessError(final Annotation annotation, final Base item, final Exception e) {
+	private void applyGenericProcessError(final Annotation annotation, final DarwinCoreRecord item,
+			final Exception e) {
 		logger.error("Process error " + e.getMessage(), e);
 		annotation.setCode(AnnotationCode.BadData);
 		annotation.setValue(stepExecution.getStepName() + " for "
@@ -122,7 +115,7 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 	}
 
 	@Override
-	public void afterRead(final Base base) {
+	public void afterRead(final DarwinCoreRecord record) {
 	}
 
 	@Override
@@ -131,8 +124,7 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 
 	@Override
 	public final void onReadError(final Exception e) {
-		if (e instanceof FlatFileParseException) {
-			var parseException = (FlatFileParseException) e;
+		if (e instanceof FlatFileParseException parseException) {
 			if (parseException.getCause() != null) {
 				logger.error("Read error at line {} - {}", parseException.getLineNumber(),
 						parseException.getCause().getMessage());
@@ -164,12 +156,12 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 		var cause = parseException.getCause();
 		if (cause == null) {
 			annotation.setCode(AnnotationCode.BadRecord);
-		} else if (CannotFindRecordException.class.equals(cause.getClass())) {
+		} else if (cause instanceof DarwinCoreProcessingException processingException
+				&& processingException.getCode() == AnnotationCode.BadIdentifier) {
 			annotation.setCode(AnnotationCode.BadIdentifier);
-			annotation.setValue(((CannotFindRecordException) cause).getValue());
-		} else if (BindException.class.equals(cause.getClass())) {
+			annotation.setValue(processingException.getValue());
+		} else if (cause instanceof BindException be) {
 			annotation.setCode(AnnotationCode.BadField);
-			var be = (BindException) cause;
 			var fieldError = be.getFieldError();
 			annotation.setValue(fieldError == null ? null : fieldError.getField());
 		} else {
@@ -178,15 +170,15 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 	}
 
 	@Override
-	public void beforeWrite(Chunk<? extends Base> items) {
+	public void beforeWrite(Chunk<? extends BaseData> items) {
 	}
 
 	@Override
-	public void afterWrite(Chunk<? extends Base> items) {
+	public void afterWrite(Chunk<? extends BaseData> items) {
 	}
 
 	@Override
-	public void onWriteError(Exception exception, Chunk<? extends Base> items) {
+	public void onWriteError(Exception exception, Chunk<? extends BaseData> items) {
 		logger.error(exception.getLocalizedMessage());
 	}
 

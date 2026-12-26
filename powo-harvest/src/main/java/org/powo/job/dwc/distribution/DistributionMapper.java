@@ -8,13 +8,11 @@ import org.gbif.ecat.voc.OccurrenceStatus;
 import org.gbif.ecat.voc.ThreatStatus;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.Distribution;
-import org.powo.model.Reference;
 import org.powo.model.constants.Location;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
-public class DistributionMapper implements RecordMapping<Distribution> {
+public class DistributionMapper implements RecordMapping<DistributionRecord> {
 
 	private final ConversionService conversionService;
 
@@ -23,12 +21,13 @@ public class DistributionMapper implements RecordMapping<Distribution> {
 	}
 
 	@Override
-	public Distribution newRecord() {
-		return new Distribution();
+	public DistributionRecord newRecord() {
+		return new DistributionRecord();
 	}
 
 	@Override
-	public void mapField(final Distribution object, final String fieldName, final String value) throws BindException {
+	public void mapField(final DistributionRecord object, final String fieldName, final String value)
+			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
 			mapDcTerm(object, dcTerm, value);
@@ -41,7 +40,7 @@ public class DistributionMapper implements RecordMapping<Distribution> {
 		}
 	}
 
-	private void mapDcTerm(Distribution object, DcTerm dcTerm, String value) {
+	private void mapDcTerm(DistributionRecord object, DcTerm dcTerm, String value) {
 		switch (dcTerm) {
 		case identifier:
 			object.setIdentifier(value);
@@ -49,10 +48,10 @@ public class DistributionMapper implements RecordMapping<Distribution> {
 		case source:
 			if (value.indexOf(",") != -1) {
 				for (var v : value.split(",")) {
-					addReference(object, v);
+					object.getReferenceIdentifiers().add(v);
 				}
 			} else {
-				addReference(object, value);
+				object.getReferenceIdentifiers().add(value);
 			}
 			break;
 		default:
@@ -60,7 +59,7 @@ public class DistributionMapper implements RecordMapping<Distribution> {
 		}
 	}
 
-	private void mapDwcTerm(Distribution object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTerm(DistributionRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case establishmentMeans:
 			object.setEstablishmentMeans(conversionService.convert(value, EstablishmentMeans.class));
@@ -82,16 +81,10 @@ public class DistributionMapper implements RecordMapping<Distribution> {
 		}
 	}
 
-	private void mapIucnTerm(Distribution object, IucnTerm iucnTerm, String value) {
+	private void mapIucnTerm(DistributionRecord object, IucnTerm iucnTerm, String value) {
 		if (iucnTerm == IucnTerm.threatStatus) {
 			object.setThreatStatus(conversionService.convert(value, ThreatStatus.class));
 		}
-	}
-
-	private void addReference(Distribution object, String value) {
-		var reference = new Reference();
-		reference.setIdentifier(value);
-		object.getReferences().add(reference);
 	}
 
 }

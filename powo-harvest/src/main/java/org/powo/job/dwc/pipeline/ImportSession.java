@@ -8,9 +8,7 @@ import java.util.Set;
 
 import jakarta.validation.Validator;
 
-import org.powo.job.dwc.exception.InvalidValuesException;
-import org.powo.job.dwc.exception.WrongAuthorityException;
-import org.powo.model.Base;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.model.BaseData;
 import org.powo.model.Image;
 import org.powo.model.Reference;
@@ -125,21 +123,21 @@ public class ImportSession implements ChunkListener {
 		return taxonRepository.findByIdentifierNoFlush(identifier).orElse(null);
 	}
 
-	public void checkAuthority(RecordType recordType, Base record, Organisation authority) {
+	public void checkAuthority(RecordType recordType, Organisation authority) {
 		if (!source().getIdentifier().equals(authority.getIdentifier())) {
-			throw new WrongAuthorityException(
+			throw DarwinCoreProcessingException.wrongAuthority(
 					"Expected content at line " + lineNumber() + " to belong to " + source().getIdentifier()
 							+ " but found content belonging to " + authority.getIdentifier(),
 					recordType, lineNumber());
 		}
 	}
 
-	public boolean isUnmodified(BaseData persisted, BaseData incoming) {
+	public boolean isUnmodified(BaseData persisted, CommonFields incoming) {
 		return skipUnmodified && persisted.getModified() != null && incoming.getModified() != null
 				&& !persisted.getModified().isBefore(incoming.getModified());
 	}
 
-	public void copyCommonFields(BaseData persisted, BaseData incoming) {
+	public void copyCommonFields(BaseData persisted, CommonFields incoming) {
 		persisted.setAccessRights(incoming.getAccessRights());
 		persisted.setCreated(incoming.getCreated());
 		persisted.setLicense(incoming.getLicense());
@@ -157,7 +155,8 @@ public class ImportSession implements ChunkListener {
 		for (var violation : violations) {
 			message.append(violation.getPropertyPath()).append(" ").append(violation.getMessage());
 		}
-		throw new InvalidValuesException(message.toString(), RecordType.forClass(record.getClass()), readCount());
+		throw DarwinCoreProcessingException.invalidValues(message.toString(),
+				RecordType.forClass(record.getClass()), readCount());
 	}
 
 	public Object lookup(Class<?> type, String key) {
@@ -205,11 +204,11 @@ public class ImportSession implements ChunkListener {
 		return image;
 	}
 
-	public void replaceReferences(Set<Reference> target, Collection<Reference> incoming) {
-		var values = new ArrayList<>(incoming);
+	public void replaceReferences(Set<Reference> target, Collection<String> identifiers) {
+		var values = new ArrayList<>(identifiers);
 		target.clear();
-		for (var value : values) {
-			var reference = resolveReference(value.getIdentifier());
+		for (var identifier : values) {
+			var reference = resolveReference(identifier);
 			if (reference != null) {
 				target.add(reference);
 			}

@@ -31,7 +31,7 @@ public class ImportStepFactoryTest {
 		var reader = DwcaItemReader.create(definitions.forStep("importCoreFile"),
 				fixture.stepExecution.getJobExecution(), new org.springframework.batch.infrastructure.item.file.DefaultBufferedReaderFactory(),
 				new DefaultConversionService());
-		var processor = new ImportProcessor(record -> record);
+		var processor = new ImportProcessor(record -> null);
 		var listeners = new ImportStepListeners(new DwCProcessingExceptionProcessListener(null),
 				new ChunkPerformanceLoggingListener());
 		return new ImportStepFactory(jobRepository, transactionManager, definitions, fixture.session,

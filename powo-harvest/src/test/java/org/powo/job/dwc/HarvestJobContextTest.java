@@ -282,6 +282,62 @@ public class HarvestJobContextTest {
 
 
 	@Test
+	public void testDescriptionsFlowInSpringContext() throws Exception {
+		var bytes = new ClassPathResource("__files/sample-descriptions.zip").getInputStream().readAllBytes();
+		var server = HttpServer.create(new InetSocketAddress(0), 0);
+		server.createContext("/descriptions.zip", exchange -> {
+			exchange.sendResponseHeaders(200, bytes.length);
+			try (var output = exchange.getResponseBody()) {
+				output.write(bytes);
+			}
+		});
+		server.start();
+		try (var context = new AnnotationConfigApplicationContext()) {
+			context.register(HarvestJobTestConfiguration.class, DarwinCoreArchiveHarvestingJobConfiguration.class);
+			context.refresh();
+			var organisations = context.getBean(OrganisationRepository.class);
+			var resources = context.getBean(ResourceRepository.class);
+			var taxa = context.getBean(TaxonRepository.class);
+			var descriptions = context.getBean(DescriptionRepository.class);
+			var references = context.getBean(ReferenceRepository.class);
+			var organisation = new Organisation();
+			organisation.setIdentifier("test");
+			var taxon = new org.powo.model.Taxon();
+			taxon.setIdentifier("urn:lsid:ipni.org:names:30000046-2");
+			expect(organisations.findByIdentifier(anyString())).andReturn(Optional.of(organisation)).anyTimes();
+			expect(resources.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
+			expect(taxa.findByIdentifier(anyString())).andReturn(Optional.of(taxon)).anyTimes();
+			expect(descriptions.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
+			expect(references.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
+			var annotations = context.getBean(AnnotationRepository.class);
+			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();
+			EasyMock.replay(organisations, resources, taxa, descriptions, references, annotations);
+			var job = context.getBean(Job.class);
+			var parameters = new JobParametersBuilder()
+					.addString("authority.uri", "http://localhost:" + server.getAddress().getPort() + "/descriptions.zip")
+					.addString("authority.name", "test")
+					.addString("authority.last.harvested", "1000")
+					.addString("resource.identifier", "resource:1")
+					.toJobParameters();
+			var execution = new JobExecution(3L, new JobInstance(3L, job.getName()), parameters);
+			job.execute(execution);
+			assertEquals(BatchStatus.COMPLETED, execution.getStatus());
+			assertEquals(ExitStatus.COMPLETED.getExitCode(), execution.getExitStatus().getExitCode());
+			var writer = context.getBean(CollectingWriter.class);
+			assertEquals(20, writer.items.size());
+			var first = (org.powo.model.Description) writer.items.get(0);
+			assertEquals("urn:kew.org:fz:gen:desc:40", first.getIdentifier());
+			assertEquals("Evergreen trees or shrubs", first.getDescription());
+			assertEquals("urn:lsid:ipni.org:names:30000046-2", first.getTaxon().getIdentifier());
+			assertEquals("http://creativecommons.org/licenses/by-nc-sa/3.0", first.getLicense());
+			assertTrue(first.getTypes() != null && !first.getTypes().isEmpty());
+			EasyMock.verify(organisations, resources, taxa, descriptions, references);
+		} finally {
+			server.stop(0);
+		}
+	}
+
+	@Test
 	public void testNamesFlowInSpringContext() throws Exception {
 		var bytes = new ClassPathResource("__files/sample-names.zip").getInputStream().readAllBytes();
 		var server = HttpServer.create(new InetSocketAddress(0), 0);

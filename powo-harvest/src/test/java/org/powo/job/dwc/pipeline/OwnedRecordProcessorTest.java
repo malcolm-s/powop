@@ -16,11 +16,9 @@ import org.easymock.EasyMock;
 import org.joda.time.DateTime;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.description.DescriptionHandler;
-import org.powo.job.dwc.exception.CannotFindRecordException;
-import org.powo.job.dwc.exception.RequiredFieldException;
-import org.powo.job.dwc.exception.WrongAuthorityException;
+import org.powo.job.dwc.description.DescriptionRecord;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.model.Description;
-import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.persistence.repository.DescriptionRepository;
@@ -33,16 +31,16 @@ public class OwnedRecordProcessorTest {
 		return taxon;
 	}
 
-	private Description description(String identifier) {
-		var description = new Description();
-		description.setIdentifier(identifier);
-		description.setTaxon(taxon("taxon:1"));
-		description.setTypes(new TreeSet<>(List.of(DescriptionType.use)));
-		description.setDescription("Description text");
-		return description;
+	private DescriptionRecord description(String identifier) {
+		var record = new DescriptionRecord();
+		record.setIdentifier(identifier);
+		record.setTaxonIdentifier("taxon:1");
+		record.setTypes(new TreeSet<>(List.of(DescriptionType.use)));
+		record.setDescription("Description text");
+		return record;
 	}
 
-	private OwnedRecordProcessor<Description> processor(ImportSessionTestFixture fixture,
+	private OwnedRecordProcessor<Description, DescriptionRecord> processor(ImportSessionTestFixture fixture,
 			DescriptionRepository descriptions) {
 		return new OwnedRecordProcessor<>(fixture.session,
 				new DescriptionHandler(fixture.session, descriptions));
@@ -60,7 +58,8 @@ public class OwnedRecordProcessorTest {
 		fixture.replay();
 		EasyMock.replay(descriptions);
 		var result = processor(fixture, descriptions).process(incoming);
-		assertSame(incoming, result);
+		assertEquals("desc:1", result.getIdentifier());
+		assertEquals("Description text", result.getDescription());
 		assertSame(persistedTaxon, result.getTaxon());
 		assertSame(fixture.source, result.getAuthority());
 		assertTrue(persistedTaxon.getAuthorities().contains(fixture.source));
@@ -73,14 +72,16 @@ public class OwnedRecordProcessorTest {
 		var fixture = new ImportSessionTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
-		var persisted = description("desc:1");
+		var persisted = new Description();
+		persisted.setIdentifier("desc:1");
+		persisted.setTaxon(persistedTaxon);
 		persisted.setAuthority(fixture.source);
 		persisted.setDescription("Old text");
 		persisted.setModified(new DateTime(1000));
 		var incoming = description("desc:1");
 		incoming.setDescription("New text");
-		incoming.setModified(new DateTime(2000));
-		incoming.setAccessRights("access");
+		incoming.getCommonFields().setModified(new DateTime(2000));
+		incoming.getCommonFields().setAccessRights("access");
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon));
 		fixture.expectSource();
 		expect(descriptions.findByIdentifier("desc:1")).andReturn(Optional.of(persisted));
@@ -101,13 +102,15 @@ public class OwnedRecordProcessorTest {
 		var fixture = new ImportSessionTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
-		var persisted = description("desc:1");
+		var persisted = new Description();
+		persisted.setIdentifier("desc:1");
+		persisted.setTaxon(persistedTaxon);
 		persisted.setAuthority(fixture.source);
 		persisted.setDescription("Old text");
 		persisted.setModified(new DateTime(2000));
 		var incoming = description("desc:1");
 		incoming.setDescription("New text");
-		incoming.setModified(new DateTime(1000));
+		incoming.getCommonFields().setModified(new DateTime(1000));
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon)).times(2);
 		fixture.expectSource();
 		expect(descriptions.findByIdentifier("desc:1")).andReturn(Optional.of(persisted));
@@ -130,7 +133,8 @@ public class OwnedRecordProcessorTest {
 		fixture.replay();
 		EasyMock.replay(descriptions);
 		var processor = processor(fixture, descriptions);
-		assertThrows(CannotFindRecordException.class, () -> processor.process(description("desc:1")));
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> processor.process(description("desc:1")));
 		fixture.verify();
 		EasyMock.verify(descriptions);
 	}
@@ -147,7 +151,7 @@ public class OwnedRecordProcessorTest {
 		fixture.replay();
 		EasyMock.replay(descriptions);
 		var processor = processor(fixture, descriptions);
-		assertThrows(RequiredFieldException.class, () -> processor.process(incoming));
+		assertThrows(DarwinCoreProcessingException.class, () -> processor.process(incoming));
 		fixture.verify();
 		EasyMock.verify(descriptions);
 	}
@@ -157,7 +161,9 @@ public class OwnedRecordProcessorTest {
 		var fixture = new ImportSessionTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
-		var persisted = description("desc:1");
+		var persisted = new Description();
+		persisted.setIdentifier("desc:1");
+		persisted.setTaxon(persistedTaxon);
 		persisted.setAuthority(fixture.otherOrganisation("other"));
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon));
 		fixture.expectSource();
@@ -165,7 +171,8 @@ public class OwnedRecordProcessorTest {
 		fixture.replay();
 		EasyMock.replay(descriptions);
 		var processor = processor(fixture, descriptions);
-		assertThrows(WrongAuthorityException.class, () -> processor.process(description("desc:1")));
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> processor.process(description("desc:1")));
 		fixture.verify();
 		EasyMock.verify(descriptions);
 	}
@@ -176,12 +183,8 @@ public class OwnedRecordProcessorTest {
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
 		var incoming = description("desc:1");
-		var first = new Reference();
-		first.setIdentifier("ref:1");
-		var second = new Reference();
-		second.setIdentifier("ref:2");
-		incoming.getReferences().add(first);
-		incoming.getReferences().add(second);
+		incoming.getReferenceIdentifiers().add("ref:1");
+		incoming.getReferenceIdentifiers().add("ref:2");
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon));
 		fixture.expectSource();
 		expect(descriptions.findByIdentifier("desc:1")).andReturn(Optional.empty());
@@ -193,8 +196,8 @@ public class OwnedRecordProcessorTest {
 		var result = processor.process(incoming);
 		assertEquals(2, result.getReferences().size());
 		for (var reference : result.getReferences()) {
-		 assertSame(fixture.source, reference.getAuthority());
-		 assertTrue(Set.of("ref:1", "ref:2").contains(reference.getIdentifier()));
+			assertSame(fixture.source, reference.getAuthority());
+			assertTrue(Set.of("ref:1", "ref:2").contains(reference.getIdentifier()));
 		}
 		fixture.verify();
 		EasyMock.verify(descriptions);

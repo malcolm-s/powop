@@ -1,6 +1,6 @@
 package org.powo.job.dwc.distribution;
 
-import org.powo.job.dwc.exception.RequiredFieldException;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportSession;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.Distribution;
@@ -10,7 +10,7 @@ import org.powo.persistence.repository.DistributionRepository;
 /**
  * Validates and updates distribution specific fields and references.
  */
-public final class DistributionHandler implements OwnedRecordHandler<Distribution> {
+public final class DistributionHandler implements OwnedRecordHandler<Distribution, DistributionRecord> {
 
 	private final ImportSession session;
 
@@ -22,37 +22,41 @@ public final class DistributionHandler implements OwnedRecordHandler<Distributio
 	}
 
 	@Override
-	public RecordType recordType() {
-		return RecordType.Distribution;
-	}
-
-	@Override
 	public Distribution find(String identifier) {
 		return repository.findByIdentifier(identifier).orElse(null);
 	}
 
 	@Override
-	public void validate(Distribution distribution) {
-		if (distribution.getLocation() == null) {
-			throw new RequiredFieldException("Distribution " + distribution + " at line " + session.lineNumber()
-					+ " has no location set", RecordType.Distribution, session.readCount());
+	public void validate(DistributionRecord record) {
+		if (record.getLocation() == null) {
+			throw DarwinCoreProcessingException.requiredField(
+					"Distribution " + record.getIdentifier() + " at line " + session.lineNumber()
+							+ " has no location set",
+					RecordType.Distribution, session.readCount());
 		}
 	}
 
 	@Override
-	public void create(Distribution distribution) {
-		session.replaceReferences(distribution.getReferences(), distribution.getReferences());
+	public Distribution create(DistributionRecord record) {
+		var distribution = new Distribution();
+		apply(distribution, record);
+		return distribution;
 	}
 
 	@Override
-	public void update(Distribution persisted, Distribution distribution) {
-		persisted.setEstablishmentMeans(distribution.getEstablishmentMeans());
-		persisted.setLocality(distribution.getLocality());
-		persisted.setLocation(distribution.getLocation());
-		persisted.setOccurrenceRemarks(distribution.getOccurrenceRemarks());
-		persisted.setOccurrenceStatus(distribution.getOccurrenceStatus());
-		persisted.setThreatStatus(distribution.getThreatStatus());
-		session.replaceReferences(persisted.getReferences(), distribution.getReferences());
+	public void update(Distribution persisted, DistributionRecord record) {
+		apply(persisted, record);
+	}
+
+	private void apply(Distribution distribution, DistributionRecord record) {
+		distribution.setIdentifier(record.getIdentifier());
+		distribution.setEstablishmentMeans(record.getEstablishmentMeans());
+		distribution.setLocality(record.getLocality());
+		distribution.setLocation(record.getLocation());
+		distribution.setOccurrenceRemarks(record.getOccurrenceRemarks());
+		distribution.setOccurrenceStatus(record.getOccurrenceStatus());
+		distribution.setThreatStatus(record.getThreatStatus());
+		session.replaceReferences(distribution.getReferences(), record.getReferenceIdentifiers());
 	}
 
 }

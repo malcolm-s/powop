@@ -13,9 +13,8 @@ import org.apache.commons.beanutils.PropertyUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.TestCase;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.DwcaRecordMapper;
-import org.powo.job.dwc.exception.RequiredFieldException;
-import org.powo.model.Image;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.MediaFormat;
 import org.powo.model.constants.MediaType;
@@ -69,11 +68,11 @@ public class ImageFieldSetMapperTest {
 		replay(conversionService);
 	}
 
-	private final Image image = new Image();
+	private final ImageRecord image = new ImageRecord();
 
 	private final ConversionService conversionService = createMock(ConversionService.class);
 
-	private final DwcaRecordMapper<Image> mapper = new DwcaRecordMapper<>(new ImageMapper(conversionService), conversionService, new String[0], new java.util.HashMap<>());
+	private final DwcaRecordMapper<ImageRecord> mapper = new DwcaRecordMapper<>(new ImageMapper(conversionService), conversionService, new String[0], new java.util.HashMap<>());
 
 	@Test
 	public void testSimpleFieldMappings() throws BindException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
@@ -85,27 +84,27 @@ public class ImageFieldSetMapperTest {
 
 	@Test
 	public void testThrowsExceptionWhenTaxonIdentifierNull() throws Exception {
-		var image = new Image();
+		var record = new ImageRecord();
 
-		assertThrows(RequiredFieldException.class,
-				() -> mapper.mapField(image, "http://rs.tdwg.org/dwc/terms/taxonID", null));
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> mapper.mapField(record, "http://rs.tdwg.org/dwc/terms/taxonID", null));
 	}
 
 	@Test
 	public void testThrowsExceptionWhenTaxonIdentifierEmpty() throws Exception {
-		var image = new Image();
+		var record = new ImageRecord();
 
-		assertThrows(RequiredFieldException.class,
-				() -> mapper.mapField(image, "http://rs.tdwg.org/dwc/terms/taxonID", ""));
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> mapper.mapField(record, "http://rs.tdwg.org/dwc/terms/taxonID", ""));
 	}
 
 	@Test
-	public void testAddsTemporaryTaxonWithIdentifier() throws Exception {				
-		var image = new Image();
-		
-		mapper.mapField(image, "http://rs.tdwg.org/dwc/terms/taxonID", "urn:lsid:ipni.org:names:30000475-2");
+	public void testAddsTaxonIdentifier() throws Exception {
+		var record = new ImageRecord();
 
-		assertEquals(1, image.getTaxa().size());
-		assertEquals("urn:lsid:ipni.org:names:30000475-2", image.getTaxa().iterator().next().getIdentifier());
+		mapper.mapField(record, "http://rs.tdwg.org/dwc/terms/taxonID", "urn:lsid:ipni.org:names:30000475-2");
+
+		assertEquals(1, record.getTaxonIdentifiers().size());
+		assertEquals("urn:lsid:ipni.org:names:30000475-2", record.getTaxonIdentifiers().iterator().next());
 	}
 }

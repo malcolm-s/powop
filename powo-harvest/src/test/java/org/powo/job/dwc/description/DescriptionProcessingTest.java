@@ -42,7 +42,7 @@ public class DescriptionProcessingTest {
 
 	private ImportSession session;
 
-	private OwnedRecordProcessor<Description> processor;
+	private OwnedRecordProcessor<Description, DescriptionRecord> processor;
 
 	@BeforeEach
 	public void setUp() {
@@ -67,10 +67,11 @@ public class DescriptionProcessingTest {
 
 	@Test
 	public void testProcessNewDescription() throws Exception {
-		var description = new Description();
-		description.setIdentifier("desc:identifier");
-		description.setTypes(Sets.newTreeSet(List.of(DescriptionType.use)));
-		description.setDescription("This plant is used in a test");
+		var record = new DescriptionRecord();
+		record.setIdentifier("desc:identifier");
+		record.setTaxonIdentifier("taxon:identifier");
+		record.setTypes(Sets.newTreeSet(List.of(DescriptionType.use)));
+		record.setDescription("This plant is used in a test");
 
 		var prevAuthority = new Organisation();
 		prevAuthority.setIdentifier("prev authority");
@@ -81,16 +82,15 @@ public class DescriptionProcessingTest {
 		taxon.setFamily("Araceae");
 		taxon.setAuthorities(Sets.newHashSet(prevAuthority));
 
-		description.setTaxon(taxon);
-
 		EasyMock.expect(organisationRepository.findByIdentifier("test source")).andReturn(Optional.of(source));
 		EasyMock.expect(taxonRepository.findByIdentifier("taxon:identifier")).andReturn(Optional.of(taxon));
 		EasyMock.expect(descriptionRepository.findByIdentifier("desc:identifier")).andReturn(Optional.empty());
 		EasyMock.replay(organisationRepository, taxonRepository, descriptionRepository);
-		var result = processor.process(description);
+		var result = processor.process(record);
 		EasyMock.verify(organisationRepository, taxonRepository, descriptionRepository);
 		assertEquals(Sets.newHashSet(source, prevAuthority), taxon.getAuthorities());
 		assertEquals(source, result.getAuthority());
+		assertEquals(taxon, result.getTaxon());
 	}
 
 }

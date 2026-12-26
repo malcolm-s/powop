@@ -12,7 +12,7 @@ import org.gbif.dwc.terms.DwcTerm;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.powo.job.dwc.description.DescriptionMapper;
-import org.powo.model.Description;
+import org.powo.job.dwc.description.DescriptionRecord;
 import org.powo.model.constants.ContentType;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.JobInstance;
@@ -23,10 +23,10 @@ import org.springframework.core.convert.support.DefaultConversionService;
 
 public class DwcaItemReaderTest {
 
-	private ImportDefinition<Description> definition() {
+	private ImportDefinition<DescriptionRecord> definition() {
 		return ImportDefinition.extension(ContentType.Description, "description", "processDescriptionFile", 1, 100,
 				(conversionService, imagePrefix) -> new DescriptionMapper(conversionService),
-				session -> record -> record);
+				session -> record -> null);
 	}
 
 	private JobExecution jobExecution(String... parameters) {
@@ -61,11 +61,11 @@ public class DwcaItemReaderTest {
 		var reader = DwcaItemReader.create(definition(), execution, new DefaultBufferedReaderFactory(),
 				new DefaultConversionService());
 		reader.open(new ExecutionContext());
-		var first = (Description) reader.read();
-		assertEquals("urn:test:taxon:1", first.getTaxon().getIdentifier());
+		var first = (DescriptionRecord) reader.read();
+		assertEquals("urn:test:taxon:1", first.getTaxonIdentifier());
 		assertEquals("First description", first.getDescription());
 		assertEquals("desc:1", first.getIdentifier());
-		var second = (Description) reader.read();
+		var second = (DescriptionRecord) reader.read();
 		assertEquals("desc:2", second.getIdentifier());
 		assertNull(reader.read());
 		reader.close();
@@ -126,9 +126,9 @@ public class DwcaItemReaderTest {
 		var reader = DwcaItemReader.create(definition(), execution, new DefaultBufferedReaderFactory(),
 				new DefaultConversionService());
 		reader.open(new ExecutionContext());
-		var description = (Description) reader.read();
+		var description = (DescriptionRecord) reader.read();
 		assertEquals("default-identifier", description.getIdentifier());
-		assertTrue(description.getTaxon().getIdentifier().startsWith("urn:"));
+		assertTrue(description.getTaxonIdentifier().startsWith("urn:"));
 		reader.close();
 	}
 

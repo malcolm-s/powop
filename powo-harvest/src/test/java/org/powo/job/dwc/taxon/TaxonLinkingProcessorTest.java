@@ -11,8 +11,7 @@ import java.util.Optional;
 
 import org.joda.time.DateTime;
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.exception.CannotFindRecordException;
-import org.powo.job.dwc.exception.NoIdentifierException;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportSessionTestFixture;
 import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonomicStatus;
@@ -25,6 +24,12 @@ public class TaxonLinkingProcessorTest {
 		return taxon;
 	}
 
+	private TaxonRecord recordWithIdentifier(String identifier) {
+		var record = new TaxonRecord();
+		record.setIdentifier(identifier);
+		return record;
+	}
+
 	@Test
 	public void testLinksRelatedTaxaAndCopiesFields() throws Exception {
 		var fixture = new ImportSessionTestFixture();
@@ -32,15 +37,15 @@ public class TaxonLinkingProcessorTest {
 		var parent = taxonWithIdentifier("parent");
 		var accepted = taxonWithIdentifier("accepted");
 		var original = taxonWithIdentifier("original");
-		var incoming = taxonWithIdentifier("taxon:1");
-		incoming.setParentNameUsage(taxonWithIdentifier("parent"));
-		incoming.setAcceptedNameUsage(taxonWithIdentifier("accepted"));
-		incoming.setOriginalNameUsage(taxonWithIdentifier("original"));
+		var incoming = recordWithIdentifier("taxon:1");
+		incoming.setParentNameUsageIdentifier("parent");
+		incoming.setAcceptedNameUsageIdentifier("accepted");
+		incoming.setOriginalNameUsageIdentifier("original");
 		incoming.setTaxonomicStatus(TaxonomicStatus.Accepted);
 		incoming.setClazz("Liliopsida");
 		incoming.setBibliographicCitation("citation");
-		incoming.setCreated(new DateTime(1000));
-		incoming.setModified(new DateTime(2000));
+		incoming.getCommonFields().setCreated(new DateTime(1000));
+		incoming.getCommonFields().setModified(new DateTime(2000));
 		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.of(persisted));
 		expect(fixture.taxa.findByIdentifierNoFlush("parent")).andReturn(Optional.of(parent));
 		expect(fixture.taxa.findByIdentifierNoFlush("accepted")).andReturn(Optional.of(accepted));
@@ -69,7 +74,7 @@ public class TaxonLinkingProcessorTest {
 		persisted.setParentNameUsage(taxonWithIdentifier("old-parent"));
 		persisted.setAcceptedNameUsage(taxonWithIdentifier("old-accepted"));
 		persisted.setOriginalNameUsage(taxonWithIdentifier("old-original"));
-		var incoming = taxonWithIdentifier("taxon:1");
+		var incoming = recordWithIdentifier("taxon:1");
 		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.of(persisted));
 		fixture.expectSource();
 		fixture.replay();
@@ -84,8 +89,8 @@ public class TaxonLinkingProcessorTest {
 	public void testUnknownRelatedTaxonBecomesNull() throws Exception {
 		var fixture = new ImportSessionTestFixture();
 		var persisted = taxonWithIdentifier("taxon:1");
-		var incoming = taxonWithIdentifier("taxon:1");
-		incoming.setParentNameUsage(taxonWithIdentifier("missing"));
+		var incoming = recordWithIdentifier("taxon:1");
+		incoming.setParentNameUsageIdentifier("missing");
 		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.of(persisted));
 		expect(fixture.taxa.findByIdentifierNoFlush("missing")).andReturn(Optional.empty());
 		fixture.expectSource();
@@ -100,10 +105,10 @@ public class TaxonLinkingProcessorTest {
 		var fixture = new ImportSessionTestFixture();
 		fixture.replay();
 		var processor = new TaxonLinkingProcessor(fixture.session);
-		assertThrows(NoIdentifierException.class, () -> processor.process(new Taxon()));
-		var empty = new Taxon();
+		assertThrows(DarwinCoreProcessingException.class, () -> processor.process(new TaxonRecord()));
+		var empty = new TaxonRecord();
 		empty.setIdentifier("");
-		assertThrows(NoIdentifierException.class, () -> processor.process(empty));
+		assertThrows(DarwinCoreProcessingException.class, () -> processor.process(empty));
 		fixture.verify();
 	}
 
@@ -113,8 +118,8 @@ public class TaxonLinkingProcessorTest {
 		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.empty());
 		fixture.replay();
 		var processor = new TaxonLinkingProcessor(fixture.session);
-		assertThrows(CannotFindRecordException.class,
-				() -> processor.process(taxonWithIdentifier("taxon:1")));
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> processor.process(recordWithIdentifier("taxon:1")));
 		fixture.verify();
 	}
 

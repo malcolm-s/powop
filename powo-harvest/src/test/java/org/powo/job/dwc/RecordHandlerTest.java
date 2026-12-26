@@ -13,10 +13,14 @@ import java.util.Optional;
 import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.concept.ConceptHandler;
+import org.powo.job.dwc.concept.ConceptRecord;
 import org.powo.job.dwc.image.ImageHandler;
+import org.powo.job.dwc.image.ImageRecord;
 import org.powo.job.dwc.pipeline.ImportSessionTestFixture;
 import org.powo.job.dwc.reference.ReferenceHandler;
+import org.powo.job.dwc.reference.ReferenceRecord;
 import org.powo.job.dwc.typeandspecimen.TypeAndSpecimenHandler;
+import org.powo.job.dwc.typeandspecimen.TypeAndSpecimenRecord;
 import org.powo.model.Concept;
 import org.powo.model.Image;
 import org.powo.model.Reference;
@@ -34,13 +38,13 @@ public class RecordHandlerTest {
 		var repository = (ReferenceRepository) EasyMock.createMock(ReferenceRepository.class);
 		var handler = new ReferenceHandler(repository);
 		var persisted = new Reference();
-		var reference = new Reference();
-		reference.setIdentifier("ref:1");
-		reference.setBibliographicCitation("citation");
+		var record = new ReferenceRecord();
+		record.setIdentifier("ref:1");
+		record.setBibliographicCitation("citation");
 		expect(repository.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
 		EasyMock.replay(repository);
-		assertSame(persisted, handler.findPersisted(reference));
-		assertNull(handler.findPersisted(new Reference()));
+		assertSame(persisted, handler.findPersisted(record));
+		assertNull(handler.findPersisted(new ReferenceRecord()));
 		EasyMock.verify(repository);
 	}
 
@@ -49,17 +53,17 @@ public class RecordHandlerTest {
 		var repository = (ReferenceRepository) EasyMock.createMock(ReferenceRepository.class);
 		var handler = new ReferenceHandler(repository);
 		var persisted = new Reference();
-		var reference = new Reference();
-		reference.setBibliographicCitation("citation");
+		var record = new ReferenceRecord();
+		record.setBibliographicCitation("citation");
 		expect(repository.findByBibliographicCitation("citation")).andReturn(Optional.of(persisted));
 		EasyMock.replay(repository);
-		assertSame(persisted, handler.findPersisted(reference));
-		assertNull(handler.findPersisted(new Reference()));
-		assertEquals("citation", handler.lookupKey(reference));
-		assertEquals(List.of("citation"), handler.bindKeys(reference));
-		reference.setIdentifier("ref:1");
-		assertEquals("ref:1", handler.lookupKey(reference));
-		assertEquals(List.of("ref:1", "citation"), handler.bindKeys(reference));
+		assertSame(persisted, handler.findPersisted(record));
+		assertNull(handler.findPersisted(new ReferenceRecord()));
+		assertEquals("citation", handler.lookupKey(record));
+		assertEquals(List.of("citation"), handler.bindKeys(record));
+		record.setIdentifier("ref:1");
+		assertEquals("ref:1", handler.lookupKey(record));
+		assertEquals(List.of("ref:1", "citation"), handler.bindKeys(record));
 		EasyMock.verify(repository);
 	}
 
@@ -68,7 +72,7 @@ public class RecordHandlerTest {
 		var repository = (TypeAndSpecimenRepository) EasyMock.createMock(TypeAndSpecimenRepository.class);
 		var handler = new TypeAndSpecimenHandler(repository);
 		var persisted = new TypeAndSpecimen();
-		var record = new TypeAndSpecimen();
+		var record = new TypeAndSpecimenRecord();
 		record.setIdentifier("type:1");
 		record.setCatalogNumber("cat:1");
 		expect(repository.findByIdentifier("type:1")).andReturn(Optional.of(persisted));
@@ -79,7 +83,7 @@ public class RecordHandlerTest {
 		record.setIdentifier(null);
 		assertEquals("cat:1", handler.lookupKey(record));
 		assertEquals(List.of("cat:1"), handler.bindKeys(record));
-		assertNull(handler.findPersisted(new TypeAndSpecimen()));
+		assertNull(handler.findPersisted(new TypeAndSpecimenRecord()));
 		EasyMock.verify(repository);
 	}
 
@@ -88,7 +92,7 @@ public class RecordHandlerTest {
 		var repository = (TypeAndSpecimenRepository) EasyMock.createMock(TypeAndSpecimenRepository.class);
 		var handler = new TypeAndSpecimenHandler(repository);
 		var persisted = new TypeAndSpecimen();
-		var record = new TypeAndSpecimen();
+		var record = new TypeAndSpecimenRecord();
 		record.setCatalogNumber("cat:1");
 		expect(repository.findByCatalogNumber("cat:1")).andReturn(Optional.of(persisted));
 		EasyMock.replay(repository);
@@ -101,19 +105,19 @@ public class RecordHandlerTest {
 		var fixture = new ImportSessionTestFixture();
 		var repository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
 		var handler = new ImageHandler(fixture.session, repository);
-		var image = new Image();
-		assertFalse(handler.filter(image));
-		image.setFormat(MediaFormat.jpg);
-		assertFalse(handler.filter(image));
-		image.setFormat(MediaFormat.txt);
-		assertTrue(handler.filter(image));
-		image.setIdentifier("img:1");
-		assertEquals("img:1", handler.lookupKey(image));
+		var record = new ImageRecord();
+		assertFalse(handler.filter(record));
+		record.setFormat(MediaFormat.jpg);
+		assertFalse(handler.filter(record));
+		record.setFormat(MediaFormat.txt);
+		assertTrue(handler.filter(record));
+		record.setIdentifier("img:1");
+		assertEquals("img:1", handler.lookupKey(record));
 		var persisted = new Image();
 		expect(repository.findByIdentifier("img:1")).andReturn(Optional.of(persisted));
 		EasyMock.replay(repository);
-		assertSame(persisted, handler.findPersisted(image));
-		assertNull(handler.findPersisted(new Image()));
+		assertSame(persisted, handler.findPersisted(record));
+		assertNull(handler.findPersisted(new ImageRecord()));
 		EasyMock.verify(repository);
 	}
 
@@ -122,16 +126,16 @@ public class RecordHandlerTest {
 		var fixture = new ImportSessionTestFixture();
 		var repository = (ConceptRepository) EasyMock.createMock(ConceptRepository.class);
 		var handler = new ConceptHandler(fixture.session, repository);
-		var concept = new Concept();
-		concept.setIdentifier("concept:1");
+		var record = new ConceptRecord();
+		record.setIdentifier("concept:1");
 		var persisted = new Concept();
 		expect(repository.findByIdentifier("concept:1")).andReturn(Optional.of(persisted));
 		EasyMock.replay(repository);
-		assertFalse(handler.filter(concept));
-		assertSame(persisted, handler.findPersisted(concept));
-		assertNull(handler.findPersisted(new Concept()));
-		assertEquals("concept:1", handler.lookupKey(concept));
-		assertEquals(List.of("concept:1"), handler.bindKeys(concept));
+		assertFalse(handler.filter(record));
+		assertSame(persisted, handler.findPersisted(record));
+		assertNull(handler.findPersisted(new ConceptRecord()));
+		assertEquals("concept:1", handler.lookupKey(record));
+		assertEquals(List.of("concept:1"), handler.bindKeys(record));
 		EasyMock.verify(repository);
 	}
 

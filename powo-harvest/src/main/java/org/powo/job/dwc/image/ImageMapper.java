@@ -7,6 +7,8 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 import org.gbif.dwc.terms.AcTerm;
 import org.gbif.dwc.terms.DcTerm;
@@ -18,8 +20,6 @@ import org.powo.api.job.TermFactory;
 import org.powo.api.job.Wgs84Term;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.Image;
-import org.powo.model.Taxon;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.MediaFormat;
 import org.powo.model.constants.MediaType;
@@ -29,10 +29,7 @@ import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
-import java.util.SortedSet;
-import java.util.TreeSet;
-
-public class ImageMapper implements RecordMapping<Image> {
+public class ImageMapper implements RecordMapping<ImageRecord> {
 
 	private final Logger logger = LoggerFactory.getLogger(ImageMapper.class);
 
@@ -50,12 +47,13 @@ public class ImageMapper implements RecordMapping<Image> {
 	}
 
 	@Override
-	public Image newRecord() {
-		return new Image();
+	public ImageRecord newRecord() {
+		return new ImageRecord();
 	}
 
 	@Override
-	public void mapField(final Image object, final String fieldName, final String value) throws BindException {
+	public void mapField(final ImageRecord object, final String fieldName, final String value)
+			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
 			mapDcTerm(object, dcTerm, value);
@@ -80,7 +78,7 @@ public class ImageMapper implements RecordMapping<Image> {
 		}
 	}
 
-	private void mapDcTerm(Image object, DcTerm dcTerm, String value) {
+	private void mapDcTerm(ImageRecord object, DcTerm dcTerm, String value) {
 		switch (dcTerm) {
 		case audience:
 			object.setAudience(HtmlSanitizer.sanitize(value));
@@ -111,7 +109,7 @@ public class ImageMapper implements RecordMapping<Image> {
 		}
 	}
 
-	private void mapDcTermRemaining(Image object, DcTerm dcTerm, String value) {
+	private void mapDcTermRemaining(ImageRecord object, DcTerm dcTerm, String value) {
 		switch (dcTerm) {
 		case subject:
 			object.setSubject(HtmlSanitizer.sanitize(value));
@@ -127,7 +125,7 @@ public class ImageMapper implements RecordMapping<Image> {
 		}
 	}
 
-	private void mapAcTerm(Image object, AcTerm acTerm, String value) {
+	private void mapAcTerm(ImageRecord object, AcTerm acTerm, String value) {
 		switch (acTerm) {
 		case associatedObservationReference:
 			object.setAssociatedObservationReference(HtmlSanitizer.sanitize(value));
@@ -149,14 +147,11 @@ public class ImageMapper implements RecordMapping<Image> {
 		}
 	}
 
-	private void mapAcTermDetail(Image object, AcTerm acTerm, String value) {
+	private void mapAcTermDetail(ImageRecord object, AcTerm acTerm, String value) {
 		switch (acTerm) {
 		case taxonCoverage:
 			if (value != null && value.trim().length() != 0) {
-				if (object.getTaxonCoverage() == null) {
-					object.setTaxonCoverage(new Taxon());
-				}
-				object.getTaxonCoverage().setIdentifier(value);
+				object.setTaxonCoverageIdentifier(value);
 			}
 			break;
 		case accessURI:
@@ -188,7 +183,7 @@ public class ImageMapper implements RecordMapping<Image> {
 		return types;
 	}
 
-	private void mapWgs84Term(Image object, Wgs84Term wgs84Term, String value) {
+	private void mapWgs84Term(ImageRecord object, Wgs84Term wgs84Term, String value) {
 		switch (wgs84Term) {
 		case latitude:
 			object.setLatitude(conversionService.convert(value, Double.class));
@@ -201,19 +196,19 @@ public class ImageMapper implements RecordMapping<Image> {
 		}
 	}
 
-	private void mapXmpTerm(Image object, XmpTerm xmpTerm, String value) {
+	private void mapXmpTerm(ImageRecord object, XmpTerm xmpTerm, String value) {
 		if (xmpTerm == XmpTerm.Rating) {
 			object.setRating(conversionService.convert(value, Double.class));
 		}
 	}
 
-	private void mapXmpRightsTerm(Image object, XmpRightsTerm xmpRightsTerm, String value) {
+	private void mapXmpRightsTerm(ImageRecord object, XmpRightsTerm xmpRightsTerm, String value) {
 		if (xmpRightsTerm == XmpRightsTerm.Owner) {
 			object.setOwner(value);
 		}
 	}
 
-	private void mapIptc4xmpTerm(Image object, Iptc4xmpTerm iptc4xmpTerm, String value) {
+	private void mapIptc4xmpTerm(ImageRecord object, Iptc4xmpTerm iptc4xmpTerm, String value) {
 		switch (iptc4xmpTerm) {
 		case WorldRegion:
 			object.setWorldRegion(HtmlSanitizer.sanitize(value));
@@ -235,7 +230,7 @@ public class ImageMapper implements RecordMapping<Image> {
 		}
 	}
 
-	private void mapExifTerm(Image object, ExifTerm exifTerm, String value) {
+	private void mapExifTerm(ImageRecord object, ExifTerm exifTerm, String value) {
 		switch (exifTerm) {
 		case PixelXDimension:
 			object.setPixelXDimension(conversionService.convert(value, Integer.class));

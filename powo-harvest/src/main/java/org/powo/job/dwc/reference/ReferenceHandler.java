@@ -5,13 +5,12 @@ import java.util.List;
 
 import org.powo.job.dwc.pipeline.NonOwnedRecordHandler;
 import org.powo.model.Reference;
-import org.powo.model.constants.RecordType;
 import org.powo.persistence.repository.ReferenceRepository;
 
 /**
  * Looks up references by identifier or citation and updates their fields.
  */
-public final class ReferenceHandler implements NonOwnedRecordHandler<Reference> {
+public final class ReferenceHandler implements NonOwnedRecordHandler<Reference, ReferenceRecord> {
 
 	private final ReferenceRepository repository;
 
@@ -20,63 +19,66 @@ public final class ReferenceHandler implements NonOwnedRecordHandler<Reference> 
 	}
 
 	@Override
-	public RecordType recordType() {
-		return RecordType.Reference;
-	}
-
-	@Override
-	public boolean filter(Reference reference) {
+	public boolean filter(ReferenceRecord record) {
 		return false;
 	}
 
 	@Override
-	public String lookupKey(Reference reference) {
-		if (reference.getIdentifier() != null) {
-			return reference.getIdentifier();
+	public String lookupKey(ReferenceRecord record) {
+		if (record.getIdentifier() != null) {
+			return record.getIdentifier();
 		}
-		return reference.getBibliographicCitation();
+		return record.getBibliographicCitation();
 	}
 
 	@Override
-	public List<String> bindKeys(Reference reference) {
+	public List<String> bindKeys(ReferenceRecord record) {
 		var keys = new ArrayList<String>();
-		if (reference.getIdentifier() != null) {
-			keys.add(reference.getIdentifier());
+		if (record.getIdentifier() != null) {
+			keys.add(record.getIdentifier());
 		}
-		if (reference.getBibliographicCitation() != null) {
-			keys.add(reference.getBibliographicCitation());
+		if (record.getBibliographicCitation() != null) {
+			keys.add(record.getBibliographicCitation());
 		}
 		return keys;
 	}
 
 	@Override
-	public Reference findPersisted(Reference reference) {
-		if (reference.getIdentifier() != null) {
-			return repository.findByIdentifierNoFlush(reference.getIdentifier()).orElse(null);
+	public Reference findPersisted(ReferenceRecord record) {
+		if (record.getIdentifier() != null) {
+			return repository.findByIdentifierNoFlush(record.getIdentifier()).orElse(null);
 		}
-		if (reference.getBibliographicCitation() != null) {
-			return repository.findByBibliographicCitation(reference.getBibliographicCitation()).orElse(null);
+		if (record.getBibliographicCitation() != null) {
+			return repository.findByBibliographicCitation(record.getBibliographicCitation()).orElse(null);
 		}
 		return null;
 	}
 
 	@Override
-	public void persist(Reference reference) {
+	public Reference create(ReferenceRecord record) {
+		var reference = new Reference();
+		apply(reference, record);
+		return reference;
 	}
 
 	@Override
-	public void update(Reference persisted, Reference reference) {
-		persisted.setBibliographicCitation(reference.getBibliographicCitation());
-		persisted.setCreator(reference.getCreator());
-		persisted.setDate(reference.getDate());
-		persisted.setDescription(reference.getDescription());
-		persisted.setLanguage(reference.getLanguage());
-		persisted.setSource(reference.getSource());
-		persisted.setSubject(reference.getSubject());
-		persisted.setTaxonRemarks(reference.getTaxonRemarks());
-		persisted.setTitle(reference.getTitle());
-		persisted.setType(reference.getType());
-		persisted.setUri(reference.getUri());
+	public void update(Reference persisted, ReferenceRecord record) {
+		apply(persisted, record);
+	}
+
+	private void apply(Reference reference, ReferenceRecord record) {
+		reference.setIdentifier(record.getIdentifier());
+		reference.setBibliographicCitation(record.getBibliographicCitation());
+		reference.setCreator(record.getCreator());
+		reference.setDate(record.getDate());
+		reference.setDescription(record.getDescription());
+		reference.setLanguage(record.getLanguage());
+		reference.setSource(record.getSource());
+		reference.setSubject(record.getSubject());
+		reference.setTaxonRemarks(record.getTaxonRemarks());
+		reference.setTitle(record.getTitle());
+		reference.setType(record.getType());
+		reference.setUri(record.getUri());
 	}
 
 }

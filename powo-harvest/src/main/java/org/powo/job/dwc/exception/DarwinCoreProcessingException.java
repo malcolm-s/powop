@@ -1,19 +1,3 @@
-/*
- * This is eMonocot, a global online biodiversity information resource.
- *
- * Copyright © 2011–2015 The Board of Trustees of the Royal Botanic Gardens, Kew and The University of Oxford
- *
- * eMonocot is free software: you can redistribute it and/or modify it under the terms of the
- * GNU Affero General Public License as published by the Free Software Foundation, either version 3
- * of the License, or (at your option) any later version.
- *
- * eMonocot is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
- * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
- *
- * The complete text of the GNU Affero General Public License is in the source repository as the file
- * ‘COPYING’.  It is also available from <http://www.gnu.org/licenses/>.
- */
 package org.powo.job.dwc.exception;
 
 import org.powo.model.constants.AnnotationCode;
@@ -21,102 +5,75 @@ import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
 
 /**
- *
- * @author ben
- *
+ * A problem with one Darwin Core record, reported as an annotation.
  */
-public abstract class DarwinCoreProcessingException extends RuntimeException {
+public final class DarwinCoreProcessingException extends RuntimeException {
 
-	/**
-	 *
-	 */
 	private static final long serialVersionUID = 5761352758463935293L;
 
-	/**
-	 *
-	 */
-	private AnnotationCode code;
+	private final AnnotationCode code;
 
-	/**
-	 *
-	 */
-	private String value;
+	private final AnnotationType type;
 
-	/**
-	 *
-	 */
-	private RecordType recordType;
+	private final RecordType recordType;
 
-	/**
-	 *
-	 */
-	public DarwinCoreProcessingException() {
-		super();
-	}
+	private final String value;
 
-	/**
-	 *
-	 * @param message
-	 *            Set the message
-	 * @param code
-	 *            Set the code
-	 */
-	public DarwinCoreProcessingException(final String message,
-			AnnotationCode code, RecordType recordType, String value) {
+	private DarwinCoreProcessingException(String message, AnnotationCode code, AnnotationType type,
+			RecordType recordType, String value) {
 		super(message);
 		this.code = code;
+		this.type = type;
 		this.recordType = recordType;
 		this.value = value;
 	}
 
-	/**
-	 *
-	 * @param cause
-	 *            Set the cause
-	 */
-	public DarwinCoreProcessingException(final Throwable cause) {
-		super(cause);
+	public static DarwinCoreProcessingException requiredField(String message, RecordType recordType,
+			String value) {
+		return new DarwinCoreProcessingException(message, AnnotationCode.BadField, AnnotationType.Error,
+				recordType, value);
 	}
 
-	/**
-	 *
-	 * @param message
-	 *            Set the message
-	 * @param cause
-	 *            Set the cause
-	 */
-	public DarwinCoreProcessingException(final String message,
-			final Throwable cause) {
-		super(message, cause);
+	public static DarwinCoreProcessingException requiredField(String message, RecordType recordType,
+			long lineNumber) {
+		return requiredField(message, recordType, Long.toString(lineNumber));
 	}
 
-	/**
-	 *
-	 * @return a short code representing this class of error
-	 */
-	public final AnnotationCode getCode() {
+	public static DarwinCoreProcessingException cannotFind(String identifier) {
+		return new DarwinCoreProcessingException("Cannot find a taxon with identifier " + identifier,
+				AnnotationCode.BadIdentifier, AnnotationType.Error, RecordType.Taxon, identifier);
+	}
+
+	public static DarwinCoreProcessingException noIdentifier() {
+		return new DarwinCoreProcessingException("Taxon has no identifier", AnnotationCode.BadField,
+				AnnotationType.Error, RecordType.Taxon, "identifier");
+	}
+
+	public static DarwinCoreProcessingException invalidValues(String message, RecordType recordType,
+			long lineNumber) {
+		return new DarwinCoreProcessingException(message, AnnotationCode.BadField, AnnotationType.Error,
+				recordType, Long.toString(lineNumber));
+	}
+
+	public static DarwinCoreProcessingException wrongAuthority(String message, RecordType recordType,
+			long lineNumber) {
+		return new DarwinCoreProcessingException(message, AnnotationCode.WrongAuthority, AnnotationType.Error,
+				recordType, Long.toString(lineNumber));
+	}
+
+	public AnnotationCode getCode() {
 		return code;
 	}
 
-	/**
-	 *
-	 * @return the type of annotation to create
-	 */
-	public abstract AnnotationType getType();
+	public AnnotationType getType() {
+		return type;
+	}
 
-	/**
-	 *
-	 * @return the record type
-	 */
-	public final RecordType getRecordType() {
+	public RecordType getRecordType() {
 		return recordType;
 	}
 
-	/**
-	 *
-	 * @return the value
-	 */
-	public final String getValue() {
+	public String getValue() {
 		return value;
 	}
 

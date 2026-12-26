@@ -4,11 +4,10 @@ import org.gbif.dwc.terms.DwcTerm;
 import org.joda.time.DateTime;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.Identification;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
-public class IdentificationMapper implements RecordMapping<Identification> {
+public class IdentificationMapper implements RecordMapping<IdentificationRecord> {
 
 	private final ConversionService conversionService;
 
@@ -17,12 +16,12 @@ public class IdentificationMapper implements RecordMapping<Identification> {
 	}
 
 	@Override
-	public Identification newRecord() {
-		return new Identification();
+	public IdentificationRecord newRecord() {
+		return new IdentificationRecord();
 	}
 
 	@Override
-	public void mapField(final Identification identification, final String fieldName, final String value)
+	public void mapField(final IdentificationRecord identification, final String fieldName, final String value)
 			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DwcTerm dwcTerm) {

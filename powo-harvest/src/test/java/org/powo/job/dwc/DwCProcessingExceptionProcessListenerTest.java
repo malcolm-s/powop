@@ -8,10 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.exception.CannotFindRecordException;
-import org.powo.job.dwc.exception.RequiredFieldException;
+import org.powo.job.dwc.description.DescriptionRecord;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.model.Annotation;
-import org.powo.model.Description;
 import org.powo.model.constants.AnnotationCode;
 import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.RecordType;
@@ -44,9 +43,10 @@ public class DwCProcessingExceptionProcessListenerTest {
 		var repository = (AnnotationRepository) EasyMock.createMock(AnnotationRepository.class);
 		var listener = new DwCProcessingExceptionProcessListener(repository);
 		listener.beforeStep(stepExecution("processDescriptionFile"));
-		var description = new Description();
+		var description = new DescriptionRecord();
 		description.setIdentifier("desc:1");
-		var exception = new RequiredFieldException("missing field", description);
+		var exception = DarwinCoreProcessingException.requiredField("missing field",
+				RecordType.Description, "desc:1");
 		var captor = EasyMock.<Annotation>newCapture();
 		expect(repository.save(capture(captor))).andReturn(null);
 		EasyMock.replay(repository);
@@ -84,7 +84,7 @@ public class DwCProcessingExceptionProcessListenerTest {
 		var repository = (AnnotationRepository) EasyMock.createMock(AnnotationRepository.class);
 		var listener = new DwCProcessingExceptionProcessListener(repository);
 		listener.beforeStep(stepExecution("processReferenceFile"));
-		var cause = new CannotFindRecordException("taxon:missing");
+		var cause = DarwinCoreProcessingException.cannotFind("taxon:missing");
 		var exception = new FlatFileParseException("parse failed", cause, "input", 3);
 		var captor = EasyMock.<Annotation>newCapture();
 		expect(repository.save(capture(captor))).andReturn(null);

@@ -5,13 +5,13 @@ import java.util.List;
 
 import org.powo.job.dwc.pipeline.NonOwnedRecordHandler;
 import org.powo.model.TypeAndSpecimen;
-import org.powo.model.constants.RecordType;
 import org.powo.persistence.repository.TypeAndSpecimenRepository;
 
 /**
  * Looks up type specimens by identifier or catalog number and updates fields.
  */
-public final class TypeAndSpecimenHandler implements NonOwnedRecordHandler<TypeAndSpecimen> {
+public final class TypeAndSpecimenHandler
+		implements NonOwnedRecordHandler<TypeAndSpecimen, TypeAndSpecimenRecord> {
 
 	private final TypeAndSpecimenRepository repository;
 
@@ -20,17 +20,12 @@ public final class TypeAndSpecimenHandler implements NonOwnedRecordHandler<TypeA
 	}
 
 	@Override
-	public RecordType recordType() {
-		return RecordType.TypeAndSpecimen;
-	}
-
-	@Override
-	public boolean filter(TypeAndSpecimen record) {
+	public boolean filter(TypeAndSpecimenRecord record) {
 		return false;
 	}
 
 	@Override
-	public String lookupKey(TypeAndSpecimen record) {
+	public String lookupKey(TypeAndSpecimenRecord record) {
 		if (record.getIdentifier() != null) {
 			return record.getIdentifier();
 		}
@@ -38,7 +33,7 @@ public final class TypeAndSpecimenHandler implements NonOwnedRecordHandler<TypeA
 	}
 
 	@Override
-	public List<String> bindKeys(TypeAndSpecimen record) {
+	public List<String> bindKeys(TypeAndSpecimenRecord record) {
 		var keys = new ArrayList<String>();
 		if (record.getIdentifier() != null) {
 			keys.add(record.getIdentifier());
@@ -50,7 +45,7 @@ public final class TypeAndSpecimenHandler implements NonOwnedRecordHandler<TypeA
 	}
 
 	@Override
-	public TypeAndSpecimen findPersisted(TypeAndSpecimen record) {
+	public TypeAndSpecimen findPersisted(TypeAndSpecimenRecord record) {
 		if (record.getIdentifier() != null) {
 			return repository.findByIdentifier(record.getIdentifier()).orElse(null);
 		}
@@ -61,30 +56,38 @@ public final class TypeAndSpecimenHandler implements NonOwnedRecordHandler<TypeA
 	}
 
 	@Override
-	public void persist(TypeAndSpecimen record) {
+	public TypeAndSpecimen create(TypeAndSpecimenRecord record) {
+		var typeAndSpecimen = new TypeAndSpecimen();
+		apply(typeAndSpecimen, record);
+		return typeAndSpecimen;
 	}
 
 	@Override
-	public void update(TypeAndSpecimen persisted, TypeAndSpecimen record) {
-		persisted.setBibliographicCitation(record.getBibliographicCitation());
-		persisted.setCatalogNumber(record.getCatalogNumber());
-		persisted.setCollectionCode(record.getCollectionCode());
-		persisted.setDecimalLatitude(record.getDecimalLatitude());
-		persisted.setDecimalLongitude(record.getDecimalLongitude());
-		persisted.setInstitutionCode(record.getInstitutionCode());
-		persisted.setLocality(record.getLocality());
-		persisted.setRecordedBy(record.getRecordedBy());
-		persisted.setScientificName(record.getScientificName());
-		persisted.setSex(record.getSex());
-		persisted.setSource(record.getSource());
-		persisted.setTaxonRank(record.getTaxonRank());
-		persisted.setTypeDesignatedBy(record.getTypeDesignatedBy());
-		persisted.setTypeDesignationType(record.getTypeDesignationType());
-		persisted.setTypeStatus(record.getTypeStatus());
-		persisted.setVerbatimEventDate(record.getVerbatimEventDate());
-		persisted.setVerbatimLabel(record.getVerbatimLabel());
-		persisted.setVerbatimLatitude(record.getVerbatimLatitude());
-		persisted.setVerbatimLongitude(record.getVerbatimLongitude());
+	public void update(TypeAndSpecimen persisted, TypeAndSpecimenRecord record) {
+		apply(persisted, record);
+	}
+
+	private void apply(TypeAndSpecimen typeAndSpecimen, TypeAndSpecimenRecord record) {
+		typeAndSpecimen.setIdentifier(record.getIdentifier());
+		typeAndSpecimen.setBibliographicCitation(record.getBibliographicCitation());
+		typeAndSpecimen.setCatalogNumber(record.getCatalogNumber());
+		typeAndSpecimen.setCollectionCode(record.getCollectionCode());
+		typeAndSpecimen.setDecimalLatitude(record.getDecimalLatitude());
+		typeAndSpecimen.setDecimalLongitude(record.getDecimalLongitude());
+		typeAndSpecimen.setInstitutionCode(record.getInstitutionCode());
+		typeAndSpecimen.setLocality(record.getLocality());
+		typeAndSpecimen.setRecordedBy(record.getRecordedBy());
+		typeAndSpecimen.setScientificName(record.getScientificName());
+		typeAndSpecimen.setSex(record.getSex());
+		typeAndSpecimen.setSource(record.getSource());
+		typeAndSpecimen.setTaxonRank(record.getTaxonRank());
+		typeAndSpecimen.setTypeDesignatedBy(record.getTypeDesignatedBy());
+		typeAndSpecimen.setTypeDesignationType(record.getTypeDesignationType());
+		typeAndSpecimen.setTypeStatus(record.getTypeStatus());
+		typeAndSpecimen.setVerbatimEventDate(record.getVerbatimEventDate());
+		typeAndSpecimen.setVerbatimLabel(record.getVerbatimLabel());
+		typeAndSpecimen.setVerbatimLatitude(record.getVerbatimLatitude());
+		typeAndSpecimen.setVerbatimLongitude(record.getVerbatimLongitude());
 	}
 
 }

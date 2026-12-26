@@ -6,8 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.powo.model.BaseData;
-
 /**
  * Registry of all files imported by the harvest job.
  */
@@ -54,7 +52,7 @@ public final class ImportDefinitions {
 
 	@SuppressWarnings("unchecked")
 	public ImportProcessor processorFor(String stepName, ImportSession session) {
-		var definition = (ImportDefinition<BaseData>) forStep(stepName);
+		var definition = (ImportDefinition<DarwinCoreRecord>) forStep(stepName);
 		return new ImportProcessor(definition.processor(session));
 	}
 

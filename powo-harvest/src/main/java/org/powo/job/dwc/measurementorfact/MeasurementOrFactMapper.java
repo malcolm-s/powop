@@ -6,12 +6,11 @@ import org.gbif.dwc.terms.Term;
 import org.joda.time.DateTime;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.MeasurementOrFact;
 import org.powo.model.constants.MeasurementUnit;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
-public class MeasurementOrFactMapper implements RecordMapping<MeasurementOrFact> {
+public class MeasurementOrFactMapper implements RecordMapping<MeasurementOrFactRecord> {
 
 	private final ConversionService conversionService;
 
@@ -20,12 +19,12 @@ public class MeasurementOrFactMapper implements RecordMapping<MeasurementOrFact>
 	}
 
 	@Override
-	public MeasurementOrFact newRecord() {
-		return new MeasurementOrFact();
+	public MeasurementOrFactRecord newRecord() {
+		return new MeasurementOrFactRecord();
 	}
 
 	@Override
-	public void mapField(final MeasurementOrFact object, final String fieldName, final String value)
+	public void mapField(final MeasurementOrFactRecord object, final String fieldName, final String value)
 			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
@@ -36,7 +35,7 @@ public class MeasurementOrFactMapper implements RecordMapping<MeasurementOrFact>
 		}
 	}
 
-	private void mapDcTerm(MeasurementOrFact object, DcTerm dcTerm, String value) {
+	private void mapDcTerm(MeasurementOrFactRecord object, DcTerm dcTerm, String value) {
 		switch (dcTerm) {
 		case bibliographicCitation:
 			object.setBibliographicCitation(value);
@@ -49,7 +48,7 @@ public class MeasurementOrFactMapper implements RecordMapping<MeasurementOrFact>
 		}
 	}
 
-	private void mapDwcTerm(MeasurementOrFact object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTerm(MeasurementOrFactRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case measurementAccuracy:
 			object.setMeasurementAccuracy(value);

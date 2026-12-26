@@ -22,7 +22,6 @@ import java.util.HashSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.pipeline.DwcaRecordMapper;
-import org.powo.model.Reference;
 import org.powo.model.convert.ReferenceTypeConverter;
 import org.powo.model.convert.StringToIsoDateTimeConverter;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
@@ -38,7 +37,7 @@ public class ReferenceParsingTest {
 
 	private Resource content = new ClassPathResource("/__files/dwc/reference.txt");
 
-	private FlatFileItemReader<Reference> flatFileItemReader;
+	private FlatFileItemReader<ReferenceRecord> flatFileItemReader;
 
 	@BeforeEach
 	public final void setUp() throws Exception {
@@ -69,7 +68,7 @@ public class ReferenceParsingTest {
 		var conversionService = factoryBean.getObject();
 
 		var fieldSetMapper = new DwcaRecordMapper<>(new ReferenceMapper(conversionService), conversionService, names, new HashMap<>());
-		var lineMapper = new DefaultLineMapper<Reference>();
+		var lineMapper = new DefaultLineMapper<ReferenceRecord>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 

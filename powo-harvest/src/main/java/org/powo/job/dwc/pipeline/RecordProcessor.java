@@ -1,11 +1,13 @@
 package org.powo.job.dwc.pipeline;
 
+import org.powo.model.BaseData;
+
 /**
- * Processes one parsed Darwin Core record.
+ * Processes one parsed Darwin Core record and returns the entity to write.
  */
 @FunctionalInterface
-public interface RecordProcessor<T> {
+public interface RecordProcessor<T extends DarwinCoreRecord> {
 
-	T process(T record) throws Exception;
+	BaseData process(T record) throws Exception;
 
 }

@@ -1,6 +1,6 @@
 package org.powo.job.dwc.measurementorfact;
 
-import org.powo.job.dwc.exception.RequiredFieldException;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportSession;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.MeasurementOrFact;
@@ -10,7 +10,8 @@ import org.powo.persistence.repository.MeasurementOrFactRepository;
 /**
  * Validates and updates measurement specific fields.
  */
-public final class MeasurementOrFactHandler implements OwnedRecordHandler<MeasurementOrFact> {
+public final class MeasurementOrFactHandler
+		implements OwnedRecordHandler<MeasurementOrFact, MeasurementOrFactRecord> {
 
 	private final ImportSession session;
 
@@ -22,39 +23,43 @@ public final class MeasurementOrFactHandler implements OwnedRecordHandler<Measur
 	}
 
 	@Override
-	public RecordType recordType() {
-		return RecordType.MeasurementOrFact;
-	}
-
-	@Override
 	public MeasurementOrFact find(String identifier) {
 		return repository.findByIdentifier(identifier).orElse(null);
 	}
 
 	@Override
-	public void validate(MeasurementOrFact record) {
+	public void validate(MeasurementOrFactRecord record) {
 		if (record.getMeasurementType() == null) {
-			throw new RequiredFieldException(record + " has no measurement type set",
+			throw DarwinCoreProcessingException.requiredField(
+					record.getIdentifier() + " has no measurement type set",
 					RecordType.MeasurementOrFact, session.readCount());
 		}
 	}
 
 	@Override
-	public void create(MeasurementOrFact record) {
+	public MeasurementOrFact create(MeasurementOrFactRecord record) {
+		var measurement = new MeasurementOrFact();
+		apply(measurement, record);
+		return measurement;
 	}
 
 	@Override
-	public void update(MeasurementOrFact persisted, MeasurementOrFact record) {
-		persisted.setMeasurementAccuracy(record.getMeasurementAccuracy());
-		persisted.setMeasurementDeterminedBy(record.getMeasurementDeterminedBy());
-		persisted.setMeasurementDeterminedDate(record.getMeasurementDeterminedDate());
-		persisted.setMeasurementMethod(record.getMeasurementMethod());
-		persisted.setMeasurementRemarks(record.getMeasurementRemarks());
-		persisted.setMeasurementType(record.getMeasurementType());
-		persisted.setMeasurementUnit(record.getMeasurementUnit());
-		persisted.setMeasurementValue(record.getMeasurementValue());
-		persisted.setBibliographicCitation(record.getBibliographicCitation());
-		persisted.setSource(record.getSource());
+	public void update(MeasurementOrFact persisted, MeasurementOrFactRecord record) {
+		apply(persisted, record);
+	}
+
+	private void apply(MeasurementOrFact measurement, MeasurementOrFactRecord record) {
+		measurement.setIdentifier(record.getIdentifier());
+		measurement.setMeasurementAccuracy(record.getMeasurementAccuracy());
+		measurement.setMeasurementDeterminedBy(record.getMeasurementDeterminedBy());
+		measurement.setMeasurementDeterminedDate(record.getMeasurementDeterminedDate());
+		measurement.setMeasurementMethod(record.getMeasurementMethod());
+		measurement.setMeasurementRemarks(record.getMeasurementRemarks());
+		measurement.setMeasurementType(record.getMeasurementType());
+		measurement.setMeasurementUnit(record.getMeasurementUnit());
+		measurement.setMeasurementValue(record.getMeasurementValue());
+		measurement.setBibliographicCitation(record.getBibliographicCitation());
+		measurement.setSource(record.getSource());
 	}
 
 }

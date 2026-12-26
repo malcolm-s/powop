@@ -47,7 +47,7 @@ public class TaxonParsingTest {
 
 	private TaxonService taxonService = null;
 
-	private FlatFileItemReader<Taxon> flatFileItemReader;
+	private FlatFileItemReader<TaxonRecord> flatFileItemReader;
 
 	@BeforeEach
 	public final void setUp() throws Exception {
@@ -85,7 +85,7 @@ public class TaxonParsingTest {
 		var conversionService = factoryBean.getObject();
 
 		var fieldSetMapper = new DwcaRecordMapper<>(new TaxonMapper(conversionService), conversionService, names, new HashMap<String, String>());
-		var lineMapper = new DefaultLineMapper<Taxon>();
+		var lineMapper = new DefaultLineMapper<TaxonRecord>();
 		lineMapper.setFieldSetMapper(fieldSetMapper);
 		lineMapper.setLineTokenizer(tokenizer);
 

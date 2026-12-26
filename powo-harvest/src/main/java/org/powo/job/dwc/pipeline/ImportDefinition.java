@@ -3,14 +3,13 @@ package org.powo.job.dwc.pipeline;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-import org.powo.model.BaseData;
 import org.powo.model.constants.ContentType;
 import org.springframework.core.convert.ConversionService;
 
 /**
  * Describes one Darwin Core file and how to read and process its records.
  */
-public final class ImportDefinition<T extends BaseData> {
+public final class ImportDefinition<T extends DarwinCoreRecord> {
 
 	private final String prefix;
 
@@ -41,13 +40,13 @@ public final class ImportDefinition<T extends BaseData> {
 		this.processorFactory = processorFactory;
 	}
 
-	public static <T extends BaseData> ImportDefinition<T> core(String prefix, String stepName, int skipLimit,
+	public static <T extends DarwinCoreRecord> ImportDefinition<T> core(String prefix, String stepName, int skipLimit,
 			BiFunction<ConversionService, String, RecordMapping<T>> mappingFactory,
 			Function<ImportSession, RecordProcessor<T>> processorFactory) {
 		return new ImportDefinition<>(prefix, stepName, null, null, 0, skipLimit, mappingFactory, processorFactory);
 	}
 
-	public static <T extends BaseData> ImportDefinition<T> extension(ContentType contentType, String prefix,
+	public static <T extends DarwinCoreRecord> ImportDefinition<T> extension(ContentType contentType, String prefix,
 			String stepName, int order, int skipLimit,
 			BiFunction<ConversionService, String, RecordMapping<T>> mappingFactory,
 			Function<ImportSession, RecordProcessor<T>> processorFactory) {
@@ -84,13 +83,13 @@ public final class ImportDefinition<T extends BaseData> {
 	}
 
 	@SuppressWarnings("unchecked")
-	public RecordMapping<BaseData> mapping(ConversionService conversionService, String imagePrefix) {
-		return (RecordMapping<BaseData>) mappingFactory.apply(conversionService, imagePrefix);
+	public RecordMapping<DarwinCoreRecord> mapping(ConversionService conversionService, String imagePrefix) {
+		return (RecordMapping<DarwinCoreRecord>) mappingFactory.apply(conversionService, imagePrefix);
 	}
 
 	@SuppressWarnings("unchecked")
-	public RecordProcessor<BaseData> processor(ImportSession session) {
-		return (RecordProcessor<BaseData>) processorFactory.apply(session);
+	public RecordProcessor<DarwinCoreRecord> processor(ImportSession session) {
+		return (RecordProcessor<DarwinCoreRecord>) processorFactory.apply(session);
 	}
 
 }

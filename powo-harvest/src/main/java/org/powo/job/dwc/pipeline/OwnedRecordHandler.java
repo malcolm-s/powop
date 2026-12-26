@@ -1,21 +1,18 @@
 package org.powo.job.dwc.pipeline;
 
 import org.powo.model.OwnedEntity;
-import org.powo.model.constants.RecordType;
 
 /**
  * Type specific behaviour for an owned entity.
  */
-public interface OwnedRecordHandler<T extends OwnedEntity> {
-
-	RecordType recordType();
+public interface OwnedRecordHandler<T extends OwnedEntity, R extends OwnedRecord> {
 
 	T find(String identifier);
 
-	void validate(T record);
+	void validate(R record);
 
-	void create(T record);
+	T create(R record);
 
-	void update(T persisted, T incoming);
+	void update(T persisted, R record);
 
 }

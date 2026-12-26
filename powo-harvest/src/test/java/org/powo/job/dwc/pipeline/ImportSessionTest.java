@@ -14,8 +14,7 @@ import java.util.Optional;
 
 import org.joda.time.DateTime;
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.exception.InvalidValuesException;
-import org.powo.job.dwc.exception.WrongAuthorityException;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.model.Image;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
@@ -83,9 +82,9 @@ public class ImportSessionTest {
 		fixture.expectSource().anyTimes();
 		fixture.replay();
 		fixture.session.nextLineNumber();
-		fixture.session.checkAuthority(RecordType.Taxon, new Taxon(), fixture.source);
-		assertThrows(WrongAuthorityException.class, () -> fixture.session.checkAuthority(
-				RecordType.Taxon, new Taxon(), fixture.otherOrganisation("other")));
+		fixture.session.checkAuthority(RecordType.Taxon, fixture.source);
+		assertThrows(DarwinCoreProcessingException.class, () -> fixture.session.checkAuthority(
+				RecordType.Taxon, fixture.otherOrganisation("other")));
 		fixture.verify();
 	}
 
@@ -94,7 +93,7 @@ public class ImportSessionTest {
 		var fixture = new ImportSessionTestFixture();
 		fixture.replay();
 		var persisted = new Taxon();
-		var incoming = new Taxon();
+		var incoming = new CommonFields();
 		persisted.setModified(new DateTime(2000));
 		incoming.setModified(new DateTime(1000));
 		assertTrue(fixture.session.isUnmodified(persisted, incoming));
@@ -120,7 +119,7 @@ public class ImportSessionTest {
 		var fixture = new ImportSessionTestFixture();
 		fixture.replay();
 		var persisted = new Taxon();
-		var incoming = new Taxon();
+		var incoming = new CommonFields();
 		var created = new DateTime(1000);
 		var modified = new DateTime(2000);
 		incoming.setAccessRights("rights");
@@ -146,7 +145,7 @@ public class ImportSessionTest {
 		var taxon = new Taxon();
 		taxon.setIdentifier("taxon");
 		taxon.setScientificName("x".repeat(130));
-		assertThrows(InvalidValuesException.class, () -> fixture.session.validate(taxon));
+		assertThrows(DarwinCoreProcessingException.class, () -> fixture.session.validate(taxon));
 		fixture.verify();
 	}
 
@@ -208,16 +207,12 @@ public class ImportSessionTest {
 		fixture.expectSource();
 		var old = new Reference();
 		old.setIdentifier("old");
-		var incomingOne = new Reference();
-		incomingOne.setIdentifier("new:1");
-		var incomingTwo = new Reference();
-		incomingTwo.setIdentifier("new:2");
 		expect(fixture.references.findByIdentifier("new:1")).andReturn(Optional.empty());
 		var persisted = new Reference();
 		expect(fixture.references.findByIdentifier("new:2")).andReturn(Optional.of(persisted));
 		fixture.replay();
 		var target = new HashSet<>(List.of(old));
-		fixture.session.replaceReferences(target, List.of(incomingOne, incomingTwo));
+		fixture.session.replaceReferences(target, List.of("new:1", "new:2"));
 		assertEquals(2, target.size());
 		assertFalse(target.contains(old));
 		assertTrue(target.stream().anyMatch(reference -> "new:1".equals(reference.getIdentifier())));

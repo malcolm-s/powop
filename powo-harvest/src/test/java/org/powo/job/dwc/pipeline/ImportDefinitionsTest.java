@@ -2,6 +2,7 @@ package org.powo.job.dwc.pipeline;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.powo.harvest.jobconfig.NonOwnedImportDefinitionsConfiguration;
 import org.powo.harvest.jobconfig.OwnedImportDefinitionsConfiguration;
 import org.powo.harvest.jobconfig.TaxonImportDefinitionsConfiguration;
+import org.powo.job.dwc.taxon.TaxonRecord;
 
 public class ImportDefinitionsTest {
 
@@ -92,11 +94,10 @@ public class ImportDefinitionsTest {
 		fixture.replay();
 		var definition = ImportDefinition.core("core", "testStep", 10,
 				(conversionService, imagePrefix) -> null,
-				session -> record -> record);
+				session -> record -> null);
 		var definitions = new ImportDefinitions(List.of(definition));
 		var processor = definitions.processorFor("testStep", fixture.session);
-		var taxon = new org.powo.model.Taxon();
-		assertEquals(taxon, processor.process(taxon));
+		assertNull(processor.process(new TaxonRecord()));
 		fixture.verify();
 	}
 

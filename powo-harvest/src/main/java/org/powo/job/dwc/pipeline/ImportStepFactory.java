@@ -67,7 +67,7 @@ public final class ImportStepFactory {
 
 	private Step chunkStep(ImportDefinition<?> definition) {
 		var builder = new StepBuilder(definition.stepName(), jobRepository)
-				.<BaseData, BaseData>chunk(CHUNK_SIZE, transactionManager)
+				.<DarwinCoreRecord, BaseData>chunk(CHUNK_SIZE, transactionManager)
 				.reader(reader)
 				.processor(processor)
 				.writer(itemWriter)

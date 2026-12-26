@@ -12,11 +12,12 @@ import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.DwcTerm;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.description.DescriptionMapper;
-import org.powo.job.dwc.exception.RequiredFieldException;
+import org.powo.job.dwc.description.DescriptionRecord;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
+import org.powo.job.dwc.reference.ReferenceMapper;
+import org.powo.job.dwc.reference.ReferenceRecord;
 import org.powo.job.dwc.taxon.TaxonMapper;
-import org.powo.model.Description;
-import org.powo.model.Reference;
-import org.powo.model.Taxon;
+import org.powo.job.dwc.taxon.TaxonRecord;
 import org.powo.model.convert.StringToIsoDateTimeConverter;
 import org.springframework.batch.infrastructure.item.file.transform.DefaultFieldSet;
 import org.springframework.context.support.ConversionServiceFactoryBean;
@@ -34,7 +35,7 @@ public class DwcaRecordMapperTest {
 		return factoryBean.getObject();
 	}
 
-	private DwcaRecordMapper<Description> descriptionMapper(ConversionService conversionService,
+	private DwcaRecordMapper<DescriptionRecord> descriptionMapper(ConversionService conversionService,
 			String[] fieldNames, Map<String, String> defaults) {
 		return new DwcaRecordMapper<>(new DescriptionMapper(conversionService), conversionService,
 				fieldNames, defaults);
@@ -72,54 +73,54 @@ public class DwcaRecordMapperTest {
 	public void testMapsCommonDcFields() throws Exception {
 		var conversionService = conversionService();
 		var mapper = descriptionMapper(conversionService, new String[0], new HashMap<>());
-		var description = new Description();
+		var description = new DescriptionRecord();
 		mapper.mapField(description, DcTerm.accessRights.qualifiedName(), "access");
 		mapper.mapField(description, DcTerm.created.qualifiedName(), "2000-01-01T00:00:00Z");
 		mapper.mapField(description, DcTerm.license.qualifiedName(), "license");
 		mapper.mapField(description, DcTerm.modified.qualifiedName(), "2001-01-01T00:00:00Z");
 		mapper.mapField(description, DcTerm.rights.qualifiedName(), "rights");
 		mapper.mapField(description, DcTerm.rightsHolder.qualifiedName(), "holder");
-		assertEquals("access", description.getAccessRights());
-		assertNotNull(description.getCreated());
-		assertEquals(2000, description.getCreated().getYear());
-		assertEquals("license", description.getLicense());
-		assertNotNull(description.getModified());
-		assertEquals(2001, description.getModified().getYear());
-		assertEquals("rights", description.getRights());
-		assertEquals("holder", description.getRightsHolder());
+		var common = description.getCommonFields();
+		assertEquals("access", common.getAccessRights());
+		assertNotNull(common.getCreated());
+		assertEquals(2000, common.getCreated().getYear());
+		assertEquals("license", common.getLicense());
+		assertNotNull(common.getModified());
+		assertEquals(2001, common.getModified().getYear());
+		assertEquals("rights", common.getRights());
+		assertEquals("holder", common.getRightsHolder());
 	}
 
 	@Test
 	public void testOwnedRecordRequiresTaxonIdentifier() throws Exception {
 		var mapper = descriptionMapper(conversionService(), new String[0], new HashMap<>());
-		assertThrows(RequiredFieldException.class,
-				() -> mapper.mapField(new Description(), DwcTerm.taxonID.qualifiedName(), null));
-		assertThrows(RequiredFieldException.class,
-				() -> mapper.mapField(new Description(), DwcTerm.taxonID.qualifiedName(), ""));
-		var description = new Description();
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> mapper.mapField(new DescriptionRecord(), DwcTerm.taxonID.qualifiedName(), null));
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> mapper.mapField(new DescriptionRecord(), DwcTerm.taxonID.qualifiedName(), ""));
+		var description = new DescriptionRecord();
 		mapper.mapField(description, DwcTerm.taxonID.qualifiedName(), "taxon:1");
-		assertNotNull(description.getTaxon());
-		assertEquals("taxon:1", description.getTaxon().getIdentifier());
+		assertEquals("taxon:1", description.getTaxonIdentifier());
 	}
 
 	@Test
 	public void testNonOwnedRecordRequiresAndAddsTaxonIdentifier() throws Exception {
 		var conversionService = conversionService();
-		var mapper = new DwcaRecordMapper<>(new org.powo.job.dwc.reference.ReferenceMapper(conversionService),
+		var mapper = new DwcaRecordMapper<>(new ReferenceMapper(conversionService),
 				conversionService, new String[0], new HashMap<>());
-		assertThrows(RequiredFieldException.class,
-				() -> mapper.mapField(new Reference(), DwcTerm.taxonID.qualifiedName(), ""));
-		var reference = new Reference();
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> mapper.mapField(new ReferenceRecord(), DwcTerm.taxonID.qualifiedName(), ""));
+		var reference = new ReferenceRecord();
 		mapper.mapField(reference, DwcTerm.taxonID.qualifiedName(), "taxon:1");
-		assertEquals(1, reference.getTaxa().size());
-		assertEquals("taxon:1", reference.getTaxa().iterator().next().getIdentifier());
+		assertEquals(1, reference.getTaxonIdentifiers().size());
+		assertEquals("taxon:1", reference.getTaxonIdentifiers().iterator().next());
 	}
 
 	@Test
 	public void testTaxonMapsItsOwnIdentifier() throws Exception {
 		var mapper = new DwcaRecordMapper<>(new TaxonMapper(conversionService()), conversionService(),
 				new String[0], new HashMap<>());
-		var taxon = new Taxon();
+		var taxon = new TaxonRecord();
 		mapper.mapField(taxon, DwcTerm.taxonID.qualifiedName(), "taxon:1");
 		assertEquals("taxon:1", taxon.getIdentifier());
 	}

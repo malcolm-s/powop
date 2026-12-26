@@ -8,14 +8,12 @@ import org.gbif.dwc.terms.DcTerm;
 import org.powo.api.job.TermFactory;
 import org.powo.common.HtmlSanitizer;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.Description;
-import org.powo.model.Reference;
 import org.powo.model.constants.DescriptionType;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.validation.BindException;
 
-public class DescriptionMapper implements RecordMapping<Description> {
+public class DescriptionMapper implements RecordMapping<DescriptionRecord> {
 
 	private final ConversionService conversionService;
 
@@ -24,19 +22,20 @@ public class DescriptionMapper implements RecordMapping<Description> {
 	}
 
 	@Override
-	public Description newRecord() {
-		return new Description();
+	public DescriptionRecord newRecord() {
+		return new DescriptionRecord();
 	}
 
 	@Override
-	public void mapField(final Description object, final String fieldName, final String value) throws BindException {
+	public void mapField(final DescriptionRecord object, final String fieldName, final String value)
+			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
 			mapDcTerm(object, dcTerm, value);
 		}
 	}
 
-	private void mapDcTerm(final Description object, final DcTerm dcTerm, final String value) {
+	private void mapDcTerm(final DescriptionRecord object, final DcTerm dcTerm, final String value) {
 		switch (dcTerm) {
 		case audience:
 			object.setAudience(value);
@@ -59,7 +58,7 @@ public class DescriptionMapper implements RecordMapping<Description> {
 		}
 	}
 
-	private void mapOtherDcTerm(final Description object, final DcTerm dcTerm, final String value) {
+	private void mapOtherDcTerm(final DescriptionRecord object, final DcTerm dcTerm, final String value) {
 		switch (dcTerm) {
 		case language:
 			object.setLanguage(conversionService.convert(value, Locale.class));
@@ -67,10 +66,10 @@ public class DescriptionMapper implements RecordMapping<Description> {
 		case references:
 			if (value.indexOf(",") != -1) {
 				for (var v : value.split(",")) {
-					addReference(object, v);
+					object.getReferenceIdentifiers().add(v);
 				}
 			} else {
-				addReference(object, value);
+				object.getReferenceIdentifiers().add(value);
 			}
 			break;
 		case source:
@@ -95,12 +94,6 @@ public class DescriptionMapper implements RecordMapping<Description> {
 			types.add(DescriptionType.class.cast(item));
 		}
 		return types;
-	}
-
-	private void addReference(Description object, String value) {
-		var reference = new Reference();
-		reference.setIdentifier(value);
-		object.getReferences().add(reference);
 	}
 
 }

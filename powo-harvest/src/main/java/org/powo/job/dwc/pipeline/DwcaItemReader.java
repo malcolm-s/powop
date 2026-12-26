@@ -3,7 +3,6 @@ package org.powo.job.dwc.pipeline;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.powo.model.BaseData;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
@@ -22,11 +21,11 @@ import org.springframework.core.io.FileSystemResource;
  * Generic reader for one Darwin Core file. If the step is disabled by mode or
  * missing metadata, it returns no records.
  */
-public class DwcaItemReader implements ItemReader<BaseData>, ItemStream {
+public class DwcaItemReader implements ItemReader<DarwinCoreRecord>, ItemStream {
 
-	private final FlatFileItemReader<BaseData> delegate;
+	private final FlatFileItemReader<DarwinCoreRecord> delegate;
 
-	public DwcaItemReader(FlatFileItemReader<BaseData> delegate) {
+	public DwcaItemReader(FlatFileItemReader<DarwinCoreRecord> delegate) {
 		this.delegate = delegate;
 	}
 
@@ -50,10 +49,10 @@ public class DwcaItemReader implements ItemReader<BaseData>, ItemStream {
 		var imagePrefix = jobExecution.getJobParameters().getString("prefix");
 		var mapping = definition.mapping(conversionService, imagePrefix);
 		var fieldSetMapper = new DwcaRecordMapper<>(mapping, conversionService, fieldNames, defaultValues);
-		var lineMapper = new DefaultLineMapper<BaseData>();
+		var lineMapper = new DefaultLineMapper<DarwinCoreRecord>();
 		lineMapper.setLineTokenizer(tokenizer(fieldNames, delimiter, quoteCharacter));
 		lineMapper.setFieldSetMapper(fieldSetMapper);
-		var reader = new FlatFileItemReader<BaseData>(lineMapper);
+		var reader = new FlatFileItemReader<DarwinCoreRecord>(lineMapper);
 		reader.setEncoding(encoding);
 		reader.setLinesToSkip(linesToSkip);
 		reader.setBufferedReaderFactory(bufferedReaderFactory);
@@ -102,7 +101,7 @@ public class DwcaItemReader implements ItemReader<BaseData>, ItemStream {
 	}
 
 	@Override
-	public BaseData read() throws Exception {
+	public DarwinCoreRecord read() throws Exception {
 		return delegate == null ? null : delegate.read();
 	}
 

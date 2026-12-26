@@ -2,13 +2,12 @@ package org.powo.job.dwc.identifier;
 
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.Identifier;
-import org.powo.model.constants.RecordType;
 import org.powo.persistence.repository.IdentifierRepository;
 
 /**
  * Updates identifier specific fields.
  */
-public final class IdentifierHandler implements OwnedRecordHandler<Identifier> {
+public final class IdentifierHandler implements OwnedRecordHandler<Identifier, IdentifierRecord> {
 
 	private final IdentifierRepository repository;
 
@@ -17,28 +16,31 @@ public final class IdentifierHandler implements OwnedRecordHandler<Identifier> {
 	}
 
 	@Override
-	public RecordType recordType() {
-		return RecordType.Identifier;
-	}
-
-	@Override
 	public Identifier find(String identifier) {
 		return repository.findByIdentifier(identifier).orElse(null);
 	}
 
 	@Override
-	public void validate(Identifier identifier) {
+	public void validate(IdentifierRecord record) {
 	}
 
 	@Override
-	public void create(Identifier identifier) {
+	public Identifier create(IdentifierRecord record) {
+		var identifier = new Identifier();
+		apply(identifier, record);
+		return identifier;
 	}
 
 	@Override
-	public void update(Identifier persisted, Identifier identifier) {
-		persisted.setFormat(identifier.getFormat());
-		persisted.setSubject(identifier.getSubject());
-		persisted.setTitle(identifier.getTitle());
+	public void update(Identifier persisted, IdentifierRecord record) {
+		apply(persisted, record);
+	}
+
+	private void apply(Identifier identifier, IdentifierRecord record) {
+		identifier.setIdentifier(record.getIdentifier());
+		identifier.setFormat(record.getFormat());
+		identifier.setSubject(record.getSubject());
+		identifier.setTitle(record.getTitle());
 	}
 
 }

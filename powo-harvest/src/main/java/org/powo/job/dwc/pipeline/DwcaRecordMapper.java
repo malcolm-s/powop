@@ -8,11 +8,7 @@ import com.google.common.base.Strings;
 import org.gbif.dwc.terms.DcTerm;
 import org.gbif.dwc.terms.DwcTerm;
 import org.powo.api.job.TermFactory;
-import org.powo.job.dwc.exception.RequiredFieldException;
-import org.powo.model.BaseData;
-import org.powo.model.NonOwned;
-import org.powo.model.Owned;
-import org.powo.model.Taxon;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.springframework.batch.infrastructure.item.file.mapping.FieldSetMapper;
 import org.springframework.batch.infrastructure.item.file.transform.FieldSet;
 import org.springframework.core.convert.ConversionService;
@@ -22,7 +18,7 @@ import org.springframework.validation.BindException;
  * Generic mapper for any Darwin Core record. It maps the common terms, the
  * taxon link and then delegates to the record specific mapping.
  */
-public class DwcaRecordMapper<T extends BaseData> implements FieldSetMapper<T> {
+public class DwcaRecordMapper<T extends DarwinCoreRecord> implements FieldSetMapper<T> {
 
 	private final RecordMapping<T> mapping;
 
@@ -79,24 +75,25 @@ public class DwcaRecordMapper<T extends BaseData> implements FieldSetMapper<T> {
 	}
 
 	private void mapCommonField(T object, DcTerm term, String value) {
+		var common = object.getCommonFields();
 		switch (term) {
 		case accessRights:
-			object.setAccessRights(value);
+			common.setAccessRights(value);
 			break;
 		case created:
-			object.setCreated(conversionService.convert(value, org.joda.time.DateTime.class));
+			common.setCreated(conversionService.convert(value, org.joda.time.DateTime.class));
 			break;
 		case license:
-			object.setLicense(value);
+			common.setLicense(value);
 			break;
 		case modified:
-			object.setModified(conversionService.convert(value, org.joda.time.DateTime.class));
+			common.setModified(conversionService.convert(value, org.joda.time.DateTime.class));
 			break;
 		case rights:
-			object.setRights(value);
+			common.setRights(value);
 			break;
 		case rightsHolder:
-			object.setRightsHolder(value);
+			common.setRightsHolder(value);
 			break;
 		default:
 			break;
@@ -104,21 +101,22 @@ public class DwcaRecordMapper<T extends BaseData> implements FieldSetMapper<T> {
 	}
 
 	private void mapTaxonIdentifier(T object, String value) {
-		if (object instanceof Owned owned) {
+		if (object instanceof OwnedRecord owned) {
 			if (Strings.isNullOrEmpty(value)) {
-				throw new RequiredFieldException("Missing taxon identifier", object);
+				throw requiredTaxonIdentifier(object);
 			}
-			var taxon = new Taxon();
-			taxon.setIdentifier(value);
-			owned.setTaxon(taxon);
-		} else if (object instanceof NonOwned nonOwned) {
+			owned.setTaxonIdentifier(value);
+		} else if (object instanceof NonOwnedRecord nonOwned) {
 			if (Strings.isNullOrEmpty(value)) {
-				throw new RequiredFieldException("Missing taxon identifier", object);
+				throw requiredTaxonIdentifier(object);
 			}
-			var taxon = new Taxon();
-			taxon.setIdentifier(value);
-			nonOwned.getTaxa().add(taxon);
+			nonOwned.getTaxonIdentifiers().add(value);
 		}
+	}
+
+	private DarwinCoreProcessingException requiredTaxonIdentifier(T object) {
+		return DarwinCoreProcessingException.requiredField("Missing taxon identifier",
+				object.recordType(), object.getIdentifier());
 	}
 
 }

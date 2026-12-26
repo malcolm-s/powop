@@ -1,15 +1,14 @@
 package org.powo.job.dwc.taxon;
 
-import org.powo.job.dwc.exception.NoIdentifierException;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportSession;
 import org.powo.job.dwc.pipeline.RecordProcessor;
 import org.powo.model.Taxon;
-import org.powo.model.constants.RecordType;
 
 /**
  * Creates new taxa and updates existing taxa from the core file.
  */
-public final class TaxonProcessor implements RecordProcessor<Taxon> {
+public final class TaxonProcessor implements RecordProcessor<TaxonRecord> {
 
 	private final ImportSession session;
 
@@ -18,64 +17,65 @@ public final class TaxonProcessor implements RecordProcessor<Taxon> {
 	}
 
 	@Override
-	public Taxon process(Taxon taxon) throws Exception {
+	public Taxon process(TaxonRecord record) throws Exception {
 		session.nextLineNumber();
-		if (taxon.getIdentifier() == null) {
-			throw new NoIdentifierException(taxon);
+		if (record.getIdentifier() == null) {
+			throw DarwinCoreProcessingException.noIdentifier();
 		}
 
-		var persisted = session.taxon(taxon.getIdentifier());
+		var persisted = session.taxon(record.getIdentifier());
 		if (persisted == null) {
-			return create(taxon);
+			return create(record);
 		}
 
-		session.checkAuthority(RecordType.Taxon, taxon, persisted.getAuthority());
+		session.checkAuthority(record.recordType(), persisted.getAuthority());
 		persisted.addAuthorityToTaxonAndRelatedTaxa(session.source());
-		if (!session.isUnmodified(persisted, taxon)) {
-			session.copyCommonFields(persisted, taxon);
-			copyTaxonFields(persisted, taxon);
-			session.validate(taxon);
+		if (!session.isUnmodified(persisted, record.getCommonFields())) {
+			session.copyCommonFields(persisted, record.getCommonFields());
+			copyTaxonFields(persisted, record);
+			session.validate(persisted);
 		}
 		return persisted;
 	}
 
-	private Taxon create(Taxon taxon) {
+	private Taxon create(TaxonRecord record) {
+		var taxon = new Taxon();
+		copyTaxonFields(taxon, record);
+		session.copyCommonFields(taxon, record.getCommonFields());
 		session.validate(taxon);
 		taxon.setAuthority(session.source());
 		taxon.addAuthorityToTaxonAndRelatedTaxa(session.source());
 		taxon.setResource(session.resource());
-		taxon.setParentNameUsage(null);
-		taxon.setAcceptedNameUsage(null);
-		taxon.setOriginalNameUsage(null);
 		return taxon;
 	}
 
-	private void copyTaxonFields(Taxon persisted, Taxon taxon) {
-		persisted.setBibliographicCitation(taxon.getBibliographicCitation());
-		persisted.setClazz(taxon.getClazz());
-		persisted.setFamily(taxon.getFamily());
-		persisted.setGenus(taxon.getGenus());
-		persisted.setInfraspecificEpithet(taxon.getInfraspecificEpithet());
-		persisted.setKingdom(taxon.getKingdom());
-		persisted.setNamePublishedInString(taxon.getNamePublishedInString());
-		persisted.setNamePublishedInYear(taxon.getNamePublishedInYear());
-		persisted.setNomenclaturalCode(taxon.getNomenclaturalCode());
-		persisted.setNomenclaturalStatus(taxon.getNomenclaturalStatus());
-		persisted.setOrder(taxon.getOrder());
-		persisted.setPhylum(taxon.getPhylum());
-		persisted.setScientificName(taxon.getScientificName());
-		persisted.setScientificNameAuthorship(taxon.getScientificNameAuthorship());
-		persisted.setScientificNameID(taxon.getScientificNameID());
-		persisted.setSource(taxon.getSource());
-		persisted.setSpecificEpithet(taxon.getSpecificEpithet());
-		persisted.setSubfamily(taxon.getSubfamily());
-		persisted.setSubgenus(taxon.getSubgenus());
-		persisted.setSubtribe(taxon.getSubtribe());
-		persisted.setTaxonomicStatus(taxon.getTaxonomicStatus());
-		persisted.setTaxonRemarks(taxon.getTaxonRemarks());
-		persisted.setTribe(taxon.getTribe());
-		persisted.setTaxonRank(taxon.getTaxonRank());
-		persisted.setUri(taxon.getUri());
+	private void copyTaxonFields(Taxon taxon, TaxonRecord record) {
+		taxon.setIdentifier(record.getIdentifier());
+		taxon.setBibliographicCitation(record.getBibliographicCitation());
+		taxon.setClazz(record.getClazz());
+		taxon.setFamily(record.getFamily());
+		taxon.setGenus(record.getGenus());
+		taxon.setInfraspecificEpithet(record.getInfraspecificEpithet());
+		taxon.setKingdom(record.getKingdom());
+		taxon.setNamePublishedInString(record.getNamePublishedInString());
+		taxon.setNamePublishedInYear(record.getNamePublishedInYear());
+		taxon.setNomenclaturalCode(record.getNomenclaturalCode());
+		taxon.setNomenclaturalStatus(record.getNomenclaturalStatus());
+		taxon.setOrder(record.getOrder());
+		taxon.setPhylum(record.getPhylum());
+		taxon.setScientificName(record.getScientificName());
+		taxon.setScientificNameAuthorship(record.getScientificNameAuthorship());
+		taxon.setScientificNameID(record.getScientificNameID());
+		taxon.setSource(record.getSource());
+		taxon.setSpecificEpithet(record.getSpecificEpithet());
+		taxon.setSubfamily(record.getSubfamily());
+		taxon.setSubgenus(record.getSubgenus());
+		taxon.setSubtribe(record.getSubtribe());
+		taxon.setTaxonomicStatus(record.getTaxonomicStatus());
+		taxon.setTaxonRemarks(record.getTaxonRemarks());
+		taxon.setTribe(record.getTribe());
+		taxon.setTaxonRank(record.getTaxonRank());
+		taxon.setUri(record.getUri());
 	}
 
 }

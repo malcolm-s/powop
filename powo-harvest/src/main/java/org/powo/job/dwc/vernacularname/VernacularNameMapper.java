@@ -9,12 +9,11 @@ import org.gbif.ecat.voc.LifeStage;
 import org.gbif.ecat.voc.Sex;
 import org.powo.api.job.TermFactory;
 import org.powo.job.dwc.pipeline.RecordMapping;
-import org.powo.model.VernacularName;
 import org.powo.model.constants.Location;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.validation.BindException;
 
-public class VernacularNameMapper implements RecordMapping<VernacularName> {
+public class VernacularNameMapper implements RecordMapping<VernacularNameRecord> {
 
 	private final ConversionService conversionService;
 
@@ -23,12 +22,12 @@ public class VernacularNameMapper implements RecordMapping<VernacularName> {
 	}
 
 	@Override
-	public VernacularName newRecord() {
-		return new VernacularName();
+	public VernacularNameRecord newRecord() {
+		return new VernacularNameRecord();
 	}
 
 	@Override
-	public void mapField(final VernacularName object, final String fieldName, final String value)
+	public void mapField(final VernacularNameRecord object, final String fieldName, final String value)
 			throws BindException {
 		var term = TermFactory.findTerm(fieldName);
 		if (term instanceof DcTerm dcTerm) {
@@ -42,7 +41,7 @@ public class VernacularNameMapper implements RecordMapping<VernacularName> {
 		}
 	}
 
-	private void mapDcTerm(VernacularName object, DcTerm dcTerm, String value) {
+	private void mapDcTerm(VernacularNameRecord object, DcTerm dcTerm, String value) {
 		switch (dcTerm) {
 		case identifier:
 			object.setIdentifier(value);
@@ -61,7 +60,7 @@ public class VernacularNameMapper implements RecordMapping<VernacularName> {
 		}
 	}
 
-	private void mapDwcTerm(VernacularName object, DwcTerm dwcTerm, String value) {
+	private void mapDwcTerm(VernacularNameRecord object, DwcTerm dwcTerm, String value) {
 		switch (dwcTerm) {
 		case countryCode:
 			object.setCountryCode(value);
@@ -89,7 +88,7 @@ public class VernacularNameMapper implements RecordMapping<VernacularName> {
 		}
 	}
 
-	private void mapGbifTerm(VernacularName object, GbifTerm gbifTerm, String value) {
+	private void mapGbifTerm(VernacularNameRecord object, GbifTerm gbifTerm, String value) {
 		switch (gbifTerm) {
 		case organismPart:
 			object.setOrganismPart(value);

@@ -39,7 +39,7 @@ public class ReferenceProcessingTest {
 
 	private ImportSession session;
 
-	private NonOwnedRecordProcessor<Reference> processor;
+	private NonOwnedRecordProcessor<Reference, ReferenceRecord> processor;
 
 	@BeforeEach
 	public void setUp() {
@@ -62,7 +62,7 @@ public class ReferenceProcessingTest {
 
 	@Test
 	public void testProcessNewReference() throws Exception {
-		var reference = new Reference();
+		var record = new ReferenceRecord();
 		var prevAuthority = new Organisation();
 		prevAuthority.setIdentifier("prev authority");
 		var taxon = new Taxon();
@@ -71,21 +71,21 @@ public class ReferenceProcessingTest {
 		taxon.setFamily("Araceae");
 		taxon.setAuthorities(Sets.newHashSet(prevAuthority));
 
-		reference.getTaxa().add(taxon);
-		reference.setType(ReferenceType.publication);
-		reference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
+		record.getTaxonIdentifiers().add("identifier");
+		record.setType(ReferenceType.publication);
+		record.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 
 		EasyMock.expect(organisationRepository.findByIdentifier("test source")).andReturn(Optional.of(source));
 		EasyMock.expect(taxonRepository.findByIdentifierNoFlush("identifier")).andReturn(Optional.of(taxon));
 		EasyMock.expect(referenceRepository.findByIdentifierNoFlush("http://build.e-monocot.org/test/test.pdf"))
 				.andReturn(Optional.empty());
 		EasyMock.replay(referenceRepository, organisationRepository, taxonRepository);
-		processor.process(reference);
+		var result = processor.process(record);
 		EasyMock.verify(referenceRepository, organisationRepository, taxonRepository);
-		assertEquals(Sets.newHashSet(taxon), reference.getTaxa());
-		assertEquals(reference, session.lookup(Reference.class, reference.getIdentifier()));
+		assertEquals(Sets.newHashSet(taxon), result.getTaxa());
+		assertEquals(result, session.lookup(ReferenceRecord.class, result.getIdentifier()));
 		assertEquals(Sets.newHashSet(source, prevAuthority), taxon.getAuthorities());
-		assertEquals(source, reference.getAuthority());
+		assertEquals(source, result.getAuthority());
 	}
 
 	@Test
@@ -100,21 +100,21 @@ public class ReferenceProcessingTest {
 		existingReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 		existingReference.setAuthority(source);
 
-		var newReference = new Reference();
+		var record = new ReferenceRecord();
 		var newTaxon = new Taxon();
 		newTaxon.setId(1L);
 		newTaxon.setIdentifier("newidentifier");
 		newTaxon.setFamily("Araceae");
-		newReference.getTaxa().add(newTaxon);
-		newReference.setType(ReferenceType.publication);
-		newReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
+		record.getTaxonIdentifiers().add("newidentifier");
+		record.setType(ReferenceType.publication);
+		record.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 
-		session.store(Reference.class, existingReference.getIdentifier(), existingReference);
+		session.store(ReferenceRecord.class, existingReference.getIdentifier(), existingReference);
 
 		EasyMock.expect(organisationRepository.findByIdentifier("test source")).andReturn(Optional.of(source));
 		EasyMock.expect(taxonRepository.findByIdentifierNoFlush("newidentifier")).andReturn(Optional.of(newTaxon));
 		EasyMock.replay(referenceRepository, organisationRepository, taxonRepository);
-		var result = processor.process(newReference);
+		var result = processor.process(record);
 		EasyMock.verify(referenceRepository, organisationRepository, taxonRepository);
 		assertNull(result);
 		assertEquals(Sets.newHashSet(taxon, newTaxon), existingReference.getTaxa());
@@ -133,21 +133,21 @@ public class ReferenceProcessingTest {
 		existingReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 		existingReference.setAuthority(source);
 
-		var newReference = new Reference();
+		var record = new ReferenceRecord();
 		var newTaxon = new Taxon();
 		newTaxon.setId(1L);
 		newTaxon.setIdentifier("newidentifier");
 		newTaxon.setFamily("Araceae");
-		newReference.getTaxa().add(newTaxon);
-		newReference.setType(ReferenceType.publication);
-		newReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
+		record.getTaxonIdentifiers().add("newidentifier");
+		record.setType(ReferenceType.publication);
+		record.setIdentifier("http://build.e-monocot.org/test/test.pdf");
 
 		EasyMock.expect(organisationRepository.findByIdentifier("test source")).andReturn(Optional.of(source));
 		EasyMock.expect(taxonRepository.findByIdentifierNoFlush("newidentifier")).andReturn(Optional.of(newTaxon));
 		EasyMock.expect(referenceRepository.findByIdentifierNoFlush("http://build.e-monocot.org/test/test.pdf"))
 				.andReturn(Optional.of(existingReference));
 		EasyMock.replay(referenceRepository, organisationRepository, taxonRepository);
-		processor.process(newReference);
+		processor.process(record);
 		EasyMock.verify(referenceRepository, organisationRepository, taxonRepository);
 		assertEquals(Sets.newHashSet(taxon, newTaxon), existingReference.getTaxa());
 		assertEquals(Sets.newHashSet(source), newTaxon.getAuthorities());
