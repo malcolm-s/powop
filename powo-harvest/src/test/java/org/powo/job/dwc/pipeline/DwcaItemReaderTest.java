@@ -1,6 +1,7 @@
 package org.powo.job.dwc.pipeline;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,18 +38,18 @@ public class DwcaItemReaderTest {
 		return new JobExecution(1L, new JobInstance(1L, "job"), builder.toJobParameters());
 	}
 
-	private void putMetadata(JobExecution execution, String file) {
+	private void putMetadata(JobExecution execution, String prefix, String file) {
 		var context = execution.getExecutionContext();
-		context.put("dwca.description.file", file);
-		context.put("dwca.description.fieldNames", new String[] {
+		context.put("dwca." + prefix + ".file", file);
+		context.put("dwca." + prefix + ".fieldNames", new String[] {
 				DwcTerm.taxonID.qualifiedName(),
 				DcTerm.description.qualifiedName(),
 				DcTerm.identifier.qualifiedName() });
-		context.put("dwca.description.defaultValues", new java.util.HashMap<String, String>());
-		context.put("dwca.description.encoding", "UTF-8");
-		context.put("dwca.description.ignoreHeaderLines", 0);
-		context.put("dwca.description.fieldsTerminatedBy", "\t");
-		context.put("dwca.description.fieldsEnclosedBy", '\u0000');
+		context.put("dwca." + prefix + ".defaultValues", new java.util.HashMap<String, String>());
+		context.put("dwca." + prefix + ".encoding", "UTF-8");
+		context.put("dwca." + prefix + ".ignoreHeaderLines", 0);
+		context.put("dwca." + prefix + ".fieldsTerminatedBy", "\t");
+		context.put("dwca." + prefix + ".fieldsEnclosedBy", '\u0000');
 	}
 
 	@Test
@@ -57,7 +58,7 @@ public class DwcaItemReaderTest {
 		Files.writeString(file, "urn:test:taxon:1\tFirst description\tdesc:1\n"
 				+ "urn:test:taxon:2\tSecond description\tdesc:2\n", StandardCharsets.UTF_8);
 		var execution = jobExecution();
-		putMetadata(execution, file.toString());
+		putMetadata(execution, "description", file.toString());
 		var reader = DwcaItemReader.create(definition(), execution, new DefaultBufferedReaderFactory(),
 				new DefaultConversionService());
 		reader.open(new ExecutionContext());
@@ -86,7 +87,7 @@ public class DwcaItemReaderTest {
 		var file = directory.resolve("description.txt");
 		Files.writeString(file, "urn:test:taxon:1\tIgnored\tdesc:1\n", StandardCharsets.UTF_8);
 		var execution = jobExecution("description.processing.mode", "SKIP_DESCRIPTIONS");
-		putMetadata(execution, file.toString());
+		putMetadata(execution, "description", file.toString());
 		var reader = DwcaItemReader.create(definition(), execution, new DefaultBufferedReaderFactory(),
 				new DefaultConversionService());
 		reader.open(new ExecutionContext());
@@ -99,7 +100,7 @@ public class DwcaItemReaderTest {
 		var file = directory.resolve("description.txt");
 		Files.writeString(file, "urn:test:taxon:1\tIgnored\tdesc:1\n", StandardCharsets.UTF_8);
 		var execution = jobExecution("description.processing.mode", "IMPORT_DESCRIPTIONS");
-		putMetadata(execution, file.toString());
+		putMetadata(execution, "description", file.toString());
 		execution.getExecutionContext().putString("description.processing.mode", "SKIP_WITH_ERROR");
 		var reader = DwcaItemReader.create(definition(), execution, new DefaultBufferedReaderFactory(),
 				new DefaultConversionService());
@@ -130,6 +131,51 @@ public class DwcaItemReaderTest {
 		assertEquals("default-identifier", description.getIdentifier());
 		assertTrue(description.getTaxonIdentifier().startsWith("urn:"));
 		reader.close();
+	}
+
+	@Test
+	public void testHeaderLinesAreSkipped(@TempDir java.nio.file.Path directory) throws Exception {
+		var file = directory.resolve("description.txt");
+		Files.writeString(file, "taxonID\tdescription\tidentifier\n"
+				+ "urn:test:taxon:1\tFirst description\tdesc:1\n", StandardCharsets.UTF_8);
+		var execution = jobExecution();
+		putMetadata(execution, "description", file.toString());
+		execution.getExecutionContext().put("dwca.description.ignoreHeaderLines", 1);
+		var reader = DwcaItemReader.create(definition(), execution, new DefaultBufferedReaderFactory(),
+				new DefaultConversionService());
+		reader.open(new ExecutionContext());
+		var description = (DescriptionRecord) reader.read();
+		assertEquals("urn:test:taxon:1", description.getTaxonIdentifier());
+		assertEquals("First description", description.getDescription());
+		assertNull(reader.read());
+		reader.close();
+	}
+
+	@Test
+	public void testEveryExtensionIsDisabledByItsSkipMode(@TempDir java.nio.file.Path directory) throws Exception {
+		var definitions = ImportDefinitionsTest.configuredDefinitions();
+		for (var definition : definitions.extensions()) {
+			var contentType = contentType(definition.jobParameter());
+			assertNotNull(contentType, definition.jobParameter());
+			var file = directory.resolve(definition.prefix() + ".txt");
+			Files.writeString(file, "urn:test:taxon:1\tvalue\tid:1\n", StandardCharsets.UTF_8);
+			var execution = jobExecution(contentType.getJobParameter(), contentType.getSkipMode());
+			putMetadata(execution, definition.prefix(), file.toString());
+			var reader = DwcaItemReader.create(definition, execution, new DefaultBufferedReaderFactory(),
+					new DefaultConversionService());
+			reader.open(new ExecutionContext());
+			assertNull(reader.read(), definition.prefix() + " must be skipped");
+			reader.close();
+		}
+	}
+
+	private ContentType contentType(String jobParameter) {
+		for (var contentType : ContentType.values()) {
+			if (contentType.getJobParameter().equals(jobParameter)) {
+				return contentType;
+			}
+		}
+		return null;
 	}
 
 }
