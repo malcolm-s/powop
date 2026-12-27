@@ -4,7 +4,7 @@
 
 Status on 22 December 2026: the platform is upgraded to Spring Boot 4.2.1 and uses Spring Data JPA for data access.
 The platform now uses Java 17, Spring Boot 4.2.1, Tomcat 11.0, Jakarta EE 6.1, Hibernate 7.4, Spring Data JPA, Spring Security 7.2, Spring Batch 6.1, Liquibase 5.0, Jackson 3.1 and Handlebars 4.6.1 with GeoTools 35.3 and JTS 1.20.
-SolrJ stays at 8.11.2 and the portal stays on Handlebars.
+SolrJ stays at 8.11.2. The portal uses JTE for the browse page and keeps Handlebars for its other views.
 The database starts clean, so the Batch 6 MariaDB sequences and the entity sequences are written into the base Liquibase schema.
 
 The branch first implemented the Java 17 and Spring Boot 3.5.16 checkpoint, then continued to Spring Boot 4.2.1.
