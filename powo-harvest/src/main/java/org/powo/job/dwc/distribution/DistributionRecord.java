@@ -9,7 +9,6 @@ import org.gbif.ecat.voc.ThreatStatus;
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.OwnedRecord;
 import org.powo.model.constants.Location;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -37,10 +36,5 @@ public final class DistributionRecord implements OwnedRecord {
 	private ThreatStatus threatStatus;
 
 	private final List<String> referenceIdentifiers = new ArrayList<>();
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Distribution;
-	}
 
 }

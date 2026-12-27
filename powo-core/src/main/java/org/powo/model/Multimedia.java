@@ -238,10 +238,5 @@ public class Multimedia extends SearchableObject implements NonOwned, Media {
 	 public Long getId() {
 		 return null;
 	 }
-	 @Transient
-	 public Set<Annotation> getAnnotations() {
-		 return null;
-	 }
-	 public void setAnnotations(Set<Annotation> annotations) {}
 
 }

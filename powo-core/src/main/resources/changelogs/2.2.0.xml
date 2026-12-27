@@ -87,4 +87,10 @@
     <dropTable tableName="jobconfiguration_parameters"/>
     <dropTable tableName="jobconfiguration"/>
   </changeSet>
+
+  <changeSet id="2026-12-27_1" author="powo">
+    <comment>Remove unused annotation table and sequence</comment>
+    <dropTable tableName="annotation"/>
+    <sql>DROP SEQUENCE IF EXISTS seq_annotation</sql>
+  </changeSet>
 </databaseChangeLog>

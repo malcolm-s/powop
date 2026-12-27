@@ -32,7 +32,7 @@ public class ImportStepFactoryTest {
 				fixture.stepExecution.getJobExecution(), new org.springframework.batch.infrastructure.item.file.DefaultBufferedReaderFactory(),
 				new DefaultConversionService());
 		var processor = new ImportProcessor(record -> null);
-		var listeners = new ImportStepListeners(new DwCProcessingExceptionProcessListener(null),
+		var listeners = new ImportStepListeners(new DwCProcessingExceptionProcessListener(),
 				new ChunkPerformanceLoggingListener());
 		return new ImportStepFactory(jobRepository, transactionManager, definitions, fixture.context,
 				reader, processor, writer, listeners);

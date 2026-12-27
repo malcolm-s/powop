@@ -8,7 +8,6 @@
     <mapping class="org.powo.model.identifier.Identifier"/>
     <mapping class="org.powo.model.job.Job"/>
     <mapping class="org.powo.model.source.Source"/>
-    <mapping class="org.powo.model.common.Annotation"/>
     <mapping class="org.powo.model.description.Distribution"/>
     <mapping class="org.powo.model.description.Description"/>
     <mapping class="org.powo.model.media.Image"/>

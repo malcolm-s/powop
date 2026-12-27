@@ -49,7 +49,6 @@ import org.powo.model.marshall.json.TaxonSerializer;
 import org.powo.model.registry.Organisation;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.solr.TaxonSolrInputDocument;
 import org.springframework.context.ApplicationContext;
 
@@ -129,9 +128,6 @@ public class Taxon extends SearchableObject {
 	private String namePublishedInString;
 
 	private NomenclaturalStatus nomenclaturalStatus;
-
-	@JsonIgnore
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	@JsonIgnore
 	private Reference namePublishedIn;
@@ -629,21 +625,6 @@ public class Taxon extends SearchableObject {
 	 *            the bibliographicCitation to set
 	 */
 	public void setBibliographicCitation(String bibliographicCitation) { this.bibliographicCitation = bibliographicCitation; }
-
-	/**
-	 * @return the annotations
-	 */
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Taxon'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	public Set<Annotation> getAnnotations() { return annotations; }
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	public void setAnnotations(Set<Annotation> annotations) { this.annotations = annotations; }
 
 	/**
 	 * @param reference

@@ -6,7 +6,6 @@ import java.util.Locale;
 
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.NonOwnedRecord;
-import org.powo.model.constants.RecordType;
 import org.powo.model.constants.ReferenceType;
 
 import lombok.Getter;
@@ -43,10 +42,5 @@ public final class ReferenceRecord implements NonOwnedRecord {
 	private ReferenceType type;
 
 	private String uri;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Reference;
-	}
 
 }

@@ -5,7 +5,6 @@ import org.gbif.ecat.voc.NomenclaturalStatus;
 import org.gbif.ecat.voc.Rank;
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.DarwinCoreRecord;
-import org.powo.model.constants.RecordType;
 import org.powo.model.constants.TaxonomicStatus;
 
 import lombok.Getter;
@@ -82,10 +81,5 @@ public final class TaxonRecord implements DarwinCoreRecord {
 	private String parentNameUsageIdentifier;
 
 	private String parentNameUsageName;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Taxon;
-	}
 
 }

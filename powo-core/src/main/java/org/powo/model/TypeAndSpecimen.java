@@ -32,7 +32,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
@@ -43,7 +42,6 @@ import org.gbif.ecat.voc.Sex;
 import org.gbif.ecat.voc.TypeStatus;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.TypeDesignationType;
 import org.powo.model.helpers.GeometryHelper;
 import org.powo.model.marshall.json.TaxonDeserializer;
@@ -113,9 +111,6 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 	 * @return
 	 */
 	 private Set<Taxon> taxa = new HashSet<Taxon>();
-
-	private Set<Annotation> annotations = new HashSet<Annotation>();
-
 
 	@Override
 	@Id
@@ -349,23 +344,6 @@ public class TypeAndSpecimen extends BaseData implements NonOwned, Searchable {
 	@JsonIgnore
 	public final String getClassName() {
 		return "TypeAndSpecimen";
-	}
-
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'TypeAndSpecimen'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JsonIgnore
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	private void updateLocation() {

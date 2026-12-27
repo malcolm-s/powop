@@ -13,7 +13,6 @@ import org.powo.model.BaseData;
 import org.powo.model.Image;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
-import org.powo.model.constants.RecordType;
 import org.powo.model.exception.NotFoundException;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
@@ -126,12 +125,11 @@ public class ImportContext implements ChunkListener {
 				.anyMatch(step -> step.getReadCount() > 0);
 	}
 
-	public void checkAuthority(RecordType recordType, Organisation authority) {
+	public void checkAuthority(Organisation authority) {
 		if (!source().getIdentifier().equals(authority.getIdentifier())) {
 			throw DarwinCoreProcessingException.wrongAuthority(
 					"Expected content at line " + lineNumber() + " to belong to " + source().getIdentifier()
-							+ " but found content belonging to " + authority.getIdentifier(),
-					recordType, lineNumber());
+							+ " but found content belonging to " + authority.getIdentifier());
 		}
 	}
 
@@ -158,8 +156,7 @@ public class ImportContext implements ChunkListener {
 		for (var violation : violations) {
 			message.append(violation.getPropertyPath()).append(" ").append(violation.getMessage());
 		}
-		throw DarwinCoreProcessingException.invalidValues(message.toString(),
-				RecordType.forClass(record.getClass()), readCount());
+		throw DarwinCoreProcessingException.invalidValues(message.toString());
 	}
 
 	public Object lookup(Class<?> type, String key) {

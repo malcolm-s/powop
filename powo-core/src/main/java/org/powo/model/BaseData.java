@@ -46,7 +46,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
  */
 @MappedSuperclass
 @JsonInclude(Include.NON_EMPTY)
-public abstract class BaseData extends Base implements Annotated {
+public abstract class BaseData extends Base {
 
 	private static final long serialVersionUID = 1L;
 

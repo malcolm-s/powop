@@ -24,7 +24,6 @@ import org.hibernate.proxy.HibernateProxy;
 import org.hibernate.proxy.LazyInitializer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.model.Annotation;
 
 /**
  *
@@ -33,29 +32,14 @@ import org.powo.model.Annotation;
  */
 public class BaseTest {
 
-	/**
-	 *
-	 */
-	private Annotation b1;
+	private Taxon b1;
 
-	/**
-	 *
-	 */
-	private Annotation b2;
+	private Taxon b2;
 
-	/**
-	 *
-	 */
-	private Object b3;
-
-	/**
-	 *
-	 */
 	@BeforeEach
 	public final void setUp() {
-		b1 = new Annotation();
-		b2 = new Annotation();
-
+		b1 = new Taxon();
+		b2 = new Taxon();
 	}
 
 	/**
@@ -86,7 +70,7 @@ public class BaseTest {
 		b1.setIdentifier("test");
 		b1.setId(1L);
 
-		var implementation = new Annotation();
+		var implementation = new Taxon();
 		implementation.setIdentifier("test");
 		implementation.setId(1L);
 
@@ -95,7 +79,7 @@ public class BaseTest {
 				.andReturn(implementation);
 		EasyMock.replay(initializer);
 
-		var proxy = new ProxyAnnotation(initializer);
+		var proxy = new ProxyTaxon(initializer);
 		proxy.setIdentifier("test");
 		proxy.setId(1L);
 
@@ -103,13 +87,13 @@ public class BaseTest {
 		EasyMock.verify(initializer);
 	}
 
-	private static class ProxyAnnotation extends Annotation implements HibernateProxy {
+	private static class ProxyTaxon extends Taxon implements HibernateProxy {
 
 		private static final long serialVersionUID = 1L;
 
 		private final LazyInitializer initializer;
 
-		ProxyAnnotation(LazyInitializer initializer) {
+		ProxyTaxon(LazyInitializer initializer) {
 			this.initializer = initializer;
 		}
 

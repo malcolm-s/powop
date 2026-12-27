@@ -103,20 +103,19 @@ public class DwcaRecordMapper<T extends DarwinCoreRecord> implements FieldSetMap
 	private void mapTaxonIdentifier(T object, String value) {
 		if (object instanceof OwnedRecord owned) {
 			if (Strings.isNullOrEmpty(value)) {
-				throw requiredTaxonIdentifier(object);
+				throw requiredTaxonIdentifier();
 			}
 			owned.setTaxonIdentifier(value);
 		} else if (object instanceof NonOwnedRecord nonOwned) {
 			if (Strings.isNullOrEmpty(value)) {
-				throw requiredTaxonIdentifier(object);
+				throw requiredTaxonIdentifier();
 			}
 			nonOwned.getTaxonIdentifiers().add(value);
 		}
 	}
 
-	private DarwinCoreProcessingException requiredTaxonIdentifier(T object) {
-		return DarwinCoreProcessingException.requiredField("Missing taxon identifier",
-				object.recordType(), object.getIdentifier());
+	private DarwinCoreProcessingException requiredTaxonIdentifier() {
+		return DarwinCoreProcessingException.requiredField("Missing taxon identifier");
 	}
 
 }

@@ -2,7 +2,6 @@ package org.powo.job.dwc.identifier;
 
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.OwnedRecord;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -22,10 +21,5 @@ public final class IdentifierRecord implements OwnedRecord {
 	private String subject;
 
 	private String title;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Identifier;
-	}
 
 }

@@ -35,7 +35,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
@@ -43,7 +42,6 @@ import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
 import org.hibernate.annotations.SortNatural;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.DescriptionType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -75,9 +73,6 @@ public class Description extends OwnedEntity {
 
 	@JsonIgnore
 	private Long id;
-
-	@JsonIgnore
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	@JsonIgnore
 	private Set<Reference> references = new HashSet<Reference>();
@@ -225,25 +220,6 @@ public class Description extends OwnedEntity {
 	@JsonIgnore
 	public final String getClassName() {
 		return "Description";
-	}
-
-	/**
-	 * @return the annotations
-	 */
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Description'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	/**

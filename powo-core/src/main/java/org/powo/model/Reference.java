@@ -29,14 +29,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
 
-import org.hibernate.annotations.Cascade;
-import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.ReferenceType;
 import org.powo.model.marshall.json.TaxonDeserializer;
 import org.powo.model.marshall.json.TaxonSerializer;
@@ -71,8 +67,6 @@ public class Reference extends BaseData implements NonOwned {
 	private Locale language;
 
 	private Set<Taxon> taxa = new HashSet<Taxon>();
-
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	private Long id;
 
@@ -227,26 +221,6 @@ public class Reference extends BaseData implements NonOwned {
 	@JsonDeserialize(contentUsing = TaxonDeserializer.class)
 	public void setTaxa(Set<Taxon> taxa) {
 		this.taxa = taxa;
-	}
-
-	/**
-	 * @return the annotations
-	 */
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Reference'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JsonIgnore
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	/**

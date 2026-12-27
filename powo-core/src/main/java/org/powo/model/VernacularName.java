@@ -16,9 +16,7 @@
  */
 package org.powo.model;
 
-import java.util.HashSet;
 import java.util.Locale;
-import java.util.Set;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -27,9 +25,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
@@ -37,9 +33,6 @@ import jakarta.validation.constraints.Size;
 
 import org.gbif.ecat.voc.LifeStage;
 import org.gbif.ecat.voc.Sex;
-import org.hibernate.annotations.Cascade;
-import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.Location;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -80,8 +73,6 @@ public class VernacularName extends OwnedEntity {
 	private String organismPart;
 
 	private String taxonRemarks;
-
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	private Taxon taxon;
 
@@ -230,25 +221,6 @@ public class VernacularName extends OwnedEntity {
 	@JsonIgnore
 	public final String getClassName() {
 		return "VernacularName";
-	}
-
-	@Override
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'VernacularName'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JsonIgnore
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	@Override
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	@Override

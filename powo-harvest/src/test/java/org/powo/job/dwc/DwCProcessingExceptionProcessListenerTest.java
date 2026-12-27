@@ -1,138 +1,98 @@
 package org.powo.job.dwc;
 
-import static org.easymock.EasyMock.capture;
-import static org.easymock.EasyMock.expect;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.easymock.EasyMock;
+import java.util.stream.Collectors;
+
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.description.DescriptionRecord;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
-import org.powo.model.Annotation;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
-import org.powo.model.constants.RecordType;
-import org.powo.persistence.repository.AnnotationRepository;
-import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.job.JobInstance;
-import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.step.StepExecution;
+import org.slf4j.LoggerFactory;
 import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
-import org.springframework.validation.BindException;
+
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 
 public class DwCProcessingExceptionProcessListenerTest {
 
-	private StepExecution stepExecution(String stepName) {
-		return new StepExecution(stepName, new JobExecution(1L, new JobInstance(1L, "job"), new JobParameters()));
+	private ListAppender<ILoggingEvent> attach() {
+		var logger = (Logger) LoggerFactory.getLogger(DwCProcessingExceptionProcessListener.class);
+		var appender = new ListAppender<ILoggingEvent>();
+		appender.start();
+		logger.addAppender(appender);
+		return appender;
+	}
+
+	private void detach(ListAppender<ILoggingEvent> appender) {
+		var logger = (Logger) LoggerFactory.getLogger(DwCProcessingExceptionProcessListener.class);
+		logger.detachAppender(appender);
+		appender.stop();
+	}
+
+	private String messages(ListAppender<ILoggingEvent> appender) {
+		return appender.list.stream().map(ILoggingEvent::getFormattedMessage)
+				.collect(Collectors.joining("\n"));
 	}
 
 	@Test
-	public void testStepNameToRecordType() {
-		assertEquals(RecordType.Taxon, DwCProcessingExceptionProcessListener.stepNameToRecordType("importCoreFile"));
-		assertEquals(RecordType.Taxon, DwCProcessingExceptionProcessListener.stepNameToRecordType("importLinksOnly"));
-		assertEquals(RecordType.Concept, DwCProcessingExceptionProcessListener.stepNameToRecordType("processTermFile"));
-		assertEquals(RecordType.Description,
-				DwCProcessingExceptionProcessListener.stepNameToRecordType("processDescriptionFile"));
-		assertNull(DwCProcessingExceptionProcessListener.stepNameToRecordType("unknown"));
-	}
-
-	@Test
-	public void testOnProcessErrorCreatesDarwinCoreAnnotation() {
-		var repository = (AnnotationRepository) EasyMock.createMock(AnnotationRepository.class);
-		var listener = new DwCProcessingExceptionProcessListener(repository);
-		listener.beforeStep(stepExecution("processDescriptionFile"));
+	public void testOnProcessErrorLogsDarwinCoreError() {
+		var listener = new DwCProcessingExceptionProcessListener();
 		var description = new DescriptionRecord();
 		description.setIdentifier("desc:1");
-		var exception = DarwinCoreProcessingException.requiredField("missing field",
-				RecordType.Description, "desc:1");
-		var captor = EasyMock.<Annotation>newCapture();
-		expect(repository.save(capture(captor))).andReturn(null);
-		EasyMock.replay(repository);
-		listener.onProcessError(description, exception);
-		EasyMock.verify(repository);
-		var annotation = captor.getValue();
-		assertEquals(RecordType.Description, annotation.getRecordType());
-		assertEquals(Long.valueOf(1L), annotation.getJobId());
-		assertEquals(AnnotationCode.BadField, annotation.getCode());
-		assertEquals("desc:1", annotation.getValue());
-		assertEquals(AnnotationType.Error, annotation.getType());
-		assertEquals("missing field", annotation.getText());
+		var exception = DarwinCoreProcessingException.requiredField("missing field");
+		var appender = attach();
+		try {
+			listener.onProcessError(description, exception);
+			assertTrue(messages(appender).contains("DarwinCoreProcessing error missing field"));
+		} finally {
+			detach(appender);
+		}
 	}
 
 	@Test
-	public void testOnProcessErrorWithNullItemUsesStepRecordType() {
-		var repository = (AnnotationRepository) EasyMock.createMock(AnnotationRepository.class);
-		var listener = new DwCProcessingExceptionProcessListener(repository);
-		listener.beforeStep(stepExecution("importCoreFile"));
-		var captor = EasyMock.<Annotation>newCapture();
-		expect(repository.save(capture(captor))).andReturn(null);
-		EasyMock.replay(repository);
-		listener.onProcessError(null, new IllegalStateException("process failed"));
-		EasyMock.verify(repository);
-		var annotation = captor.getValue();
-		assertEquals(RecordType.Taxon, annotation.getRecordType());
-		assertEquals(AnnotationCode.BadData, annotation.getCode());
-		assertEquals(AnnotationType.Error, annotation.getType());
-		assertTrue(annotation.getValue().contains("unparsed item"));
-		assertEquals("process failed", annotation.getText());
+	public void testOnProcessErrorWithNullItemLogsProcessError() {
+		var listener = new DwCProcessingExceptionProcessListener();
+		var appender = attach();
+		try {
+			listener.onProcessError(null, new IllegalStateException("process failed"));
+			var text = messages(appender);
+			assertTrue(text.contains("unparsed item"));
+			assertTrue(text.contains("process failed"));
+		} finally {
+			detach(appender);
+		}
 	}
 
 	@Test
-	public void testOnReadErrorWithMissingRecordCause() {
-		var repository = (AnnotationRepository) EasyMock.createMock(AnnotationRepository.class);
-		var listener = new DwCProcessingExceptionProcessListener(repository);
-		listener.beforeStep(stepExecution("processReferenceFile"));
+	public void testOnReadErrorLogsLineAndCause() {
+		var listener = new DwCProcessingExceptionProcessListener();
 		var cause = DarwinCoreProcessingException.cannotFind("taxon:missing");
 		var exception = new FlatFileParseException("parse failed", cause, "input", 3);
-		var captor = EasyMock.<Annotation>newCapture();
-		expect(repository.save(capture(captor))).andReturn(null);
-		EasyMock.replay(repository);
-		listener.onReadError(exception);
-		EasyMock.verify(repository);
-		var annotation = captor.getValue();
-		assertEquals(RecordType.Reference, annotation.getRecordType());
-		assertEquals(AnnotationCode.BadIdentifier, annotation.getCode());
-		assertEquals("taxon:missing", annotation.getValue());
-		assertEquals(AnnotationType.Error, annotation.getType());
-		assertTrue(annotation.getText().contains("parse failed"));
+		var appender = attach();
+		try {
+			listener.onReadError(exception);
+			var text = messages(appender);
+			assertTrue(text.contains("Read error at line 3"));
+			assertTrue(text.contains("Cannot find a taxon with identifier taxon:missing"));
+		} finally {
+			detach(appender);
+		}
 	}
 
 	@Test
-	public void testOnReadErrorWithBindExceptionCause() {
-		var repository = (AnnotationRepository) EasyMock.createMock(AnnotationRepository.class);
-		var listener = new DwCProcessingExceptionProcessListener(repository);
-		listener.beforeStep(stepExecution("processImageFile"));
-		var cause = new BindException(new Object(), "target");
-		var exception = new FlatFileParseException("parse failed", cause, "input", 4);
-		var captor = EasyMock.<Annotation>newCapture();
-		expect(repository.save(capture(captor))).andReturn(null);
-		EasyMock.replay(repository);
-		listener.onReadError(exception);
-		EasyMock.verify(repository);
-		var annotation = captor.getValue();
-		assertEquals(RecordType.Image, annotation.getRecordType());
-		assertEquals(AnnotationCode.BadField, annotation.getCode());
-		assertNull(annotation.getValue());
-	}
-
-	@Test
-	public void testOnReadErrorWithoutCauseSetsNoCode() {
-		var repository = (AnnotationRepository) EasyMock.createMock(AnnotationRepository.class);
-		var listener = new DwCProcessingExceptionProcessListener(repository);
-		listener.beforeStep(stepExecution("processDistributionFile"));
+	public void testOnReadErrorWithoutCauseLogsLineAndMessage() {
+		var listener = new DwCProcessingExceptionProcessListener();
 		var exception = new FlatFileParseException("parse failed", "input", 5);
-		var captor = EasyMock.<Annotation>newCapture();
-		expect(repository.save(capture(captor))).andReturn(null);
-		EasyMock.replay(repository);
-		listener.onReadError(exception);
-		EasyMock.verify(repository);
-		var annotation = captor.getValue();
-		assertEquals(RecordType.Distribution, annotation.getRecordType());
-		assertNull(annotation.getCode());
-		assertEquals(AnnotationType.Error, annotation.getType());
-		assertEquals(exception.getMessage(), annotation.getText());
+		var appender = attach();
+		try {
+			listener.onReadError(exception);
+			var text = messages(appender);
+			assertTrue(text.contains("Read error at line 5"));
+			assertTrue(text.contains("parse failed"));
+		} finally {
+			detach(appender);
+		}
 	}
 
 }

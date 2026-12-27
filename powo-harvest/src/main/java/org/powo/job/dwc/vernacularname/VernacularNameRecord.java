@@ -7,7 +7,6 @@ import org.gbif.ecat.voc.Sex;
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.OwnedRecord;
 import org.powo.model.constants.Location;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -47,10 +46,5 @@ public final class VernacularNameRecord implements OwnedRecord {
 	private String temporal;
 
 	private String vernacularName;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.VernacularName;
-	}
 
 }

@@ -8,7 +8,6 @@ import org.gbif.ecat.voc.Sex;
 import org.gbif.ecat.voc.TypeStatus;
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.NonOwnedRecord;
-import org.powo.model.constants.RecordType;
 import org.powo.model.constants.TypeDesignationType;
 
 import lombok.Getter;
@@ -61,10 +60,5 @@ public final class TypeAndSpecimenRecord implements NonOwnedRecord {
 	private String verbatimLatitude;
 
 	private String verbatimLongitude;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.TypeAndSpecimen;
-	}
 
 }

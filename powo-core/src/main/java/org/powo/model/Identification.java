@@ -1,22 +1,14 @@
 package org.powo.model;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 
-import org.hibernate.annotations.Cascade;
-import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.joda.time.DateTime;
 import org.powo.model.hibernate.JodaDateTimeConverter;
 
@@ -27,8 +19,6 @@ import org.powo.model.hibernate.JodaDateTimeConverter;
 public class Identification extends OwnedEntity {
 
 	private static final long serialVersionUID = -5101558921584538122L;
-
-	private Set<Annotation> annotations = new HashSet<>();
 
 	private DateTime dateIdentified;
 
@@ -47,15 +37,6 @@ public class Identification extends OwnedEntity {
 	private Taxon taxon;
 
 	private String typeStatus;
-
-	@Override
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Identification'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
 
 	@Convert(converter = JodaDateTimeConverter.class)
 	public DateTime getDateIdentified() {
@@ -96,11 +77,6 @@ public class Identification extends OwnedEntity {
 
 	public String getTypeStatus() {
 		return typeStatus;
-	}
-
-	@Override
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	public void setDateIdentified(DateTime dateIdentified) {

@@ -39,7 +39,7 @@ public final class NonOwnedRecordProcessor<T extends BaseData & NonOwned, R exte
 		if (persisted == null) {
 			return create(record, taxon);
 		}
-		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		context.checkAuthority(persisted.getAuthority());
 		if (context.isUnmodified(persisted, record.getCommonFields())) {
 			if (!persisted.getTaxa().contains(taxon)) {
 				bind(persisted, record);

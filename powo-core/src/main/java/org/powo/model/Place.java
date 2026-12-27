@@ -16,25 +16,16 @@
  */
 package org.powo.model;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
 
 import org.apache.solr.common.SolrInputDocument;
-import org.hibernate.annotations.Cascade;
-import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.marshall.json.ShapeDeserializer;
 import org.powo.model.marshall.json.ShapeSerializer;
 import org.slf4j.Logger;
@@ -84,8 +75,6 @@ public class Place extends SearchableObject {
 	 */
 	@Column
 	private Point point;
-
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	DatabaseType x;
 	@Id
@@ -197,23 +186,6 @@ public class Place extends SearchableObject {
 			//an empty Envelope
 			return new Envelope();
 		}
-	}
-
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Place'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JsonIgnore
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	@Override

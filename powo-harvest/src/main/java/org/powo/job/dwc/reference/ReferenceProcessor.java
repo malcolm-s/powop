@@ -45,7 +45,7 @@ public final class ReferenceProcessor implements RecordProcessor<ReferenceRecord
 		if (persisted == null) {
 			return create(record, taxon);
 		}
-		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		context.checkAuthority(persisted.getAuthority());
 		if (context.isUnmodified(persisted, record.getCommonFields())) {
 			bind(persisted, record);
 			link(persisted, taxon, taxonIdentifier);

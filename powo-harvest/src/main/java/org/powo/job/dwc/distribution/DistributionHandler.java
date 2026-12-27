@@ -4,7 +4,6 @@ import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.Distribution;
-import org.powo.model.constants.RecordType;
 import org.powo.persistence.repository.DistributionRepository;
 
 /**
@@ -31,8 +30,7 @@ public final class DistributionHandler implements OwnedRecordHandler<Distributio
 		if (record.getLocation() == null) {
 			throw DarwinCoreProcessingException.requiredField(
 					"Distribution " + record.getIdentifier() + " at line " + context.lineNumber()
-							+ " has no location set",
-					RecordType.Distribution, context.readCount());
+							+ " has no location set");
 		}
 	}
 

@@ -4,7 +4,6 @@ import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.MeasurementOrFact;
-import org.powo.model.constants.RecordType;
 import org.powo.persistence.repository.MeasurementOrFactRepository;
 
 /**
@@ -31,8 +30,7 @@ public final class MeasurementOrFactHandler
 	public void validate(MeasurementOrFactRecord record) {
 		if (record.getMeasurementType() == null) {
 			throw DarwinCoreProcessingException.requiredField(
-					record.getIdentifier() + " has no measurement type set",
-					RecordType.MeasurementOrFact, context.readCount());
+					record.getIdentifier() + " has no measurement type set");
 		}
 	}
 

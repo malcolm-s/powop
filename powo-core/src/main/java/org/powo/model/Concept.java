@@ -29,14 +29,12 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.validation.constraints.Size;
 
 import org.apache.solr.common.SolrInputDocument;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.marshall.json.ImageDeserializer;
 import org.powo.model.marshall.json.ImageSerializer;
 import org.powo.model.marshall.json.ReferenceDeserializer;
@@ -47,7 +45,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 
@@ -64,8 +61,6 @@ public class Concept extends SearchableObject implements NonOwned {
 	private static final long serialVersionUID = 3341900807619517602L;
 
 	private Set<Taxon> taxa = new HashSet<Taxon>();
-
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	private Reference source;
 
@@ -165,26 +160,6 @@ public class Concept extends SearchableObject implements NonOwned {
 	@JsonDeserialize(contentUsing = TaxonDeserializer.class)
 	public void setTaxa(Set<Taxon> taxa) {
 		this.taxa = taxa;
-	}
-
-	/**
-	 * @return the annotations
-	 */
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Concept'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JsonIgnore
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	@Override

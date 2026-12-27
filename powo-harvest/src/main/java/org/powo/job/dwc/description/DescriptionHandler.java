@@ -4,7 +4,6 @@ import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.Description;
-import org.powo.model.constants.RecordType;
 import org.powo.persistence.repository.DescriptionRepository;
 
 /**
@@ -31,14 +30,12 @@ public final class DescriptionHandler implements OwnedRecordHandler<Description,
 		if (record.getTypes() == null) {
 			throw DarwinCoreProcessingException.requiredField(
 					"Description " + record.getIdentifier() + " at line " + context.lineNumber()
-							+ " has no Feature set",
-					RecordType.Description, context.readCount());
+							+ " has no Feature set");
 		}
 		if (record.getDescription() == null || record.getDescription().length() == 0) {
 			throw DarwinCoreProcessingException.requiredField(
 					"Description " + record.getIdentifier() + " at line " + context.lineNumber()
-							+ " has no Content set",
-					RecordType.Description, context.readCount());
+							+ " has no Content set");
 		}
 	}
 

@@ -17,14 +17,12 @@
 package org.powo.model.registry;
 
 import java.util.List;
-import java.util.Set;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
@@ -34,10 +32,8 @@ import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
-import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.validator.constraints.Length;
 import jakarta.validation.constraints.NotEmpty;
-import org.powo.model.Annotation;
 import org.powo.model.Base;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -62,7 +58,7 @@ import lombok.ToString;
 @Entity
 @Getter
 @Setter
-@ToString(exclude = { "resources", "annotations" })
+@ToString(exclude = "resources")
 @JsonInclude(Include.NON_NULL)
 @JsonPropertyOrder(alphabetic=true)
 @Builder
@@ -103,22 +99,10 @@ public class Organisation extends Base implements Comparable<Organisation> {
 	@Fetch(FetchMode.SELECT)
 	private List<Resource> resources;
 
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Organisation'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JsonIgnore
-	private Set<Annotation> annotations;
-
 	@Override
 	@JsonIgnore(false)
 	public String getIdentifier() {
 		return identifier;
-	}
-
-	@JsonIgnore
-	public Set<Annotation> getAnnotations() {
-		return annotations;
 	}
 
 	@Transient

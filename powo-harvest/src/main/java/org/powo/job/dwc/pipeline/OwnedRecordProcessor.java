@@ -34,7 +34,7 @@ public final class OwnedRecordProcessor<T extends OwnedEntity, R extends OwnedRe
 		if (persisted == null) {
 			return create(record, taxon);
 		}
-		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		context.checkAuthority(persisted.getAuthority());
 		if (context.isUnmodified(persisted, record.getCommonFields())) {
 			bind(persisted, record);
 			return persisted;

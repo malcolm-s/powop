@@ -26,22 +26,16 @@ import java.util.UUID;
 import javax.sql.DataSource;
 
 import org.powo.model.constants.TaxonomicStatus;
-import org.powo.model.Annotation;
-import org.powo.model.Base;
 import org.powo.model.Description;
 import org.powo.model.Distribution;
 import org.powo.model.Image;
 import org.powo.model.Place;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
-import org.powo.model.constants.AnnotationCode;
-import org.powo.model.constants.AnnotationType;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
-import org.powo.model.constants.RecordType;
 import org.powo.model.registry.Organisation;
 import org.powo.model.registry.Resource;
-import org.powo.persistence.repository.AnnotationRepository;
 import org.powo.persistence.repository.ImageRepository;
 import org.powo.persistence.repository.OrganisationRepository;
 import org.powo.persistence.repository.ReferenceRepository;
@@ -88,9 +82,6 @@ public class DataManagementSupport {
 	private ImageRepository imageRepository;
 
 	@Autowired
-	private AnnotationRepository annotationRepository;
-
-	@Autowired
 	private OrganisationRepository organisationRepository;
 
 	@Autowired
@@ -121,8 +112,6 @@ public class DataManagementSupport {
 						taxonRepository.save((Taxon) obj);
 					} else if (obj.getClass().equals(Image.class)) {
 						imageRepository.save((Image) obj);
-					} else if (obj.getClass().equals(Annotation.class)) {
-						annotationRepository.save((Annotation) obj);
 					} else if (obj.getClass().equals(Organisation.class)) {
 						organisationRepository.save((Organisation) obj);
 					} else if (obj.getClass().equals(Reference.class)) {
@@ -186,29 +175,6 @@ public class DataManagementSupport {
 		place.setTitle(name);
 		setUp.add(place);
 		return place;
-	}
-
-	/**
-	 *
-	 * @param jobId set the job id
-	 * @param object set the object id
-	 * @param type Set the annotation type
-	 * @param recordType Set the record type
-	 * @param code Set the annotation code
-	 * @param source TODO
-	 * @return an annotation
-	 */
-	public Annotation createAnnotation(Long jobId,
-			Base object, AnnotationType type,
-			RecordType recordType, AnnotationCode code, Organisation source) {
-		var annotation = new Annotation();
-		annotation.setAnnotatedObj(object);
-		annotation.setJobId(jobId);
-		annotation.setType(type);
-		annotation.setRecordType(recordType);
-		annotation.setCode(code);
-		annotation.setAuthority(source);
-		return annotation;
 	}
 
 	/**
@@ -285,17 +251,6 @@ public class DataManagementSupport {
 		}
 		setUp.add(taxon);
 		return taxon;
-	}
-
-	/**
-	 * @param base
-	 *            Set the annotated object
-	 * @return a new annotation
-	 */
-	public Annotation createAnnotation(Base base) {
-		var annotation = new Annotation();
-		annotation.setAnnotatedObj(base);
-		return annotation;
 	}
 
 	/**

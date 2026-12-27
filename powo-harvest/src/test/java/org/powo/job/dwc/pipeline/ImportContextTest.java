@@ -18,7 +18,6 @@ import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.model.Image;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
-import org.powo.model.constants.RecordType;
 import org.powo.model.exception.NotFoundException;
 
 public class ImportContextTest {
@@ -82,9 +81,9 @@ public class ImportContextTest {
 		fixture.expectSource().anyTimes();
 		fixture.replay();
 		fixture.context.nextLineNumber();
-		fixture.context.checkAuthority(RecordType.Taxon, fixture.source);
+		fixture.context.checkAuthority(fixture.source);
 		assertThrows(DarwinCoreProcessingException.class, () -> fixture.context.checkAuthority(
-				RecordType.Taxon, fixture.otherOrganisation("other")));
+				fixture.otherOrganisation("other")));
 		fixture.verify();
 	}
 

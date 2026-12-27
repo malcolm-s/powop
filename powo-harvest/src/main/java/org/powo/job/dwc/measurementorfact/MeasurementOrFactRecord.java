@@ -5,7 +5,6 @@ import org.joda.time.DateTime;
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.OwnedRecord;
 import org.powo.model.constants.MeasurementUnit;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -39,10 +38,5 @@ public final class MeasurementOrFactRecord implements OwnedRecord {
 	private String bibliographicCitation;
 
 	private String source;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.MeasurementOrFact;
-	}
 
 }

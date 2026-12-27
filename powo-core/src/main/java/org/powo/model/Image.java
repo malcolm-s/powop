@@ -34,19 +34,16 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.validation.constraints.Size;
 
 import org.apache.solr.common.SolrInputDocument;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.marshall.json.TaxonDeserializer;
 import org.powo.model.marshall.json.TaxonSerializer;
 import org.powo.model.solr.ImageSolrInputDocument;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 
@@ -72,8 +69,6 @@ public class Image extends Multimedia {
 	private String accessUri;
 
 	private Set<Taxon> taxa = new HashSet<Taxon>();
-
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	private String associatedObservationReference;
 
@@ -180,27 +175,6 @@ public class Image extends Multimedia {
 	@JsonDeserialize(contentUsing = TaxonDeserializer.class)
 	public void setTaxa(Set<Taxon> taxa) {
 		this.taxa = taxa;
-	}
-
-	/* (non-Javadoc)
-	 * @see org.powo.model.Multimedia#getAnnotations()
-	 */
-	@Override
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Image'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JsonIgnore
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/* (non-Javadoc)
-	 * @see org.powo.model.Multimedia#setAnnotations(java.util.Set)
-	 */
-	@Override
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	public String getAssociatedObservationReference() {

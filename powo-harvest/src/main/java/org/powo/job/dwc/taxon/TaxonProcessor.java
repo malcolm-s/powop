@@ -28,7 +28,7 @@ public final class TaxonProcessor implements RecordProcessor<TaxonRecord> {
 			return create(record);
 		}
 
-		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		context.checkAuthority(persisted.getAuthority());
 		if (!context.isUnmodified(persisted, record.getCommonFields())) {
 			context.copyCommonFields(persisted, record.getCommonFields());
 			copyTaxonFields(persisted, record);

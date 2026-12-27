@@ -32,7 +32,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
@@ -43,7 +42,6 @@ import org.gbif.ecat.voc.OccurrenceStatus;
 import org.gbif.ecat.voc.ThreatStatus;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.SQLRestriction;
 import org.powo.model.constants.Location;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -74,9 +72,6 @@ public class Distribution extends OwnedEntity {
 	private EstablishmentMeans establishmentMeans;
 
 	private ThreatStatus threatStatus;
-
-	@JsonIgnore
-	private Set<Annotation> annotations = new HashSet<Annotation>();
 
 	@JsonIgnore
 	private Set<Reference> references = new HashSet<Reference>();
@@ -143,25 +138,6 @@ public class Distribution extends OwnedEntity {
 	 */
 	public void setTaxon(Taxon newTaxon) {
 		this.taxon = newTaxon;
-	}
-
-	/**
-	 * @return the annotations
-	 */
-	@OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-	@JoinColumn(name = "annotatedObjId")
-	@SQLRestriction("annotatedObjType = 'Distribution'")
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	public Set<Annotation> getAnnotations() {
-		return annotations;
-	}
-
-	/**
-	 * @param annotations
-	 *            the annotations to set
-	 */
-	public void setAnnotations(Set<Annotation> annotations) {
-		this.annotations = annotations;
 	}
 
 	/**

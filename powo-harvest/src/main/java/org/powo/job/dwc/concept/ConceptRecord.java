@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.NonOwnedRecord;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -31,10 +30,5 @@ public final class ConceptRecord implements NonOwnedRecord {
 	private String sourceIdentifier;
 
 	private String prefSymbolIdentifier;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Concept;
-	}
 
 }

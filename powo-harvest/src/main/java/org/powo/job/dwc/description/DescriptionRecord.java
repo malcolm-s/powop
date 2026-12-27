@@ -8,7 +8,6 @@ import java.util.SortedSet;
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.OwnedRecord;
 import org.powo.model.constants.DescriptionType;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -38,10 +37,5 @@ public final class DescriptionRecord implements OwnedRecord {
 	private SortedSet<DescriptionType> types;
 
 	private final List<String> referenceIdentifiers = new ArrayList<>();
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Description;
-	}
 
 }

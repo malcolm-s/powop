@@ -9,7 +9,6 @@ import org.powo.job.dwc.pipeline.NonOwnedRecord;
 import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.MediaFormat;
 import org.powo.model.constants.MediaType;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -85,10 +84,5 @@ public final class ImageRecord implements NonOwnedRecord {
 	private Integer pixelYDimension;
 
 	private Double rating;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Image;
-	}
 
 }

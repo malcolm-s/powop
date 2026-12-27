@@ -4,7 +4,6 @@ import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.VernacularName;
-import org.powo.model.constants.RecordType;
 import org.powo.persistence.repository.VernacularNameRepository;
 
 /**
@@ -30,8 +29,7 @@ public final class VernacularNameHandler implements OwnedRecordHandler<Vernacula
 	public void validate(VernacularNameRecord record) {
 		if (record.getVernacularName() == null) {
 			throw DarwinCoreProcessingException.requiredField(
-					record.getIdentifier() + " has no vernacular name set",
-					RecordType.VernacularName, context.readCount());
+					record.getIdentifier() + " has no vernacular name set");
 		}
 	}
 

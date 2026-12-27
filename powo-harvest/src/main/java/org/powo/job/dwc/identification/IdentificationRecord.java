@@ -3,7 +3,6 @@ package org.powo.job.dwc.identification;
 import org.joda.time.DateTime;
 import org.powo.job.dwc.pipeline.CommonFields;
 import org.powo.job.dwc.pipeline.OwnedRecord;
-import org.powo.model.constants.RecordType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -31,10 +30,5 @@ public final class IdentificationRecord implements OwnedRecord {
 	private String identifiedBy;
 
 	private String typeStatus;
-
-	@Override
-	public RecordType recordType() {
-		return RecordType.Identification;
-	}
 
 }

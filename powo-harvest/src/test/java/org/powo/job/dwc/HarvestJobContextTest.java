@@ -29,14 +29,12 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 import org.powo.harvest.common.ChunkPerformanceLoggingListener;
 import org.powo.harvest.config.HarvestConversionConfiguration;
-import org.powo.model.Annotation;
 import org.powo.harvest.common.GetResourceClient;
 import org.powo.harvest.common.HarvestRunListener;
 import org.powo.harvest.jobconfig.DarwinCoreArchiveHarvestingJobConfiguration;
 import org.powo.harvest.service.HarvestRunService;
 import org.powo.job.dwc.read.ArchiveMetadataReader;
 import org.powo.job.dwc.read.ArchiveUnpacker;
-import org.powo.persistence.repository.AnnotationRepository;
 import org.powo.persistence.repository.ConceptRepository;
 import org.powo.persistence.repository.DescriptionRepository;
 import org.powo.persistence.repository.DistributionRepository;
@@ -159,11 +157,6 @@ public class HarvestJobContextTest {
 		}
 
 		@Bean
-		public AnnotationRepository annotations() {
-			return EasyMock.createNiceMock(AnnotationRepository.class);
-		}
-
-		@Bean
 		public DescriptionRepository descriptions() {
 			return EasyMock.createNiceMock(DescriptionRepository.class);
 		}
@@ -250,8 +243,8 @@ public class HarvestJobContextTest {
 		}
 
 		@Bean
-		public DwCProcessingExceptionProcessListener exceptionListener(AnnotationRepository annotations) {
-			return new DwCProcessingExceptionProcessListener(annotations);
+		public DwCProcessingExceptionProcessListener exceptionListener() {
+			return new DwCProcessingExceptionProcessListener();
 		}
 
 		@Bean
@@ -316,9 +309,7 @@ public class HarvestJobContextTest {
 			expect(taxa.findByIdentifier(anyString())).andReturn(Optional.of(taxon)).anyTimes();
 			expect(descriptions.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
 			expect(references.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
-			var annotations = context.getBean(AnnotationRepository.class);
-			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();
-			EasyMock.replay(organisations, resources, taxa, descriptions, references, annotations);
+			EasyMock.replay(organisations, resources, taxa, descriptions, references);
 			var job = context.getBean(Job.class);
 			var parameters = new JobParametersBuilder()
 					.addString("authority.uri", "http://localhost:" + server.getAddress().getPort() + "/descriptions.zip")
@@ -371,9 +362,7 @@ public class HarvestJobContextTest {
 			expect(organisations.findByIdentifier(anyString())).andReturn(Optional.of(organisation)).anyTimes();
 			expect(resources.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
 			expect(taxa.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
-			var annotations = context.getBean(AnnotationRepository.class);
-			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();
-			EasyMock.replay(organisations, resources, taxa, annotations);
+			EasyMock.replay(organisations, resources, taxa);
 			var job = context.getBean(Job.class);
 			var parameters = new JobParametersBuilder()
 					.addString("authority.uri", "http://localhost:" + server.getAddress().getPort() + "/names.zip")
@@ -434,9 +423,7 @@ public class HarvestJobContextTest {
 					return taxon;
 				}));
 			}).anyTimes();
-			var annotations = context.getBean(AnnotationRepository.class);
-			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();
-			EasyMock.replay(organisations, resources, taxa, annotations);
+			EasyMock.replay(organisations, resources, taxa);
 			var job = context.getBean(Job.class);
 			var parameters = new JobParametersBuilder()
 					.addString("authority.uri", "http://localhost:" + server.getAddress().getPort() + "/taxonomy.zip")
@@ -501,9 +488,7 @@ public class HarvestJobContextTest {
 			organisation.setIdentifier("test");
 			expect(organisations.findByIdentifier(anyString())).andReturn(Optional.of(organisation)).anyTimes();
 			expect(resources.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
-			var annotations = context.getBean(AnnotationRepository.class);
-			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();
-			EasyMock.replay(organisations, resources, annotations);
+			EasyMock.replay(organisations, resources);
 			var job = context.getBean(Job.class);
 			var parameters = new JobParametersBuilder()
 					.addString("authority.uri", "http://localhost:" + server.getAddress().getPort() + "/descriptions.zip")
