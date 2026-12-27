@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.pipeline.ImportSessionTestFixture;
+import org.powo.job.dwc.pipeline.ImportContextTestFixture;
 import org.powo.model.Taxon;
 import org.springframework.batch.core.step.StepExecution;
 
@@ -19,7 +19,7 @@ public class TaxonAuthorityProcessorTest {
 		return record;
 	}
 
-	private void previousImport(ImportSessionTestFixture fixture, long readCount) {
+	private void previousImport(ImportContextTestFixture fixture, long readCount) {
 		var previous = new StepExecution("importCoreFile", fixture.stepExecution.getJobExecution());
 		previous.setReadCount(readCount);
 		fixture.stepExecution.getJobExecution().addStepExecution(previous);
@@ -27,14 +27,14 @@ public class TaxonAuthorityProcessorTest {
 
 	@Test
 	public void testAddsAuthorityToLoadedTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		previousImport(fixture, 1);
 		var taxon = new Taxon();
 		taxon.setIdentifier("taxon:1");
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(taxon));
 		fixture.expectSource();
 		fixture.replay();
-		var result = new TaxonAuthorityProcessor(fixture.session).process(record("taxon:1"));
+		var result = new TaxonAuthorityProcessor(fixture.context).process(record("taxon:1"));
 		assertNull(result);
 		assertTrue(taxon.getAuthorities().contains(fixture.source));
 		fixture.verify();
@@ -42,21 +42,21 @@ public class TaxonAuthorityProcessorTest {
 
 	@Test
 	public void testSkipsWhenNoRowsWereImported() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		previousImport(fixture, 0);
 		fixture.replay();
-		var result = new TaxonAuthorityProcessor(fixture.session).process(record("taxon:1"));
+		var result = new TaxonAuthorityProcessor(fixture.context).process(record("taxon:1"));
 		assertNull(result);
 		fixture.verify();
 	}
 
 	@Test
 	public void testSkipsMissingIdentifierAndMissingTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		previousImport(fixture, 1);
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.empty());
 		fixture.replay();
-		var processor = new TaxonAuthorityProcessor(fixture.session);
+		var processor = new TaxonAuthorityProcessor(fixture.context);
 		assertNull(processor.process(record(null)));
 		assertNull(processor.process(record("taxon:1")));
 		fixture.verify();

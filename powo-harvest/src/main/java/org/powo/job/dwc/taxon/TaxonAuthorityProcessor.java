@@ -1,6 +1,6 @@
 package org.powo.job.dwc.taxon;
 
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.RecordProcessor;
 import org.powo.model.Taxon;
 
@@ -11,27 +11,27 @@ import org.powo.model.Taxon;
  */
 public final class TaxonAuthorityProcessor implements RecordProcessor<TaxonRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
-	public TaxonAuthorityProcessor(ImportSession session) {
-		this.session = session;
+	public TaxonAuthorityProcessor(ImportContext context) {
+		this.context = context;
 	}
 
 	@Override
 	public Taxon process(TaxonRecord record) throws Exception {
-		session.nextLineNumber();
-		if (!session.hasImportedRows()) {
+		context.nextLineNumber();
+		if (!context.hasImportedRows()) {
 			return null;
 		}
 		var identifier = record.getIdentifier();
 		if (identifier == null || identifier.isEmpty()) {
 			return null;
 		}
-		var taxon = session.taxon(identifier);
+		var taxon = context.taxon(identifier);
 		if (taxon == null) {
 			return null;
 		}
-		taxon.addAuthorityToTaxonAndRelatedTaxa(session.source());
+		taxon.addAuthorityToTaxonAndRelatedTaxa(context.source());
 		return null;
 	}
 

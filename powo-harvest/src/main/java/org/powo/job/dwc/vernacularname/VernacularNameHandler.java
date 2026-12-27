@@ -1,7 +1,7 @@
 package org.powo.job.dwc.vernacularname;
 
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.VernacularName;
 import org.powo.model.constants.RecordType;
@@ -12,12 +12,12 @@ import org.powo.persistence.repository.VernacularNameRepository;
  */
 public final class VernacularNameHandler implements OwnedRecordHandler<VernacularName, VernacularNameRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
 	private final VernacularNameRepository repository;
 
-	public VernacularNameHandler(ImportSession session, VernacularNameRepository repository) {
-		this.session = session;
+	public VernacularNameHandler(ImportContext context, VernacularNameRepository repository) {
+		this.context = context;
 		this.repository = repository;
 	}
 
@@ -31,7 +31,7 @@ public final class VernacularNameHandler implements OwnedRecordHandler<Vernacula
 		if (record.getVernacularName() == null) {
 			throw DarwinCoreProcessingException.requiredField(
 					record.getIdentifier() + " has no vernacular name set",
-					RecordType.VernacularName, session.readCount());
+					RecordType.VernacularName, context.readCount());
 		}
 	}
 

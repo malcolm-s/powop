@@ -87,19 +87,19 @@ public class ImportDefinitionsTest {
 	@Test
 	public void testDuplicateStepThrows() {
 		var definition = ImportDefinition.core("core", "sameStep", 10,
-				(conversionService, imagePrefix) -> null, session -> null);
+				(conversionService, imagePrefix) -> null, context -> null);
 		assertThrows(IllegalArgumentException.class, () -> new ImportDefinitions(List.of(definition, definition)));
 	}
 
 	@Test
 	public void testProcessorForResolvesDefinition() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var definition = ImportDefinition.core("core", "testStep", 10,
 				(conversionService, imagePrefix) -> null,
-				session -> record -> null);
+				context -> record -> null);
 		var definitions = new ImportDefinitions(List.of(definition));
-		var processor = definitions.processorFor("testStep", fixture.session);
+		var processor = definitions.processorFor("testStep", fixture.context);
 		assertNull(processor.process(new TaxonRecord()));
 		fixture.verify();
 	}

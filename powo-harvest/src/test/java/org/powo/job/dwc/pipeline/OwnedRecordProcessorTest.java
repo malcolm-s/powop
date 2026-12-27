@@ -40,15 +40,15 @@ public class OwnedRecordProcessorTest {
 		return record;
 	}
 
-	private OwnedRecordProcessor<Description, DescriptionRecord> processor(ImportSessionTestFixture fixture,
+	private OwnedRecordProcessor<Description, DescriptionRecord> processor(ImportContextTestFixture fixture,
 			DescriptionRepository descriptions) {
-		return new OwnedRecordProcessor<>(fixture.session,
-				new DescriptionHandler(fixture.session, descriptions));
+		return new OwnedRecordProcessor<>(fixture.context,
+				new DescriptionHandler(fixture.context, descriptions));
 	}
 
 	@Test
 	public void testCreatesNewDescription() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
 		var incoming = description("desc:1");
@@ -69,7 +69,7 @@ public class OwnedRecordProcessorTest {
 
 	@Test
 	public void testUpdatesExistingDescription() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
 		var persisted = new Description();
@@ -99,7 +99,7 @@ public class OwnedRecordProcessorTest {
 
 	@Test
 	public void testSkipsUnmodifiedDescriptionAndBindsIt() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
 		var persisted = new Description();
@@ -127,7 +127,7 @@ public class OwnedRecordProcessorTest {
 
 	@Test
 	public void testMissingTaxonThrows() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.empty());
 		fixture.replay();
@@ -141,7 +141,7 @@ public class OwnedRecordProcessorTest {
 
 	@Test
 	public void testValidationRunsBeforeLookup() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
 		var incoming = description("desc:1");
@@ -157,7 +157,7 @@ public class OwnedRecordProcessorTest {
 
 	@Test
 	public void testWrongAuthorityThrows() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
 		var persisted = new Description();
@@ -178,7 +178,7 @@ public class OwnedRecordProcessorTest {
 
 	@Test
 	public void testCreateResolvesReferences() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var descriptions = (DescriptionRepository) EasyMock.createMock(DescriptionRepository.class);
 		var persistedTaxon = taxon("taxon:1");
 		var incoming = description("desc:1");

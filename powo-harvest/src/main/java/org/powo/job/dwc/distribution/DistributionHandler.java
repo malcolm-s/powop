@@ -1,7 +1,7 @@
 package org.powo.job.dwc.distribution;
 
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.OwnedRecordHandler;
 import org.powo.model.Distribution;
 import org.powo.model.constants.RecordType;
@@ -12,12 +12,12 @@ import org.powo.persistence.repository.DistributionRepository;
  */
 public final class DistributionHandler implements OwnedRecordHandler<Distribution, DistributionRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
 	private final DistributionRepository repository;
 
-	public DistributionHandler(ImportSession session, DistributionRepository repository) {
-		this.session = session;
+	public DistributionHandler(ImportContext context, DistributionRepository repository) {
+		this.context = context;
 		this.repository = repository;
 	}
 
@@ -30,9 +30,9 @@ public final class DistributionHandler implements OwnedRecordHandler<Distributio
 	public void validate(DistributionRecord record) {
 		if (record.getLocation() == null) {
 			throw DarwinCoreProcessingException.requiredField(
-					"Distribution " + record.getIdentifier() + " at line " + session.lineNumber()
+					"Distribution " + record.getIdentifier() + " at line " + context.lineNumber()
 							+ " has no location set",
-					RecordType.Distribution, session.readCount());
+					RecordType.Distribution, context.readCount());
 		}
 	}
 
@@ -56,7 +56,7 @@ public final class DistributionHandler implements OwnedRecordHandler<Distributio
 		distribution.setOccurrenceRemarks(record.getOccurrenceRemarks());
 		distribution.setOccurrenceStatus(record.getOccurrenceStatus());
 		distribution.setThreatStatus(record.getThreatStatus());
-		session.replaceReferences(distribution.getReferences(), record.getReferenceIdentifiers());
+		context.replaceReferences(distribution.getReferences(), record.getReferenceIdentifiers());
 	}
 
 }

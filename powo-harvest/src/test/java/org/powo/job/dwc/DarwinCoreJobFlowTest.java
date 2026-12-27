@@ -6,14 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.junit.jupiter.api.Test;
 import org.powo.harvest.common.HarvestRunListener;
 import org.powo.harvest.jobconfig.DarwinCoreJobFlow;
-import org.powo.job.dwc.pipeline.ImportSessionTestFixture;
+import org.powo.job.dwc.pipeline.ImportContextTestFixture;
 import org.powo.job.dwc.pipeline.ImportStepFactoryTest;
 
 public class DarwinCoreJobFlowTest {
 
 	@Test
 	public void testBuildsHarvestJob() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var factory = ImportStepFactoryTest.createFactory(fixture);
 		var flow = new DarwinCoreJobFlow(

@@ -1,7 +1,7 @@
 package org.powo.job.dwc.taxon;
 
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.RecordProcessor;
 import org.powo.model.Taxon;
 
@@ -10,19 +10,19 @@ import org.powo.model.Taxon;
  */
 public final class TaxonLinkingProcessor implements RecordProcessor<TaxonRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
-	public TaxonLinkingProcessor(ImportSession session) {
-		this.session = session;
+	public TaxonLinkingProcessor(ImportContext context) {
+		this.context = context;
 	}
 
 	@Override
 	public Taxon process(TaxonRecord record) throws Exception {
-		session.nextLineNumber();
+		context.nextLineNumber();
 		if (record.getIdentifier() == null || record.getIdentifier().isEmpty()) {
 			throw DarwinCoreProcessingException.noIdentifier();
 		}
-		var persisted = session.taxonNoFlush(record.getIdentifier());
+		var persisted = context.taxon(record.getIdentifier());
 		if (persisted == null) {
 			throw DarwinCoreProcessingException.cannotFind(record.getIdentifier());
 		}
@@ -33,7 +33,7 @@ public final class TaxonLinkingProcessor implements RecordProcessor<TaxonRecord>
 		persisted.setCreated(record.getCommonFields().getCreated());
 		persisted.setModified(record.getCommonFields().getModified());
 		persisted.setTaxonomicStatus(record.getTaxonomicStatus());
-		persisted.setAuthority(session.source());
+		persisted.setAuthority(context.source());
 		persisted.setClazz(record.getClazz());
 		persisted.setBibliographicCitation(record.getBibliographicCitation());
 		return persisted;
@@ -43,7 +43,7 @@ public final class TaxonLinkingProcessor implements RecordProcessor<TaxonRecord>
 		if (identifier == null) {
 			return null;
 		}
-		return session.taxonNoFlush(identifier);
+		return context.taxon(identifier);
 	}
 
 }

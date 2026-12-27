@@ -9,22 +9,22 @@ import org.powo.model.Taxon;
  */
 public final class OwnedRecordProcessor<T extends OwnedEntity, R extends OwnedRecord> implements RecordProcessor<R> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
 	private final OwnedRecordHandler<T, R> handler;
 
-	public OwnedRecordProcessor(ImportSession session, OwnedRecordHandler<T, R> handler) {
-		this.session = session;
+	public OwnedRecordProcessor(ImportContext context, OwnedRecordHandler<T, R> handler) {
+		this.context = context;
 		this.handler = handler;
 	}
 
 	@Override
 	public T process(R record) throws Exception {
-		session.nextLineNumber();
+		context.nextLineNumber();
 		var taxon = loadTaxon(record);
 
 		@SuppressWarnings("unchecked")
-		var bound = (T) session.lookup(record.getClass(), record.getIdentifier());
+		var bound = (T) context.lookup(record.getClass(), record.getIdentifier());
 		if (bound != null) {
 			return null;
 		}
@@ -34,15 +34,15 @@ public final class OwnedRecordProcessor<T extends OwnedEntity, R extends OwnedRe
 		if (persisted == null) {
 			return create(record, taxon);
 		}
-		session.checkAuthority(record.recordType(), persisted.getAuthority());
-		if (session.isUnmodified(persisted, record.getCommonFields())) {
+		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		if (context.isUnmodified(persisted, record.getCommonFields())) {
 			bind(persisted, record);
 			return persisted;
 		}
 		persisted.setTaxon(taxon);
-		session.copyCommonFields(persisted, record.getCommonFields());
+		context.copyCommonFields(persisted, record.getCommonFields());
 		handler.update(persisted, record);
-		session.validate(persisted);
+		context.validate(persisted);
 		bind(persisted, record);
 		return persisted;
 	}
@@ -50,21 +50,21 @@ public final class OwnedRecordProcessor<T extends OwnedEntity, R extends OwnedRe
 	private T create(R record, Taxon taxon) {
 		var entity = handler.create(record);
 		entity.setTaxon(taxon);
-		session.copyCommonFields(entity, record.getCommonFields());
-		session.validate(entity);
+		context.copyCommonFields(entity, record.getCommonFields());
+		context.validate(entity);
 		bind(entity, record);
-		entity.setAuthority(session.source());
-		entity.setResource(session.resource());
+		entity.setAuthority(context.source());
+		entity.setResource(context.resource());
 		return entity;
 	}
 
 	private void bind(T entity, R record) {
-		session.store(record.getClass(), entity.getIdentifier(), entity);
+		context.store(record.getClass(), entity.getIdentifier(), entity);
 	}
 
 	private Taxon loadTaxon(R record) {
 		var identifier = record.getTaxonIdentifier();
-		var taxon = session.taxon(identifier);
+		var taxon = context.taxon(identifier);
 		if (taxon == null) {
 			throw DarwinCoreProcessingException.cannotFind(identifier);
 		}

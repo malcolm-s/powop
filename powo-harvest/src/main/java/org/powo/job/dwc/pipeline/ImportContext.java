@@ -3,7 +3,6 @@ package org.powo.job.dwc.pipeline;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -28,10 +27,10 @@ import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.StepExecution;
 
 /**
- * Per-step state shared by processors: source, resource, line number and
- * per-chunk caches.
+ * Values and helpers shared by the processors in one import step: source,
+ * resource, line number and the records seen in the current chunk.
  */
-public class ImportSession implements ChunkListener {
+public class ImportContext implements ChunkListener {
 
 	private final StepExecution stepExecution;
 
@@ -51,8 +50,6 @@ public class ImportSession implements ChunkListener {
 
 	private final Map<Class<?>, Map<String, Object>> chunkCache = new HashMap<>();
 
-	private final List<ReferenceLink> pendingReferenceLinks = new ArrayList<>();
-
 	private Organisation source;
 
 	private Resource resource;
@@ -61,7 +58,7 @@ public class ImportSession implements ChunkListener {
 
 	private long lineNumber;
 
-	public ImportSession(StepExecution stepExecution, OrganisationRepository organisationRepository,
+	public ImportContext(StepExecution stepExecution, OrganisationRepository organisationRepository,
 			ResourceRepository resourceRepository, TaxonRepository taxonRepository,
 			ReferenceRepository referenceRepository, ImageRepository imageRepository, Validator validator) {
 		this.stepExecution = stepExecution;
@@ -76,10 +73,9 @@ public class ImportSession implements ChunkListener {
 	}
 
 	@Override
-	public void beforeChunk(ChunkContext context) {
+	public void beforeChunk(ChunkContext chunkContext) {
 		lineNumber = stepExecution.getReadCount() + stepExecution.getReadSkipCount();
 		chunkCache.clear();
-		pendingReferenceLinks.clear();
 	}
 
 	public long nextLineNumber() {
@@ -118,36 +114,6 @@ public class ImportSession implements ChunkListener {
 			return null;
 		}
 		return taxonRepository.findByIdentifier(identifier).orElse(null);
-	}
-
-	public Taxon taxonNoFlush(String identifier) {
-		if (identifier == null) {
-			return null;
-		}
-		return taxonRepository.findByIdentifierNoFlush(identifier).orElse(null);
-	}
-
-	public boolean taxonExists(String identifier) {
-		if (identifier == null) {
-			return false;
-		}
-		return taxonRepository.findIdByIdentifier(identifier).isPresent();
-	}
-
-	public void addReferenceLink(String referenceIdentifier, String taxonIdentifier) {
-		if (referenceIdentifier != null && taxonIdentifier != null) {
-			pendingReferenceLinks.add(new ReferenceLink(referenceIdentifier, taxonIdentifier));
-		}
-	}
-
-	public List<ReferenceLink> takeReferenceLinks() {
-		var links = List.copyOf(pendingReferenceLinks);
-		pendingReferenceLinks.clear();
-		return links;
-	}
-
-	public void linkReference(ReferenceLink link) {
-		referenceRepository.linkTaxon(link.referenceIdentifier(), link.taxonIdentifier());
 	}
 
 	public boolean hasImportedRows() {

@@ -6,7 +6,6 @@ import org.powo.job.dwc.image.ImageHandler;
 import org.powo.job.dwc.image.ImageMapper;
 import org.powo.job.dwc.pipeline.ImportDefinition;
 import org.powo.job.dwc.pipeline.NonOwnedRecordProcessor;
-import org.powo.job.dwc.reference.ReferenceHandler;
 import org.powo.job.dwc.reference.ReferenceMapper;
 import org.powo.job.dwc.reference.ReferenceProcessor;
 import org.powo.job.dwc.typeandspecimen.TypeAndSpecimenHandler;
@@ -26,21 +25,21 @@ public class NonOwnedImportDefinitionsConfiguration {
 	public ImportDefinition conceptImportDefinition(ConceptRepository concepts) {
 		return ImportDefinition.extension(ContentType.Concept, "term", "processTermFile", 2, 10000,
 				(conversionService, imagePrefix) -> new ConceptMapper(),
-				session -> new NonOwnedRecordProcessor<>(session, new ConceptHandler(session, concepts)));
+				context -> new NonOwnedRecordProcessor<>(context, new ConceptHandler(context, concepts)));
 	}
 
 	@Bean
 	public ImportDefinition imageImportDefinition(ImageRepository images) {
 		return ImportDefinition.extension(ContentType.Image, "image", "processImageFile", 3, 10000,
 				(conversionService, imagePrefix) -> new ImageMapper(conversionService, imagePrefix),
-				session -> new NonOwnedRecordProcessor<>(session, new ImageHandler(session, images)));
+				context -> new NonOwnedRecordProcessor<>(context, new ImageHandler(context, images)));
 	}
 
 	@Bean
 	public ImportDefinition referenceImportDefinition(ReferenceRepository references) {
 		return ImportDefinition.extension(ContentType.Reference, "reference", "processReferenceFile", 4, 10000,
 				(conversionService, imagePrefix) -> new ReferenceMapper(conversionService),
-				session -> new ReferenceProcessor(session, new ReferenceHandler(references)));
+				context -> new ReferenceProcessor(context, references));
 	}
 
 	@Bean
@@ -48,7 +47,7 @@ public class NonOwnedImportDefinitionsConfiguration {
 		return ImportDefinition.extension(ContentType.TypeAndSpecimen, "typeAndSpecimen",
 				"processTypeAndSpecimenFile", 10, 10000,
 				(conversionService, imagePrefix) -> new TypeAndSpecimenMapper(conversionService),
-				session -> new NonOwnedRecordProcessor<>(session, new TypeAndSpecimenHandler(types)));
+				context -> new NonOwnedRecordProcessor<>(context, new TypeAndSpecimenHandler(types)));
 	}
 
 }

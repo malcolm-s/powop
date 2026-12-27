@@ -1,75 +1,133 @@
 package org.powo.job.dwc.reference;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.RecordProcessor;
 import org.powo.model.Reference;
+import org.powo.model.Taxon;
+import org.powo.persistence.repository.ReferenceRepository;
 
 /**
- * Creates and updates references without loading their taxa. The taxon link is
- * collected as a pending pair and written after the reference is flushed.
+ * Creates and updates references without loading their taxa. New references
+ * carry a light taxon link for the chunk writer. Existing references get a
+ * direct link row insert.
  */
 public final class ReferenceProcessor implements RecordProcessor<ReferenceRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
-	private final ReferenceHandler handler;
+	private final ReferenceRepository repository;
 
-	public ReferenceProcessor(ImportSession session, ReferenceHandler handler) {
-		this.session = session;
-		this.handler = handler;
+	public ReferenceProcessor(ImportContext context, ReferenceRepository repository) {
+		this.context = context;
+		this.repository = repository;
 	}
 
 	@Override
 	public Reference process(ReferenceRecord record) throws Exception {
-		session.nextLineNumber();
-		if (handler.filter(record)) {
-			return null;
-		}
+		context.nextLineNumber();
 		var taxonIdentifier = taxonIdentifier(record);
-		if (!session.taxonExists(taxonIdentifier)) {
+		var taxon = context.taxon(taxonIdentifier);
+		if (taxon == null) {
 			throw DarwinCoreProcessingException.cannotFind(taxonIdentifier);
 		}
 
-		var bound = (Reference) session.lookup(record.getClass(), handler.lookupKey(record));
+		var bound = (Reference) context.lookup(ReferenceRecord.class, lookupKey(record));
 		if (bound != null) {
-			session.addReferenceLink(bound.getIdentifier(), taxonIdentifier);
+			link(bound, taxon, taxonIdentifier);
 			return null;
 		}
 
-		var persisted = handler.findPersisted(record);
+		var persisted = findPersisted(record);
 		if (persisted == null) {
-			return create(record, taxonIdentifier);
+			return create(record, taxon);
 		}
-		session.checkAuthority(record.recordType(), persisted.getAuthority());
-		if (session.isUnmodified(persisted, record.getCommonFields())) {
+		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		if (context.isUnmodified(persisted, record.getCommonFields())) {
 			bind(persisted, record);
-			session.addReferenceLink(persisted.getIdentifier(), taxonIdentifier);
+			link(persisted, taxon, taxonIdentifier);
 			return persisted;
 		}
-		session.copyCommonFields(persisted, record.getCommonFields());
-		handler.update(persisted, record);
-		session.validate(persisted);
+		context.copyCommonFields(persisted, record.getCommonFields());
+		apply(persisted, record);
+		context.validate(persisted);
 		bind(persisted, record);
-		session.addReferenceLink(persisted.getIdentifier(), taxonIdentifier);
+		link(persisted, taxon, taxonIdentifier);
 		return persisted;
 	}
 
-	private Reference create(ReferenceRecord record, String taxonIdentifier) {
-		var reference = handler.create(record);
-		session.copyCommonFields(reference, record.getCommonFields());
-		session.validate(reference);
+	private Reference create(ReferenceRecord record, Taxon taxon) {
+		var reference = new Reference();
+		apply(reference, record);
+		context.copyCommonFields(reference, record.getCommonFields());
+		context.validate(reference);
+		reference.getTaxa().add(taxon);
 		bind(reference, record);
-		reference.setAuthority(session.source());
-		reference.setResource(session.resource());
-		session.addReferenceLink(reference.getIdentifier(), taxonIdentifier);
+		reference.setAuthority(context.source());
+		reference.setResource(context.resource());
 		return reference;
 	}
 
-	private void bind(Reference entity, ReferenceRecord record) {
-		for (var key : handler.bindKeys(record)) {
-			session.store(record.getClass(), key, entity);
+	private void link(Reference reference, Taxon taxon, String taxonIdentifier) {
+		if (reference.getId() == null) {
+			reference.getTaxa().add(taxon);
+			return;
 		}
+		if (reference.getIdentifier() != null) {
+			repository.linkTaxon(reference.getIdentifier(), taxonIdentifier);
+		}
+	}
+
+	private Reference findPersisted(ReferenceRecord record) {
+		if (record.getIdentifier() != null) {
+			return repository.findByIdentifier(record.getIdentifier()).orElse(null);
+		}
+		if (record.getBibliographicCitation() != null) {
+			return repository.findByBibliographicCitation(record.getBibliographicCitation()).orElse(null);
+		}
+		return null;
+	}
+
+	private String lookupKey(ReferenceRecord record) {
+		if (record.getIdentifier() != null) {
+			return record.getIdentifier();
+		}
+		return record.getBibliographicCitation();
+	}
+
+	private List<String> bindKeys(ReferenceRecord record) {
+		var keys = new ArrayList<String>();
+		if (record.getIdentifier() != null) {
+			keys.add(record.getIdentifier());
+		}
+		if (record.getBibliographicCitation() != null) {
+			keys.add(record.getBibliographicCitation());
+		}
+		return keys;
+	}
+
+	private void bind(Reference entity, ReferenceRecord record) {
+		for (var key : bindKeys(record)) {
+			context.store(ReferenceRecord.class, key, entity);
+		}
+	}
+
+	private void apply(Reference reference, ReferenceRecord record) {
+		reference.setIdentifier(record.getIdentifier());
+		reference.setBibliographicCitation(record.getBibliographicCitation());
+		reference.setCreator(record.getCreator());
+		reference.setDate(record.getDate());
+		reference.setDescription(record.getDescription());
+		reference.setLanguage(record.getLanguage());
+		reference.setSource(record.getSource());
+		reference.setSubject(record.getSubject());
+		reference.setTaxonRemarks(record.getTaxonRemarks());
+		reference.setTitle(record.getTitle());
+		reference.setType(record.getType());
+		reference.setUri(record.getUri());
 	}
 
 	private String taxonIdentifier(ReferenceRecord record) {

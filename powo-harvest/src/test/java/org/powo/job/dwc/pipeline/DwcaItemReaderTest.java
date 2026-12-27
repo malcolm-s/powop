@@ -27,7 +27,7 @@ public class DwcaItemReaderTest {
 	private ImportDefinition<DescriptionRecord> definition() {
 		return ImportDefinition.extension(ContentType.Description, "description", "processDescriptionFile", 1, 100,
 				(conversionService, imagePrefix) -> new DescriptionMapper(conversionService),
-				session -> record -> null);
+				context -> record -> null);
 	}
 
 	private JobExecution jobExecution(String... parameters) {

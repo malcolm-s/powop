@@ -22,7 +22,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 public class ImportStepFactoryTest {
 
 	@SuppressWarnings("unchecked")
-	public static ImportStepFactory createFactory(ImportSessionTestFixture fixture) {
+	public static ImportStepFactory createFactory(ImportContextTestFixture fixture) {
 		var definitions = ImportDefinitionsTest.configuredDefinitions();
 		var jobRepository = (JobRepository) EasyMock.createNiceMock(JobRepository.class);
 		var transactionManager = (PlatformTransactionManager) EasyMock.createNiceMock(PlatformTransactionManager.class);
@@ -34,13 +34,13 @@ public class ImportStepFactoryTest {
 		var processor = new ImportProcessor(record -> null);
 		var listeners = new ImportStepListeners(new DwCProcessingExceptionProcessListener(null),
 				new ChunkPerformanceLoggingListener());
-		return new ImportStepFactory(jobRepository, transactionManager, definitions, fixture.session,
+		return new ImportStepFactory(jobRepository, transactionManager, definitions, fixture.context,
 				reader, processor, writer, listeners);
 	}
 
 	@Test
 	public void testBuildsConfiguredChunkSteps() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var factory = createFactory(fixture);
 		assertEquals("importCoreFile", factory.step("importCoreFile").getName());
@@ -53,7 +53,7 @@ public class ImportStepFactoryTest {
 
 	@Test
 	public void testExtensionStepsAreInOrder() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var factory = createFactory(fixture);
 		var names = new ArrayList<String>();
@@ -76,7 +76,7 @@ public class ImportStepFactoryTest {
 
 	@Test
 	public void testMissingStepThrows() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var factory = createFactory(fixture);
 		assertThrows(IllegalArgumentException.class, () -> factory.step("missing"));
@@ -85,7 +85,7 @@ public class ImportStepFactoryTest {
 
 	@Test
 	public void testTaskletStep() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var factory = createFactory(fixture);
 		var tasklet = (Tasklet) (contribution, context) -> RepeatStatus.FINISHED;

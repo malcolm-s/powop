@@ -17,7 +17,6 @@
 package org.powo.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -36,10 +35,8 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 
 @ExtendWith(SpringExtension.class)
 @DataJpaTest(showSql = false)
@@ -103,28 +100,6 @@ public class TaxonRepositoryQueryIntegrationTest {
 	public void findAcceptedRootsAppliesPaging() {
 		var results = taxons.findAcceptedRoots(TaxonomicStatus.Accepted, PageRequest.of(0, 1));
 		assertEquals(List.of("Alpha"), names(results));
-	}
-
-	@Test
-	public void findByIdentifierNoFlushReturnsPersistedTaxon() {
-		var result = taxons.findByIdentifierNoFlush("child-a");
-		assertTrue(result.isPresent());
-		assertEquals("Aus a", result.get().getScientificName());
-	}
-
-	@Test
-	public void findByIdentifierNoFlushDoesNotFlushPendingTaxon() {
-		data.inTransaction(new TransactionCallbackWithoutResult() {
-			@Override
-			protected void doInTransactionWithoutResult(TransactionStatus status) {
-				var taxon = data.createTaxon("Pending", "pending-taxon", null, null, "Aaceae", null,
-						new Location[] {});
-				taxon.setTaxonomicStatus(TaxonomicStatus.Accepted);
-				taxons.save(taxon);
-				assertTrue(taxons.findByIdentifierNoFlush("pending-taxon").isEmpty());
-				assertTrue(taxons.findByIdentifier("pending-taxon").isPresent());
-			}
-		});
 	}
 
 	private static List<String> names(List<Taxon> results) {

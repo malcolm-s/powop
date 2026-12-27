@@ -31,28 +31,28 @@ public class OwnedImportDefinitionsConfiguration {
 	public ImportDefinition descriptionImportDefinition(DescriptionRepository descriptions) {
 		return ImportDefinition.extension(ContentType.Description, "description", "processDescriptionFile", 1, 50000,
 				(conversionService, imagePrefix) -> new DescriptionMapper(conversionService),
-				session -> new OwnedRecordProcessor<>(session, new DescriptionHandler(session, descriptions)));
+				context -> new OwnedRecordProcessor<>(context, new DescriptionHandler(context, descriptions)));
 	}
 
 	@Bean
 	public ImportDefinition identifierImportDefinition(IdentifierRepository identifiers) {
 		return ImportDefinition.extension(ContentType.Identifier, "identifier", "processIdentifierFile", 5, 10000,
 				(conversionService, imagePrefix) -> new IdentifierMapper(),
-				session -> new OwnedRecordProcessor<>(session, new IdentifierHandler(identifiers)));
+				context -> new OwnedRecordProcessor<>(context, new IdentifierHandler(identifiers)));
 	}
 
 	@Bean
 	public ImportDefinition identificationImportDefinition(IdentificationRepository identifications) {
 		return ImportDefinition.extension(ContentType.Identification, "identification", "processIdentificationFile", 6,
 				10000, (conversionService, imagePrefix) -> new IdentificationMapper(conversionService),
-				session -> new OwnedRecordProcessor<>(session, new IdentificationHandler(identifications)));
+				context -> new OwnedRecordProcessor<>(context, new IdentificationHandler(identifications)));
 	}
 
 	@Bean
 	public ImportDefinition distributionImportDefinition(DistributionRepository distributions) {
 		return ImportDefinition.extension(ContentType.Distribution, "distribution", "processDistributionFile", 7,
 				10000, (conversionService, imagePrefix) -> new DistributionMapper(conversionService),
-				session -> new OwnedRecordProcessor<>(session, new DistributionHandler(session, distributions)));
+				context -> new OwnedRecordProcessor<>(context, new DistributionHandler(context, distributions)));
 	}
 
 	@Bean
@@ -60,8 +60,8 @@ public class OwnedImportDefinitionsConfiguration {
 		return ImportDefinition.extension(ContentType.MeasurementOrFact, "measurementOrFact",
 				"processMeasurementOrFactFile", 8, 10000,
 				(conversionService, imagePrefix) -> new MeasurementOrFactMapper(conversionService),
-				session -> new OwnedRecordProcessor<>(session,
-						new MeasurementOrFactHandler(session, measurements)));
+				context -> new OwnedRecordProcessor<>(context,
+						new MeasurementOrFactHandler(context, measurements)));
 	}
 
 	@Bean
@@ -69,8 +69,8 @@ public class OwnedImportDefinitionsConfiguration {
 		return ImportDefinition.extension(ContentType.VernacularName, "vernacularName",
 				"processVernacularNameFile", 9, 10000,
 				(conversionService, imagePrefix) -> new VernacularNameMapper(conversionService),
-				session -> new OwnedRecordProcessor<>(session,
-						new VernacularNameHandler(session, vernacularNames)));
+				context -> new OwnedRecordProcessor<>(context,
+						new VernacularNameHandler(context, vernacularNames)));
 	}
 
 }

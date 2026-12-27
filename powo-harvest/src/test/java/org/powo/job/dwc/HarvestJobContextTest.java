@@ -371,7 +371,6 @@ public class HarvestJobContextTest {
 			expect(organisations.findByIdentifier(anyString())).andReturn(Optional.of(organisation)).anyTimes();
 			expect(resources.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
 			expect(taxa.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
-			expect(taxa.findByIdentifierNoFlush(anyString())).andReturn(Optional.empty()).anyTimes();
 			var annotations = context.getBean(AnnotationRepository.class);
 			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();
 			EasyMock.replay(organisations, resources, taxa, annotations);
@@ -427,17 +426,13 @@ public class HarvestJobContextTest {
 			organisation.setIdentifier("test");
 			expect(organisations.findByIdentifier(anyString())).andReturn(Optional.of(organisation)).anyTimes();
 			expect(resources.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
-			expect(taxa.findByIdentifierNoFlush(anyString())).andAnswer(() -> {
+			expect(taxa.findByIdentifier(anyString())).andAnswer(() -> {
 				var identifier = (String) getCurrentArguments()[0];
 				return Optional.of(taxaByIdentifier.computeIfAbsent(identifier, id -> {
 					var taxon = new org.powo.model.Taxon();
 					taxon.setIdentifier(id);
 					return taxon;
 				}));
-			}).anyTimes();
-			expect(taxa.findByIdentifier(anyString())).andAnswer(() -> {
-				var identifier = (String) getCurrentArguments()[0];
-				return Optional.ofNullable(taxaByIdentifier.get(identifier));
 			}).anyTimes();
 			var annotations = context.getBean(AnnotationRepository.class);
 			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();

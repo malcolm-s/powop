@@ -10,7 +10,7 @@ import com.google.common.collect.Sets;
 import org.easymock.EasyMock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.OwnedRecordProcessor;
 import org.powo.model.Description;
 import org.powo.model.Taxon;
@@ -40,7 +40,7 @@ public class DescriptionProcessingTest {
 
 	private ReferenceRepository referenceRepository;
 
-	private ImportSession session;
+	private ImportContext context;
 
 	private OwnedRecordProcessor<Description, DescriptionRecord> processor;
 
@@ -59,10 +59,10 @@ public class DescriptionProcessingTest {
 		var parameters = new JobParametersBuilder().addString("authority.name", "test source").toJobParameters();
 		var stepExecution = new StepExecution("processDescriptionFile",
 				new JobExecution(1L, new JobInstance(1L, "testjob"), parameters));
-		session = new ImportSession(stepExecution, organisationRepository, resourceRepository, taxonRepository,
+		context = new ImportContext(stepExecution, organisationRepository, resourceRepository, taxonRepository,
 				referenceRepository, imageRepository, validatorFactory.getValidator());
-		processor = new OwnedRecordProcessor<>(session,
-				new DescriptionHandler(session, descriptionRepository));
+		processor = new OwnedRecordProcessor<>(context,
+				new DescriptionHandler(context, descriptionRepository));
 	}
 
 	@Test

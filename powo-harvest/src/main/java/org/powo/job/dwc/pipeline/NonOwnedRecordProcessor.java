@@ -11,25 +11,25 @@ import org.powo.model.Taxon;
 public final class NonOwnedRecordProcessor<T extends BaseData & NonOwned, R extends NonOwnedRecord>
 		implements RecordProcessor<R> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
 	private final NonOwnedRecordHandler<T, R> handler;
 
-	public NonOwnedRecordProcessor(ImportSession session, NonOwnedRecordHandler<T, R> handler) {
-		this.session = session;
+	public NonOwnedRecordProcessor(ImportContext context, NonOwnedRecordHandler<T, R> handler) {
+		this.context = context;
 		this.handler = handler;
 	}
 
 	@Override
 	public T process(R record) throws Exception {
-		session.nextLineNumber();
+		context.nextLineNumber();
 		if (handler.filter(record)) {
 			return null;
 		}
 		var taxon = loadTaxon(record);
 
 		@SuppressWarnings("unchecked")
-		var bound = (T) session.lookup(record.getClass(), handler.lookupKey(record));
+		var bound = (T) context.lookup(record.getClass(), handler.lookupKey(record));
 		if (bound != null) {
 			bound.getTaxa().add(taxon);
 			return null;
@@ -39,18 +39,18 @@ public final class NonOwnedRecordProcessor<T extends BaseData & NonOwned, R exte
 		if (persisted == null) {
 			return create(record, taxon);
 		}
-		session.checkAuthority(record.recordType(), persisted.getAuthority());
-		if (session.isUnmodified(persisted, record.getCommonFields())) {
+		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		if (context.isUnmodified(persisted, record.getCommonFields())) {
 			if (!persisted.getTaxa().contains(taxon)) {
 				bind(persisted, record);
 				persisted.getTaxa().add(taxon);
 			}
 			return persisted;
 		}
-		session.copyCommonFields(persisted, record.getCommonFields());
+		context.copyCommonFields(persisted, record.getCommonFields());
 		handler.update(persisted, record);
 		persisted.getTaxa().add(taxon);
-		session.validate(persisted);
+		context.validate(persisted);
 		bind(persisted, record);
 		return persisted;
 	}
@@ -58,23 +58,23 @@ public final class NonOwnedRecordProcessor<T extends BaseData & NonOwned, R exte
 	private T create(R record, Taxon taxon) {
 		var entity = handler.create(record);
 		handler.linkTaxon(entity, taxon);
-		session.copyCommonFields(entity, record.getCommonFields());
-		session.validate(entity);
+		context.copyCommonFields(entity, record.getCommonFields());
+		context.validate(entity);
 		bind(entity, record);
-		entity.setAuthority(session.source());
-		entity.setResource(session.resource());
+		entity.setAuthority(context.source());
+		entity.setResource(context.resource());
 		return entity;
 	}
 
 	private void bind(T entity, R record) {
 		for (var key : handler.bindKeys(record)) {
-			session.store(record.getClass(), key, entity);
+			context.store(record.getClass(), key, entity);
 		}
 	}
 
 	private Taxon loadTaxon(R record) {
 		var identifier = record.getTaxonIdentifiers().iterator().next();
-		var taxon = session.taxonNoFlush(identifier);
+		var taxon = context.taxon(identifier);
 		if (taxon == null) {
 			throw DarwinCoreProcessingException.cannotFind(identifier);
 		}

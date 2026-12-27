@@ -15,13 +15,10 @@ import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
 import org.powo.job.dwc.image.ImageHandler;
 import org.powo.job.dwc.image.ImageRecord;
-import org.powo.job.dwc.reference.ReferenceHandler;
-import org.powo.job.dwc.reference.ReferenceRecord;
-import org.powo.model.Reference;
+import org.powo.model.Image;
 import org.powo.model.Taxon;
 import org.powo.model.constants.MediaFormat;
 import org.powo.persistence.repository.ImageRepository;
-import org.powo.persistence.repository.ReferenceRepository;
 
 public class NonOwnedRecordProcessorTest {
 
@@ -31,34 +28,34 @@ public class NonOwnedRecordProcessorTest {
 		return taxon;
 	}
 
-	private ReferenceRecord reference(String identifier, String taxonIdentifier) {
-		var record = new ReferenceRecord();
+	private ImageRecord image(String identifier, String taxonIdentifier) {
+		var record = new ImageRecord();
 		record.setIdentifier(identifier);
 		record.getTaxonIdentifiers().add(taxonIdentifier);
 		return record;
 	}
 
-	private NonOwnedRecordProcessor<Reference, ReferenceRecord> processor(ImportSessionTestFixture fixture,
-			ReferenceRepository repository) {
-		return new NonOwnedRecordProcessor<>(fixture.session, new ReferenceHandler(repository));
+	private NonOwnedRecordProcessor<Image, ImageRecord> processor(ImportContextTestFixture fixture,
+			ImageRepository repository) {
+		return new NonOwnedRecordProcessor<>(fixture.context, new ImageHandler(fixture.context, repository));
 	}
 
 	@Test
-	public void testUpdatesExistingReferenceAndAddsTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
-		var repository = (ReferenceRepository) EasyMock.createMock(ReferenceRepository.class);
+	public void testUpdatesExistingImageAndAddsTaxon() throws Exception {
+		var fixture = new ImportContextTestFixture();
+		var repository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
 		var persistedTaxon = taxon("taxon:1");
-		var persisted = new Reference();
-		persisted.setIdentifier("ref:1");
+		var persisted = new Image();
+		persisted.setIdentifier("img:1");
 		persisted.setAuthority(fixture.source);
 		persisted.setTitle("Old title");
 		persisted.setModified(new DateTime(1000));
-		var incoming = reference("ref:1", "taxon:1");
+		var incoming = image("img:1", "taxon:1");
 		incoming.setTitle("New title");
 		incoming.getCommonFields().setModified(new DateTime(2000));
-		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.of(persistedTaxon));
+		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon));
 		fixture.expectSource();
-		expect(repository.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
+		expect(repository.findByIdentifier("img:1")).andReturn(Optional.of(persisted));
 		fixture.replay();
 		EasyMock.replay(repository);
 		var result = processor(fixture, repository).process(incoming);
@@ -70,23 +67,23 @@ public class NonOwnedRecordProcessorTest {
 	}
 
 	@Test
-	public void testUnmodifiedReferenceStillAddsNewTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
-		var repository = (ReferenceRepository) EasyMock.createMock(ReferenceRepository.class);
+	public void testUnmodifiedImageStillAddsNewTaxon() throws Exception {
+		var fixture = new ImportContextTestFixture();
+		var repository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
 		var oldTaxon = taxon("taxon:0");
 		var newTaxon = taxon("taxon:1");
-		var persisted = new Reference();
-		persisted.setIdentifier("ref:1");
+		var persisted = new Image();
+		persisted.setIdentifier("img:1");
 		persisted.getTaxa().add(oldTaxon);
 		persisted.setAuthority(fixture.source);
 		persisted.setTitle("Old title");
 		persisted.setModified(new DateTime(2000));
-		var incoming = reference("ref:1", "taxon:1");
+		var incoming = image("img:1", "taxon:1");
 		incoming.setTitle("New title");
 		incoming.getCommonFields().setModified(new DateTime(1000));
-		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.of(newTaxon));
+		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(newTaxon));
 		fixture.expectSource();
-		expect(repository.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
+		expect(repository.findByIdentifier("img:1")).andReturn(Optional.of(persisted));
 		fixture.replay();
 		EasyMock.replay(repository);
 		var result = processor(fixture, repository).process(incoming);
@@ -99,70 +96,69 @@ public class NonOwnedRecordProcessorTest {
 	}
 
 	@Test
-	public void testCreatesReferenceAndSkipsBoundDuplicate() throws Exception {
-		var fixture = new ImportSessionTestFixture();
-		var repository = (ReferenceRepository) EasyMock.createMock(ReferenceRepository.class);
+	public void testCreatesImageAndSkipsBoundDuplicate() throws Exception {
+		var fixture = new ImportContextTestFixture();
+		var repository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
 		var persistedTaxon = taxon("taxon:1");
-		var incoming = reference("ref:1", "taxon:1");
-		incoming.setBibliographicCitation("A citation");
-		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.of(persistedTaxon)).times(2);
+		var incoming = image("img:1", "taxon:1");
+		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon)).times(2);
 		fixture.expectSource();
-		expect(repository.findByIdentifierNoFlush("ref:1")).andReturn(Optional.empty());
+		expect(repository.findByIdentifier("img:1")).andReturn(Optional.empty());
 		fixture.replay();
 		EasyMock.replay(repository);
 		var processor = processor(fixture, repository);
 		var result = processor.process(incoming);
-		assertEquals("ref:1", result.getIdentifier());
+		assertEquals("img:1", result.getIdentifier());
 		assertSame(fixture.source, result.getAuthority());
-		assertSame(result, fixture.session.lookup(ReferenceRecord.class, "ref:1"));
-		assertSame(result, fixture.session.lookup(ReferenceRecord.class, "A citation"));
-		assertNull(processor.process(reference("ref:1", "taxon:1")));
+		assertTrue(result.getTaxa().contains(persistedTaxon));
+		assertSame(result, fixture.context.lookup(ImageRecord.class, "img:1"));
+		assertNull(processor.process(image("img:1", "taxon:1")));
 		fixture.verify();
 		EasyMock.verify(repository);
 	}
 
 	@Test
 	public void testMissingTaxonThrows() {
-		var fixture = new ImportSessionTestFixture();
-		var repository = (ReferenceRepository) EasyMock.createMock(ReferenceRepository.class);
-		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.empty());
+		var fixture = new ImportContextTestFixture();
+		var repository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
+		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.empty());
 		fixture.replay();
 		EasyMock.replay(repository);
 		var processor = processor(fixture, repository);
 		assertThrows(DarwinCoreProcessingException.class,
-				() -> processor.process(reference("ref:1", "taxon:1")));
+				() -> processor.process(image("img:1", "taxon:1")));
 		fixture.verify();
 		EasyMock.verify(repository);
 	}
 
 	@Test
 	public void testWrongAuthorityThrows() {
-		var fixture = new ImportSessionTestFixture();
-		var repository = (ReferenceRepository) EasyMock.createMock(ReferenceRepository.class);
+		var fixture = new ImportContextTestFixture();
+		var repository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
 		var persistedTaxon = taxon("taxon:1");
-		var persisted = new Reference();
-		persisted.setIdentifier("ref:1");
+		var persisted = new Image();
+		persisted.setIdentifier("img:1");
 		persisted.setAuthority(fixture.otherOrganisation("other"));
-		expect(fixture.taxa.findByIdentifierNoFlush("taxon:1")).andReturn(Optional.of(persistedTaxon));
+		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon));
 		fixture.expectSource();
-		expect(repository.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
+		expect(repository.findByIdentifier("img:1")).andReturn(Optional.of(persisted));
 		fixture.replay();
 		EasyMock.replay(repository);
 		var processor = processor(fixture, repository);
 		assertThrows(DarwinCoreProcessingException.class,
-				() -> processor.process(reference("ref:1", "taxon:1")));
+				() -> processor.process(image("img:1", "taxon:1")));
 		fixture.verify();
 		EasyMock.verify(repository);
 	}
 
 	@Test
 	public void testImageFilterSkipsNonImageBeforeLoadingTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var repository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
 		fixture.replay();
 		EasyMock.replay(repository);
-		var processor = new NonOwnedRecordProcessor<>(fixture.session,
-				new ImageHandler(fixture.session, repository));
+		var processor = new NonOwnedRecordProcessor<>(fixture.context,
+				new ImageHandler(fixture.context, repository));
 		var record = new ImageRecord();
 		record.setIdentifier("img:1");
 		record.setFormat(MediaFormat.txt);

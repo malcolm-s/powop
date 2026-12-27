@@ -28,7 +28,7 @@ public final class ImportStepFactory {
 
 	private final ImportDefinitions definitions;
 
-	private final ImportSession session;
+	private final ImportContext context;
 
 	private final DwcaItemReader reader;
 
@@ -43,15 +43,15 @@ public final class ImportStepFactory {
 	private final List<Step> extensionSteps = new ArrayList<>();
 
 	public ImportStepFactory(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-			ImportDefinitions definitions, ImportSession session, DwcaItemReader reader,
+			ImportDefinitions definitions, ImportContext context, DwcaItemReader reader,
 			ImportProcessor processor, ItemWriter<BaseData> itemWriter, ImportStepListeners listeners) {
 		this.jobRepository = jobRepository;
 		this.transactionManager = transactionManager;
 		this.definitions = definitions;
-		this.session = session;
+		this.context = context;
 		this.reader = reader;
 		this.processor = processor;
-		this.itemWriter = new PendingLinkWriter(itemWriter, session);
+		this.itemWriter = itemWriter;
 		this.listeners = listeners;
 		buildSteps();
 	}
@@ -76,7 +76,7 @@ public final class ImportStepFactory {
 				.skip(DarwinCoreProcessingException.class)
 				.skip(FlatFileParseException.class);
 		builder.listener((Object) listeners.exceptionListener());
-		builder.listener((Object) session);
+		builder.listener((Object) context);
 		builder.listener((Object) listeners.performanceListener());
 		return builder.build();
 	}

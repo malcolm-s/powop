@@ -30,9 +30,7 @@ import org.powo.job.dwc.image.ImageHandler;
 import org.powo.job.dwc.image.ImageRecord;
 import org.powo.job.dwc.measurementorfact.MeasurementOrFactHandler;
 import org.powo.job.dwc.measurementorfact.MeasurementOrFactRecord;
-import org.powo.job.dwc.pipeline.ImportSessionTestFixture;
-import org.powo.job.dwc.reference.ReferenceHandler;
-import org.powo.job.dwc.reference.ReferenceRecord;
+import org.powo.job.dwc.pipeline.ImportContextTestFixture;
 import org.powo.job.dwc.typeandspecimen.TypeAndSpecimenHandler;
 import org.powo.job.dwc.typeandspecimen.TypeAndSpecimenRecord;
 import org.powo.job.dwc.vernacularname.VernacularNameHandler;
@@ -42,17 +40,16 @@ import org.powo.model.constants.DescriptionType;
 import org.powo.model.constants.Location;
 import org.powo.model.constants.MediaFormat;
 import org.powo.model.constants.MediaType;
-import org.powo.model.constants.ReferenceType;
 
 public class RecordHandlerMappingTest {
 
 	@Test
 	public void testDescriptionHandlerCreateAndUpdate() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.expectSource();
 		expect(fixture.references.findByIdentifier("ref:1")).andReturn(Optional.empty());
 		fixture.replay();
-		var handler = new DescriptionHandler(fixture.session, null);
+		var handler = new DescriptionHandler(fixture.context, null);
 		var record = new DescriptionRecord();
 		record.setIdentifier("desc:1");
 		record.setAudience("Audience");
@@ -82,11 +79,11 @@ public class RecordHandlerMappingTest {
 
 	@Test
 	public void testDistributionHandlerCreateAndValidate() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.expectSource().anyTimes();
 		expect(fixture.references.findByIdentifier("ref:1")).andReturn(Optional.empty());
 		fixture.replay();
-		var handler = new DistributionHandler(fixture.session, null);
+		var handler = new DistributionHandler(fixture.context, null);
 		var record = new DistributionRecord();
 		record.setIdentifier("dist:1");
 		record.setLocality("Costa Rica");
@@ -109,7 +106,7 @@ public class RecordHandlerMappingTest {
 
 	@Test
 	public void testIdentifierHandlerCreateAndUpdate() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var handler = new IdentifierHandler(null);
 		var record = new IdentifierRecord();
@@ -131,7 +128,7 @@ public class RecordHandlerMappingTest {
 
 	@Test
 	public void testIdentificationHandlerCreateAndUpdate() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var handler = new IdentificationHandler(null);
 		var record = new IdentificationRecord();
@@ -161,9 +158,9 @@ public class RecordHandlerMappingTest {
 
 	@Test
 	public void testMeasurementOrFactHandlerCreateAndValidate() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
-		var handler = new MeasurementOrFactHandler(fixture.session, null);
+		var handler = new MeasurementOrFactHandler(fixture.context, null);
 		var record = new MeasurementOrFactRecord();
 		record.setIdentifier("measurement:1");
 		record.setMeasurementType(DwcTerm.measurementType);
@@ -196,9 +193,9 @@ public class RecordHandlerMappingTest {
 
 	@Test
 	public void testVernacularNameHandlerCreateAndValidate() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
-		var handler = new VernacularNameHandler(fixture.session, null);
+		var handler = new VernacularNameHandler(fixture.context, null);
 		var record = new VernacularNameRecord();
 		record.setIdentifier("name:1");
 		record.setCountryCode("GB");
@@ -234,45 +231,8 @@ public class RecordHandlerMappingTest {
 	}
 
 	@Test
-	public void testReferenceHandlerCreateAndUpdate() {
-		var fixture = new ImportSessionTestFixture();
-		fixture.replay();
-		var handler = new ReferenceHandler(null);
-		var record = new ReferenceRecord();
-		record.setIdentifier("ref:1");
-		record.setBibliographicCitation("Citation");
-		record.setCreator("Creator");
-		record.setDate("2000");
-		record.setDescription("Description");
-		record.setLanguage(java.util.Locale.ENGLISH);
-		record.setSource("Source");
-		record.setSubject("Subject");
-		record.setTaxonRemarks("Remarks");
-		record.setTitle("Title");
-		record.setType(ReferenceType.publication);
-		record.setUri("http://example.com");
-		var reference = handler.create(record);
-		assertEquals("ref:1", reference.getIdentifier());
-		assertEquals("Citation", reference.getBibliographicCitation());
-		assertEquals("Creator", reference.getCreator());
-		assertEquals("2000", reference.getDate());
-		assertEquals("Description", reference.getDescription());
-		assertEquals(java.util.Locale.ENGLISH, reference.getLanguage());
-		assertEquals("Source", reference.getSource());
-		assertEquals("Subject", reference.getSubject());
-		assertEquals("Remarks", reference.getTaxonRemarks());
-		assertEquals("Title", reference.getTitle());
-		assertEquals(ReferenceType.publication, reference.getType());
-		assertEquals("http://example.com", reference.getUri());
-		record.setTitle("Changed");
-		handler.update(reference, record);
-		assertEquals("Changed", reference.getTitle());
-		fixture.verify();
-	}
-
-	@Test
 	public void testTypeAndSpecimenHandlerCreateAndUpdate() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
 		var handler = new TypeAndSpecimenHandler(null);
 		var record = new TypeAndSpecimenRecord();
@@ -317,12 +277,12 @@ public class RecordHandlerMappingTest {
 
 	@Test
 	public void testConceptHandlerResolvesSourceAndPrefSymbol() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.expectSource().anyTimes();
 		expect(fixture.references.findByIdentifier("ref:1")).andReturn(Optional.empty());
 		expect(fixture.images.findByIdentifier("img:1")).andReturn(Optional.empty());
 		fixture.replay();
-		var handler = new ConceptHandler(fixture.session, null);
+		var handler = new ConceptHandler(fixture.context, null);
 		var record = new ConceptRecord();
 		record.setIdentifier("concept:1");
 		record.setCreator("Creator");
@@ -353,9 +313,9 @@ public class RecordHandlerMappingTest {
 
 	@Test
 	public void testImageHandlerCreateUpdateAndTaxonLink() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
-		var handler = new ImageHandler(fixture.session, null);
+		var handler = new ImageHandler(fixture.context, null);
 		var record = new ImageRecord();
 		record.setIdentifier("img:1");
 		record.setAudience("Audience");

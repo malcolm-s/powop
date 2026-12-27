@@ -20,9 +20,9 @@ import org.springframework.batch.core.step.StepExecution;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 /**
- * Builds an ImportSession with mocked repositories and a step execution.
+ * Builds an ImportContext with mocked repositories and a step execution.
  */
-public final class ImportSessionTestFixture {
+public final class ImportContextTestFixture {
 
 	public static final String SOURCE_IDENTIFIER = "test source";
 
@@ -42,9 +42,9 @@ public final class ImportSessionTestFixture {
 
 	public final StepExecution stepExecution;
 
-	public final ImportSession session;
+	public final ImportContext context;
 
-	public ImportSessionTestFixture(String... parameters) {
+	public ImportContextTestFixture(String... parameters) {
 		source.setIdentifier(SOURCE_IDENTIFIER);
 		organisations = EasyMock.createMock(OrganisationRepository.class);
 		resources = EasyMock.createMock(ResourceRepository.class);
@@ -60,7 +60,7 @@ public final class ImportSessionTestFixture {
 		}
 		var jobExecution = new JobExecution(1L, new JobInstance(1L, "testjob"), builder.toJobParameters());
 		stepExecution = new StepExecution("testStep", jobExecution);
-		session = new ImportSession(stepExecution, organisations, resources, taxa, references, images, validator);
+		context = new ImportContext(stepExecution, organisations, resources, taxa, references, images, validator);
 	}
 
 	public IExpectationSetters<Optional<Organisation>> expectSource() {

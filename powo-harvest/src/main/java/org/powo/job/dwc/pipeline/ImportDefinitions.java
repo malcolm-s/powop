@@ -51,9 +51,9 @@ public final class ImportDefinitions {
 	}
 
 	@SuppressWarnings("unchecked")
-	public ImportProcessor processorFor(String stepName, ImportSession session) {
+	public ImportProcessor processorFor(String stepName, ImportContext context) {
 		var definition = (ImportDefinition<DarwinCoreRecord>) forStep(stepName);
-		return new ImportProcessor(definition.processor(session));
+		return new ImportProcessor(definition.processor(context));
 	}
 
 }

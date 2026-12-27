@@ -3,7 +3,7 @@ package org.powo.job.dwc.concept;
 import java.util.Collections;
 import java.util.List;
 
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.NonOwnedRecordHandler;
 import org.powo.model.Concept;
 import org.powo.persistence.repository.ConceptRepository;
@@ -13,12 +13,12 @@ import org.powo.persistence.repository.ConceptRepository;
  */
 public final class ConceptHandler implements NonOwnedRecordHandler<Concept, ConceptRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
 	private final ConceptRepository repository;
 
-	public ConceptHandler(ImportSession session, ConceptRepository repository) {
-		this.session = session;
+	public ConceptHandler(ImportContext context, ConceptRepository repository) {
+		this.context = context;
 		this.repository = repository;
 	}
 
@@ -64,9 +64,9 @@ public final class ConceptHandler implements NonOwnedRecordHandler<Concept, Conc
 		concept.setPrefLabel(record.getPrefLabel());
 		concept.setDefinition(record.getDefinition());
 		concept.setSource(record.getSourceIdentifier() == null ? null
-				: session.resolveReference(record.getSourceIdentifier()));
+				: context.resolveReference(record.getSourceIdentifier()));
 		concept.setPrefSymbol(record.getPrefSymbolIdentifier() == null ? null
-				: session.resolveImage(record.getPrefSymbolIdentifier()));
+				: context.resolveImage(record.getPrefSymbolIdentifier()));
 	}
 
 }

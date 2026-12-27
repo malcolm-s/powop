@@ -25,11 +25,11 @@ public final class ImportDefinition<T extends DarwinCoreRecord> {
 
 	private final BiFunction<ConversionService, String, RecordMapping<T>> mappingFactory;
 
-	private final Function<ImportSession, RecordProcessor<T>> processorFactory;
+	private final Function<ImportContext, RecordProcessor<T>> processorFactory;
 
 	private ImportDefinition(String prefix, String stepName, String jobParameter, String importMode,
 			int order, int skipLimit, BiFunction<ConversionService, String, RecordMapping<T>> mappingFactory,
-			Function<ImportSession, RecordProcessor<T>> processorFactory) {
+			Function<ImportContext, RecordProcessor<T>> processorFactory) {
 		this.prefix = prefix;
 		this.stepName = stepName;
 		this.jobParameter = jobParameter;
@@ -42,14 +42,14 @@ public final class ImportDefinition<T extends DarwinCoreRecord> {
 
 	public static <T extends DarwinCoreRecord> ImportDefinition<T> core(String prefix, String stepName, int skipLimit,
 			BiFunction<ConversionService, String, RecordMapping<T>> mappingFactory,
-			Function<ImportSession, RecordProcessor<T>> processorFactory) {
+			Function<ImportContext, RecordProcessor<T>> processorFactory) {
 		return new ImportDefinition<>(prefix, stepName, null, null, 0, skipLimit, mappingFactory, processorFactory);
 	}
 
 	public static <T extends DarwinCoreRecord> ImportDefinition<T> extension(ContentType contentType, String prefix,
 			String stepName, int order, int skipLimit,
 			BiFunction<ConversionService, String, RecordMapping<T>> mappingFactory,
-			Function<ImportSession, RecordProcessor<T>> processorFactory) {
+			Function<ImportContext, RecordProcessor<T>> processorFactory) {
 		return new ImportDefinition<>(prefix, stepName, contentType.getJobParameter(), contentType.getImportMode(),
 				order, skipLimit, mappingFactory, processorFactory);
 	}
@@ -88,8 +88,8 @@ public final class ImportDefinition<T extends DarwinCoreRecord> {
 	}
 
 	@SuppressWarnings("unchecked")
-	public RecordProcessor<DarwinCoreRecord> processor(ImportSession session) {
-		return (RecordProcessor<DarwinCoreRecord>) processorFactory.apply(session);
+	public RecordProcessor<DarwinCoreRecord> processor(ImportContext context) {
+		return (RecordProcessor<DarwinCoreRecord>) processorFactory.apply(context);
 	}
 
 }

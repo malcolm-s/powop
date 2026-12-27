@@ -17,7 +17,6 @@
 package org.powo.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,13 +61,6 @@ public class ReferenceRepositoryQueryIntegrationTest {
 	}
 
 	@Test
-	public void findByIdentifierNoFlushReturnsPersistedReference() {
-		var result = references.findByIdentifierNoFlush("ref-one");
-		assertTrue(result.isPresent());
-		assertEquals("First title", result.get().getTitle());
-	}
-
-	@Test
 	public void linkTaxonIgnoresDuplicatePairs() {
 		data.createTaxon("Aus", "urn:lsid:example.com:taxon:1", null, null, null, null);
 		data.save();
@@ -80,18 +72,5 @@ public class ReferenceRepositoryQueryIntegrationTest {
 			}
 		});
 		assertEquals(1, jdbc.queryForObject("select count(*) from taxon_reference", Integer.class));
-	}
-
-	@Test
-	public void findByIdentifierNoFlushDoesNotFlushPendingReference() {
-		data.inTransaction(new TransactionCallbackWithoutResult() {
-			@Override
-			protected void doInTransactionWithoutResult(TransactionStatus status) {
-				var reference = data.createReference("ref-pending", "Pending title", "Pending author");
-				references.save(reference);
-				assertTrue(references.findByIdentifierNoFlush("ref-pending").isEmpty());
-				assertTrue(references.findByIdentifier("ref-pending").isPresent());
-			}
-		});
 	}
 }

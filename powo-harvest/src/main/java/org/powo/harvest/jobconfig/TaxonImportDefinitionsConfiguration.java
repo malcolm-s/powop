@@ -15,21 +15,21 @@ public class TaxonImportDefinitionsConfiguration {
 	public ImportDefinition taxonImportDefinition() {
 		return ImportDefinition.core("core", "importCoreFile", 10000,
 				(conversionService, imagePrefix) -> new TaxonMapper(conversionService),
-				session -> new TaxonProcessor(session));
+				context -> new TaxonProcessor(context));
 	}
 
 	@Bean
 	public ImportDefinition taxonLinkImportDefinition() {
 		return ImportDefinition.core("core", "importLinksOnly", 10000,
 				(conversionService, imagePrefix) -> new TaxonMapper(conversionService),
-				session -> new TaxonLinkingProcessor(session));
+				context -> new TaxonLinkingProcessor(context));
 	}
 
 	@Bean
 	public ImportDefinition authorityLinkingImportDefinition() {
 		return ImportDefinition.core("core", "linkTaxonAuthorities", 10000,
 				(conversionService, imagePrefix) -> new TaxonMapper(conversionService),
-				session -> new TaxonAuthorityProcessor(session));
+				context -> new TaxonAuthorityProcessor(context));
 	}
 
 }

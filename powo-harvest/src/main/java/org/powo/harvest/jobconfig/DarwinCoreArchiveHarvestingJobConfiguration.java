@@ -17,7 +17,7 @@ import org.powo.job.dwc.pipeline.DwcaItemReader;
 import org.powo.job.dwc.pipeline.ImportDefinition;
 import org.powo.job.dwc.pipeline.ImportDefinitions;
 import org.powo.job.dwc.pipeline.ImportProcessor;
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.ImportStepFactory;
 import org.powo.job.dwc.pipeline.ImportStepListeners;
 import org.powo.persistence.repository.ImageRepository;
@@ -49,11 +49,11 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 
 	@Bean
 	@StepScope
-	public ImportSession importSession(@Value("#{stepExecution}") StepExecution stepExecution,
+	public ImportContext importSession(@Value("#{stepExecution}") StepExecution stepExecution,
 			OrganisationRepository organisations,
 			ResourceRepository resources, TaxonRepository taxa, ReferenceRepository references,
 			ImageRepository images, Validator validator) {
-		return new ImportSession(stepExecution, organisations, resources, taxa, references, images, validator);
+		return new ImportContext(stepExecution, organisations, resources, taxa, references, images, validator);
 	}
 
 	@Bean
@@ -69,8 +69,8 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@StepScope
 	public ImportProcessor dwcaItemProcessor(@Value("#{stepExecution}") StepExecution stepExecution,
 			ImportDefinitions definitions,
-			ImportSession session) {
-		return definitions.processorFor(stepExecution.getStepName(), session);
+			ImportContext context) {
+		return definitions.processorFor(stepExecution.getStepName(), context);
 	}
 
 	@Bean
@@ -96,9 +96,9 @@ public class DarwinCoreArchiveHarvestingJobConfiguration {
 	@Bean
 	public ImportStepFactory importStepFactory(JobRepository jobRepository,
 			PlatformTransactionManager transactionManager, ImportDefinitions definitions,
-			ImportSession session, DwcaItemReader reader, ImportProcessor processor,
+			ImportContext context, DwcaItemReader reader, ImportProcessor processor,
 			ItemWriter<org.powo.model.BaseData> itemWriter, ImportStepListeners listeners) {
-		return new ImportStepFactory(jobRepository, transactionManager, definitions, session, reader,
+		return new ImportStepFactory(jobRepository, transactionManager, definitions, context, reader,
 				processor, itemWriter, listeners);
 	}
 

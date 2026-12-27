@@ -3,7 +3,7 @@ package org.powo.job.dwc.image;
 import java.util.Collections;
 import java.util.List;
 
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.NonOwnedRecordHandler;
 import org.powo.model.Image;
 import org.powo.model.Taxon;
@@ -14,12 +14,12 @@ import org.powo.persistence.repository.ImageRepository;
  */
 public final class ImageHandler implements NonOwnedRecordHandler<Image, ImageRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
 	private final ImageRepository repository;
 
-	public ImageHandler(ImportSession session, ImageRepository repository) {
-		this.session = session;
+	public ImageHandler(ImportContext context, ImageRepository repository) {
+		this.context = context;
 		this.repository = repository;
 	}
 

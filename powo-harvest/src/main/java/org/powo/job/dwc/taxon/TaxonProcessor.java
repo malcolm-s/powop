@@ -1,7 +1,7 @@
 package org.powo.job.dwc.taxon;
 
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
-import org.powo.job.dwc.pipeline.ImportSession;
+import org.powo.job.dwc.pipeline.ImportContext;
 import org.powo.job.dwc.pipeline.RecordProcessor;
 import org.powo.model.Taxon;
 
@@ -10,29 +10,29 @@ import org.powo.model.Taxon;
  */
 public final class TaxonProcessor implements RecordProcessor<TaxonRecord> {
 
-	private final ImportSession session;
+	private final ImportContext context;
 
-	public TaxonProcessor(ImportSession session) {
-		this.session = session;
+	public TaxonProcessor(ImportContext context) {
+		this.context = context;
 	}
 
 	@Override
 	public Taxon process(TaxonRecord record) throws Exception {
-		session.nextLineNumber();
+		context.nextLineNumber();
 		if (record.getIdentifier() == null) {
 			throw DarwinCoreProcessingException.noIdentifier();
 		}
 
-		var persisted = session.taxon(record.getIdentifier());
+		var persisted = context.taxon(record.getIdentifier());
 		if (persisted == null) {
 			return create(record);
 		}
 
-		session.checkAuthority(record.recordType(), persisted.getAuthority());
-		if (!session.isUnmodified(persisted, record.getCommonFields())) {
-			session.copyCommonFields(persisted, record.getCommonFields());
+		context.checkAuthority(record.recordType(), persisted.getAuthority());
+		if (!context.isUnmodified(persisted, record.getCommonFields())) {
+			context.copyCommonFields(persisted, record.getCommonFields());
 			copyTaxonFields(persisted, record);
-			session.validate(persisted);
+			context.validate(persisted);
 		}
 		return persisted;
 	}
@@ -40,10 +40,10 @@ public final class TaxonProcessor implements RecordProcessor<TaxonRecord> {
 	private Taxon create(TaxonRecord record) {
 		var taxon = new Taxon();
 		copyTaxonFields(taxon, record);
-		session.copyCommonFields(taxon, record.getCommonFields());
-		session.validate(taxon);
-		taxon.setAuthority(session.source());
-		taxon.setResource(session.resource());
+		context.copyCommonFields(taxon, record.getCommonFields());
+		context.validate(taxon);
+		taxon.setAuthority(context.source());
+		taxon.setResource(context.resource());
 		return taxon;
 	}
 

@@ -13,14 +13,14 @@ import java.util.Optional;
 import org.joda.time.DateTime;
 import org.junit.jupiter.api.Test;
 import org.powo.job.dwc.exception.DarwinCoreProcessingException;
-import org.powo.job.dwc.pipeline.ImportSessionTestFixture;
+import org.powo.job.dwc.pipeline.ImportContextTestFixture;
 import org.powo.model.Taxon;
 
 public class TaxonProcessorTest {
 
 	@Test
 	public void testCreatesNewTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var record = new TaxonRecord();
 		record.setIdentifier("taxon:1");
 		record.setScientificName("Aa");
@@ -30,7 +30,7 @@ public class TaxonProcessorTest {
 		fixture.expectSource();
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.empty());
 		fixture.replay();
-		var processor = new TaxonProcessor(fixture.session);
+		var processor = new TaxonProcessor(fixture.context);
 		var result = processor.process(record);
 		assertNotSame(record, result);
 		assertSame(fixture.source, result.getAuthority());
@@ -45,7 +45,7 @@ public class TaxonProcessorTest {
 
 	@Test
 	public void testCreatesNewTaxonWithResource() throws Exception {
-		var fixture = new ImportSessionTestFixture("resource.identifier", "resource:1");
+		var fixture = new ImportContextTestFixture("resource.identifier", "resource:1");
 		var resource = fixture.resource("resource:1");
 		var record = new TaxonRecord();
 		record.setIdentifier("taxon:1");
@@ -53,14 +53,14 @@ public class TaxonProcessorTest {
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.empty());
 		expect(fixture.resources.findByIdentifier("resource:1")).andReturn(Optional.of(resource));
 		fixture.replay();
-		var result = new TaxonProcessor(fixture.session).process(record);
+		var result = new TaxonProcessor(fixture.context).process(record);
 		assertSame(resource, result.getResource());
 		fixture.verify();
 	}
 
 	@Test
 	public void testUpdatesChangedTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var persisted = new Taxon();
 		persisted.setIdentifier("taxon:1");
 		persisted.setScientificName("Old name");
@@ -74,7 +74,7 @@ public class TaxonProcessorTest {
 		fixture.expectSource();
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persisted));
 		fixture.replay();
-		var result = new TaxonProcessor(fixture.session).process(record);
+		var result = new TaxonProcessor(fixture.context).process(record);
 		assertSame(persisted, result);
 		assertEquals("New name", persisted.getScientificName());
 		assertEquals("Araceae", persisted.getFamily());
@@ -85,7 +85,7 @@ public class TaxonProcessorTest {
 
 	@Test
 	public void testSkipsUnmodifiedTaxon() throws Exception {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var persisted = new Taxon();
 		persisted.setIdentifier("taxon:1");
 		persisted.setScientificName("Old name");
@@ -98,7 +98,7 @@ public class TaxonProcessorTest {
 		fixture.expectSource();
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persisted));
 		fixture.replay();
-		var result = new TaxonProcessor(fixture.session).process(record);
+		var result = new TaxonProcessor(fixture.context).process(record);
 		assertSame(persisted, result);
 		assertEquals("Old name", persisted.getScientificName());
 		fixture.verify();
@@ -106,7 +106,7 @@ public class TaxonProcessorTest {
 
 	@Test
 	public void testUpdatesUnmodifiedTaxonWhenSkipDisabled() throws Exception {
-		var fixture = new ImportSessionTestFixture("skip.unmodified", "false");
+		var fixture = new ImportContextTestFixture("skip.unmodified", "false");
 		var persisted = new Taxon();
 		persisted.setIdentifier("taxon:1");
 		persisted.setScientificName("Old name");
@@ -119,23 +119,23 @@ public class TaxonProcessorTest {
 		fixture.expectSource();
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persisted));
 		fixture.replay();
-		new TaxonProcessor(fixture.session).process(record);
+		new TaxonProcessor(fixture.context).process(record);
 		assertEquals("New name", persisted.getScientificName());
 		fixture.verify();
 	}
 
 	@Test
 	public void testMissingIdentifierThrows() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		fixture.replay();
-		var processor = new TaxonProcessor(fixture.session);
+		var processor = new TaxonProcessor(fixture.context);
 		assertThrows(DarwinCoreProcessingException.class, () -> processor.process(new TaxonRecord()));
 		fixture.verify();
 	}
 
 	@Test
 	public void testWrongAuthorityThrows() {
-		var fixture = new ImportSessionTestFixture();
+		var fixture = new ImportContextTestFixture();
 		var persisted = new Taxon();
 		persisted.setIdentifier("taxon:1");
 		persisted.setAuthority(fixture.otherOrganisation("other"));
@@ -144,7 +144,7 @@ public class TaxonProcessorTest {
 		fixture.expectSource();
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persisted));
 		fixture.replay();
-		var processor = new TaxonProcessor(fixture.session);
+		var processor = new TaxonProcessor(fixture.context);
 		assertThrows(DarwinCoreProcessingException.class, () -> processor.process(record));
 		fixture.verify();
 	}
