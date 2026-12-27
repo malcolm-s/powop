@@ -93,7 +93,7 @@ jobs:
         run: |
           LOG="${{ runner.temp }}/mvn-build.log"
           if [ -f "$LOG" ]; then
-            grep -E '^\[ERROR\]|^ERROR|BUILD FAILURE|Failed to execute goal' "$LOG" | tail -30 | while IFS= read -r line; do
+            grep -E '^\[ERROR\]|^ERROR|^error |Error:|ERR!|BUILD FAILURE|Failed to execute goal|Exit code:|Command failed' "$LOG" | tail -40 | while IFS= read -r line; do
               line="${line//%/%25}"
               line="${line//$'\r'/}"
               echo "::error title=Maven build::${line}"
