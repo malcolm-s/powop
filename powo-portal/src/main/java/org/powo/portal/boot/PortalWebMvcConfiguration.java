@@ -31,6 +31,11 @@ import com.github.jknack.handlebars.context.MapValueResolver;
 import com.github.jknack.handlebars.context.MethodValueResolver;
 import com.github.jknack.handlebars.springmvc.HandlebarsViewResolver;
 
+import gg.jte.ContentType;
+import gg.jte.TemplateEngine;
+import gg.jte.springframework.boot.autoconfigure.JteProperties;
+import gg.jte.springframework.boot.autoconfigure.JteViewResolver;
+
 @Configuration
 @EnableWebMvc
 @ComponentScan(basePackages = "org.powo", useDefaultFilters = false, includeFilters = {
@@ -79,6 +84,21 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 	@Bean
 	public TextHelper textHelper() {
 		return new TextHelper();
+	}
+
+	@Bean(name = "jteTemplateEngine")
+	public TemplateEngine jteTemplateEngine() {
+		return TemplateEngine.createPrecompiled(ContentType.Html);
+	}
+
+	@Bean(name = "jteViewResolver")
+	public JteViewResolver jteViewResolver(TemplateEngine jteTemplateEngine) {
+		var properties = new JteProperties();
+		properties.setTemplateSuffix(".jte");
+		var viewResolver = new JteViewResolver(jteTemplateEngine, properties);
+		viewResolver.setOrder(0);
+		viewResolver.setViewNames("portal/*");
+		return viewResolver;
 	}
 
 	@Bean(name = "handlebarsViewResolver")

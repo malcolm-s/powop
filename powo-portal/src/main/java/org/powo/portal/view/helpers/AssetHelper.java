@@ -41,15 +41,19 @@ public class AssetHelper {
 		this.clock = clock;
 	}
 
-	public CharSequence asset(String name, Options options) {
+	public CharSequence url(String name) {
 		if (developmentMode) {
 			return name + "?t=" + clock.millis();
 		}
-		if(manifest.isPresent()) {
+		if (manifest.isPresent()) {
 			return manifest.get().getString(name, name);
 		}
 
 		log.warn("Couldn't find asset reved asset path for {}", name);
 		return name;
+	}
+
+	public CharSequence asset(String name, Options options) {
+		return url(name);
 	}
 }
