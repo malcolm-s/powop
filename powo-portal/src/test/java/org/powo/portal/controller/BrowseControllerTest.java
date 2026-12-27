@@ -10,6 +10,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
@@ -28,6 +29,7 @@ import org.powo.site.Site;
 import org.springframework.context.MessageSource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
@@ -58,8 +60,10 @@ class BrowseControllerTest {
 		var resolver = new JteViewResolver(engine, properties);
 		resolver.setOrder(0);
 		resolver.setViewNames("portal/*");
+		var redirectResolver = new InternalResourceViewResolver();
+		redirectResolver.setOrder(1);
 		return MockMvcBuilders.standaloneSetup(new BrowseController(site, families, layout, messages))
-				.setViewResolvers(resolver)
+				.setViewResolvers(resolver, redirectResolver)
 				.build();
 	}
 
@@ -116,6 +120,25 @@ class BrowseControllerTest {
 				.andExpect(content().string(containsString("<h1>Browse families</h1>")))
 				.andExpect(content().string(containsString("No families found.")))
 				.andExpect(content().string(not(containsString("browse-pagination"))));
+		verify(site, families, layout, messages);
+	}
+
+	@Test
+	void browsePageRedirectsPastLastPage() throws Exception {
+		var site = (Site) createMock(Site.class);
+		var families = (FamilyBrowseService) createMock(FamilyBrowseService.class);
+		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
+		var messages = (MessageSource) createMock(MessageSource.class);
+		expect(site.defaultQuery()).andReturn(new PowoDefaultQuery());
+		expect(families.page(anyObject(DefaultQueryOption.class), anyInt()))
+				.andReturn(new FamilyPage(List.of(), 99, 3, 120));
+		replay(site, families, layout, messages);
+
+		var mvc = mvc(site, families, layout, messages);
+
+		mvc.perform(get("/browse").param("page", "99"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/browse?page=3"));
 		verify(site, families, layout, messages);
 	}
 }

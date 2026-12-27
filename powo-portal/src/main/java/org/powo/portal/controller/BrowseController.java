@@ -36,6 +36,9 @@ public class BrowseController {
 	@GetMapping
 	public String browse(@RequestParam(name = "page", defaultValue = "1") int page, Model model) {
 		var familyPage = families.page(site.defaultQuery(), Math.max(page, 1));
+		if (familyPage.totalPages() > 0 && familyPage.page() > familyPage.totalPages()) {
+			return "redirect:/browse?page=" + familyPage.totalPages();
+		}
 		model.addAttribute("layout", layout.page(messages.getMessage(
 				"site.browse.title", null, site.defaultLocale())));
 		model.addAttribute("families", familyPage.families());
