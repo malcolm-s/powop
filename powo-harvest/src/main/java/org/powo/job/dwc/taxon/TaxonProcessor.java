@@ -29,7 +29,6 @@ public final class TaxonProcessor implements RecordProcessor<TaxonRecord> {
 		}
 
 		session.checkAuthority(record.recordType(), persisted.getAuthority());
-		persisted.addAuthorityToTaxonAndRelatedTaxa(session.source());
 		if (!session.isUnmodified(persisted, record.getCommonFields())) {
 			session.copyCommonFields(persisted, record.getCommonFields());
 			copyTaxonFields(persisted, record);
@@ -44,7 +43,6 @@ public final class TaxonProcessor implements RecordProcessor<TaxonRecord> {
 		session.copyCommonFields(taxon, record.getCommonFields());
 		session.validate(taxon);
 		taxon.setAuthority(session.source());
-		taxon.addAuthorityToTaxonAndRelatedTaxa(session.source());
 		taxon.setResource(session.resource());
 		return taxon;
 	}

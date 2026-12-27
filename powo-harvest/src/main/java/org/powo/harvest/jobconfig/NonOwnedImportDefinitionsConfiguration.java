@@ -8,6 +8,7 @@ import org.powo.job.dwc.pipeline.ImportDefinition;
 import org.powo.job.dwc.pipeline.NonOwnedRecordProcessor;
 import org.powo.job.dwc.reference.ReferenceHandler;
 import org.powo.job.dwc.reference.ReferenceMapper;
+import org.powo.job.dwc.reference.ReferenceProcessor;
 import org.powo.job.dwc.typeandspecimen.TypeAndSpecimenHandler;
 import org.powo.job.dwc.typeandspecimen.TypeAndSpecimenMapper;
 import org.powo.model.constants.ContentType;
@@ -39,7 +40,7 @@ public class NonOwnedImportDefinitionsConfiguration {
 	public ImportDefinition referenceImportDefinition(ReferenceRepository references) {
 		return ImportDefinition.extension(ContentType.Reference, "reference", "processReferenceFile", 4, 10000,
 				(conversionService, imagePrefix) -> new ReferenceMapper(conversionService),
-				session -> new NonOwnedRecordProcessor<>(session, new ReferenceHandler(references)));
+				session -> new ReferenceProcessor(session, new ReferenceHandler(references)));
 	}
 
 	@Bean

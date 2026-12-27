@@ -45,6 +45,7 @@ public class ImportStepFactoryTest {
 		var factory = createFactory(fixture);
 		assertEquals("importCoreFile", factory.step("importCoreFile").getName());
 		assertEquals("importLinksOnly", factory.step("importLinksOnly").getName());
+		assertEquals("linkTaxonAuthorities", factory.step("linkTaxonAuthorities").getName());
 		assertEquals("processDescriptionFile", factory.step("processDescriptionFile").getName());
 		assertEquals("processTypeAndSpecimenFile", factory.step("processTypeAndSpecimenFile").getName());
 		fixture.verify();

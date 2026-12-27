@@ -63,7 +63,7 @@ public class TaxonLinkingProcessorTest {
 		assertEquals(new DateTime(1000), persisted.getCreated());
 		assertEquals(new DateTime(2000), persisted.getModified());
 		assertSame(fixture.source, persisted.getAuthority());
-		assertTrue(persisted.getAuthorities().contains(fixture.source));
+		assertTrue(persisted.getAuthorities().isEmpty());
 		fixture.verify();
 	}
 

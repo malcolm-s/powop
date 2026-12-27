@@ -202,6 +202,48 @@ public class ImportSessionTest {
 	}
 
 	@Test
+	public void testTaxonExistsUsesIdLookup() {
+		var fixture = new ImportSessionTestFixture();
+		expect(fixture.taxa.findIdByIdentifier("taxon:1")).andReturn(Optional.of(1L));
+		expect(fixture.taxa.findIdByIdentifier("missing")).andReturn(Optional.empty());
+		fixture.replay();
+		assertTrue(fixture.session.taxonExists("taxon:1"));
+		assertFalse(fixture.session.taxonExists("missing"));
+		assertFalse(fixture.session.taxonExists(null));
+		fixture.verify();
+	}
+
+	@Test
+	public void testPendingReferenceLinksDrainAndClearOnChunk() {
+		var fixture = new ImportSessionTestFixture();
+		expect(fixture.references.linkTaxon("ref:1", "taxon:1")).andReturn(1);
+		fixture.replay();
+		fixture.session.addReferenceLink("ref:1", "taxon:1");
+		var links = fixture.session.takeReferenceLinks();
+		assertEquals(List.of(new ReferenceLink("ref:1", "taxon:1")), links);
+		assertTrue(fixture.session.takeReferenceLinks().isEmpty());
+		fixture.session.linkReference(links.get(0));
+		fixture.session.addReferenceLink("ref:2", "taxon:2");
+		fixture.session.beforeChunk((org.springframework.batch.core.scope.context.ChunkContext) null);
+		assertTrue(fixture.session.takeReferenceLinks().isEmpty());
+		fixture.verify();
+	}
+
+	@Test
+	public void testHasImportedRowsChecksOtherSteps() {
+		var fixture = new ImportSessionTestFixture();
+		fixture.replay();
+		var execution = fixture.stepExecution.getJobExecution();
+		var previous = new org.springframework.batch.core.step.StepExecution("importCoreFile", execution);
+		previous.setReadCount(0);
+		execution.addStepExecution(previous);
+		assertFalse(fixture.session.hasImportedRows());
+		previous.setReadCount(1);
+		assertTrue(fixture.session.hasImportedRows());
+		fixture.verify();
+	}
+
+	@Test
 	public void testReplaceReferencesResolvesAndClearsOldValues() {
 		var fixture = new ImportSessionTestFixture();
 		fixture.expectSource();

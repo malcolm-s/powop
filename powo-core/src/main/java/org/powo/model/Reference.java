@@ -214,7 +214,6 @@ public class Reference extends BaseData implements NonOwned {
 	@JoinTable(name = "Taxon_Reference",
 			joinColumns = {@JoinColumn(name = "references_id")},
 			inverseJoinColumns = {@JoinColumn(name = "Taxon_id")})
-	@Cascade({ CascadeType.PERSIST, CascadeType.MERGE })
 	@JsonSerialize(contentUsing = TaxonSerializer.class)
 	public Set<Taxon> getTaxa() {
 		return taxa;

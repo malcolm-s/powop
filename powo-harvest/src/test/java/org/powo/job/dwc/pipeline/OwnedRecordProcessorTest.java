@@ -62,7 +62,7 @@ public class OwnedRecordProcessorTest {
 		assertEquals("Description text", result.getDescription());
 		assertSame(persistedTaxon, result.getTaxon());
 		assertSame(fixture.source, result.getAuthority());
-		assertTrue(persistedTaxon.getAuthorities().contains(fixture.source));
+		assertTrue(persistedTaxon.getAuthorities().isEmpty());
 		fixture.verify();
 		EasyMock.verify(descriptions);
 	}
@@ -147,7 +147,6 @@ public class OwnedRecordProcessorTest {
 		var incoming = description("desc:1");
 		incoming.setTypes(null);
 		expect(fixture.taxa.findByIdentifier("taxon:1")).andReturn(Optional.of(persistedTaxon));
-		fixture.expectSource();
 		fixture.replay();
 		EasyMock.replay(descriptions);
 		var processor = processor(fixture, descriptions);

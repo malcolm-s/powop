@@ -34,7 +34,6 @@ public final class TaxonLinkingProcessor implements RecordProcessor<TaxonRecord>
 		persisted.setModified(record.getCommonFields().getModified());
 		persisted.setTaxonomicStatus(record.getTaxonomicStatus());
 		persisted.setAuthority(session.source());
-		persisted.addAuthorityToTaxonAndRelatedTaxa(session.source());
 		persisted.setClazz(record.getClazz());
 		persisted.setBibliographicCitation(record.getBibliographicCitation());
 		return persisted;

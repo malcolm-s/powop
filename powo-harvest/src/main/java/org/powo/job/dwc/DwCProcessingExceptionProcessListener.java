@@ -35,6 +35,7 @@ public class DwCProcessingExceptionProcessListener implements ItemProcessListene
 	private static final Map<String, RecordType> STEP_RECORD_TYPES = Map.ofEntries(
 			Map.entry("importCoreFile", RecordType.Taxon),
 			Map.entry("importLinksOnly", RecordType.Taxon),
+			Map.entry("linkTaxonAuthorities", RecordType.Taxon),
 			Map.entry("processDescriptionFile", RecordType.Description),
 			Map.entry("processIdentifierFile", RecordType.Identifier),
 			Map.entry("processIdentificationFile", RecordType.Identification),

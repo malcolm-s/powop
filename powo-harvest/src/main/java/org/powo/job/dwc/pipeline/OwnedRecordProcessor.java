@@ -22,7 +22,6 @@ public final class OwnedRecordProcessor<T extends OwnedEntity, R extends OwnedRe
 	public T process(R record) throws Exception {
 		session.nextLineNumber();
 		var taxon = loadTaxon(record);
-		taxon.addAuthorityToTaxonAndRelatedTaxa(session.source());
 
 		@SuppressWarnings("unchecked")
 		var bound = (T) session.lookup(record.getClass(), record.getIdentifier());

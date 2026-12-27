@@ -18,6 +18,10 @@ public interface TaxonRepository extends BaseRepository<Taxon> {
 	@Query("select t from Taxon t where t.identifier = :identifier")
 	Optional<Taxon> findByIdentifierNoFlush(@Param("identifier") String identifier);
 
+	@QueryHints(@QueryHint(name = "org.hibernate.flushMode", value = "COMMIT"))
+	@Query("select t.id from Taxon t where t.identifier = :identifier")
+	Optional<Long> findIdByIdentifier(@Param("identifier") String identifier);
+
 	@Query("select t from Taxon t where t.parentNameUsage.identifier = :identifier order by t.scientificName")
 	List<Taxon> findChildren(@Param("identifier") String identifier, Pageable pageable);
 

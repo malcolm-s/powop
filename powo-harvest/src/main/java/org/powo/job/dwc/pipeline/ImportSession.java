@@ -3,6 +3,7 @@ package org.powo.job.dwc.pipeline;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -50,6 +51,8 @@ public class ImportSession implements ChunkListener {
 
 	private final Map<Class<?>, Map<String, Object>> chunkCache = new HashMap<>();
 
+	private final List<ReferenceLink> pendingReferenceLinks = new ArrayList<>();
+
 	private Organisation source;
 
 	private Resource resource;
@@ -76,6 +79,7 @@ public class ImportSession implements ChunkListener {
 	public void beforeChunk(ChunkContext context) {
 		lineNumber = stepExecution.getReadCount() + stepExecution.getReadSkipCount();
 		chunkCache.clear();
+		pendingReferenceLinks.clear();
 	}
 
 	public long nextLineNumber() {
@@ -121,6 +125,39 @@ public class ImportSession implements ChunkListener {
 			return null;
 		}
 		return taxonRepository.findByIdentifierNoFlush(identifier).orElse(null);
+	}
+
+	public boolean taxonExists(String identifier) {
+		if (identifier == null) {
+			return false;
+		}
+		return taxonRepository.findIdByIdentifier(identifier).isPresent();
+	}
+
+	public void addReferenceLink(String referenceIdentifier, String taxonIdentifier) {
+		if (referenceIdentifier != null && taxonIdentifier != null) {
+			pendingReferenceLinks.add(new ReferenceLink(referenceIdentifier, taxonIdentifier));
+		}
+	}
+
+	public List<ReferenceLink> takeReferenceLinks() {
+		var links = List.copyOf(pendingReferenceLinks);
+		pendingReferenceLinks.clear();
+		return links;
+	}
+
+	public void linkReference(ReferenceLink link) {
+		referenceRepository.linkTaxon(link.referenceIdentifier(), link.taxonIdentifier());
+	}
+
+	public boolean hasImportedRows() {
+		var execution = stepExecution.getJobExecution();
+		if (execution == null) {
+			return false;
+		}
+		return execution.getStepExecutions().stream()
+				.filter(step -> !stepExecution.getStepName().equals(step.getStepName()))
+				.anyMatch(step -> step.getReadCount() > 0);
 	}
 
 	public void checkAuthority(RecordType recordType, Organisation authority) {

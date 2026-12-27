@@ -51,7 +51,7 @@ public final class ImportStepFactory {
 		this.session = session;
 		this.reader = reader;
 		this.processor = processor;
-		this.itemWriter = itemWriter;
+		this.itemWriter = new PendingLinkWriter(itemWriter, session);
 		this.listeners = listeners;
 		buildSteps();
 	}

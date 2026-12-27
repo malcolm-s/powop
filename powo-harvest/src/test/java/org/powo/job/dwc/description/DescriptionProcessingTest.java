@@ -88,7 +88,7 @@ public class DescriptionProcessingTest {
 		EasyMock.replay(organisationRepository, taxonRepository, descriptionRepository);
 		var result = processor.process(record);
 		EasyMock.verify(organisationRepository, taxonRepository, descriptionRepository);
-		assertEquals(Sets.newHashSet(source, prevAuthority), taxon.getAuthorities());
+		assertEquals(Sets.newHashSet(prevAuthority), taxon.getAuthorities());
 		assertEquals(source, result.getAuthority());
 		assertEquals(taxon, result.getTaxon());
 	}

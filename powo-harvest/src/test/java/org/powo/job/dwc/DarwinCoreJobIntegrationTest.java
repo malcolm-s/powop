@@ -47,6 +47,7 @@ import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
@@ -81,6 +82,9 @@ public class DarwinCoreJobIntegrationTest {
 
 	@Autowired
 	private JobExplorer jobExplorer;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	private Organisation backbone;
 	private Organisation imgOrg;
@@ -140,6 +144,7 @@ public class DarwinCoreJobIntegrationTest {
 		var name = taxonRepository.findByIdentifier("urn:lsid:ipni.org:names:28572-1").orElse(null);
 		assertNotNull(name, "Name harvest did not save the taxon");
 		assertEquals("Aa", name.getScientificName());
+		assertTrue(jdbc.queryForObject("select count(*) from taxon_organisation", Integer.class) > 0);
 
 		// ... then taxonomy. It has to be done in order
 		jobLauncher.launch(JobRequestFactory.harvest(taxa));
@@ -149,6 +154,7 @@ public class DarwinCoreJobIntegrationTest {
 		assertNotNull(taxon, "Taxonomy harvest did not keep the taxon");
 		assertEquals(TaxonomicStatus.Accepted, taxon.getTaxonomicStatus());
 		assertEquals("Orchidaceae", taxon.getFamily());
+		assertEquals(3, jdbc.queryForObject("select count(*) from taxon_reference", Integer.class));
 
 		jobLauncher.launch(JobRequestFactory.harvest(images));
 		assertTrue(harvestSuccessful(images), "Images didn't harvest successfully");

@@ -1,156 +1,159 @@
 package org.powo.job.dwc.reference;
 
+import static org.easymock.EasyMock.expect;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Optional;
 
-import com.google.common.collect.Sets;
-
 import org.easymock.EasyMock;
-import org.junit.jupiter.api.BeforeEach;
+import org.joda.time.DateTime;
 import org.junit.jupiter.api.Test;
-import org.powo.job.dwc.pipeline.ImportSession;
-import org.powo.job.dwc.pipeline.NonOwnedRecordProcessor;
+import org.powo.job.dwc.exception.DarwinCoreProcessingException;
+import org.powo.job.dwc.pipeline.ImportSessionTestFixture;
+import org.powo.job.dwc.pipeline.ReferenceLink;
 import org.powo.model.Reference;
-import org.powo.model.Taxon;
-import org.powo.model.constants.ReferenceType;
-import org.powo.model.registry.Organisation;
-import org.powo.persistence.repository.ImageRepository;
-import org.powo.persistence.repository.OrganisationRepository;
-import org.powo.persistence.repository.ReferenceRepository;
-import org.powo.persistence.repository.ResourceRepository;
-import org.powo.persistence.repository.TaxonRepository;
-import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.job.JobInstance;
-import org.springframework.batch.core.job.parameters.JobParametersBuilder;
-import org.springframework.batch.core.step.StepExecution;
-import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 public class ReferenceProcessingTest {
 
-	private Organisation source = new Organisation();
+	private ReferenceRecord reference(String identifier, String taxonIdentifier) {
+		var record = new ReferenceRecord();
+		record.setIdentifier(identifier);
+		record.setBibliographicCitation("A citation");
+		record.getTaxonIdentifiers().add(taxonIdentifier);
+		return record;
+	}
 
-	private OrganisationRepository organisationRepository;
-
-	private TaxonRepository taxonRepository;
-
-	private ReferenceRepository referenceRepository;
-
-	private ImportSession session;
-
-	private NonOwnedRecordProcessor<Reference, ReferenceRecord> processor;
-
-	@BeforeEach
-	public void setUp() {
-		organisationRepository = EasyMock.createMock(OrganisationRepository.class);
-		taxonRepository = EasyMock.createMock(TaxonRepository.class);
-		referenceRepository = EasyMock.createMock(ReferenceRepository.class);
-		var resourceRepository = (ResourceRepository) EasyMock.createMock(ResourceRepository.class);
-		var imageRepository = (ImageRepository) EasyMock.createMock(ImageRepository.class);
-		var validatorFactory = new LocalValidatorFactoryBean();
-		validatorFactory.afterPropertiesSet();
-
-		source.setIdentifier("test source");
-		var parameters = new JobParametersBuilder().addString("authority.name", "test source").toJobParameters();
-		var stepExecution = new StepExecution("processReferenceFile",
-				new JobExecution(1L, new JobInstance(1L, "testjob"), parameters));
-		session = new ImportSession(stepExecution, organisationRepository, resourceRepository, taxonRepository,
-				referenceRepository, imageRepository, validatorFactory.getValidator());
-		processor = new NonOwnedRecordProcessor<>(session, new ReferenceHandler(referenceRepository));
+	private ReferenceProcessor processor(ImportSessionTestFixture fixture) {
+		return new ReferenceProcessor(fixture.session, new ReferenceHandler(fixture.references));
 	}
 
 	@Test
-	public void testProcessNewReference() throws Exception {
-		var record = new ReferenceRecord();
-		var prevAuthority = new Organisation();
-		prevAuthority.setIdentifier("prev authority");
-		var taxon = new Taxon();
-		taxon.setId(0L);
-		taxon.setIdentifier("identifier");
-		taxon.setFamily("Araceae");
-		taxon.setAuthorities(Sets.newHashSet(prevAuthority));
-
-		record.getTaxonIdentifiers().add("identifier");
-		record.setType(ReferenceType.publication);
-		record.setIdentifier("http://build.e-monocot.org/test/test.pdf");
-
-		EasyMock.expect(organisationRepository.findByIdentifier("test source")).andReturn(Optional.of(source));
-		EasyMock.expect(taxonRepository.findByIdentifierNoFlush("identifier")).andReturn(Optional.of(taxon));
-		EasyMock.expect(referenceRepository.findByIdentifierNoFlush("http://build.e-monocot.org/test/test.pdf"))
-				.andReturn(Optional.empty());
-		EasyMock.replay(referenceRepository, organisationRepository, taxonRepository);
-		var result = processor.process(record);
-		EasyMock.verify(referenceRepository, organisationRepository, taxonRepository);
-		assertEquals(Sets.newHashSet(taxon), result.getTaxa());
-		assertEquals(result, session.lookup(ReferenceRecord.class, result.getIdentifier()));
-		assertEquals(Sets.newHashSet(source, prevAuthority), taxon.getAuthorities());
-		assertEquals(source, result.getAuthority());
+	public void testCreatesReferenceAndAddsPendingLink() throws Exception {
+		var fixture = new ImportSessionTestFixture();
+		var record = reference("ref:1", "taxon:1");
+		expect(fixture.taxa.findIdByIdentifier("taxon:1")).andReturn(Optional.of(1L));
+		fixture.expectSource();
+		expect(fixture.references.findByIdentifierNoFlush("ref:1")).andReturn(Optional.empty());
+		fixture.replay();
+		var result = processor(fixture).process(record);
+		assertEquals("ref:1", result.getIdentifier());
+		assertSame(fixture.source, result.getAuthority());
+		assertTrue(result.getTaxa().isEmpty());
+		assertEquals(List.of(new ReferenceLink("ref:1", "taxon:1")), fixture.session.takeReferenceLinks());
+		assertSame(result, fixture.session.lookup(ReferenceRecord.class, "ref:1"));
+		assertSame(result, fixture.session.lookup(ReferenceRecord.class, "A citation"));
+		fixture.verify();
 	}
 
 	@Test
-	public void testProcessBoundReferenceWithNewTaxon() throws Exception {
-		var existingReference = new Reference();
-		var taxon = new Taxon();
-		taxon.setId(0L);
-		taxon.setIdentifier("identifier");
-		taxon.setFamily("Araceae");
-		existingReference.getTaxa().add(taxon);
-		existingReference.setType(ReferenceType.publication);
-		existingReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
-		existingReference.setAuthority(source);
-
-		var record = new ReferenceRecord();
-		var newTaxon = new Taxon();
-		newTaxon.setId(1L);
-		newTaxon.setIdentifier("newidentifier");
-		newTaxon.setFamily("Araceae");
-		record.getTaxonIdentifiers().add("newidentifier");
-		record.setType(ReferenceType.publication);
-		record.setIdentifier("http://build.e-monocot.org/test/test.pdf");
-
-		session.store(ReferenceRecord.class, existingReference.getIdentifier(), existingReference);
-
-		EasyMock.expect(organisationRepository.findByIdentifier("test source")).andReturn(Optional.of(source));
-		EasyMock.expect(taxonRepository.findByIdentifierNoFlush("newidentifier")).andReturn(Optional.of(newTaxon));
-		EasyMock.replay(referenceRepository, organisationRepository, taxonRepository);
-		var result = processor.process(record);
-		EasyMock.verify(referenceRepository, organisationRepository, taxonRepository);
-		assertNull(result);
-		assertEquals(Sets.newHashSet(taxon, newTaxon), existingReference.getTaxa());
-		assertEquals(Sets.newHashSet(source), newTaxon.getAuthorities());
+	public void testUpdatesExistingReferenceAndAddsPendingLink() throws Exception {
+		var fixture = new ImportSessionTestFixture();
+		var persisted = new Reference();
+		persisted.setIdentifier("ref:1");
+		persisted.setAuthority(fixture.source);
+		persisted.setTitle("Old title");
+		persisted.setModified(new DateTime(1000));
+		var incoming = reference("ref:1", "taxon:1");
+		incoming.setTitle("New title");
+		incoming.getCommonFields().setModified(new DateTime(2000));
+		expect(fixture.taxa.findIdByIdentifier("taxon:1")).andReturn(Optional.of(1L));
+		fixture.expectSource();
+		expect(fixture.references.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
+		fixture.replay();
+		var result = processor(fixture).process(incoming);
+		assertSame(persisted, result);
+		assertEquals("New title", persisted.getTitle());
+		assertTrue(persisted.getTaxa().isEmpty());
+		assertEquals(List.of(new ReferenceLink("ref:1", "taxon:1")), fixture.session.takeReferenceLinks());
+		fixture.verify();
 	}
 
 	@Test
-	public void testProcessPersistedReferenceWithNewTaxon() throws Exception {
-		var existingReference = new Reference();
-		var taxon = new Taxon();
-		taxon.setId(0L);
-		taxon.setIdentifier("identifier");
-		taxon.setFamily("Araceae");
-		existingReference.getTaxa().add(taxon);
-		existingReference.setType(ReferenceType.publication);
-		existingReference.setIdentifier("http://build.e-monocot.org/test/test.pdf");
-		existingReference.setAuthority(source);
+	public void testUnmodifiedReferenceStillAddsPendingLink() throws Exception {
+		var fixture = new ImportSessionTestFixture();
+		var persisted = new Reference();
+		persisted.setIdentifier("ref:1");
+		persisted.setAuthority(fixture.source);
+		persisted.setTitle("Old title");
+		persisted.setModified(new DateTime(2000));
+		var incoming = reference("ref:1", "taxon:1");
+		incoming.setTitle("New title");
+		incoming.getCommonFields().setModified(new DateTime(1000));
+		expect(fixture.taxa.findIdByIdentifier("taxon:1")).andReturn(Optional.of(1L));
+		fixture.expectSource();
+		expect(fixture.references.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
+		fixture.replay();
+		var result = processor(fixture).process(incoming);
+		assertSame(persisted, result);
+		assertEquals("Old title", persisted.getTitle());
+		assertTrue(persisted.getTaxa().isEmpty());
+		assertEquals(List.of(new ReferenceLink("ref:1", "taxon:1")), fixture.session.takeReferenceLinks());
+		fixture.verify();
+	}
 
-		var record = new ReferenceRecord();
-		var newTaxon = new Taxon();
-		newTaxon.setId(1L);
-		newTaxon.setIdentifier("newidentifier");
-		newTaxon.setFamily("Araceae");
-		record.getTaxonIdentifiers().add("newidentifier");
-		record.setType(ReferenceType.publication);
-		record.setIdentifier("http://build.e-monocot.org/test/test.pdf");
+	@Test
+	public void testBoundDuplicateReferenceAddsAnotherPendingLink() throws Exception {
+		var fixture = new ImportSessionTestFixture();
+		var first = reference("ref:1", "taxon:1");
+		var second = reference("ref:1", "taxon:2");
+		expect(fixture.taxa.findIdByIdentifier("taxon:1")).andReturn(Optional.of(1L));
+		expect(fixture.taxa.findIdByIdentifier("taxon:2")).andReturn(Optional.of(2L));
+		fixture.expectSource();
+		expect(fixture.references.findByIdentifierNoFlush("ref:1")).andReturn(Optional.empty());
+		fixture.replay();
+		var processor = processor(fixture);
+		var created = processor.process(first);
+		assertNull(processor.process(second));
+		assertTrue(created.getTaxa().isEmpty());
+		assertEquals(List.of(
+				new ReferenceLink("ref:1", "taxon:1"),
+				new ReferenceLink("ref:1", "taxon:2")), fixture.session.takeReferenceLinks());
+		fixture.verify();
+	}
 
-		EasyMock.expect(organisationRepository.findByIdentifier("test source")).andReturn(Optional.of(source));
-		EasyMock.expect(taxonRepository.findByIdentifierNoFlush("newidentifier")).andReturn(Optional.of(newTaxon));
-		EasyMock.expect(referenceRepository.findByIdentifierNoFlush("http://build.e-monocot.org/test/test.pdf"))
-				.andReturn(Optional.of(existingReference));
-		EasyMock.replay(referenceRepository, organisationRepository, taxonRepository);
-		processor.process(record);
-		EasyMock.verify(referenceRepository, organisationRepository, taxonRepository);
-		assertEquals(Sets.newHashSet(taxon, newTaxon), existingReference.getTaxa());
-		assertEquals(Sets.newHashSet(source), newTaxon.getAuthorities());
+	@Test
+	public void testMissingTaxonThrows() {
+		var fixture = new ImportSessionTestFixture();
+		expect(fixture.taxa.findIdByIdentifier("taxon:1")).andReturn(Optional.empty());
+		fixture.replay();
+		var processor = processor(fixture);
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> processor.process(reference("ref:1", "taxon:1")));
+		assertTrue(fixture.session.takeReferenceLinks().isEmpty());
+		fixture.verify();
+	}
+
+	@Test
+	public void testWrongAuthorityThrowsBeforeLink() {
+		var fixture = new ImportSessionTestFixture();
+		var persisted = new Reference();
+		persisted.setIdentifier("ref:1");
+		persisted.setAuthority(fixture.otherOrganisation("other"));
+		expect(fixture.taxa.findIdByIdentifier("taxon:1")).andReturn(Optional.of(1L));
+		fixture.expectSource();
+		expect(fixture.references.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
+		fixture.replay();
+		var processor = processor(fixture);
+		assertThrows(DarwinCoreProcessingException.class,
+				() -> processor.process(reference("ref:1", "taxon:1")));
+		assertTrue(fixture.session.takeReferenceLinks().isEmpty());
+		fixture.verify();
+	}
+
+	@Test
+	public void testReferenceHandlerStillUsesNoFlushLookup() {
+		var repository = (org.powo.persistence.repository.ReferenceRepository) EasyMock
+				.createMock(org.powo.persistence.repository.ReferenceRepository.class);
+		var persisted = new Reference();
+		expect(repository.findByIdentifierNoFlush("ref:1")).andReturn(Optional.of(persisted));
+		EasyMock.replay(repository);
+		assertSame(persisted, new ReferenceHandler(repository).findPersisted(reference("ref:1", "taxon:1")));
+		EasyMock.verify(repository);
 	}
 
 }

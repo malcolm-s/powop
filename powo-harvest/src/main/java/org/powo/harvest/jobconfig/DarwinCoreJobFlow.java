@@ -63,8 +63,9 @@ public final class DarwinCoreJobFlow {
 
 		var importCoreFile = stepFactory.step("importCoreFile");
 		var importLinksOnly = stepFactory.step("importLinksOnly");
+		var linkTaxonAuthorities = stepFactory.step("linkTaxonAuthorities");
 		var taxonDecider = new TaxonModeDecider();
-		var extensionFlow = extensionFlow(cleanupResources);
+		var extensionFlow = extensionFlow(cleanupResources, linkTaxonAuthorities);
 
 		var flow = new FlowBuilder<Flow>("darwinCoreArchiveHarvestingFlow")
 				.start(setTemporaryFilenames)
@@ -89,17 +90,17 @@ public final class DarwinCoreJobFlow {
 				.build();
 	}
 
-	private Flow extensionFlow(org.springframework.batch.core.step.Step cleanupResources) {
+	private Flow extensionFlow(org.springframework.batch.core.step.Step cleanupResources,
+			org.springframework.batch.core.step.Step linkTaxonAuthorities) {
 		var extensionSteps = stepFactory.extensionSteps();
-		var first = extensionSteps.isEmpty() ? cleanupResources : extensionSteps.get(0);
+		var first = extensionSteps.isEmpty() ? linkTaxonAuthorities : extensionSteps.get(0);
 		var builder = new FlowBuilder<Flow>("extensionImportFlow").start(first);
 		if (!extensionSteps.isEmpty()) {
 			for (var step : extensionSteps.subList(1, extensionSteps.size())) {
 				builder.next(step);
 			}
-			builder.next(cleanupResources);
 		}
-		return builder.end();
+		return builder.next(linkTaxonAuthorities).next(cleanupResources).end();
 	}
 
 }

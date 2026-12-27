@@ -24,6 +24,7 @@ public class ImportDefinitionsTest {
 		var definitions = new ArrayList<ImportDefinition<?>>();
 		definitions.add(taxon.taxonImportDefinition());
 		definitions.add(taxon.taxonLinkImportDefinition());
+		definitions.add(taxon.authorityLinkingImportDefinition());
 		definitions.add(owned.descriptionImportDefinition(null));
 		definitions.add(owned.identifierImportDefinition(null));
 		definitions.add(owned.identificationImportDefinition(null));
@@ -40,12 +41,14 @@ public class ImportDefinitionsTest {
 	@Test
 	public void testConfiguredDefinitionsCoverAllFiles() {
 		var definitions = configuredDefinitions();
-		assertEquals(12, definitions.all().size());
+		assertEquals(13, definitions.all().size());
 		assertEquals(10, definitions.extensions().size());
 		assertEquals("importCoreFile", definitions.forStep("importCoreFile").stepName());
 		assertEquals("importLinksOnly", definitions.forStep("importLinksOnly").stepName());
+		assertEquals("linkTaxonAuthorities", definitions.forStep("linkTaxonAuthorities").stepName());
 		assertFalse(definitions.forStep("importCoreFile").isExtension());
 		assertFalse(definitions.forStep("importLinksOnly").isExtension());
+		assertFalse(definitions.forStep("linkTaxonAuthorities").isExtension());
 		assertTrue(definitions.forStep("processDescriptionFile").isExtension());
 	}
 

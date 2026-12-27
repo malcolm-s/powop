@@ -27,7 +27,6 @@ public final class NonOwnedRecordProcessor<T extends BaseData & NonOwned, R exte
 			return null;
 		}
 		var taxon = loadTaxon(record);
-		taxon.addAuthorityToTaxonAndRelatedTaxa(session.source());
 
 		@SuppressWarnings("unchecked")
 		var bound = (T) session.lookup(record.getClass(), handler.lookupKey(record));

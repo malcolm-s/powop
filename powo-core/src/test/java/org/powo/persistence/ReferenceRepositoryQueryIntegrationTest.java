@@ -27,6 +27,7 @@ import org.powo.persistence.repository.ReferenceRepository;
 import org.powo.test.DataManagementSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.TransactionStatus;
@@ -46,6 +47,9 @@ public class ReferenceRepositoryQueryIntegrationTest {
 	@Autowired
 	private DataManagementSupport data;
 
+	@Autowired
+	private JdbcTemplate jdbc;
+
 	@BeforeEach
 	public void setUp() {
 		data.createReference("ref-one", "First title", "First author");
@@ -62,6 +66,20 @@ public class ReferenceRepositoryQueryIntegrationTest {
 		var result = references.findByIdentifierNoFlush("ref-one");
 		assertTrue(result.isPresent());
 		assertEquals("First title", result.get().getTitle());
+	}
+
+	@Test
+	public void linkTaxonIgnoresDuplicatePairs() {
+		data.createTaxon("Aus", "urn:lsid:example.com:taxon:1", null, null, null, null);
+		data.save();
+		data.inTransaction(new TransactionCallbackWithoutResult() {
+			@Override
+			protected void doInTransactionWithoutResult(TransactionStatus status) {
+				references.linkTaxon("ref-one", "urn:lsid:example.com:taxon:1");
+				references.linkTaxon("ref-one", "urn:lsid:example.com:taxon:1");
+			}
+		});
+		assertEquals(1, jdbc.queryForObject("select count(*) from taxon_reference", Integer.class));
 	}
 
 	@Test

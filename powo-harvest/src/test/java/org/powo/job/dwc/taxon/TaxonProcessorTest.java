@@ -34,7 +34,7 @@ public class TaxonProcessorTest {
 		var result = processor.process(record);
 		assertNotSame(record, result);
 		assertSame(fixture.source, result.getAuthority());
-		assertTrue(result.getAuthorities().contains(fixture.source));
+		assertTrue(result.getAuthorities().isEmpty());
 		assertNull(result.getParentNameUsage());
 		assertNull(result.getAcceptedNameUsage());
 		assertNull(result.getOriginalNameUsage());
@@ -79,7 +79,7 @@ public class TaxonProcessorTest {
 		assertEquals("New name", persisted.getScientificName());
 		assertEquals("Araceae", persisted.getFamily());
 		assertEquals(new DateTime(2000), persisted.getModified());
-		assertTrue(persisted.getAuthorities().contains(fixture.source));
+		assertTrue(persisted.getAuthorities().isEmpty());
 		fixture.verify();
 	}
 

@@ -12,6 +12,7 @@ import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -337,6 +338,7 @@ public class HarvestJobContextTest {
 			assertEquals("urn:lsid:ipni.org:names:30000046-2", first.getTaxon().getIdentifier());
 			assertEquals("http://creativecommons.org/licenses/by-nc-sa/3.0", first.getLicense());
 			assertTrue(first.getTypes() != null && !first.getTypes().isEmpty());
+			assertTrue(first.getTaxon().getAuthorities().contains(organisation));
 			var steps = stepNames(execution);
 			assertFalse(steps.contains("importCoreFile"));
 			assertFalse(steps.contains("importLinksOnly"));
@@ -420,15 +422,22 @@ public class HarvestJobContextTest {
 			var organisations = context.getBean(OrganisationRepository.class);
 			var resources = context.getBean(ResourceRepository.class);
 			var taxa = context.getBean(TaxonRepository.class);
+			var taxaByIdentifier = new HashMap<String, org.powo.model.Taxon>();
 			var organisation = new Organisation();
 			organisation.setIdentifier("test");
 			expect(organisations.findByIdentifier(anyString())).andReturn(Optional.of(organisation)).anyTimes();
 			expect(resources.findByIdentifier(anyString())).andReturn(Optional.empty()).anyTimes();
 			expect(taxa.findByIdentifierNoFlush(anyString())).andAnswer(() -> {
 				var identifier = (String) getCurrentArguments()[0];
-				var taxon = new org.powo.model.Taxon();
-				taxon.setIdentifier(identifier);
-				return Optional.of(taxon);
+				return Optional.of(taxaByIdentifier.computeIfAbsent(identifier, id -> {
+					var taxon = new org.powo.model.Taxon();
+					taxon.setIdentifier(id);
+					return taxon;
+				}));
+			}).anyTimes();
+			expect(taxa.findByIdentifier(anyString())).andAnswer(() -> {
+				var identifier = (String) getCurrentArguments()[0];
+				return Optional.ofNullable(taxaByIdentifier.get(identifier));
 			}).anyTimes();
 			var annotations = context.getBean(AnnotationRepository.class);
 			expect(annotations.save(org.easymock.EasyMock.anyObject(Annotation.class))).andReturn(null).anyTimes();
@@ -459,6 +468,10 @@ public class HarvestJobContextTest {
 			var linkStep = step(execution, "importLinksOnly");
 			assertEquals(7L, linkStep.getReadCount());
 			assertEquals(7L, linkStep.getWriteCount());
+			var authorityStep = step(execution, "linkTaxonAuthorities");
+			assertNotNull(authorityStep);
+			assertEquals(7L, authorityStep.getReadCount());
+			assertEquals(0L, authorityStep.getWriteCount());
 			var distributionStep = step(execution, "processDistributionFile");
 			assertNotNull(distributionStep);
 			assertEquals(0L, distributionStep.getReadCount());
