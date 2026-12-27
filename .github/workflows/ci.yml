@@ -15,7 +15,8 @@ concurrency:
 
 env:
   # Keep the Yarn cache in the repository folder so actions/cache can save it.
-  YARN_INSTALL_ARGS: "install --cache-folder ${{ github.workspace }}/.cache/yarn --pure-lockfile"
+  # Give Yarn more time for slow registry downloads so the build does not fail on timeouts.
+  YARN_INSTALL_ARGS: "install --cache-folder ${{ github.workspace }}/.cache/yarn --pure-lockfile --network-timeout 600000"
   # Retry Maven Central downloads that fail with 429 or 5xx.
   MAVEN_ARGS: "-Daether.transport.http.retryHandler.count=6 -Daether.transport.http.retryHandler.interval=10000 -Daether.transport.http.retryHandler.intervalMax=60000"
 
