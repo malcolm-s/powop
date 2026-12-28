@@ -51,7 +51,7 @@ class BrowseServiceTest {
 		var solrQuery = query.getValue();
 		assertEquals(50, solrQuery.getRows());
 		assertEquals(50, solrQuery.getStart());
-		assertTrue(solrQuery.getSortField().contains("sortable"));
+		assertEquals("taxon.scientific_name_sort_s asc,id asc", solrQuery.getSortField());
 		var filters = String.join(" AND ", solrQuery.getFilterQueries()).toLowerCase();
 		assertTrue(filters.contains("taxon.kingdom_s_lower:plantae"));
 		assertTrue(filters.contains("taxon.is_accepted_b:true"));
@@ -88,7 +88,7 @@ class BrowseServiceTest {
 		var solrQuery = query.getValue();
 		assertEquals(50, solrQuery.getRows());
 		assertEquals(0, solrQuery.getStart());
-		assertTrue(solrQuery.getSortField().contains("sortable"));
+		assertEquals("taxon.scientific_name_sort_s asc,id asc", solrQuery.getSortField());
 		var filters = String.join(" AND ", solrQuery.getFilterQueries()).toLowerCase();
 		assertTrue(filters.contains("taxon.kingdom_s_lower:plantae"));
 		assertTrue(filters.contains("taxon.is_accepted_b:true"));

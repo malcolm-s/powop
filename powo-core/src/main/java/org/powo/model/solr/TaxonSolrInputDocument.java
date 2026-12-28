@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -85,6 +86,10 @@ public final class TaxonSolrInputDocument extends BaseSolrInputDocument {
 		addField(sid, "taxon.name_published_in_s_lower", taxon.getNamePublishedInString());
 		addField(sid, "taxon.scientific_name_authorship_t", taxon.getScientificNameAuthorship());
 		addField(sid, "taxon.scientific_name_s_lower", taxon.getScientificName());
+		var scientificName = taxon.getScientificName();
+		if (scientificName != null) {
+			addField(sid, "taxon.scientific_name_sort_s", scientificName.toLowerCase(Locale.ROOT));
+		}
 		addField(sid, "taxon.specific_epithet_s_lower", taxon.getSpecificEpithet());
 		addField(sid, "taxon.rank_s_lower", Objects.toString(taxon.getTaxonRank(), null));
 		addField(sid, "taxon.taxonomic_status_s_lower", Objects.toString(taxon.getTaxonomicStatus(), null));

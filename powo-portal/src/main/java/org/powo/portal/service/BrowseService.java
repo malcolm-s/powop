@@ -28,7 +28,7 @@ public class BrowseService {
 	public BrowsePage page(DefaultQueryOption defaultQuery, BrowseRank rank, int page) {
 		var queryBuilder = new QueryBuilder(defaultQuery, Collections.emptyMap());
 		queryBuilder.addParam("f", "accepted_names," + rank.filter())
-				.addParam("sort", "name_asc")
+				.addParam("sort", "scientific_name_asc")
 				.addParam("page.size", String.valueOf(PAGE_SIZE))
 				.addParam("page", String.valueOf(page - 1));
 		var response = searchableObjectService.search(queryBuilder.build());

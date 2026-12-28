@@ -13,8 +13,8 @@ import com.microsoft.playwright.options.AriaRole;
 
 class PortalBrowseIT extends BrowserTest {
 
-	private static final List<String> FAMILIES = List.of("Fabaceae", "Passifloraceae", "Plantaginaceae");
-	private static final List<String> GENERA = List.of("Delonix", "Passiflora", "Digitalis");
+	private static final List<String> FAMILIES = List.of("Fabaceae", "Passifloraceae", "Plantaginaceae", "Poaceae");
+	private static final List<String> GENERA = List.of("Delonix", "Digitalis", "Passiflora");
 
 	@Test
 	void headerBrowseLinkShowsTheBrowsePage() {
@@ -40,7 +40,7 @@ class PortalBrowseIT extends BrowserTest {
 		assertThat(page).hasTitle("Browse families | Plants of the World Online | Kew Science");
 		assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Browse families")))
 				.isVisible();
-		assertThat(page.locator(".browse")).containsText("3 families");
+		assertThat(page.locator(".browse")).containsText("4 families");
 
 		var links = page.locator(".browse-links a");
 		assertEquals(FAMILIES.size(), links.count());
@@ -56,7 +56,7 @@ class PortalBrowseIT extends BrowserTest {
 	}
 
 	@Test
-	void genusLinkShowsAcceptedGeneraInBrowseOrder() {
+	void genusLinkShowsAcceptedGeneraInAlphabeticalOrder() {
 		page.navigate(url("/browse"));
 
 		page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Genera").setExact(true)).click();

@@ -7,6 +7,7 @@
     "taxon.is_accepted_b": true,
     "taxon.is_unplaced_b": false,
     "taxon.scientific_name_s_lower": "Fabaceae",
+    "taxon.scientific_name_sort_s": "fabaceae",
     "sortable": "Fabaceae"
   },
   {
@@ -17,6 +18,7 @@
     "taxon.is_accepted_b": true,
     "taxon.is_unplaced_b": false,
     "taxon.scientific_name_s_lower": "Passifloraceae",
+    "taxon.scientific_name_sort_s": "passifloraceae",
     "sortable": "Passifloraceae"
   },
   {
@@ -27,7 +29,19 @@
     "taxon.is_accepted_b": true,
     "taxon.is_unplaced_b": false,
     "taxon.scientific_name_s_lower": "Plantaginaceae",
+    "taxon.scientific_name_sort_s": "plantaginaceae",
     "sortable": "Plantaginaceae"
+  },
+  {
+    "id": "urn:lsid:ipni.org:names:family:poaceae",
+    "base.class_searchable_b": true,
+    "taxon.kingdom_s_lower": "Plantae",
+    "taxon.rank_s_lower": "FAMILY",
+    "taxon.is_accepted_b": true,
+    "taxon.is_unplaced_b": false,
+    "taxon.scientific_name_s_lower": "Poaceae",
+    "taxon.scientific_name_sort_s": "poaceae",
+    "sortable": "Poaceae"
   },
   {
     "id": "urn:lsid:ipni.org:names:genus:delonix",
@@ -37,6 +51,7 @@
     "taxon.is_accepted_b": true,
     "taxon.is_unplaced_b": false,
     "taxon.scientific_name_s_lower": "Delonix",
+    "taxon.scientific_name_sort_s": "delonix",
     "taxon.family_s_lower": "Fabaceae",
     "sortable": "FabaceaeDelonix"
   },
@@ -48,6 +63,7 @@
     "taxon.is_accepted_b": true,
     "taxon.is_unplaced_b": false,
     "taxon.scientific_name_s_lower": "Passiflora",
+    "taxon.scientific_name_sort_s": "passiflora",
     "taxon.family_s_lower": "Passifloraceae",
     "sortable": "PassifloraceaePassiflora"
   },
@@ -59,6 +75,7 @@
     "taxon.is_accepted_b": true,
     "taxon.is_unplaced_b": false,
     "taxon.scientific_name_s_lower": "Digitalis",
+    "taxon.scientific_name_sort_s": "digitalis",
     "taxon.family_s_lower": "Plantaginaceae",
     "sortable": "PlantaginaceaeDigitalis"
   },
@@ -72,6 +89,7 @@
     "taxon.is_accepted_b": true,
     "taxon.is_unplaced_b": false,
     "taxon.scientific_name_s_lower": "Delonix regia",
+    "taxon.scientific_name_sort_s": "delonix regia",
     "taxon.scientific_name_authorship_t": "(Bojer ex Hook.) Raf.",
     "taxon.family_s_lower": "Fabaceae",
     "taxon.genus_s_lower": "Delonix",
