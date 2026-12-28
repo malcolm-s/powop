@@ -18,7 +18,7 @@ class PortalHomeIT extends BrowserTest {
 		assertThat(page.getByRole(AriaRole.HEADING,
 				new Page.GetByRoleOptions().setName("Welcome to Plants of the World Online"))).isVisible();
 		assertThat(page.locator(".c-intro"))
-				.containsText("Browse 0 global plant names, 0 detailed descriptions, and 0 images");
+				.containsText("Browse 1,000 global plant names, 0 detailed descriptions, and 0 images");
 		assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Featured plants")))
 				.isVisible();
 

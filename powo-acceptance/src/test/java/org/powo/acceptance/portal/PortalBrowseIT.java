@@ -1,0 +1,54 @@
+package org.powo.acceptance.portal;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.powo.acceptance.support.BrowserTest;
+
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
+
+class PortalBrowseIT extends BrowserTest {
+
+	private static final List<String> FAMILIES = List.of("Fabaceae", "Passifloraceae", "Plantaginaceae");
+
+	@Test
+	void headerBrowseLinkShowsTheBrowsePage() {
+		page.navigate(url("/"));
+
+		var browseLink = page.getByRole(AriaRole.LINK,
+				new Page.GetByRoleOptions().setName("Browse").setExact(true));
+		assertThat(browseLink).isVisible();
+		takeScreenshot("home-browse-link");
+
+		browseLink.click();
+		page.waitForURL("**/browse");
+
+		assertThat(page).hasTitle("Browse families | Plants of the World Online | Kew Science");
+		assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Browse families")))
+				.isVisible();
+	}
+
+	@Test
+	void browsePageListsAcceptedFamiliesInAlphabeticalOrder() {
+		page.navigate(url("/browse"));
+
+		assertThat(page).hasTitle("Browse families | Plants of the World Online | Kew Science");
+		assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Browse families")))
+				.isVisible();
+		assertThat(page.locator(".browse")).containsText("3 families");
+
+		var links = page.locator(".browse-families a");
+		assertEquals(FAMILIES.size(), links.count());
+		for (var index = 0; index < FAMILIES.size(); index++) {
+			var family = FAMILIES.get(index);
+			assertEquals(family, links.nth(index).textContent());
+			assertEquals("/results?q=family%3A" + family, links.nth(index).getAttribute("href"));
+		}
+
+		takeScreenshot("browse-families");
+	}
+}

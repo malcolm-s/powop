@@ -388,6 +388,12 @@ jobs:
             sleep 2
           done
 
+      - name: Index families in Solr
+        run: |
+          curl -fsS -X POST "http://127.0.0.1:18983/solr/powop/update?commit=true" \
+            -H "Content-Type: application/json" \
+            --data-binary @powo-acceptance/src/test/resources/solr-families.json > /dev/null
+
       - name: Start harvester and load portal data
         run: |
           set -euo pipefail
@@ -520,6 +526,15 @@ jobs:
         run: |
           set -o pipefail
           mvn -B -Pacceptance -pl powo-acceptance verify 2>&1 | tee "${{ runner.temp }}/mvn-acceptance.log"
+
+      - name: Upload browse screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: powo-browse-screenshots
+          path: powo-acceptance/target/screenshots/
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Show container logs on failure
         if: failure()

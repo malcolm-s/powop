@@ -1,5 +1,10 @@
 package org.powo.acceptance.support;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -61,5 +66,21 @@ public abstract class BrowserTest {
 
 	protected static String url(final String path) {
 		return baseUrl() + path;
+	}
+
+	/**
+	 * Saves a full page screenshot in the target folder, or in the folder named
+	 * by the acceptance.screenshotDir system property.
+	 */
+	protected void takeScreenshot(final String name) {
+		var directory = Path.of(System.getProperty("acceptance.screenshotDir", "target/screenshots"));
+		try {
+			Files.createDirectories(directory);
+		} catch (IOException e) {
+			throw new UncheckedIOException("Could not create screenshot folder " + directory, e);
+		}
+		page.screenshot(new Page.ScreenshotOptions()
+				.setPath(directory.resolve(name + ".png"))
+				.setFullPage(true));
 	}
 }
