@@ -45,7 +45,7 @@ public class BrowseController {
 	}
 
 	private String render(BrowseRank rank, int page, Model model) {
-		var browsePage = browse.page(site.defaultQuery(), rank, Math.max(page, 1));
+		var browsePage = browse.page(site.browseFilter(), rank, Math.max(page, 1));
 		if (browsePage.totalPages() > 0 && browsePage.page() > browsePage.totalPages()) {
 			return "redirect:" + rank.path() + "?page=" + browsePage.totalPages();
 		}

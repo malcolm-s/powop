@@ -1,111 +1,95 @@
 package org.powo.portal.service;
 
-import static org.easymock.EasyMock.anyObject;
 import static org.easymock.EasyMock.capture;
 import static org.easymock.EasyMock.createMock;
+import static org.easymock.EasyMock.eq;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.apache.solr.client.solrj.SolrQuery;
+import java.util.List;
+
 import org.easymock.EasyMock;
-import org.apache.solr.client.solrj.response.QueryResponse;
-import org.apache.solr.common.SolrDocument;
-import org.apache.solr.common.SolrDocumentList;
+import org.gbif.ecat.voc.Rank;
 import org.junit.jupiter.api.Test;
-import org.powo.api.SearchableObjectService;
-import org.powo.persistence.solr.PowoDefaultQuery;
+import org.powo.model.constants.TaxonomicStatus;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.portal.view.BrowseRank;
+import org.powo.site.BrowseFilter;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 class BrowseServiceTest {
 
+	private static final List<TaxonomicStatus> ACCEPTED = List.of(
+			TaxonomicStatus.Accepted, TaxonomicStatus.PartiallyAccepted);
+
 	@Test
-	void buildsFamilyLinksAndPaginationFromSolr() {
-		var searchable = (SearchableObjectService) createMock(SearchableObjectService.class);
-		var service = new BrowseService(searchable);
-		var response = (QueryResponse) createMock(QueryResponse.class);
-		var results = new SolrDocumentList();
-		results.setNumFound(120);
-		var document = new SolrDocument();
-		document.setField("taxon.scientific_name_s_lower", "Asteraceae");
-		results.add(document);
-		results.add(new SolrDocument());
-		var query = EasyMock.<SolrQuery>newCapture();
+	void buildsFamilyLinksAndPaginationFromDatabase() {
+		var taxa = (TaxonRepository) createMock(TaxonRepository.class);
+		var service = new BrowseService(taxa);
+		var pageable = EasyMock.<Pageable>newCapture();
+		var results = new PageImpl<>(List.of("Asteraceae"), PageRequest.of(1, 50), 120);
 
-		expect(searchable.search(capture(query))).andReturn(response);
-		expect(response.getResults()).andReturn(results);
-		replay(searchable, response);
+		expect(taxa.findAcceptedNamesInKingdom(eq(Rank.FAMILY), eq(ACCEPTED), eq("Plantae"), capture(pageable)))
+				.andReturn(results);
+		replay(taxa);
 
-		var page = service.page(new PowoDefaultQuery(), BrowseRank.FAMILY, 2);
+		var page = service.page(BrowseFilter.forKingdom("Plantae"), BrowseRank.FAMILY, 2);
 
-		verify(searchable, response);
+		verify(taxa);
 		assertEquals(1, page.links().size());
 		assertEquals("Asteraceae", page.links().get(0).name());
 		assertEquals("/results?q=family%3AAsteraceae", page.links().get(0).url());
 		assertEquals(2, page.page());
 		assertEquals(3, page.totalPages());
 		assertEquals(120, page.total());
-
-		var solrQuery = query.getValue();
-		assertEquals(50, solrQuery.getRows());
-		assertEquals(50, solrQuery.getStart());
-		assertEquals("taxon.scientific_name_sort_s asc,id asc", solrQuery.getSortField());
-		var filters = String.join(" AND ", solrQuery.getFilterQueries()).toLowerCase();
-		assertTrue(filters.contains("taxon.kingdom_s_lower:plantae"));
-		assertTrue(filters.contains("taxon.is_accepted_b:true"));
-		assertTrue(filters.contains("taxon.rank_s_lower"));
-		assertTrue(filters.contains("family"));
+		assertEquals(1, pageable.getValue().getPageNumber());
+		assertEquals(50, pageable.getValue().getPageSize());
 	}
 
 	@Test
-	void buildsGenusLinksFromSolr() {
-		var searchable = (SearchableObjectService) createMock(SearchableObjectService.class);
-		var service = new BrowseService(searchable);
-		var response = (QueryResponse) createMock(QueryResponse.class);
-		var results = new SolrDocumentList();
-		results.setNumFound(75);
-		var document = new SolrDocument();
-		document.setField("taxon.scientific_name_s_lower", "Carex");
-		results.add(document);
-		var query = EasyMock.<SolrQuery>newCapture();
+	void buildsGenusLinksForColombianSite() {
+		var taxa = (TaxonRepository) createMock(TaxonRepository.class);
+		var service = new BrowseService(taxa);
+		var pageable = EasyMock.<Pageable>newCapture();
+		var filter = BrowseFilter.forColombianSite("Plantae", "UsefulPlantsandFungiOfColombia");
+		var results = new PageImpl<>(List.of("Carex"), PageRequest.of(0, 50), 75);
 
-		expect(searchable.search(capture(query))).andReturn(response);
-		expect(response.getResults()).andReturn(results);
-		replay(searchable, response);
+		expect(taxa.findAcceptedNamesForSite(eq(Rank.GENUS), eq(ACCEPTED), eq("Plantae"),
+				eq("UsefulPlantsandFungiOfColombia"), eq(filter.locations()), capture(pageable)))
+				.andReturn(results);
+		replay(taxa);
 
-		var page = service.page(new PowoDefaultQuery(), BrowseRank.GENUS, 1);
+		var page = service.page(filter, BrowseRank.GENUS, 1);
 
-		verify(searchable, response);
+		verify(taxa);
 		assertEquals(1, page.links().size());
 		assertEquals("Carex", page.links().get(0).name());
 		assertEquals("/results?q=genus%3ACarex", page.links().get(0).url());
 		assertEquals(1, page.page());
 		assertEquals(2, page.totalPages());
 		assertEquals(75, page.total());
-
-		var solrQuery = query.getValue();
-		assertEquals(50, solrQuery.getRows());
-		assertEquals(0, solrQuery.getStart());
-		assertEquals("taxon.scientific_name_sort_s asc,id asc", solrQuery.getSortField());
-		var filters = String.join(" AND ", solrQuery.getFilterQueries()).toLowerCase();
-		assertTrue(filters.contains("taxon.kingdom_s_lower:plantae"));
-		assertTrue(filters.contains("taxon.is_accepted_b:true"));
-		assertTrue(filters.contains("taxon.rank_s_lower"));
-		assertTrue(filters.contains("genus"));
+		assertEquals(0, pageable.getValue().getPageNumber());
+		assertEquals(50, pageable.getValue().getPageSize());
 	}
 
 	@Test
-	void returnsEmptyPageWhenSolrFails() {
-		var searchable = (SearchableObjectService) createMock(SearchableObjectService.class);
-		var service = new BrowseService(searchable);
-		expect(searchable.search(anyObject(SolrQuery.class))).andReturn(null);
-		replay(searchable);
+	void returnsEmptyPageWhenNoNamesExist() {
+		var taxa = (TaxonRepository) createMock(TaxonRepository.class);
+		var service = new BrowseService(taxa);
+		expect(taxa.findAcceptedNamesInKingdom(eq(Rank.FAMILY), eq(ACCEPTED), eq("Plantae"),
+				eq(PageRequest.of(0, 50))))
+				.andReturn(Page.empty(PageRequest.of(0, 50)));
+		replay(taxa);
 
-		var page = service.page(new PowoDefaultQuery(), BrowseRank.FAMILY, 1);
+		var page = service.page(BrowseFilter.forKingdom("Plantae"), BrowseRank.FAMILY, 1);
 
-		verify(searchable);
+		verify(taxa);
 		assertTrue(page.links().isEmpty());
 		assertEquals(1, page.page());
 		assertEquals(0, page.totalPages());

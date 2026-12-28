@@ -16,10 +16,6 @@ public class SortQuery extends BaseQueryOption {
 			query.addSort("sortable", ORDER.desc);
 			query.addSort("id", ORDER.asc);
 			break;
-		case "scientific_name_asc":
-			query.addSort("taxon.scientific_name_sort_s", ORDER.asc);
-			query.addSort("id", ORDER.asc);
-			break;
 		case "relevance":
 			query.setSort("score", ORDER.desc);
 			query.addSort("sortable", ORDER.asc);

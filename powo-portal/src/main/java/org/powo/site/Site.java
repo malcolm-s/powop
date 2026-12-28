@@ -23,6 +23,7 @@ import org.powo.portal.view.FeaturedTaxaSection;
 public interface Site {
 	Map<String,String> getFormattedTaxonCounts();
 	DefaultQueryOption defaultQuery();
+	BrowseFilter browseFilter();
 	List<String> getSuggesters();
 	String suggesterFilter();
 	Locale defaultLocale();

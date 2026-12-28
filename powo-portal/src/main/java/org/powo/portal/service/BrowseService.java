@@ -2,16 +2,17 @@ package org.powo.portal.service;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
-import org.powo.api.SearchableObjectService;
-import org.powo.model.solr.DefaultQueryOption;
-import org.powo.persistence.solr.QueryBuilder;
+import org.powo.model.constants.TaxonomicStatus;
+import org.powo.persistence.repository.TaxonRepository;
 import org.powo.portal.view.BrowseLink;
 import org.powo.portal.view.BrowsePage;
 import org.powo.portal.view.BrowseRank;
+import org.powo.site.BrowseFilter;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,33 +20,31 @@ public class BrowseService {
 
 	public static final int PAGE_SIZE = 50;
 
-	private final SearchableObjectService searchableObjectService;
+	private static final List<TaxonomicStatus> ACCEPTED_STATUSES = List.of(
+			TaxonomicStatus.Accepted, TaxonomicStatus.PartiallyAccepted);
 
-	public BrowseService(SearchableObjectService searchableObjectService) {
-		this.searchableObjectService = searchableObjectService;
+	private final TaxonRepository taxa;
+
+	public BrowseService(TaxonRepository taxa) {
+		this.taxa = taxa;
 	}
 
-	public BrowsePage page(DefaultQueryOption defaultQuery, BrowseRank rank, int page) {
-		var queryBuilder = new QueryBuilder(defaultQuery, Collections.emptyMap());
-		queryBuilder.addParam("f", "accepted_names," + rank.filter())
-				.addParam("sort", "scientific_name_asc")
-				.addParam("page.size", String.valueOf(PAGE_SIZE))
-				.addParam("page", String.valueOf(page - 1));
-		var response = searchableObjectService.search(queryBuilder.build());
-		var results = response == null ? null : response.getResults();
-		if (results == null) {
-			return new BrowsePage(List.of(), page, 0, 0);
+	public BrowsePage page(BrowseFilter filter, BrowseRank rank, int page) {
+		var currentPage = Math.max(page, 1);
+		var pageable = PageRequest.of(currentPage - 1, PAGE_SIZE);
+		var names = names(filter, rank, pageable);
+		var links = names.getContent().stream()
+				.map(name -> new BrowseLink(name, searchUrl(rank, name)))
+				.toList();
+		return new BrowsePage(links, currentPage, names.getTotalPages(), names.getTotalElements());
+	}
+
+	private Page<String> names(BrowseFilter filter, BrowseRank rank, Pageable pageable) {
+		if (filter.organisationIdentifier() == null) {
+			return taxa.findAcceptedNamesInKingdom(rank.taxonRank(), ACCEPTED_STATUSES, filter.kingdom(), pageable);
 		}
-		var links = new ArrayList<BrowseLink>();
-		for (var document : results) {
-			var name = (String) document.getFieldValue("taxon.scientific_name_s_lower");
-			if (name != null) {
-				links.add(new BrowseLink(name, searchUrl(rank, name)));
-			}
-		}
-		var total = results.getNumFound();
-		var totalPages = (int) ((total + PAGE_SIZE - 1) / PAGE_SIZE);
-		return new BrowsePage(links, page, totalPages, total);
+		return taxa.findAcceptedNamesForSite(rank.taxonRank(), ACCEPTED_STATUSES, filter.kingdom(),
+				filter.organisationIdentifier(), filter.locations(), pageable);
 	}
 
 	private String searchUrl(BrowseRank rank, String name) {

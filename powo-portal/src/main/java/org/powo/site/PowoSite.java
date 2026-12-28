@@ -72,6 +72,11 @@ public class PowoSite implements Site {
 	}
 
 	@Override
+	public BrowseFilter browseFilter() {
+		return BrowseFilter.forKingdom("Plantae");
+	}
+
+	@Override
 	public String suggesterFilter() {
 		return "Plantae";
 	}

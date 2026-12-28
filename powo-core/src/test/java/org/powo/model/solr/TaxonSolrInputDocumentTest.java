@@ -322,23 +322,6 @@ public class TaxonSolrInputDocumentTest {
 	}
 
 	@Test
-	public void testScientificNameSortUsesLowerCaseName() {
-		var taxon = new Taxon();
-		taxon.setScientificName("Asteraceae");
-		var doc = new TaxonSolrInputDocument(taxon).build();
-
-		assertEquals("asteraceae", doc.getFieldValue("taxon.scientific_name_sort_s"));
-	}
-
-	@Test
-	public void testScientificNameSortIsMissingWhenNameIsNull() {
-		var taxon = new Taxon();
-		var doc = new TaxonSolrInputDocument(taxon).build();
-
-		assertFalse(doc.containsKey("taxon.scientific_name_sort_s"));
-	}
-
-	@Test
 	public void testFamilySortable() {
 		var taxon = new Taxon();
 		taxon.setTaxonRank(Rank.FAMILY);

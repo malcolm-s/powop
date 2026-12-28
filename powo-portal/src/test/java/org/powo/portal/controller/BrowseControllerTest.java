@@ -18,8 +18,6 @@ import java.util.List;
 import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
-import org.powo.model.solr.DefaultQueryOption;
-import org.powo.persistence.solr.PowoDefaultQuery;
 import org.powo.portal.service.BrowseService;
 import org.powo.portal.service.PortalLayoutService;
 import org.powo.portal.view.BrowseLink;
@@ -27,6 +25,7 @@ import org.powo.portal.view.BrowsePage;
 import org.powo.portal.view.BrowseRank;
 import org.powo.portal.view.PortalAssets;
 import org.powo.portal.view.PortalPage;
+import org.powo.site.BrowseFilter;
 import org.powo.site.Site;
 import org.springframework.context.MessageSource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -77,11 +76,11 @@ class BrowseControllerTest {
 		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
 		var messages = (MessageSource) createMock(MessageSource.class);
 		var locale = Locale.UK;
-		expect(site.defaultQuery()).andReturn(new PowoDefaultQuery());
+		expect(site.browseFilter()).andReturn(BrowseFilter.forKingdom("Plantae"));
 		expect(site.defaultLocale()).andReturn(locale);
 		expect(messages.getMessage("site.browse.title", null, locale)).andReturn(FAMILY_TITLE);
 		expect(layout.page(FAMILY_TITLE)).andReturn(layoutPage(FAMILY_TITLE));
-		expect(browse.page(anyObject(DefaultQueryOption.class), eq(BrowseRank.FAMILY), anyInt()))
+		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.FAMILY), anyInt()))
 				.andReturn(new BrowsePage(List.of(
 						new BrowseLink("Asteraceae", "/results?q=family%3AAsteraceae"),
 						new BrowseLink("Poaceae", "/results?q=family%3APoaceae")), 1, 2, 120));
@@ -112,11 +111,11 @@ class BrowseControllerTest {
 		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
 		var messages = (MessageSource) createMock(MessageSource.class);
 		var locale = Locale.UK;
-		expect(site.defaultQuery()).andReturn(new PowoDefaultQuery());
+		expect(site.browseFilter()).andReturn(BrowseFilter.forKingdom("Plantae"));
 		expect(site.defaultLocale()).andReturn(locale);
 		expect(messages.getMessage("site.browse.genus.title", null, locale)).andReturn(GENUS_TITLE);
 		expect(layout.page(GENUS_TITLE)).andReturn(layoutPage(GENUS_TITLE));
-		expect(browse.page(anyObject(DefaultQueryOption.class), eq(BrowseRank.GENUS), eq(2)))
+		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.GENUS), eq(2)))
 				.andReturn(new BrowsePage(List.of(
 						new BrowseLink("Carex", "/results?q=genus%3ACarex")), 2, 3, 120));
 		replay(site, browse, layout, messages);
@@ -147,11 +146,11 @@ class BrowseControllerTest {
 		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
 		var messages = (MessageSource) createMock(MessageSource.class);
 		var locale = Locale.UK;
-		expect(site.defaultQuery()).andReturn(new PowoDefaultQuery());
+		expect(site.browseFilter()).andReturn(BrowseFilter.forKingdom("Plantae"));
 		expect(site.defaultLocale()).andReturn(locale);
 		expect(messages.getMessage("site.browse.title", null, locale)).andReturn(FAMILY_TITLE);
 		expect(layout.page(FAMILY_TITLE)).andReturn(layoutPage(FAMILY_TITLE));
-		expect(browse.page(anyObject(DefaultQueryOption.class), eq(BrowseRank.FAMILY), anyInt()))
+		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.FAMILY), anyInt()))
 				.andReturn(new BrowsePage(List.of(), 1, 0, 0));
 		replay(site, browse, layout, messages);
 
@@ -172,11 +171,11 @@ class BrowseControllerTest {
 		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
 		var messages = (MessageSource) createMock(MessageSource.class);
 		var locale = Locale.UK;
-		expect(site.defaultQuery()).andReturn(new PowoDefaultQuery());
+		expect(site.browseFilter()).andReturn(BrowseFilter.forKingdom("Plantae"));
 		expect(site.defaultLocale()).andReturn(locale);
 		expect(messages.getMessage("site.browse.genus.title", null, locale)).andReturn(GENUS_TITLE);
 		expect(layout.page(GENUS_TITLE)).andReturn(layoutPage(GENUS_TITLE));
-		expect(browse.page(anyObject(DefaultQueryOption.class), eq(BrowseRank.GENUS), anyInt()))
+		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.GENUS), anyInt()))
 				.andReturn(new BrowsePage(List.of(), 1, 0, 0));
 		replay(site, browse, layout, messages);
 
@@ -196,8 +195,8 @@ class BrowseControllerTest {
 		var browse = (BrowseService) createMock(BrowseService.class);
 		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
 		var messages = (MessageSource) createMock(MessageSource.class);
-		expect(site.defaultQuery()).andReturn(new PowoDefaultQuery());
-		expect(browse.page(anyObject(DefaultQueryOption.class), eq(BrowseRank.FAMILY), anyInt()))
+		expect(site.browseFilter()).andReturn(BrowseFilter.forKingdom("Plantae"));
+		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.FAMILY), anyInt()))
 				.andReturn(new BrowsePage(List.of(), 99, 3, 120));
 		replay(site, browse, layout, messages);
 
@@ -215,8 +214,8 @@ class BrowseControllerTest {
 		var browse = (BrowseService) createMock(BrowseService.class);
 		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
 		var messages = (MessageSource) createMock(MessageSource.class);
-		expect(site.defaultQuery()).andReturn(new PowoDefaultQuery());
-		expect(browse.page(anyObject(DefaultQueryOption.class), eq(BrowseRank.GENUS), anyInt()))
+		expect(site.browseFilter()).andReturn(BrowseFilter.forKingdom("Plantae"));
+		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.GENUS), anyInt()))
 				.andReturn(new BrowsePage(List.of(), 99, 3, 120));
 		replay(site, browse, layout, messages);
 

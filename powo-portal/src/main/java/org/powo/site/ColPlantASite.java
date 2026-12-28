@@ -62,6 +62,11 @@ public class ColPlantASite extends PowoSite {
 	}
 
 	@Override
+	public BrowseFilter browseFilter() {
+		return BrowseFilter.forColombianSite("Plantae", organisationIdentifier);
+	}
+
+	@Override
 	public String suggesterFilter() {
 		return new ColombianSiteSuggesterFilter(organisationIdentifier, "Fungi", "Colombia").toString();
 	}

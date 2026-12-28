@@ -1,26 +1,28 @@
 package org.powo.portal.view;
 
+import org.gbif.ecat.voc.Rank;
+
 /**
  * A taxonomic level that the browse page can list.
  */
 public enum BrowseRank {
-	FAMILY("family_f", "family", "/browse", "site.browse.title"),
-	GENUS("genus_f", "genus", "/browse/genus", "site.browse.genus.title");
+	FAMILY(Rank.FAMILY, "family", "/browse", "site.browse.title"),
+	GENUS(Rank.GENUS, "genus", "/browse/genus", "site.browse.genus.title");
 
-	private final String filter;
+	private final Rank taxonRank;
 	private final String searchField;
 	private final String path;
 	private final String titleKey;
 
-	BrowseRank(String filter, String searchField, String path, String titleKey) {
-		this.filter = filter;
+	BrowseRank(Rank taxonRank, String searchField, String path, String titleKey) {
+		this.taxonRank = taxonRank;
 		this.searchField = searchField;
 		this.path = path;
 		this.titleKey = titleKey;
 	}
 
-	public String filter() {
-		return filter;
+	public Rank taxonRank() {
+		return taxonRank;
 	}
 
 	public String searchField() {
