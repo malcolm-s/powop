@@ -14,6 +14,7 @@ import com.microsoft.playwright.options.AriaRole;
 class PortalBrowseIT extends BrowserTest {
 
 	private static final List<String> FAMILIES = List.of("Fabaceae", "Passifloraceae", "Plantaginaceae");
+	private static final List<String> GENERA = List.of("Delonix", "Passiflora", "Digitalis");
 
 	@Test
 	void headerBrowseLinkShowsTheBrowsePage() {
@@ -41,14 +42,39 @@ class PortalBrowseIT extends BrowserTest {
 				.isVisible();
 		assertThat(page.locator(".browse")).containsText("3 families");
 
-		var links = page.locator(".browse-families a");
+		var links = page.locator(".browse-links a");
 		assertEquals(FAMILIES.size(), links.count());
 		for (var index = 0; index < FAMILIES.size(); index++) {
 			var family = FAMILIES.get(index);
 			assertEquals(family, links.nth(index).textContent());
 			assertEquals("/results?q=family%3A" + family, links.nth(index).getAttribute("href"));
 		}
+		assertEquals("/browse/genus", page.getByRole(AriaRole.LINK,
+				new Page.GetByRoleOptions().setName("Genera").setExact(true)).getAttribute("href"));
 
 		takeScreenshot("browse-families");
+	}
+
+	@Test
+	void genusLinkShowsAcceptedGeneraInBrowseOrder() {
+		page.navigate(url("/browse"));
+
+		page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Genera").setExact(true)).click();
+		page.waitForURL("**/browse/genus");
+
+		assertThat(page).hasTitle("Browse genera | Plants of the World Online | Kew Science");
+		assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Browse genera")))
+				.isVisible();
+		assertThat(page.locator(".browse")).containsText("3 genera");
+
+		var links = page.locator(".browse-links a");
+		assertEquals(GENERA.size(), links.count());
+		for (var index = 0; index < GENERA.size(); index++) {
+			var genus = GENERA.get(index);
+			assertEquals(genus, links.nth(index).textContent());
+			assertEquals("/results?q=genus%3A" + genus, links.nth(index).getAttribute("href"));
+		}
+
+		takeScreenshot("browse-genera");
 	}
 }

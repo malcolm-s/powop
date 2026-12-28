@@ -16,7 +16,64 @@
     margin-bottom: 24px;
   }
 
-  .browse-families {
+  .browse-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 48px;
+  }
+
+  .browse-sidebar {
+    flex: 0 0 160px;
+  }
+
+  .browse-sidebar-heading {
+    margin: 0 0 12px;
+    color: $kew-dark-grey;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .browse-ranks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    a {
+      display: block;
+      padding: 6px 12px;
+      border-left: 3px solid transparent;
+      color: $kew-black;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &:focus {
+        @include focus-text();
+      }
+
+      &.is-active {
+        border-left-color: $kew-teal;
+        color: $kew-teal;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .browse-content {
+    flex: 1 1 480px;
+    min-width: 0;
+  }
+
+  .browse-links {
     list-style: none;
     margin: 0 0 24px;
     padding: 0;

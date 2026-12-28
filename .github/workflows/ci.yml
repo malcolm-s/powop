@@ -388,11 +388,11 @@ jobs:
             sleep 2
           done
 
-      - name: Index families in Solr
+      - name: Index browse taxa in Solr
         run: |
           curl -fsS -X POST "http://127.0.0.1:18983/solr/powop/update?commit=true" \
             -H "Content-Type: application/json" \
-            --data-binary @powo-acceptance/src/test/resources/solr-families.json > /dev/null
+            --data-binary @powo-acceptance/src/test/resources/solr-browse.json > /dev/null
 
       - name: Start harvester and load portal data
         run: |

@@ -9,45 +9,46 @@ import java.util.List;
 import org.powo.api.SearchableObjectService;
 import org.powo.model.solr.DefaultQueryOption;
 import org.powo.persistence.solr.QueryBuilder;
-import org.powo.portal.view.FamilyLink;
-import org.powo.portal.view.FamilyPage;
+import org.powo.portal.view.BrowseLink;
+import org.powo.portal.view.BrowsePage;
+import org.powo.portal.view.BrowseRank;
 import org.springframework.stereotype.Service;
 
 @Service
-public class FamilyBrowseService {
+public class BrowseService {
 
 	public static final int PAGE_SIZE = 50;
 
 	private final SearchableObjectService searchableObjectService;
 
-	public FamilyBrowseService(SearchableObjectService searchableObjectService) {
+	public BrowseService(SearchableObjectService searchableObjectService) {
 		this.searchableObjectService = searchableObjectService;
 	}
 
-	public FamilyPage page(DefaultQueryOption defaultQuery, int page) {
+	public BrowsePage page(DefaultQueryOption defaultQuery, BrowseRank rank, int page) {
 		var queryBuilder = new QueryBuilder(defaultQuery, Collections.emptyMap());
-		queryBuilder.addParam("f", "accepted_names,family_f")
+		queryBuilder.addParam("f", "accepted_names," + rank.filter())
 				.addParam("sort", "name_asc")
 				.addParam("page.size", String.valueOf(PAGE_SIZE))
 				.addParam("page", String.valueOf(page - 1));
 		var response = searchableObjectService.search(queryBuilder.build());
 		var results = response == null ? null : response.getResults();
 		if (results == null) {
-			return new FamilyPage(List.of(), page, 0, 0);
+			return new BrowsePage(List.of(), page, 0, 0);
 		}
-		var families = new ArrayList<FamilyLink>();
+		var links = new ArrayList<BrowseLink>();
 		for (var document : results) {
 			var name = (String) document.getFieldValue("taxon.scientific_name_s_lower");
 			if (name != null) {
-				families.add(new FamilyLink(name, searchUrl(name)));
+				links.add(new BrowseLink(name, searchUrl(rank, name)));
 			}
 		}
-		var totalFamilies = results.getNumFound();
-		var totalPages = (int) ((totalFamilies + PAGE_SIZE - 1) / PAGE_SIZE);
-		return new FamilyPage(families, page, totalPages, totalFamilies);
+		var total = results.getNumFound();
+		var totalPages = (int) ((total + PAGE_SIZE - 1) / PAGE_SIZE);
+		return new BrowsePage(links, page, totalPages, total);
 	}
 
-	private String searchUrl(String name) {
-		return "/results?q=" + URLEncoder.encode("family:" + name, StandardCharsets.UTF_8);
+	private String searchUrl(BrowseRank rank, String name) {
+		return "/results?q=" + URLEncoder.encode(rank.searchField() + ":" + name, StandardCharsets.UTF_8);
 	}
 }
