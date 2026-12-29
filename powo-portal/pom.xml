@@ -128,10 +128,6 @@
 		</dependency>
 		<dependency>
 			<groupId>com.github.jknack</groupId>
-			<artifactId>handlebars-springmvc</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.github.jknack</groupId>
 			<artifactId>handlebars</artifactId>
 		</dependency>
 		<dependency>
@@ -175,10 +171,6 @@
 		<resources>
 			<resource>
 				<directory>src/main/resources</directory>
-			</resource>
-			<resource>
-				<directory>src/main/frontend/src/templates</directory>
-				<targetPath>templates</targetPath>
 			</resource>
 		</resources>
 

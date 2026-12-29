@@ -143,7 +143,7 @@ public class Descriptions {
 		return synonymsIncluded;
 	}
 
-	public Collection<DescriptionsBySource> getBySource() {
+	public List<DescriptionsBySource> getBySource() {
 		if(descriptionsBySource == null) {
 			descriptionsBySource = new ArrayList<>();
 

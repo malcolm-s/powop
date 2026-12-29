@@ -44,11 +44,10 @@ define(function(require) {
     initFrontendSearch: function initFrontendSearch() {
       filters.initialize();
 
-      // populate results based on existing query string
+      // populate the search box from the query string; the server renders the initial results
       results.initialize();
       filters.refresh();
-      filters.deserialize(window.location.search, true);
-      results.update(filters.serialize());
+      filters.deserialize(window.location.search, false);
 
       $(document)
         .on("click", ".facet", toggleFacet)

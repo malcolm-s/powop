@@ -126,12 +126,12 @@ define(function(require) {
   function paginate(results) {
     if(results.totalPages > 1) {
       $('#paginate-first a')
-        .attr("href", "/?" + filters.serialize({cursor: "*", p: 0}))
+        .attr("href", "/results?" + filters.serialize({cursor: "*", p: 0}))
         .on("click", setCursor);
 
       if(results.page < results.totalPages) {
         $('#paginate-next a')
-          .attr("href", "/?" + filters.serialize({cursor: results.cursor, p: results.page}))
+          .attr("href", "/results?" + filters.serialize({cursor: results.cursor, p: results.page}))
           .on("click", setCursor);
       } else {
         $('#paginate-next').addClass('disabled');

@@ -16,6 +16,8 @@
  */
 package org.powo.portal.controller;
 
+import org.powo.portal.service.PortalLayoutService;
+import org.powo.portal.view.helpers.ImageHelper;
 import org.powo.site.Site;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
@@ -30,10 +32,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class IndexController extends LayoutController {
 
 	private final MessageSource messages;
+	private final PortalLayoutService layout;
+	private final ImageHelper images;
 
-	public IndexController(@Qualifier("currentSite") Site site, MessageSource messages) {
+	public IndexController(
+			@Qualifier("currentSite") Site site,
+			MessageSource messages,
+			PortalLayoutService layout,
+			ImageHelper images) {
 		super(site);
 		this.messages = messages;
+		this.layout = layout;
+		this.images = images;
 	}
 
 	@RequestMapping(method = RequestMethod.GET)
@@ -46,12 +56,17 @@ public class IndexController extends LayoutController {
 			model.asMap().clear();
 			model.addAttribute("q", query);
 			model.addAttribute("f", filterQuery);
-			return "redirect:/results";			
+			return "redirect:/results";
 		}
-		
-		model.addAttribute("title", messages.getMessage("site.home.title", null, site.defaultLocale()));
-		model.addAttribute("featured-taxa-sections", site.featuredTaxaSections());
-		model.addAllAttributes(site.getFormattedTaxonCounts());
-		return "index";
+
+		var title = messages.getMessage("site.home.title", null, site.defaultLocale());
+		model.addAttribute("title", title);
+		model.addAttribute("layout", layout.indexPage(title));
+		model.addAttribute("featuredTaxaSections", site.featuredTaxaSections());
+		model.addAttribute("counts", site.getFormattedTaxonCounts());
+		model.addAttribute("images", images);
+		model.addAttribute("messages", messages);
+		model.addAttribute("locale", site.defaultLocale());
+		return "portal/index";
 	}
 }

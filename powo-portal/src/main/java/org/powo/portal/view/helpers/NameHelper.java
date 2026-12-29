@@ -94,35 +94,61 @@ public class NameHelper {
 
 	public CharSequence taxonName(Taxon taxon) {
 		if (taxon != null && taxon.getScientificName() != null) {
-			var formatted = "<em lang='la'>" + taxon.getScientificName() + "</em>";
-			// look for the rank part of a name string and de-italicise it
-			for (var rank : ranks) {
-				if (formatted.contains(rank)) {
-					formatted = formatted.replace(" " + rank + " ", "</em> " + rank + " <em lang='la'>");
-				}
-			}
-
-			return formatted;
+			return italicise(taxon.getScientificName());
 		} else {
 			return "";
 		}
 	}
 
-	public CharSequence nameAndAuthor(final Taxon taxon, final Options options) {
-		var result = String.format("%s %s", taxonName(taxon), taxon.getScientificNameAuthorship());
-		return new Handlebars.SafeString(result);
+	private String italicise(String scientificName) {
+		if (scientificName == null) {
+			return "";
+		}
+		var formatted = "<em lang='la'>" + scientificName + "</em>";
+		// look for the rank part of a name string and de-italicise it
+		for (var rank : ranks) {
+			if (formatted.contains(rank)) {
+				formatted = formatted.replace(" " + rank + " ", "</em> " + rank + " <em lang='la'>");
+			}
+		}
+		return formatted;
 	}
-	
+
+	public String resultName(String scientificName, String authorship) {
+		var result = italicise(scientificName);
+		if (authorship != null && !authorship.isEmpty()) {
+			result += " <cite>" + authorship + "</cite>";
+		}
+		return result;
+	}
+
+	public String nameAndAuthorText(final Taxon taxon) {
+		return String.format("%s %s", taxonName(taxon), taxon.getScientificNameAuthorship());
+	}
+
+	public CharSequence nameAndAuthor(final Taxon taxon, final Options options) {
+		return new Handlebars.SafeString(nameAndAuthorText(taxon));
+	}
+
+	public String taxonNameAndAuthorMarkup(final Taxon taxon) {
+		return String.format("%s <small>%s</small>", taxonName(taxon), taxon.getScientificNameAuthorship());
+	}
+
 	public CharSequence taxonNameAndAuthor(final Taxon taxon, final Options options) {
-		var result = String.format("%s <small>%s</small>", taxonName(taxon), taxon.getScientificNameAuthorship());
-		return new Handlebars.SafeString(result);
+		return new Handlebars.SafeString(taxonNameAndAuthorMarkup(taxon));
+	}
+
+	public String taxonLinkHtml(final Taxon taxon) {
+		return taxonLinkWithLabel(taxon, nameAndAuthorText(taxon));
+	}
+
+	private String taxonLinkWithLabel(final Taxon taxon, final String label) {
+		return String.format("<a href=\"/taxon/%s\">%s</a>", taxon.getIdentifier(), label);
 	}
 
 	public CharSequence taxonLink(final Taxon taxon, final Options options) {
-		var result = String.format("<a href=\"/taxon/%s\">%s</a>",
-				taxon.getIdentifier(),
-				options.param(0, nameAndAuthor(taxon, options)));
-		return new Handlebars.SafeString(result);
+		return new Handlebars.SafeString(
+				taxonLinkWithLabel(taxon, options.param(0, nameAndAuthorText(taxon))));
 	}
 
 	public CharSequence taxonLinkWithoutAuthor(final Taxon taxon, final Options options) {
@@ -132,7 +158,7 @@ public class NameHelper {
 		return new Handlebars.SafeString(result);
 	}
 
-	public CharSequence childRank(Taxon taxon, Options options) {
+	public String childRankText(Taxon taxon) {
 		var index = Arrays.asList(Rank.LINNEAN_RANKS).indexOf(taxon.getTaxonRank());
 		if(taxon.getTaxonRank() == Rank.FAMILY) {
 			return "Genera";
@@ -143,5 +169,9 @@ public class NameHelper {
 		} else {
 			return WordUtils.capitalizeFully(Rank.LINNEAN_RANKS[index+1].toString());
 		}
+	}
+
+	public CharSequence childRank(Taxon taxon, Options options) {
+		return childRankText(taxon);
 	}
 }

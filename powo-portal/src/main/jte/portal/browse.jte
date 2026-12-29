@@ -12,6 +12,7 @@
 @param long total
 
 @template.portal.layout(page = layout, content = @`
+<main role="main" id="main">
 <div class="container browse">
 	<div class="browse-layout">
 		<aside class="browse-sidebar">
@@ -77,4 +78,5 @@
 		</div>
 	</div>
 </div>
+</main>
 `)

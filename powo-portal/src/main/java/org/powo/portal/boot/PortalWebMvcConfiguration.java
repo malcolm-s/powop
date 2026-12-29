@@ -1,16 +1,6 @@
 package org.powo.portal.boot;
 
-import java.util.Arrays;
-
 import org.powo.portal.RequestLoggingInterceptor;
-import org.powo.portal.view.helpers.AnalyticsHelper;
-import org.powo.portal.view.helpers.AssetHelper;
-import org.powo.portal.view.helpers.FormHelper;
-import org.powo.portal.view.helpers.ImageHelper;
-import org.powo.portal.view.helpers.NameHelper;
-import org.powo.portal.view.helpers.OneTrustHelper;
-import org.powo.portal.view.helpers.SeoHelper;
-import org.powo.portal.view.helpers.TextHelper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -24,12 +14,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver;
 import org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver;
-
-import com.github.jknack.handlebars.context.FieldValueResolver;
-import com.github.jknack.handlebars.context.JavaBeanValueResolver;
-import com.github.jknack.handlebars.context.MapValueResolver;
-import com.github.jknack.handlebars.context.MethodValueResolver;
-import com.github.jknack.handlebars.springmvc.HandlebarsViewResolver;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
@@ -76,16 +61,6 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 		return resolver;
 	}
 
-	@Bean
-	public FormHelper formHelper() {
-		return new FormHelper();
-	}
-
-	@Bean
-	public TextHelper textHelper() {
-		return new TextHelper();
-	}
-
 	@Bean(name = "jteTemplateEngine")
 	public TemplateEngine jteTemplateEngine() {
 		return TemplateEngine.createPrecompiled(ContentType.Html);
@@ -101,35 +76,10 @@ public class PortalWebMvcConfiguration implements WebMvcConfigurer {
 		return viewResolver;
 	}
 
-	@Bean(name = "handlebarsViewResolver")
-	public HandlebarsViewResolver handlebarsViewResolver(
-			ImageHelper imageHelper,
-			NameHelper nameHelper,
-			FormHelper formHelper,
-			AssetHelper assetHelper,
-			OneTrustHelper oneTrustHelper,
-			AnalyticsHelper analyticsHelper,
-			SeoHelper seoHelper,
-			TextHelper textHelper) {
-		var viewResolver = new HandlebarsViewResolver();
+	@Bean(name = "defaultViewResolver")
+	public InternalResourceViewResolver defaultViewResolver() {
+		var viewResolver = new InternalResourceViewResolver();
 		viewResolver.setOrder(1);
-		viewResolver.setPrefix("classpath:/templates/");
-		viewResolver.setFailOnMissingFile(false);
-		viewResolver.setValueResolvers(
-				JavaBeanValueResolver.INSTANCE,
-				MapValueResolver.INSTANCE,
-				FieldValueResolver.INSTANCE,
-				MethodValueResolver.INSTANCE);
-		viewResolver.setHelperSources(Arrays.asList(
-				imageHelper,
-				nameHelper,
-				formHelper,
-				assetHelper,
-				oneTrustHelper,
-				analyticsHelper,
-				seoHelper,
-				textHelper));
-		viewResolver.setBindI18nToMessageSource(true);
 		return viewResolver;
 	}
 }

@@ -19,10 +19,10 @@ package org.powo.portal.controller;
 import java.util.Map;
 
 import org.apache.commons.text.WordUtils;
-import org.powo.api.ImageService;
 import org.powo.common.IdUtil;
 import org.powo.model.Taxon;
 import org.powo.portal.service.IdentificationsViewService;
+import org.powo.portal.service.PortalLayoutService;
 import org.powo.portal.service.SiteTaxonService;
 import org.powo.portal.service.TaxonImageService;
 import org.powo.portal.view.Bibliography;
@@ -33,6 +33,8 @@ import org.powo.portal.view.ScientificNames;
 import org.powo.portal.view.Sources;
 import org.powo.portal.view.Summary;
 import org.powo.portal.view.VernacularNames;
+import org.powo.portal.view.TaxonImageSet;
+import org.powo.portal.view.helpers.NameHelper;
 import org.powo.site.Site;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,25 +51,28 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class TaxonController extends LayoutController {
 
 	private final SiteTaxonService service;
-	private final ImageService imageService;
 	private final TaxonImageService taxonImageService;
 	private final IdentificationsViewService identificationsViewService;
+	private final PortalLayoutService layout;
+	private final NameHelper nameHelper;
 	private final MessageSource messageSource;
 	private final Map<String, String> siteRedirectKeys;
 
 	public TaxonController(
 			@Qualifier("currentSite") Site site,
 			SiteTaxonService service,
-			ImageService imageService,
 			TaxonImageService taxonImageService,
 			IdentificationsViewService identificationsViewService,
+			PortalLayoutService layout,
+			NameHelper nameHelper,
 			MessageSource messageSource,
 			@Value("#{${site.redirectkeys}}") Map<String, String> siteRedirectKeys) {
 		super(site);
 		this.service = service;
-		this.imageService = imageService;
 		this.taxonImageService = taxonImageService;
 		this.identificationsViewService = identificationsViewService;
+		this.layout = layout;
+		this.nameHelper = nameHelper;
 		this.messageSource = messageSource;
 		this.siteRedirectKeys = siteRedirectKeys;
 	}
@@ -84,69 +89,55 @@ public class TaxonController extends LayoutController {
 			}
 		}
 		var taxon = service.load(IdUtil.fqName(identifier));
-		addDescriptionAttributes(model, taxon);
-		addOtherAttributes(model, taxon);
-		return "taxon";
+		var title = messageSource.getMessage(
+				"site.taxon.title",
+				new Object[] { taxon.getScientificName(), taxon.getScientificNameAuthorship() },
+				site.defaultLocale());
+		var summary = new Summary(taxon, messageSource).build();
+		var imageSet = taxonImageService.getTaxonImageSet(taxon);
+		var visibleImageSet = imageSet.getImages().isEmpty() ? null : imageSet;
+
+		addDescriptionAttributes(model, taxon, summary);
+		addOtherAttributes(model, taxon, visibleImageSet);
+		model.addAttribute("title", title);
+		model.addAttribute("layout", layout.taxonPage(title, bodyClass(taxon), taxon, summary, visibleImageSet));
+		model.addAttribute("names", nameHelper);
+		model.addAttribute("messages", messageSource);
+		model.addAttribute("locale", site.defaultLocale());
+		return "portal/taxon";
 	}
 
-	private void addDescriptionAttributes(Model model, Taxon taxon) {
-		model.addAttribute(taxon);
-		model.addAttribute(
-			"title", 
-			messageSource.getMessage(
-				"site.taxon.title", 
-				new Object[] { taxon.getScientificName(), taxon.getScientificNameAuthorship() }, 
-				site.defaultLocale()
-			)
-		);
-		model.addAttribute("color-theme", bodyClass(taxon));
-		model.addAttribute("summary", new Summary(taxon, messageSource).build());
-		model.addAttribute(new Sources(taxon));
+	private void addDescriptionAttributes(Model model, Taxon taxon, String summary) {
+		model.addAttribute("taxon", taxon);
+		model.addAttribute("summary", summary);
+		model.addAttribute("sources", new Sources(taxon));
 
 		var bibliography = new Bibliography(taxon);
 		var descriptions = new Descriptions(taxon, site.primarySource());
 		var uses = new Descriptions(taxon, site.primarySource(), true);
 
-		if (!descriptions.getBySource().isEmpty()) {
-			model.addAttribute("descriptions", descriptions);
-		}
-		if (!bibliography.isEmpty()) {
-			model.addAttribute(bibliography);
-		}
-		if (!uses.getBySource().isEmpty()) {
-			model.addAttribute("uses", uses);
-		}
+		model.addAttribute("descriptions", descriptions.getBySource().isEmpty() ? null : descriptions);
+		model.addAttribute("bibliography", bibliography.isEmpty() ? null : bibliography);
+		model.addAttribute("uses", uses.getBySource().isEmpty() ? null : uses);
 	}
 
-	private void addOtherAttributes(Model model, Taxon taxon) {
-		var imageSet = taxonImageService.getTaxonImageSet(taxon);
+	private void addOtherAttributes(Model model, Taxon taxon, TaxonImageSet imageSet) {
 		var identifications = identificationsViewService.getIdentifications(taxon);
 		var vernacularNames = new VernacularNames(taxon);
 
 		var synonymNameUsages = service.getSynonymNameUsages(taxon);
-		if (!synonymNameUsages.isEmpty()) {
-			model.addAttribute("synonyms", new ScientificNames(synonymNameUsages));
-		}
-		var childNameUsages = service.getChildNameUsages(taxon);
-		if (!childNameUsages.isEmpty()) {
-			model.addAttribute("children", new ScientificNames(childNameUsages));
-		}
-		if (!taxon.getMeasurementsOrFacts().isEmpty()) {
-			model.addAttribute(new MeasurementOrFacts(taxon));
-		}
-		if (!taxon.getDistribution().isEmpty()) {
-			model.addAttribute(new Distributions(taxon));
-		}
-		if (!vernacularNames.getNames().isEmpty()) {
-			model.addAttribute(vernacularNames);
-		}
-		if (!identifications.isEmpty()) {
-			model.addAttribute("identifications", identifications);
-			model.addAttribute("identificationsCount", identifications.size());
-		}
-		if (!imageSet.getImages().isEmpty()) {
-			model.addAttribute("imageSet", imageSet);
-		}
+		var children = service.getChildNameUsages(taxon);
+		var distributions = taxon.getDistribution().isEmpty() ? null : new Distributions(taxon);
+		var measurements = taxon.getMeasurementsOrFacts().isEmpty() ? null : new MeasurementOrFacts(taxon);
+
+		model.addAttribute("synonyms", synonymNameUsages.isEmpty() ? null : new ScientificNames(synonymNameUsages));
+		model.addAttribute("children", children.isEmpty() ? null : new ScientificNames(children));
+		model.addAttribute("measurementOrFacts", measurements);
+		model.addAttribute("distributions", distributions);
+		model.addAttribute("vernacularNames", vernacularNames.getNames().isEmpty() ? null : vernacularNames);
+		model.addAttribute("identifications", identifications.isEmpty() ? null : identifications);
+		model.addAttribute("identificationsCount", identifications.size());
+		model.addAttribute("imageSet", imageSet);
 	}
 
 	private String bodyClass(Taxon taxon) {
