@@ -44,9 +44,9 @@ public class SearchQueryBuilder {
 
 	private String queryString(Map<String, String> params) {
 		var terms = new ArrayList<List<SolrClause>>();
-		addTerm(terms, params.get("q"), SolrFields.MAIN);
+		addTerm(terms, params.get(SearchForm.QUERY_PARAM), SolrFields.MAIN);
 		for (var field : SearchField.values()) {
-			addTerm(terms, params.get(field.param()), field.fields());
+			addTerm(terms, params.get(field.param()), field.solrFields());
 		}
 		return render(terms);
 	}
@@ -57,27 +57,45 @@ public class SearchQueryBuilder {
 		}
 		var term = value.trim();
 		terms.add(fields.stream()
-				.map(field -> new SolrClause(field, expression(field, term)))
+				.map(field -> new SolrClause(field, clauseValue(field, term)))
 				.toList());
 	}
 
-	private String expression(String field, String value) {
+	/**
+	 * Exact string fields match the whole value. Text fields match separate words with a small boost.
+	 * Other fields use the standard Solr escaping rules.
+	 */
+	private String clauseValue(String field, String value) {
 		if (field.endsWith("_t")) {
-			return quote(value) + "~10";
+			return quoted(value) + "~10";
 		}
 		if (field.endsWith("_s") || field.endsWith("_s_lower") || field.endsWith("_ss_lower")) {
-			return quote(value);
+			return quoted(value);
 		}
 		return ClientUtils.escapeQueryChars(value).replace(" ", "+");
 	}
 
-	private String quote(String value) {
+	private String quoted(String value) {
 		return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
 	}
 
 	private String render(List<List<SolrClause>> terms) {
+		var renderedTerms = terms.stream().map(this::renderTerm).toList();
+		return render("search/query", Map.of("terms", renderedTerms));
+	}
+
+	private String renderTerm(List<SolrClause> clauses) {
+		var renderedClauses = clauses.stream().map(this::renderClause).toList();
+		return render("search/term", Map.of("clauses", renderedClauses));
+	}
+
+	private String renderClause(SolrClause clause) {
+		return render("search/clause", Map.of("clause", clause));
+	}
+
+	private String render(String template, Map<String, Object> params) {
 		var output = new StringOutput();
-		templates.render("search/query", Map.of("terms", terms), output);
+		templates.render(template, params, output);
 		return output.toString().trim();
 	}
 
@@ -101,21 +119,21 @@ public class SearchQueryBuilder {
 	}
 
 	private void applyPageSize(SolrQuery query, String value) {
-		var size = number(value);
+		var size = parseNumber(value);
 		if (size > 0) {
 			query.setRows(size);
 		}
 	}
 
 	private void applyPage(SolrQuery query, String value) {
-		var page = number(value);
+		var page = parseNumber(value);
 		if (page >= 0) {
 			var rows = query.getRows() == null ? Page.DEFAULT_PAGE_SIZE : query.getRows();
 			query.setStart(page * rows);
 		}
 	}
 
-	private int number(String value) {
+	private int parseNumber(String value) {
 		try {
 			return value == null ? -1 : Integer.parseInt(value.trim());
 		} catch (NumberFormatException e) {

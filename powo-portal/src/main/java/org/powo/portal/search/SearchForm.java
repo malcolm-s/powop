@@ -10,11 +10,13 @@ import java.util.Map;
  */
 public final class SearchForm {
 
+	public static final String QUERY_PARAM = "q";
+
 	private final Map<String, String> values;
 
 	public SearchForm(Map<String, String> params) {
 		var formValues = new LinkedHashMap<String, String>();
-		formValues.put("q", clean(params.get("q")));
+		formValues.put(QUERY_PARAM, clean(params.get(QUERY_PARAM)));
 		for (var field : SearchField.values()) {
 			formValues.put(field.param(), clean(params.get(field.param())));
 		}
@@ -26,16 +28,16 @@ public final class SearchForm {
 	}
 
 	public String q() {
-		return values.get("q");
+		return values.get(QUERY_PARAM);
 	}
 
 	public String value(SearchField field) {
 		return values.get(field.param());
 	}
 
-	public List<Field> advancedFields() {
+	public List<AdvancedField> advancedFields() {
 		return Arrays.stream(SearchField.values())
-				.map(field -> new Field(field.param(), field.label(), value(field)))
+				.map(field -> new AdvancedField(field.param(), field.label(), value(field)))
 				.toList();
 	}
 
@@ -47,6 +49,6 @@ public final class SearchForm {
 		return value == null ? "" : value.trim();
 	}
 
-	public record Field(String param, String label, String value) {
+	public record AdvancedField(String param, String label, String value) {
 	}
 }

@@ -36,7 +36,7 @@ public enum SearchField {
 		return label;
 	}
 
-	public List<String> fields() {
+	public List<String> solrFields() {
 		return fields;
 	}
 }

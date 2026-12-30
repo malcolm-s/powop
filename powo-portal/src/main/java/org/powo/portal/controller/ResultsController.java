@@ -33,7 +33,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/results")
 public class ResultsController extends LayoutController {
 
-	private static final Set<String> SHARED_PARAMS = Set.of(
+	/** Parameters used by both the search form and the result controls. */
+	private static final Set<String> COMMON_PARAMS = Set.of(
 			"f", "sort", "layout", "page.size", "p", "cursor", "format");
 
 	private static final Set<String> LEGACY_Q_KEYS = legacyQKeys();
@@ -95,17 +96,17 @@ public class ResultsController extends LayoutController {
 	}
 
 	private boolean legacyQuery(Map<String, String> params) {
-		if (legacyQ(params.get("q"))) {
+		if (legacyQ(params.get(SearchForm.QUERY_PARAM))) {
 			return true;
 		}
-		return params.keySet().stream().anyMatch(key -> !newParam(key));
+		return params.keySet().stream().anyMatch(key -> !isNewParam(key));
 	}
 
-	private boolean newParam(String key) {
-		if (SHARED_PARAMS.contains(key)) {
+	private boolean isNewParam(String key) {
+		if (COMMON_PARAMS.contains(key)) {
 			return true;
 		}
-		if ("q".equals(key)) {
+		if (SearchForm.QUERY_PARAM.equals(key)) {
 			return true;
 		}
 		for (var field : SearchField.values()) {
