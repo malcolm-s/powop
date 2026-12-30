@@ -25,7 +25,6 @@ var sassLib = require("sass");
 var $ = require('gulp-load-plugins')({
   pattern: '*',
   rename: {
-    'gulp-handlebars': 'ghb',
     "gulp-sass": "gsass"
   },
   postRequireTransforms: {
@@ -46,7 +45,7 @@ $.loadSubtasks('src/tasks/', $);
 */
 gulp.task('copy', gulp.series('copy:fonts', 'copy:svgs'));
 gulp.task('images', gulp.series('images:minify', "images:icons"));
-gulp.task('clean', gulp.series('clean:css', 'clean:js', 'clean:templates', 'clean:images'));
+gulp.task('clean', gulp.series('clean:css', 'clean:js', 'clean:images'));
 
 /*
 *  Full build
@@ -86,12 +85,8 @@ const reload = (done) => {
 
 gulp.task('watch', gulp.parallel('browsersync', function() {
   gulp.watch('src/sass/**/*.scss', gulp.series('css:dev', reload));
-  gulp.watch([
-    'src/js/**/*.js',
-    'src/templates/**/*.hbs',
-    '!src/js/templates/**/*.js'
-  ], gulp.series('js:dev', reload));
-  console.log("Watching 'src/sass', 'src/js' and 'src/templates'...");
+  gulp.watch('src/js/**/*.js', gulp.series('js:dev', reload));
+  console.log("Watching 'src/sass' and 'src/js'...");
 }));
 
 /*

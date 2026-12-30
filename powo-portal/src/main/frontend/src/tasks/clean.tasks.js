@@ -21,10 +21,6 @@ module.exports = function (gulp, $) {
 		return $.del(["dist/js/*"], { force: true });
   });
 
-  gulp.task('clean:templates', function() {
-    return $.del(["src/js/templates/**/*"], { force: true});
-  });
-
 
   /*
 	* Clean all

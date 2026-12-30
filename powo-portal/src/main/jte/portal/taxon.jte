@@ -520,13 +520,6 @@
 				</button>
 			</h2>
 			<div id="bibliography-main" class="container collapse in">
-				<script>
-					var bibliography = {
-						@if(bibliography.getAccepted() != null && !bibliography.getAccepted().isEmpty())accepted: $unsafe{bibliography.getAcceptedJSON()},@endif
-						@if(bibliography.getNotAccepted() != null && !bibliography.getNotAccepted().isEmpty())notAccepted: $unsafe{bibliography.getNotAcceptedJSON()},@endif
-						@if(bibliography.getLiturature() != null && !bibliography.getLiturature().isEmpty())liturature: $unsafe{bibliography.getLituratureJSON()},@endif
-					}
-				</script>
 				<div class="row">
 					@if(bibliography.hasReferences())
 						<aside class="c-article-section__aside">
@@ -536,9 +529,9 @@
 									<span class="caret"></span>
 								</button>
 								<ul class="dropdown-menu" aria-labelledby="sort-bibliography">
-									<li><a role="button" id="sort-bibliography-by-citation" class="selected_background" href="#">Alphabetically</a></li>
-									<li><a role="button" id="sort-bibliography-by-newest-first" href="#">Newest first</a></li>
-									<li><a role="button" id="sort-bibliography-by-oldest-first" href="#">Oldest first</a></li>
+									<li><a id="sort-bibliography-by-citation" class="${bibliography.isSort("citation") ? "selected_background" : ""}" href="/taxon/${taxon.getIdentifier()}?bibliographySort=citation#bibliography">Alphabetically</a></li>
+									<li><a id="sort-bibliography-by-newest-first" class="${bibliography.isSort("newest") ? "selected_background" : ""}" href="/taxon/${taxon.getIdentifier()}?bibliographySort=newest#bibliography">Newest first</a></li>
+									<li><a id="sort-bibliography-by-oldest-first" class="${bibliography.isSort("oldest") ? "selected_background" : ""}" href="/taxon/${taxon.getIdentifier()}?bibliographySort=oldest#bibliography">Oldest first</a></li>
 								</ul>
 							</div>
 						</aside>

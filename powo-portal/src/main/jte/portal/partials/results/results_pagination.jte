@@ -7,23 +7,26 @@
 		<div class="results-footer__pagination">
 			<ul class="results-footer__pagination-controls pagination">
 				<li id="paginate-first">
-					<a href="${results.firstPageUrl()}" data-cursor="*" data-page="0">First page</a>
+					<a href="${results.firstPageUrl()}">First page</a>
 				</li>
 				@if(results.hasNextPage())
 					<li id="paginate-next">
-						<a href="${results.nextPageUrl()}" data-cursor="${results.response().getCursor()}" data-page="${results.response().getPage()}">Next</a>
+						<a href="${results.nextPageUrl()}">Next</a>
 					</li>
 				@else
 					<li id="paginate-next" class="disabled">
-						<a data-cursor="${results.response().getCursor() != null ? results.response().getCursor() : "*"}" data-page="${results.response().getPage() != null ? results.response().getPage() : 1}">Next</a>
+						<a>Next</a>
 					</li>
 				@endif
 			</ul>
 			<div class="results-footer__pagination-summary">Page ${results.response().getPage()} of ${results.response().getTotalPages()}</div>
 		</div>
-		<div class="results-footer__page-size">
+		<form method="get" action="/results" class="results-footer__page-size">
+			@for(var entry : results.queryParams().entrySet())
+				<input type="hidden" name="${entry.getKey()}" value="${entry.getValue()}" />
+			@endfor
 			<label for="pageSize">Results per page:</label>
-			<select id="pageSize" class="c-per-page ${results.showPageSize() ? "" : "hidden"}">
+			<select id="pageSize" name="page.size" class="c-per-page">
 				@if(results.isPerPage(24))
 					<option value="24" selected>24</option>
 				@else
@@ -40,6 +43,7 @@
 					<option value="480">480</option>
 				@endif
 			</select>
-		</div>
+			<button type="submit" class="btn btn-default">Show</button>
+		</form>
 	</div>
 </div>

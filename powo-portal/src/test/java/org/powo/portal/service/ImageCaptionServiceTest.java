@@ -63,7 +63,7 @@ public class ImageCaptionServiceTest {
 		var image = new Image();
 		image.setTitle("A flower");
 		image.setTaxon(taxon1);
-		expect(nameHelper.taxonLinkWithoutAuthor(anyObject(), anyObject())).andReturn("Bromus abolinii").anyTimes();
+		expect(nameHelper.taxonLinkWithoutAuthor(anyObject())).andReturn("Bromus abolinii").anyTimes();
 		replay(nameHelper);
 
 		var result = imageCaptionService.getHtmlCaption(image, taxon2);

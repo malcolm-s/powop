@@ -5,7 +5,7 @@
 @param NameHelper names
 
 <div class="container container--lines">
-	<div class="grid">
+	<div class="grid ${results.isLayout("list") ? "grid--rows" : ""}">
 	@for(var result : results.response().getResults())
 		<article class="c-card ${results.colorTheme(result)}">
 			<a href="${result.getUrl()}" class="clearfix">

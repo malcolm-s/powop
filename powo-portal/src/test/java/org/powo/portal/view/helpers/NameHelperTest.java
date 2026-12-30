@@ -2,26 +2,15 @@ package org.powo.portal.view.helpers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
-
 import org.powo.model.Taxon;
 import org.gbif.ecat.voc.Rank;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.portal.view.helpers.NameHelper;
 
-import com.github.jknack.handlebars.Handlebars;
-
-public class NameHelperTest extends AbstractHelperTest {
+public class NameHelperTest {
 
 	private Taxon taxon;
-
-	@Override
-	protected Handlebars newHandlebars() {
-		var handlebars = super.newHandlebars();
-		handlebars.registerHelpers(new NameHelper());
-		return handlebars;
-	}
+	private NameHelper helper;
 
 	@BeforeEach
 	public void setUp() {
@@ -30,17 +19,28 @@ public class NameHelperTest extends AbstractHelperTest {
 		taxon.setScientificName("Aralidiaceae");
 		taxon.setScientificNameAuthorship("Philipson & B.C.Stone");
 		taxon.setTaxonRank(Rank.FAMILY);
+		helper = new NameHelper();
 	}
 
 	@Test
-	public void testNameAndAuthor() throws IOException {
-		shouldCompileTo("{{nameAndAuthor this}}", taxon, "<em lang='la'>Aralidiaceae</em> Philipson & B.C.Stone");
+	public void testNameAndAuthor() {
+		assertEquals("<em lang='la'>Aralidiaceae</em> Philipson & B.C.Stone", helper.nameAndAuthorText(taxon));
+		assertEquals("<em lang='la'>Aralidiaceae</em> <small>Philipson & B.C.Stone</small>",
+				helper.taxonNameAndAuthorMarkup(taxon));
 	}
 
 	@Test
-	public void testLink() throws IOException {
-		shouldCompileTo("{{taxonLink this}}", taxon,
-				"<a href=\"/taxon/urn:lsid:ipni.org:names:1-1\"><em lang='la'>Aralidiaceae</em> Philipson & B.C.Stone</a>");
-		shouldCompileTo("{{taxonLink this \"Blarg\"}}", taxon, "<a href=\"/taxon/urn:lsid:ipni.org:names:1-1\">Blarg</a>");
+	public void testLink() {
+		assertEquals(
+				"<a href=\"/taxon/urn:lsid:ipni.org:names:1-1\"><em lang='la'>Aralidiaceae</em> Philipson & B.C.Stone</a>",
+				helper.taxonLinkHtml(taxon));
+		assertEquals(
+				"<a href=\"/taxon/urn:lsid:ipni.org:names:1-1\"><em lang='la'>Aralidiaceae</em></a>",
+				helper.taxonLinkWithoutAuthor(taxon));
+	}
+
+	@Test
+	public void testChildRank() {
+		assertEquals("Genera", helper.childRankText(taxon));
 	}
 }

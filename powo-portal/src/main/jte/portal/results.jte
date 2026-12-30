@@ -13,9 +13,4 @@
 	</div>
 	@template.portal.partials.results.results_container(results = results, names = names)
 </div>
-<script>
-	window.siteData = {
-		basePageTitle: "${layout.title()}"
-	}
-</script>
 `)

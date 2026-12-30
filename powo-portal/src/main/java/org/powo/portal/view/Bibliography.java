@@ -20,50 +20,43 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toCollection;
 
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.compare.ReferenceComparator;
-import org.powo.model.registry.Organisation;
-import org.powo.model.registry.Resource;
-import org.joda.time.DateTime;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.introspect.VisibilityChecker;
-import tools.jackson.databind.json.JsonMapper;
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.common.collect.Streams;
 
 public class Bibliography {
 
-	private Map<String, SortedSet<Reference>> liturature;
-	private SortedSet<Reference> accepted;
-	private SortedSet<Reference> notAccepted;
-	private Stream<Reference> referenceStream;
-	private ObjectMapper mapper;
-	private Taxon taxon;
+	private static final String DEFAULT_SORT = "citation";
+	private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s<>\"']+");
 
-	private static Logger logger = LoggerFactory.getLogger(Bibliography.class);
+	private Map<String, Set<Reference>> liturature;
+	private Set<Reference> accepted;
+	private Set<Reference> notAccepted;
+	private Taxon taxon;
+	private String sort;
 
 	public Bibliography(Taxon taxon) {
-		this.taxon = taxon;
-		mapper = JsonMapper.builder()
-				.changeDefaultVisibility(visibility -> new VisibilityChecker(JsonAutoDetect.Visibility.NONE))
-				.addMixIn(Reference.class, ReferenceSerializer.class)
-				.build();
+		this(taxon, DEFAULT_SORT);
+	}
 
+	public Bibliography(Taxon taxon, String sort) {
+		this.taxon = taxon;
+		this.sort = normalizeSort(sort);
+		var comparator = comparator(this.sort);
+
+		Stream<Reference> referenceStream;
 		if(taxon.looksAccepted()) {
 			referenceStream = Streams.concat(
 					taxon.getReferences().stream(),
@@ -76,16 +69,48 @@ public class Bibliography {
 			referenceStream = taxon.getReferences().stream();
 		}
 
-		liturature = referenceStream.collect(groupingBy(r -> classify(r),
+		var groups = referenceStream.collect(groupingBy(r -> classify(r),
 				toCollection(() -> new TreeSet<>(new ReferenceComparator()))));
 
-		accepted = liturature.remove("Accepted");
-		notAccepted = liturature.remove("Not accepted");
-		if(liturature.isEmpty()) {
-			liturature = null;
+		accepted = sorted(groups.remove("Accepted"), comparator);
+		notAccepted = sorted(groups.remove("Not accepted"), comparator);
+		var literature = new LinkedHashMap<String, Set<Reference>>();
+		for (var entry : groups.entrySet()) {
+			literature.put(entry.getKey(), sorted(entry.getValue(), comparator));
 		}
+		liturature = literature.isEmpty() ? null : literature;
+	}
 
-		logger.trace("Constructed Bibliography:{}", this.toString());
+	public static String normalizeSort(String value) {
+		if ("newest".equals(value) || "oldest".equals(value)) {
+			return value;
+		}
+		return DEFAULT_SORT;
+	}
+
+	private static Comparator<Reference> comparator(String sort) {
+		var byCitation = new ReferenceComparator();
+		return switch (sort) {
+			case "newest" -> byDate(Comparator.<String>reverseOrder()).thenComparing(byCitation);
+			case "oldest" -> byDate(Comparator.<String>naturalOrder()).thenComparing(byCitation);
+			default -> byCitation;
+		};
+	}
+
+	private static Comparator<Reference> byDate(Comparator<String> order) {
+		var dateOrder = Comparator.nullsLast(order);
+		var citationOrder = Comparator.nullsLast(Comparator.<String>naturalOrder());
+		return Comparator.<Reference, String>comparing(Reference::getDate, dateOrder)
+				.thenComparing(Reference::getBibliographicCitation, citationOrder);
+	}
+
+	private static Set<Reference> sorted(Collection<Reference> references, Comparator<Reference> comparator) {
+		if (references == null || references.isEmpty()) {
+			return null;
+		}
+		var result = new LinkedHashSet<Reference>();
+		references.stream().sorted(comparator).forEach(result::add);
+		return result;
 	}
 
 	private String classify(Reference reference) {
@@ -104,32 +129,51 @@ public class Bibliography {
 			classification = "Literature";
 		}
 
-		logger.trace("Classifying: {} as [{}]", reference, classification);
 		return classification;
 	}
 
-	public Map<String, SortedSet<Reference>> getLiturature() {
+	public Map<String, Set<Reference>> getLiturature() {
 		return liturature;
-	}
-
-	public String getLituratureJSON() {
-		return serializeToJSON(liturature);
 	}
 
 	public Set<Reference> getAccepted() {
 		return accepted;
 	}
 
-	public String getAcceptedJSON() {
-		return serializeToJSON(accepted);
-	}
-
 	public Set<Reference> getNotAccepted() {
 		return notAccepted;
 	}
 
-	public String getNotAcceptedJSON() {
-		return serializeToJSON(notAccepted);
+	public String getSort() {
+		return sort;
+	}
+
+	public boolean isSort(String value) {
+		return sort.equals(value);
+	}
+
+	public String citation(Reference reference) {
+		var citation = reference.getBibliographicCitation();
+		if (citation == null) {
+			return "";
+		}
+		var matcher = URL_PATTERN.matcher(citation);
+		var result = new StringBuilder();
+		var last = 0;
+		while (matcher.find()) {
+			result.append(citation, last, matcher.start());
+			var url = matcher.group();
+			var end = url.length();
+			while (end > 0 && ".,;:)]}".indexOf(url.charAt(end - 1)) >= 0) {
+				end--;
+			}
+			var trimmed = url.substring(0, end);
+			result.append("<a href=\"").append(trimmed).append("\">").append(trimmed).append("</a>");
+			result.append(url.substring(end));
+			last = matcher.end();
+		}
+		result.append(citation, last, citation.length());
+		return result.toString();
 	}
 
 	public String toString() {
@@ -152,15 +196,6 @@ public class Bibliography {
 		return sb.toString();
 	}
 
-	public String serializeToJSON(Object obj) {
-		try {
-			return mapper.writer().writeValueAsString(obj);
-		} catch (JacksonException e) {
-			e.printStackTrace();
-			return "{}";
-		}
-	}
-
 	public boolean isEmpty() {
 		return (taxon == null || Strings.isNullOrEmpty(taxon.getNamePublishedInString())) &&
 				!hasReferences();
@@ -176,16 +211,5 @@ public class Bibliography {
 
 	private boolean hasItems(Map<?, ?> values) {
 		return values != null && !values.isEmpty();
-	}
-
-	static abstract class ReferenceSerializer {
-		@JsonProperty private String bibliographicCitation;
-		@JsonProperty private String date;
-		@JsonProperty private String taxonRemarks;
-		@JsonIgnore abstract DateTime getCreated();
-		@JsonIgnore abstract DateTime getModified();
-		@JsonIgnore abstract Organisation getAuthority();
-		@JsonIgnore abstract Resource getResource();
-		@JsonIgnore abstract Set<Taxon> getTaxa();
 	}
 }

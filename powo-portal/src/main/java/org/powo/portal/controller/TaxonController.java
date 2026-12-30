@@ -79,7 +79,9 @@ public class TaxonController extends LayoutController {
 
 	@GetMapping(path = { "/{identifier}" })
 	public String show(@PathVariable String identifier,
-			@RequestParam(required = false, value = "site") String siteRedirectKey, Model model) {
+			@RequestParam(required = false, value = "site") String siteRedirectKey,
+			@RequestParam(required = false, value = "bibliographySort") String bibliographySort,
+			Model model) {
 		if (siteRedirectKey != null) {
 			var target = siteRedirectKeys.get(siteRedirectKey);
 			if (target != null) {
@@ -97,7 +99,7 @@ public class TaxonController extends LayoutController {
 		var imageSet = taxonImageService.getTaxonImageSet(taxon);
 		var visibleImageSet = imageSet.getImages().isEmpty() ? null : imageSet;
 
-		addDescriptionAttributes(model, taxon, summary);
+		addDescriptionAttributes(model, taxon, summary, bibliographySort);
 		addOtherAttributes(model, taxon, visibleImageSet);
 		model.addAttribute("title", title);
 		model.addAttribute("layout", layout.taxonPage(title, bodyClass(taxon), taxon, summary, visibleImageSet));
@@ -107,12 +109,12 @@ public class TaxonController extends LayoutController {
 		return "portal/taxon";
 	}
 
-	private void addDescriptionAttributes(Model model, Taxon taxon, String summary) {
+	private void addDescriptionAttributes(Model model, Taxon taxon, String summary, String bibliographySort) {
 		model.addAttribute("taxon", taxon);
 		model.addAttribute("summary", summary);
 		model.addAttribute("sources", new Sources(taxon));
 
-		var bibliography = new Bibliography(taxon);
+		var bibliography = new Bibliography(taxon, bibliographySort);
 		var descriptions = new Descriptions(taxon, site.primarySource());
 		var uses = new Descriptions(taxon, site.primarySource(), true);
 

@@ -58,4 +58,8 @@
       @include focus-outline--black();
     }
   }
+
+  & > button {
+    margin-left: 8px;
+  }
 }

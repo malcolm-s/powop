@@ -15,6 +15,7 @@ import org.powo.model.constants.TaxonField;
 import org.powo.persistence.solr.AutoCompleteBuilder;
 import org.powo.persistence.solr.QueryBuilder;
 import org.powo.portal.json.SearchResponse;
+import org.powo.portal.json.Suggestion;
 import org.powo.portal.json.TaxonResponse;
 import org.powo.portal.json.ResponseBuilder;
 import org.powo.site.Site;
@@ -62,25 +63,41 @@ public class ApiController {
 		return new ResponseEntity<SearchResponse>(searchResponse, HttpStatus.OK);
 	}
 
-	@RequestMapping(value = {"/1/suggest", "/2/suggest"}, method = RequestMethod.GET, produces={"application/json"})
-	public ResponseEntity<SuggesterResponse> suggest(
+	@RequestMapping(value = "/1/suggest", method = RequestMethod.GET, produces={"application/json"})
+	public ResponseEntity<List<Suggestion>> suggest(
 			@RequestParam(value = "query", required = true) String queryString,
 			@RequestParam(value = "page.size", required = false, defaultValue = "5") Integer pageSize
 			) throws SolrServerException, IOException {
+		var response = autocomplete(queryString, pageSize);
+		if (response == null) {
+			return ResponseEntity.ok(List.of());
+		}
+		return ResponseEntity.ok(Suggestion.from(response.getSuggestedTerms()));
+	}
 
+	@RequestMapping(value = "/2/suggest", method = RequestMethod.GET, produces={"application/json"})
+	public ResponseEntity<SuggesterResponse> suggestRaw(
+			@RequestParam(value = "query", required = true) String queryString,
+			@RequestParam(value = "page.size", required = false, defaultValue = "5") Integer pageSize
+			) throws SolrServerException, IOException {
+		var response = autocomplete(queryString, pageSize);
+		if (response == null) {
+			return null;
+		}
+		return new ResponseEntity<SuggesterResponse>(response, HttpStatus.OK);
+	}
+
+	private SuggesterResponse autocomplete(String queryString, Integer pageSize) throws SolrServerException, IOException {
 		var query = new AutoCompleteBuilder()
 				.setSuggesters(checkSuggesters(site.getSuggesters()))
 				.pageSize(pageSize)
 				.setQuery(queryString)
 				.setFilterQuery(site.suggesterFilter())
 				.build();
-
-		if(query != null) {
-			var response = searchableObjectService.autocomplete(query);
-			return new ResponseEntity<SuggesterResponse>(response, HttpStatus.OK);
+		if (query == null) {
+			return null;
 		}
-
-		return null;
+		return searchableObjectService.autocomplete(query);
 	}
 
 	/* Check which suggesters are currently built and working in solr. 

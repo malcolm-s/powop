@@ -7,9 +7,6 @@ import org.powo.model.Taxon;
 import org.springframework.stereotype.Component;
 import org.gbif.ecat.voc.Rank;
 
-import com.github.jknack.handlebars.Handlebars;
-import com.github.jknack.handlebars.Options;
-
 @Component
 public class NameHelper {
 
@@ -126,16 +123,8 @@ public class NameHelper {
 		return String.format("%s %s", taxonName(taxon), taxon.getScientificNameAuthorship());
 	}
 
-	public CharSequence nameAndAuthor(final Taxon taxon, final Options options) {
-		return new Handlebars.SafeString(nameAndAuthorText(taxon));
-	}
-
 	public String taxonNameAndAuthorMarkup(final Taxon taxon) {
 		return String.format("%s <small>%s</small>", taxonName(taxon), taxon.getScientificNameAuthorship());
-	}
-
-	public CharSequence taxonNameAndAuthor(final Taxon taxon, final Options options) {
-		return new Handlebars.SafeString(taxonNameAndAuthorMarkup(taxon));
 	}
 
 	public String taxonLinkHtml(final Taxon taxon) {
@@ -146,16 +135,8 @@ public class NameHelper {
 		return String.format("<a href=\"/taxon/%s\">%s</a>", taxon.getIdentifier(), label);
 	}
 
-	public CharSequence taxonLink(final Taxon taxon, final Options options) {
-		return new Handlebars.SafeString(
-				taxonLinkWithLabel(taxon, options.param(0, nameAndAuthorText(taxon))));
-	}
-
-	public CharSequence taxonLinkWithoutAuthor(final Taxon taxon, final Options options) {
-		var result = String.format("<a href=\"/taxon/%s\">%s</a>",
-				taxon.getIdentifier(),
-				taxonName(taxon));
-		return new Handlebars.SafeString(result);
+	public String taxonLinkWithoutAuthor(final Taxon taxon) {
+		return String.format("<a href=\"/taxon/%s\">%s</a>", taxon.getIdentifier(), taxonName(taxon));
 	}
 
 	public String childRankText(Taxon taxon) {
@@ -171,7 +152,4 @@ public class NameHelper {
 		}
 	}
 
-	public CharSequence childRank(Taxon taxon, Options options) {
-		return childRankText(taxon);
-	}
 }

@@ -1,8 +1,14 @@
 package org.powo.portal.view;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.powo.portal.json.SearchResponse;
 import org.powo.portal.json.SearchResult;
@@ -15,8 +21,7 @@ public record ResultsPage(
 		String filters,
 		String sort,
 		String layout,
-		String firstPageUrl,
-		String nextPageUrl) {
+		Map<String, String> params) {
 
 	private static final Map<String, String> SORT_DESCRIPTIONS = Map.of(
 			"relevance", "by relevance",
@@ -30,6 +35,12 @@ public record ResultsPage(
 			"genus_f", "genera",
 			"species_f", "species",
 			"infraspecific_f", "infraspecifics");
+
+	private static final Set<String> FORM_EXCLUDED_PARAMS = Set.of("cursor", "p", "format", "page.size");
+
+	public ResultsPage {
+		params = params == null ? Map.of() : new LinkedHashMap<>(params);
+	}
 
 	public List<String> selectedFilters() {
 		if (filters == null || filters.isBlank()) {
@@ -62,6 +73,84 @@ public record ResultsPage(
 
 	public boolean isLayout(String value) {
 		return layout != null && layout.equals(value);
+	}
+
+	public String filterUrl(String facet) {
+		var selected = new LinkedHashSet<>(selectedFilters());
+		if (!selected.remove(facet)) {
+			selected.add(facet);
+		}
+		var next = new LinkedHashMap<>(params);
+		next.remove("cursor");
+		next.remove("p");
+		if (selected.isEmpty()) {
+			next.remove("f");
+		} else {
+			next.put("f", String.join(",", selected));
+		}
+		return url(next);
+	}
+
+	public String sortUrl(String value) {
+		var next = new LinkedHashMap<>(params);
+		next.remove("cursor");
+		next.remove("p");
+		if ("relevance".equals(value)) {
+			next.remove("sort");
+		} else {
+			next.put("sort", value);
+		}
+		return url(next);
+	}
+
+	public String layoutUrl(String value) {
+		var next = new LinkedHashMap<>(params);
+		next.put("layout", value);
+		return url(next);
+	}
+
+	public Map<String, String> queryParams() {
+		var result = new LinkedHashMap<String, String>();
+		params.forEach((key, value) -> {
+			if (!FORM_EXCLUDED_PARAMS.contains(key) && value != null && !value.isEmpty()) {
+				result.put(key, value);
+			}
+		});
+		return result;
+	}
+
+	public String firstPageUrl() {
+		return pageUrl("*", 0);
+	}
+
+	public String nextPageUrl() {
+		if (!hasNextPage()) {
+			return null;
+		}
+		return pageUrl(response.getCursor(), response.getPage());
+	}
+
+	private String pageUrl(String cursor, int page) {
+		var next = new LinkedHashMap<>(params);
+		next.remove("cursor");
+		next.remove("p");
+		next.remove("format");
+		next.put("cursor", cursor);
+		next.put("p", String.valueOf(page));
+		return url(next);
+	}
+
+	private static String url(Map<String, String> values) {
+		var query = values.entrySet().stream()
+				.filter(entry -> !"format".equals(entry.getKey()))
+				.filter(entry -> entry.getValue() != null && !entry.getValue().isEmpty())
+				.map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue()))
+				.collect(Collectors.joining("&"));
+		return query.isEmpty() ? "/results" : "/results?" + query;
+	}
+
+	private static String encode(String value) {
+		return URLEncoder.encode(value, StandardCharsets.UTF_8);
 	}
 
 	public boolean hasResults() {

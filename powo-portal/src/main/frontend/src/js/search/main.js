@@ -1,30 +1,8 @@
 define(function(require) {
   var $ = require('jquery');
-  var _ = require('libs/lodash');
-  var bootstrap = require('libs/bootstrap');
-  var Cookies = require('libs/js.cookie.js');
-  var pubsub = require('libs/pubsub');
-
   var filters = require('./filters');
-  var results = require('./results');
   require('libs/bootstrap-tokenfield.js');
   require('libs/bootstrap-cookie-consent.js');
-
-  function setView(event) {
-    $(this).parent().parent().find('.selected_background').removeClass('selected_background');
-    $(this).addClass('selected_background');
-    Cookies.set('powop', $(this).attr("id"), { expires: 1095 , path: '' });
-  }
-
-  function toggleFacet(event) {
-    event.preventDefault();
-    filters.toggleFacet($(this).data('facet'));
-  }
-
-  function setSort(event) {
-    event.preventDefault();
-    filters.setSort($(this).attr("id"));
-  }
 
   function initFocusBehaviour() {
     $(".tokenfield input")
@@ -36,62 +14,45 @@ define(function(require) {
       });
   }
 
+  function currentQuery(tokens) {
+    return tokens.map(function(token) {
+      return token.value;
+    }).join(",");
+  }
+
+  function searchFor(query) {
+    window.location = "/results?q=" + encodeURIComponent(query);
+  }
+
+  function populateFromUrl() {
+    var query = new URLSearchParams(window.location.search).get("q");
+    if (query) {
+      filters.tokenfield().tokenfield('setTokens', query.split(/\s*,\s*/), false, false);
+    }
+  }
+
   return {
     /**
-     * Setup search functionality so that triggering a search fetches from API and updates markup in place.
-     * Should only be used on the search page.
-     */
-    initFrontendSearch: function initFrontendSearch() {
-      filters.initialize();
-
-      // populate the search box from the query string; the server renders the initial results
-      results.initialize();
-      filters.refresh();
-      filters.deserialize(window.location.search, false);
-
-      $(document)
-        .on("click", ".facet", toggleFacet)
-        .on("click", ".c-results-outer .sort_options", setSort)
-        .on("click", ".c-results-outer .search_view", setView)
-        .on("click", "#search-button", function (e) {
-          var input = $(".token-input");
-          filters.add(input.val());
-          input.val("");
-        });
-      $(".s-page").removeClass("invisible");
-
-      window.addEventListener("popstate", syncWithUrl);
-      function syncWithUrl() {
-        filters.deserialize(window.location.search, false);
-        filters.refresh();
-        results.update(filters.serialize());
-      }
-
-      // event listeners for updating search results based on filters
-      pubsub.subscribe("search.updated", function () {
-        results.initialize();
-        filters.refresh();
-        results.update(filters.serialize());
-        history.pushState(null, null, "?" + filters.serialize());
-      });
-
-      initFocusBehaviour();
-    },
-    /**
-     * Setup search functionality so that triggering a search does a full redirect to the
-     * results page.
+     * Setup the search box so that choosing a search term goes to the results page.
      */
     initSearch: function () {
       filters.initialize();
-      filters.tokenfield().on("tokenfield:createtoken", function (e) {
-        e.preventDefault();
-        window.location = "/results?q=" + e.attrs.value;
-      });
+      populateFromUrl();
+      filters.refresh();
+
+      filters.tokenfield()
+        .on('tokenfield:createdtoken', function() {
+          searchFor(currentQuery(filters.filters()));
+        })
+        .on('tokenfield:removedtoken', function() {
+          searchFor(currentQuery(filters.filters()));
+        });
 
       $(document).on("click", "#search-button", function (e) {
         e.preventDefault();
-        if ($(".token-input").val()) {
-          window.location = "/results?q=" + $(".token-input").val();
+        var input = $(".token-input").val();
+        if (input) {
+          searchFor(currentQuery(filters.filters().concat([{ value: input }])));
         }
       });
 

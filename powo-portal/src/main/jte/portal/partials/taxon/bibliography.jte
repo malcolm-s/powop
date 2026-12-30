@@ -7,7 +7,7 @@
 	<h3>Accepted by</h3>
 	<ul>
 	@for(var reference : bibliography.getAccepted())
-		<li id="${reference.getIdentifier()}" class="offset bibliographic-citation">$unsafe{reference.getBibliographicCitation()}</li>
+		<li id="${reference.getIdentifier()}" class="offset bibliographic-citation">$unsafe{bibliography.citation(reference)}</li>
 	@endfor
 	</ul>
 @endif
@@ -15,7 +15,7 @@
 	<h3>Not accepted by</h3>
 	<ul>
 	@for(var reference : bibliography.getNotAccepted())
-		<li id="${reference.getIdentifier()}" class="offset bibliographic-citation">$unsafe{reference.getBibliographicCitation()}@if(reference.getTaxonRemarks() != null) [${reference.getTaxonRemarks()}]@endif</li>
+		<li id="${reference.getIdentifier()}" class="offset bibliographic-citation">$unsafe{bibliography.citation(reference)}@if(reference.getTaxonRemarks() != null) [${reference.getTaxonRemarks()}]@endif</li>
 	@endfor
 	</ul>
 @endif
@@ -25,7 +25,7 @@
 	<h4>${entry.getKey()}</h4>
 	<ul>
 		@for(var reference : entry.getValue())
-		<li id="${reference.getIdentifier()}" class="offset bibliographic-citation">$unsafe{reference.getBibliographicCitation()}</li>
+		<li id="${reference.getIdentifier()}" class="offset bibliographic-citation">$unsafe{bibliography.citation(reference)}</li>
 		@endfor
 	</ul>
 	@endfor

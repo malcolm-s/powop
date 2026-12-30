@@ -18,19 +18,6 @@ function requireJsConfig() {
 }
 
 module.exports = function (gulp, $) {
-  function precompile() {
-    // precompile handlebars templates for use in frontend
-    return gulp
-      .src("src/templates/**/*.hbs")
-      .pipe(
-        $.ghb({
-          handlebars: require("handlebars"),
-        })
-      )
-      .pipe($.defineModule("amd"))
-      .pipe(gulp.dest("src/js/templates/"));
-  }
-
   function compileDev() {
     return $.requirejs(requireJsConfig())
       .on("error", e => console.error(e))
@@ -49,6 +36,6 @@ module.exports = function (gulp, $) {
       .pipe(gulp.dest("dist/js"));
   }
 
-  gulp.task("js:dev", gulp.series(precompile, compileDev));
-  gulp.task("js", gulp.series(precompile, compile));
+  gulp.task("js:dev", compileDev);
+  gulp.task("js", compile);
 };

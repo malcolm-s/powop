@@ -2,7 +2,6 @@ define(function(require) {
 
   var $ = require('jquery');
   var descriptions = require('./descriptions')
-  var bibliography = require('./bibliography')
   var gallery = require('./gallery')
   var map = require('./map');
   var focus = require("../common/focus");
@@ -103,7 +102,6 @@ define(function(require) {
     }
 
     descriptions.initialize()
-    bibliography.initialize()
 
     if($('#c-map').length) {
       map.initialize();

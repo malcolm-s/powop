@@ -10,14 +10,6 @@
 			@template.portal.partials.results.results_count(results = results)
 		</div>
 
-		<div class="loading inline-block hidden">
-			<div class="spinner">
-				<div class="bounce1"></div>
-				<div class="bounce2"></div>
-				<div class="bounce3"></div>
-			</div>
-		</div>
-
 		<div class="navbar-header">
 			<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#results-header-filters" aria-expanded="false" aria-controls="results-header-filters">
 				<span class="sr-only">Filter menu</span>
@@ -33,23 +25,23 @@
 				<li class="dropdown sort-menu">
 					<button class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Sort by <span class="caret"></span></button>
 					<ul id="sort_dropdown" class="dropdown-menu">
-						<li><a role="button" id="relevance" class="sort_options ${results.isSort("relevance") ? "selected" : ""}" href="#">Sort by relevance</a></li>
-						<li><a role="button" id="name_asc" class="sort_options ${results.isSort("name_asc") ? "selected" : ""}" href="#">Sort A-Z</a></li>
-						<li><a role="button" id="name_desc" class="sort_options ${results.isSort("name_desc") ? "selected" : ""}" href="#">Sort Z-A</a></li>
+						<li><a id="relevance" class="sort_options ${results.isSort("relevance") ? "selected" : ""}" href="${results.sortUrl("relevance")}">Sort by relevance</a></li>
+						<li><a id="name_asc" class="sort_options ${results.isSort("name_asc") ? "selected" : ""}" href="${results.sortUrl("name_asc")}">Sort A-Z</a></li>
+						<li><a id="name_desc" class="sort_options ${results.isSort("name_desc") ? "selected" : ""}" href="${results.sortUrl("name_desc")}">Sort Z-A</a></li>
 					</ul>
 				</li>
 				<li class="layout-toggle">
 					<div class="btn-group" role="group" aria-label="...">
-						<button type="button" id="grid_view" aria-label="grid view" class="btn btn-default navbar-btn js-show-grid search_view ${results.isLayout("grid") ? "selected" : ""}">
+						<a id="grid_view" aria-label="grid view" class="btn btn-default navbar-btn search_view ${results.isLayout("grid") ? "selected" : ""}" href="${results.layoutUrl("grid")}">
 							<span class="glyphicon glyphicon-th" aria-hidden="true"></span>
-						</button>
-						<button type="button" id="list_view" aria-label="list view" class="btn btn-default navbar-btn js-show-list search_view ${results.isLayout("list") ? "selected" : ""}">
+						</a>
+						<a id="list_view" aria-label="list view" class="btn btn-default navbar-btn search_view ${results.isLayout("list") ? "selected" : ""}" href="${results.layoutUrl("list")}">
 							<span class="glyphicon glyphicon-th-list" aria-hidden="true"></span>
-						</button>
+						</a>
 					</div>
 				</li>
 			</ul>
-			<p class="sr-only js-view-mode" aria-live="polite">Viewing in grid mode</p>
+			<p class="sr-only js-view-mode" aria-live="polite">Viewing in ${results.isLayout("list") ? "list" : "grid"} mode</p>
 		</div>
 	</div>
 </div>

@@ -18,13 +18,15 @@ package org.powo.portal.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.powo.model.Description;
 import org.powo.model.Reference;
 import org.powo.model.Taxon;
 import org.powo.model.constants.TaxonomicStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.powo.portal.view.Bibliography;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterators;
@@ -92,5 +94,77 @@ public class BibliographyTest {
 		var bib = new Bibliography(taxon);
 		assertEquals(1, bib.getLiturature().size(), "synonym should have reference attached to name");
 		assertEquals(nameReference, Iterators.getOnlyElement(bib.getLiturature().get("Literature").iterator()));
+	}
+
+	@Test
+	public void testDefaultSortIsAlphabetical() {
+		taxon.setReferences(ImmutableSet.of(
+				reference("Accepted", "Zeta 2020", "2020"),
+				reference("Accepted", "Alpha 2010", "2010"),
+				reference("Accepted", "Beta 2000", "2000")));
+
+		var bib = new Bibliography(taxon);
+
+		assertEquals(List.of("Alpha 2010", "Beta 2000", "Zeta 2020"), citations(bib.getAccepted()));
+		assertEquals("citation", bib.getSort());
+	}
+
+	@Test
+	public void testNewestFirstSort() {
+		taxon.setReferences(ImmutableSet.of(
+				reference("Accepted", "Alpha 2010", "2010"),
+				reference("Accepted", "Zeta 2020", "2020"),
+				reference("Accepted", "Beta 2000", "2000"),
+				reference("Accepted", "Gamma", null)));
+
+		var bib = new Bibliography(taxon, "newest");
+
+		assertEquals(List.of("Zeta 2020", "Alpha 2010", "Beta 2000", "Gamma"), citations(bib.getAccepted()));
+		assertEquals("newest", bib.getSort());
+	}
+
+	@Test
+	public void testOldestFirstSort() {
+		taxon.setReferences(ImmutableSet.of(
+				reference("Accepted", "Alpha 2010", "2010"),
+				reference("Accepted", "Zeta 2020", "2020"),
+				reference("Accepted", "Beta 2000", "2000"),
+				reference("Accepted", "Gamma", null)));
+
+		var bib = new Bibliography(taxon, "oldest");
+
+		assertEquals(List.of("Beta 2000", "Alpha 2010", "Zeta 2020", "Gamma"), citations(bib.getAccepted()));
+	}
+
+	@Test
+	public void testInvalidSortFallsBackToCitation() {
+		assertEquals("citation", Bibliography.normalizeSort("unknown"));
+		assertEquals("citation", Bibliography.normalizeSort(null));
+	}
+
+	@Test
+	public void testCitationLinksUrls() {
+		var reference = reference("Accepted", "See https://example.org/plants?id=1.", "2020");
+
+		var bib = new Bibliography(taxon);
+
+		assertEquals("See <a href=\"https://example.org/plants?id=1\">https://example.org/plants?id=1</a>.",
+				bib.citation(reference));
+	}
+
+	private Reference reference(String subject, String citation, String date) {
+		var reference = new Reference();
+		reference.setSubject(subject);
+		reference.setBibliographicCitation(citation);
+		reference.setDate(date);
+		return reference;
+	}
+
+	private List<String> citations(Iterable<Reference> references) {
+		var result = new ArrayList<String>();
+		for (var reference : references) {
+			result.add(reference.getBibliographicCitation());
+		}
+		return result;
 	}
 }

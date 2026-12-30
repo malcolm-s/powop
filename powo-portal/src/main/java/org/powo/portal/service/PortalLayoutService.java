@@ -56,7 +56,7 @@ public class PortalLayoutService {
 	}
 
 	public PortalPage resultsPage(String title) {
-		return page(title, new PageLayout("s-page--home s-search__top", "", null, null, null, "", true, "results"));
+		return page(title, new PageLayout("s-page--home s-search__top", "", null, null, null, "", true, "static"));
 	}
 
 	public PortalPage errorPage(String title) {

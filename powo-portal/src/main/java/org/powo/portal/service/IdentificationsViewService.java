@@ -40,7 +40,7 @@ public class IdentificationsViewService {
 				? new IdentificationView(identification)
 				: new IdentificationView(
 						identification, 
-						helper.taxonLinkWithoutAuthor(identification.getTaxon(), null).toString()
+						helper.taxonLinkWithoutAuthor(identification.getTaxon())
 					);
 			
 			log.debug("Adding {} from {}", id.getBarcode(), identification.getTaxon().getIdentifier());

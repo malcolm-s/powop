@@ -33,7 +33,7 @@ public class ImageCaptionService {
 		// e.g. if an image is being shown on the species page it belongs to we don't show the taxon link
 		// BUT if we are showing an image on a genus page it will give the link to the species it's from
 		if (taxonBeingViewed != null && image.getTaxon() != null && !taxonBeingViewed.equals(image.getTaxon())) {
-			caption.append(nameHelper.taxonLinkWithoutAuthor(image.getTaxon(), null));
+			caption.append(nameHelper.taxonLinkWithoutAuthor(image.getTaxon()));
 			caption.append(" | ");
 		}
 
