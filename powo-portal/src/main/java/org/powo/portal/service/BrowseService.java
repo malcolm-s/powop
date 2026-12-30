@@ -48,6 +48,7 @@ public class BrowseService {
 	}
 
 	private String searchUrl(BrowseRank rank, String name) {
-		return "/results?q=" + URLEncoder.encode(rank.searchField() + ":" + name, StandardCharsets.UTF_8);
+		return "/results?" + URLEncoder.encode(rank.searchField(), StandardCharsets.UTF_8) + "="
+				+ URLEncoder.encode(name, StandardCharsets.UTF_8);
 	}
 }

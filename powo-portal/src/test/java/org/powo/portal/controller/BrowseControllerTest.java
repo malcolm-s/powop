@@ -82,8 +82,8 @@ class BrowseControllerTest {
 		expect(layout.page(FAMILY_TITLE)).andReturn(layoutPage(FAMILY_TITLE));
 		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.FAMILY), anyInt()))
 				.andReturn(new BrowsePage(List.of(
-						new BrowseLink("Asteraceae", "/results?q=family%3AAsteraceae"),
-						new BrowseLink("Poaceae", "/results?q=family%3APoaceae")), 1, 2, 120));
+						new BrowseLink("Asteraceae", "/results?family=Asteraceae"),
+						new BrowseLink("Poaceae", "/results?family=Poaceae")), 1, 2, 120));
 		replay(site, browse, layout, messages);
 
 		var mvc = mvc(site, browse, layout, messages);
@@ -97,7 +97,7 @@ class BrowseControllerTest {
 				.andExpect(content().string(containsString("<h1>Browse families</h1>")))
 				.andExpect(content().string(containsString("Choose a family to see all its taxa.")))
 				.andExpect(content().string(containsString("120 families")))
-				.andExpect(content().string(containsString("href=\"/results?q=family%3AAsteraceae\"")))
+				.andExpect(content().string(containsString("href=\"/results?family=Asteraceae\"")))
 				.andExpect(content().string(containsString(">Asteraceae</a>")))
 				.andExpect(content().string(containsString("href=\"/browse?page=2\"")))
 				.andExpect(content().string(containsString("Page 1 of 2")));
@@ -117,7 +117,7 @@ class BrowseControllerTest {
 		expect(layout.page(GENUS_TITLE)).andReturn(layoutPage(GENUS_TITLE));
 		expect(browse.page(anyObject(BrowseFilter.class), eq(BrowseRank.GENUS), eq(2)))
 				.andReturn(new BrowsePage(List.of(
-						new BrowseLink("Carex", "/results?q=genus%3ACarex")), 2, 3, 120));
+						new BrowseLink("Carex", "/results?genus=Carex")), 2, 3, 120));
 		replay(site, browse, layout, messages);
 
 		var mvc = mvc(site, browse, layout, messages);
@@ -131,7 +131,7 @@ class BrowseControllerTest {
 				.andExpect(content().string(containsString("<h1>Browse genera</h1>")))
 				.andExpect(content().string(containsString("Choose a genus to see all its taxa.")))
 				.andExpect(content().string(containsString("120 genera")))
-				.andExpect(content().string(containsString("href=\"/results?q=genus%3ACarex\"")))
+				.andExpect(content().string(containsString("href=\"/results?genus=Carex\"")))
 				.andExpect(content().string(containsString(">Carex</a>")))
 				.andExpect(content().string(containsString("href=\"/browse/genus?page=1\"")))
 				.andExpect(content().string(containsString("href=\"/browse/genus?page=3\"")))

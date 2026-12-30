@@ -47,6 +47,7 @@ class PortalLayoutServiceTest {
 		assertTrue(page.assets().logoSvg().contains("<svg"));
 		assertEquals("css/style-11659a4ba9.min.css", page.assets().stylesheetUrl());
 		assertEquals("js/all-8891825da6.min.js", page.assets().scriptUrl());
+		assertEquals("js/autocomplete.js", page.assets().searchScriptUrl());
 		assertEquals("", page.assets().headScripts());
 		assertEquals("", page.assets().bodyScript());
 	}

@@ -6,53 +6,26 @@ import org.apache.solr.client.solrj.SolrQuery;
 import org.powo.model.solr.DefaultQueryOption;
 import org.powo.model.solr.QueryOption;
 import org.powo.model.solr.SolrFieldNameMappings;
+import org.powo.model.solr.SolrFields;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
 
 public class QueryBuilder {
 
 	private SolrQuery query = new SolrQuery().setRequestHandler("/powop_search");
 	private static final BiMap<String, String> fieldNames = SolrFieldNameMappings.map;
 
-	private static final ImmutableSet<String> allNamesQueryFields = ImmutableSet.<String>of(
-			"taxon.scientific_name_s_lower",
-			"taxon.synonyms_ss_lower",
-			"taxon.family_s_lower",
-			"taxon.genus_s_lower",
-			"taxon.specific_epithet_s_lower",
-			"taxon.vernacular_names_t");
-
-	private static final ImmutableSet<String> allCharacteristicFields = ImmutableSet.<String>of(
-			"taxon.description_appearance_t",
-			"taxon.description_inflorescence_t",
-			"taxon.description_fruit_t",
-			"taxon.description_leaves_t",
-			"taxon.description_flower_t",
-			"taxon.description_seed_t",
-			"taxon.description_vegitativePropagation_t");
-
-	private static final ImmutableSet<String> mainQueryFields = new ImmutableSet.Builder<String>()
-			.addAll(allNamesQueryFields)
-			.addAll(allCharacteristicFields)
-			.add("taxon.distribution_ss_lower")
-			.add("taxon.name_published_in_s_lower")
-			.add("taxon.scientific_name_authorship_t")
-			.add("taxon.description_use_t")
-			.add("taxon.description_general_t")
-			.build();
-
 	private static final Map<String, QueryOption> queryMappings = new ImmutableMap.Builder<String, QueryOption>()
-			.put("any", new MultiFieldQuery(mainQueryFields))
+			.put("any", new MultiFieldQuery(SolrFields.MAIN))
 			.put("base.class_searchable_b", new SearchableFilterQuery())
 			.put("cursor", new CursorQuery())
 			.put("f", new ResultsFilterQuery())
-			.put("names", new MultiFieldQuery(allNamesQueryFields))
+			.put("names", new MultiFieldQuery(SolrFields.ALL_NAMES))
 			.put("page", new PageNumberQuery())
 			.put("page.size", new PageSizeQuery())
 			.put("perPage", new PageSizeQuery())
 			.put("sort", new SortQuery())
-			.put("taxon.description_t", new MultiFieldQuery(allCharacteristicFields))
+			.put("taxon.description_t", new MultiFieldQuery(SolrFields.CHARACTERISTICS))
 			.put("taxon.name_published_in_year_i", new RangeFilterQuery())
 			.build();
 

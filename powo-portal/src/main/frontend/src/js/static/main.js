@@ -1,10 +1,8 @@
 define(function (require) {
-  var search = require("search");
   require("libs/bootstrap");
+  require("libs/bootstrap-cookie-consent.js");
 
   return {
-    initialize: function () {
-      search.initSearch();
-    },
+    initialize: function () {},
   };
 });

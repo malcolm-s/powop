@@ -1,5 +1,7 @@
 package org.powo.portal.view;
 
+import org.powo.portal.search.SearchForm;
+
 /**
  * Common data for the server-rendered portal layout.
  */
@@ -16,10 +18,16 @@ public record PortalPage(
 		String ogUrl,
 		String wrapperId,
 		boolean withSearchBox,
-		String initialize) {
+		String initialize,
+		SearchForm search) {
 
 	public PortalPage(String title, String siteId, String siteTitle, String favicon, PortalAssets assets) {
 		this(title, siteId, siteTitle, favicon, assets,
-				"s-page--home s-theme-home", "", null, null, null, "", true, "static");
+				"s-page--home s-theme-home", "", null, null, null, "", true, "static", SearchForm.empty());
+	}
+
+	public PortalPage withSearch(SearchForm form) {
+		return new PortalPage(title, siteId, siteTitle, favicon, assets, pageClass, bodyClass, description,
+				ogImage, ogUrl, wrapperId, withSearchBox, initialize, form);
 	}
 }

@@ -5,13 +5,10 @@ define(function(require) {
   var gallery = require('./gallery')
   var map = require('./map');
   var focus = require("../common/focus");
-  var search = require('search');
   require('libs/bootstrap');
   require('libs/magnific-popup');
 
   function initialize() {
-
-  search.initSearch();
 
   $('.pagination .disabled a, .pagination .active a').on('click', function(e) {
     e.preventDefault();

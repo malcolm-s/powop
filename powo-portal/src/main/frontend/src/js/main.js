@@ -1,9 +1,9 @@
 require.config({
   baseUrl: "/src/js",
-  packages: ["search", "taxon", "static", "nav"],
+  packages: ["taxon", "static", "nav"],
 });
 
-require(["search", "taxon", "static", "nav"]);
+require(["taxon", "static", "nav"]);
 
 console.log(
   "If you want to use POWO data programmatically, please check out our client libraries:\n" +

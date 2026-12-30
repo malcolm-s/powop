@@ -19,12 +19,10 @@
  */
 .s-page {
   .form-inline--search {
-    &.input-group {
-      .input-group-btn {
-        width: 54px;
-        position: absolute;
-        right: 2px;
-      }
+    .input-group-btn {
+      width: 54px;
+      position: absolute;
+      right: 2px;
     }
     position: relative;
     width: 100%;

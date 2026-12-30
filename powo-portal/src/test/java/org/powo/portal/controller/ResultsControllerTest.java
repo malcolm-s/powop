@@ -1,12 +1,14 @@
 package org.powo.portal.controller;
 
 import static org.easymock.EasyMock.anyObject;
+import static org.easymock.EasyMock.capture;
 import static org.easymock.EasyMock.createMock;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -19,15 +21,18 @@ import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SimpleOrderedMap;
+import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
 import org.powo.api.SearchableObjectService;
 import org.powo.model.solr.DefaultQueryOption;
+import org.powo.portal.search.SearchQueryBuilder;
 import org.powo.portal.service.PortalLayoutService;
 import org.powo.portal.view.PortalAssets;
 import org.powo.portal.view.PortalPage;
 import org.powo.portal.view.helpers.NameHelper;
 import org.powo.site.Site;
 import org.springframework.context.MessageSource;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import gg.jte.ContentType;
@@ -74,6 +79,22 @@ class ResultsControllerTest {
 		return queryResponse;
 	}
 
+	private MockMvc mvc(
+			Site site,
+			MessageSource messages,
+			PortalLayoutService layout,
+			SearchableObjectService search) {
+		var engine = TemplateEngine.createPrecompiled(ContentType.Html);
+		var properties = new JteProperties();
+		properties.setTemplateSuffix(".jte");
+		var resolver = new JteViewResolver(engine, properties);
+		var controller = new ResultsController(site, messages, layout, search,
+				new SearchQueryBuilder(engine), new NameHelper());
+		return MockMvcBuilders.standaloneSetup(controller)
+				.setViewResolvers(resolver)
+				.build();
+	}
+
 	@Test
 	void rendersServerLinksForFiltersSortLayoutAndPageSize() throws Exception {
 		var site = (Site) createMock(Site.class);
@@ -95,14 +116,7 @@ class ResultsControllerTest {
 		expect(messages.getMessage("site.results.title", null, locale)).andReturn(TITLE);
 		replay(site, layout, search, defaultQuery, messages);
 
-		var engine = TemplateEngine.createPrecompiled(ContentType.Html);
-		var properties = new JteProperties();
-		properties.setTemplateSuffix(".jte");
-		var resolver = new JteViewResolver(engine, properties);
-		var controller = new ResultsController(site, messages, layout, search, new NameHelper());
-		var mvc = MockMvcBuilders.standaloneSetup(controller)
-				.setViewResolvers(resolver)
-				.build();
+		var mvc = mvc(site, messages, layout, search);
 
 		mvc
 				.perform(get("/results")
@@ -121,6 +135,52 @@ class ResultsControllerTest {
 				.andExpect(content().string(containsString("Page 1 of 5")))
 				.andExpect(content().string(containsString("Sorted alphabetically ascending")))
 				.andExpect(content().string(not(containsString("window.siteData"))));
+
+		verify(site, layout, search, defaultQuery, messages);
+	}
+
+	@Test
+	void usesSeparateSearchFieldsForNewFormParams() throws Exception {
+		var site = (Site) createMock(Site.class);
+		var layout = (PortalLayoutService) createMock(PortalLayoutService.class);
+		var search = (SearchableObjectService) createMock(SearchableObjectService.class);
+		var defaultQuery = (DefaultQueryOption) createMock(DefaultQueryOption.class);
+		var captured = EasyMock.<SolrQuery>newCapture();
+		var locale = Locale.UK;
+
+		defaultQuery.add(anyObject(SolrQuery.class));
+		expect(site.defaultQuery()).andReturn(defaultQuery);
+		expect(site.defaultLocale()).andReturn(locale);
+		expect(site.siteId()).andReturn("powo");
+		expect(site.canonicalUrl()).andReturn("http://powo.science.kew.org");
+		expect(site.favicon()).andReturn("powo-favicon.ico");
+		expect(site.kewLogoPath()).andReturn("svg/kew-science-big-logo.svg");
+		expect(layout.resultsPage(TITLE)).andReturn(layoutPage());
+		expect(search.search(capture(captured))).andReturn(queryResponse());
+		var messages = (MessageSource) createMock(MessageSource.class);
+		expect(messages.getMessage("site.results.title", null, locale)).andReturn(TITLE);
+		replay(site, layout, search, defaultQuery, messages);
+
+		var mvc = mvc(site, messages, layout, search);
+
+		mvc
+				.perform(get("/results")
+						.param("q", "passion")
+						.param("family", "Passifloraceae")
+						.param("name", "Passiflora")
+						.param("location", "Southern South America"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("name=\"family\"")))
+				.andExpect(content().string(containsString("value=\"Passifloraceae\"")))
+				.andExpect(content().string(containsString("value=\"Passiflora\"")))
+				.andExpect(content().string(containsString("value=\"passion\"")))
+				.andExpect(content().string(containsString("class=\"advanced-search\" open")))
+				.andExpect(content().string(containsString("family=Passifloraceae")));
+
+		var query = captured.getValue();
+		assertTrue(query.getQuery().contains("taxon.family_s_lower:\"Passifloraceae\""));
+		assertTrue(query.getQuery().contains("taxon.scientific_name_s_lower:\"Passiflora\""));
+		assertTrue(query.getQuery().contains("taxon.scientific_name_s_lower:\"passion\""));
 
 		verify(site, layout, search, defaultQuery, messages);
 	}

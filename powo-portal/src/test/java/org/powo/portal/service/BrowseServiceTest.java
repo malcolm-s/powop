@@ -44,7 +44,7 @@ class BrowseServiceTest {
 		verify(taxa);
 		assertEquals(1, page.links().size());
 		assertEquals("Asteraceae", page.links().get(0).name());
-		assertEquals("/results?q=family%3AAsteraceae", page.links().get(0).url());
+		assertEquals("/results?family=Asteraceae", page.links().get(0).url());
 		assertEquals(2, page.page());
 		assertEquals(3, page.totalPages());
 		assertEquals(120, page.total());
@@ -70,7 +70,7 @@ class BrowseServiceTest {
 		verify(taxa);
 		assertEquals(1, page.links().size());
 		assertEquals("Carex", page.links().get(0).name());
-		assertEquals("/results?q=genus%3ACarex", page.links().get(0).url());
+		assertEquals("/results?genus=Carex", page.links().get(0).url());
 		assertEquals(1, page.page());
 		assertEquals(2, page.totalPages());
 		assertEquals(75, page.total());

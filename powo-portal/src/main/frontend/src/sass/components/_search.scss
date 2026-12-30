@@ -2,6 +2,8 @@
  * Component - Search
  */
 #search_box {
+  position: relative;
+  width: 100%;
 
   .btn-link,
   a {
@@ -14,94 +16,135 @@
     @media (max-width: $screen-sm-min) { display: none; }
   }
 
-  .tokenfield {
+  .input-group {
+    position: relative;
+    width: 100%;
+    display: block;
+  }
+
+  .form-control {
+    width: 100%;
+    height: 48px;
     font-size: 16px;
-    background-color: $White;
     border-radius: 26px;
     border: 1px solid $kew-dark-grey;
-    padding: 6px 0 6px 12px;
-    .token {
-      color: #000;
-      height: auto;
-      margin-top: 3px;
-      margin-bottom: -1px;
-
-      &:focus-within, &.active {
-        @include focus-text();
-        border-color: $kew-focus-colour-light;
-      }
-
-      & > a {
-        &:focus {
-          box-shadow: none;
-        }
-      }
-
-      .close {
-        color: #000;
-      }
-    }
-
-    &.focus {
+    padding: 6px 70px 6px 16px;
+    box-shadow: none;
+    &:focus {
       @include focus-outline--black();
     }
   }
 
-  .tt-input {
-    font-size: 16px;
+  .input-group-btn {
+    width: 54px;
+    position: absolute;
+    top: 0;
+    right: 2px;
+    z-index: 3;
   }
-  .tt-menu {
-    border-radius: 26px;
-    padding-bottom: 12px;
-    margin-top: 15px;
-    padding-top: 12px;
-    overflow: hidden;
-    .tt-suggestion {
+
+  .advanced-search {
+    position: relative;
+    margin-top: 8px;
+    summary {
+      cursor: pointer;
+      font-size: 14px;
+    }
+    &__fields {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      z-index: 1000;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 16px;
+      max-height: 70vh;
+      overflow-y: auto;
       color: $kew-black;
-      line-height: 24px;
-      padding: 12px 24px;
-      &::first-letter {
-        text-transform: uppercase;
+      background-color: $White;
+      border: 1px solid $kew-dark-grey;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      text-align: left;
+      @media (min-width: $screen-md-min) {
+        grid-template-columns: 1fr 1fr;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .form-control {
+        height: 38px;
+        padding: 6px 12px;
+        border-radius: 4px;
+      }
+      .btn {
+        justify-self: start;
+        background-color: $kew-teal;
+        color: #fff;
+      }
+    }
+  }
+
+  .search-suggestions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 1001;
+    margin: 4px 0 0;
+    padding: 0;
+    max-height: 320px;
+    overflow-y: auto;
+    list-style: none;
+    color: $kew-black;
+    background-color: $White;
+    border: 1px solid $kew-dark-grey;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    text-align: left;
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      line-height: 1.4;
+      &[aria-selected="true"],
+      &:hover {
+        background-color: #eeeeee;
       }
     }
     .suggestion-category {
       color: $kew-teal;
-      float: right;
-      font-size: 14px;
-      text-transform: uppercase;
+      font-size: 12px;
       font-weight: bold;
-      line-height: 1.29;
       letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
     }
-  }
-
-  input.token-input {
-    background-color: transparent;
   }
 
   .glyphicon-search {
     padding: 10px 0px;
-    right: 2px
+    right: 2px;
   }
 }
 
 .c-header .form-inline--search {
-    display: flex;
-    &.input-group {
-      @media (min-width: $screen-lg-min) {
-        margin-left: 18px;
-      }
+  margin-left: 18px;
+  @media (max-width: $screen-lg-min) {
+    margin-top: 16px;
+    margin-left: 0;
+    .input-group-btn {
+      width: 54px;
     }
-    @media (max-width: $screen-lg-min) {
-      margin-top: 16px;
-      .input-group-btn {
-        width: 54px;
-      }
-    }
-  .form-control {
-    box-shadow: none;
   }
-
   @media (min-width: $screen-hg-min) { width: 500px; }
   @media (min-width: 1200px) and (max-width: $screen-hg-min) { width: 350px; }
 }

@@ -100,9 +100,12 @@
 }
 
 .home__search-container #search_box {
-  .tokenfield.focus,
+  .form-control:focus,
   #search-button:focus {
     @include focus-outline--yellow();
+  }
+  .advanced-search summary {
+    color: #fff;
   }
 }
 

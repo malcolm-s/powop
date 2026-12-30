@@ -54,6 +54,7 @@ $unsafe{page.assets().bodyScript()}
 		@template.portal.partials.footer_links()
 	</div>
 </div>
+<script src="/${page.assets().searchScriptUrl()}" defer></script>
 <script src="/${page.assets().scriptUrl()}"></script>
 @if(page.initialize() != null)
 <script>

@@ -4,6 +4,7 @@ module.exports = function (gulp, $) {
     return gulp.src([
       'dist/css/style.min.css',
       'dist/js/all.min.js',
+      'dist/js/autocomplete.js',
       'dist/js/maps/*.min.js.map'
     ], {base: 'dist'})
       .pipe($.rev())

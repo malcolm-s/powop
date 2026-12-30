@@ -2,13 +2,20 @@ package org.powo.portal.controller;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
+import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.powo.api.SearchableObjectService;
+import org.powo.model.solr.SolrFieldNameMappings;
 import org.powo.persistence.solr.QueryBuilder;
 import org.powo.portal.json.ResponseBuilder;
 import org.powo.portal.json.SearchResponse;
+import org.powo.portal.search.SearchField;
+import org.powo.portal.search.SearchForm;
+import org.powo.portal.search.SearchQueryBuilder;
 import org.powo.portal.service.PortalLayoutService;
 import org.powo.portal.view.ResultsPage;
 import org.powo.portal.view.helpers.NameHelper;
@@ -26,9 +33,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/results")
 public class ResultsController extends LayoutController {
 
+	private static final Set<String> SHARED_PARAMS = Set.of(
+			"f", "sort", "layout", "page.size", "p", "cursor", "format");
+
+	private static final Set<String> LEGACY_Q_KEYS = legacyQKeys();
+
 	private final MessageSource messages;
 	private final PortalLayoutService layout;
 	private final SearchableObjectService searchableObjectService;
+	private final SearchQueryBuilder queryBuilder;
 	private final NameHelper nameHelper;
 
 	public ResultsController(
@@ -36,11 +49,13 @@ public class ResultsController extends LayoutController {
 			MessageSource messages,
 			PortalLayoutService layout,
 			SearchableObjectService searchableObjectService,
+			SearchQueryBuilder queryBuilder,
 			NameHelper nameHelper) {
 		super(site);
 		this.messages = messages;
 		this.layout = layout;
 		this.searchableObjectService = searchableObjectService;
+		this.queryBuilder = queryBuilder;
 		this.nameHelper = nameHelper;
 	}
 
@@ -53,10 +68,11 @@ public class ResultsController extends LayoutController {
 		var response = search(params);
 		response.setPage(pageNumber(params.get("p")));
 
+		var form = new SearchForm(params);
 		var results = new ResultsPage(response, params.get("f"), sort(params),
 				layoutMode(params.getOrDefault("layout", view)), params);
 		model.addAttribute("title", title);
-		model.addAttribute("layout", layout.resultsPage(title));
+		model.addAttribute("layout", layout.resultsPage(title).withSearch(form));
 		model.addAttribute("results", results);
 		model.addAttribute("names", nameHelper);
 		return "portal/results";
@@ -67,8 +83,62 @@ public class ResultsController extends LayoutController {
 		searchParams.remove("p");
 		searchParams.remove("layout");
 		searchParams.remove("format");
-		var query = new QueryBuilder(site.defaultQuery(), searchParams).build();
+		var query = buildQuery(searchParams);
 		return new ResponseBuilder().buildJsonResponse(searchableObjectService.search(query));
+	}
+
+	private SolrQuery buildQuery(Map<String, String> params) {
+		if (legacyQuery(params)) {
+			return new QueryBuilder(site.defaultQuery(), params).build();
+		}
+		return queryBuilder.build(site.defaultQuery(), params);
+	}
+
+	private boolean legacyQuery(Map<String, String> params) {
+		if (legacyQ(params.get("q"))) {
+			return true;
+		}
+		return params.keySet().stream().anyMatch(key -> !newParam(key));
+	}
+
+	private boolean newParam(String key) {
+		if (SHARED_PARAMS.contains(key)) {
+			return true;
+		}
+		if ("q".equals(key)) {
+			return true;
+		}
+		for (var field : SearchField.values()) {
+			if (field.param().equals(key)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean legacyQ(String q) {
+		if (q == null || q.isBlank()) {
+			return false;
+		}
+		if (q.contains(",")) {
+			return true;
+		}
+		var colon = q.indexOf(':');
+		if (colon <= 0) {
+			return false;
+		}
+		var key = q.substring(0, colon).trim().toLowerCase();
+		return key.contains(".") || LEGACY_Q_KEYS.contains(key);
+	}
+
+	private static Set<String> legacyQKeys() {
+		var keys = new HashSet<String>();
+		for (var key : SolrFieldNameMappings.map.keySet()) {
+			keys.add(key.toLowerCase());
+		}
+		keys.add("any");
+		keys.add("names");
+		return Set.copyOf(keys);
 	}
 
 	private int pageNumber(String value) {

@@ -17,8 +17,16 @@ module.exports = function (gulp, $) {
   });
 
   /*
+  * Copy standalone js
+  */
+  gulp.task('copy:js', function() {
+    return gulp.src('src/js/autocomplete.js')
+      .pipe(gulp.dest('dist/js/'));
+  });
+
+  /*
   * Copy svg
-  */ 
+  */
   gulp.task('copy:svgs', function() {
 		return gulp.src('src/img/svg/**/*.svg')
       .pipe(gulp.dest('dist/img/svg'));

@@ -8,5 +8,11 @@ public record PortalAssets(
 		String stylesheetUrl,
 		String scriptUrl,
 		String headScripts,
-		String bodyScript) {
+		String bodyScript,
+		String searchScriptUrl) {
+
+	public PortalAssets(String logoSvg, String stylesheetUrl, String scriptUrl, String headScripts,
+			String bodyScript) {
+		this(logoSvg, stylesheetUrl, scriptUrl, headScripts, bodyScript, "js/autocomplete.js");
+	}
 }

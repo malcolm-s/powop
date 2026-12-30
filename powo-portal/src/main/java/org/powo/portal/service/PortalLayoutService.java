@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 
 import org.powo.common.HtmlSanitizer;
 import org.powo.model.Taxon;
+import org.powo.portal.search.SearchForm;
 import org.powo.portal.view.PortalAssets;
 import org.powo.portal.view.PortalPage;
 import org.powo.portal.view.TaxonImageSet;
@@ -86,11 +87,12 @@ public class PortalLayoutService {
 				assets.url("css/style.min.css").toString(),
 				assets.url("js/all.min.js").toString(),
 				headScripts,
-				analytics.gaNoScript().toString());
+				analytics.gaNoScript().toString(),
+				assets.url("js/autocomplete.js").toString());
 		var siteTitle = messages.getMessage("site.title", null, site.defaultLocale());
 		return new PortalPage(title, site.siteId(), siteTitle, site.favicon(), pageAssets,
 				layout.pageClass(), layout.bodyClass(), layout.description(), layout.ogImage(), layout.ogUrl(),
-				layout.wrapperId(), layout.withSearchBox(), layout.initialize());
+				layout.wrapperId(), layout.withSearchBox(), layout.initialize(), SearchForm.empty());
 	}
 
 	private String logo() {

@@ -47,7 +47,7 @@ class PortalBrowseIT extends BrowserTest {
 		for (var index = 0; index < FAMILIES.size(); index++) {
 			var family = FAMILIES.get(index);
 			assertEquals(family, links.nth(index).textContent());
-			assertEquals("/results?q=family%3A" + family, links.nth(index).getAttribute("href"));
+			assertEquals("/results?family=" + family, links.nth(index).getAttribute("href"));
 		}
 		assertEquals("/browse/genus", page.getByRole(AriaRole.LINK,
 				new Page.GetByRoleOptions().setName("Genera").setExact(true)).getAttribute("href"));
@@ -72,7 +72,7 @@ class PortalBrowseIT extends BrowserTest {
 		for (var index = 0; index < GENERA.size(); index++) {
 			var genus = GENERA.get(index);
 			assertEquals(genus, links.nth(index).textContent());
-			assertEquals("/results?q=genus%3A" + genus, links.nth(index).getAttribute("href"));
+			assertEquals("/results?genus=" + genus, links.nth(index).getAttribute("href"));
 		}
 
 		takeScreenshot("browse-genera");
