@@ -36,7 +36,7 @@ import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.common.collect.Streams;
 
-public class Bibliography {
+public final class Bibliography {
 
 	private static final String DEFAULT_SORT = "citation";
 	private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s<>\"']+");
