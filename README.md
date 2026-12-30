@@ -90,6 +90,16 @@ yarn dev
 yarn dev --backend-port=20080
 ```
 
+### Run the portal without Docker (preview)
+
+For a local preview you can run the portal directly with MariaDB and Solr. This does not need Docker or the prebuilt images. The script downloads the tools into `/tmp/powo-preview`, starts MariaDB and Solr, and starts the portal with the acceptance fixture data:
+
+```
+bin/preview.sh
+```
+
+The portal runs on http://localhost:3000. Use `bin/preview.sh --build` to rebuild the portal and frontend assets first, `bin/preview.sh --restart` to restart the portal, and `bin/preview.sh --stop` to stop the services.
+
 ### Browser acceptance tests
 
 `powo-acceptance` contains Playwright browser tests written in Java. They test the running stack through the ingress and do not run in the normal Maven build. CI starts MariaDB, Solr, the harvester JAR, the portal JAR and nginx, then runs:

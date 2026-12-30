@@ -1,6 +1,7 @@
 package org.powo.portal.boot;
 
 import org.powo.portal.RequestLoggingInterceptor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver;
 import org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver;
@@ -28,6 +30,21 @@ import gg.jte.springframework.boot.autoconfigure.JteViewResolver;
 		@ComponentScan.Filter(type = FilterType.ANNOTATION, classes = ControllerAdvice.class)
 })
 public class PortalWebMvcConfiguration implements WebMvcConfigurer {
+
+	@Value("${portal.static.dir:}")
+	private String staticDir;
+
+	@Override
+	public void addResourceHandlers(ResourceHandlerRegistry registry) {
+		if (staticDir == null || staticDir.isBlank()) {
+			return;
+		}
+		var location = "file:" + staticDir.replaceAll("/+$", "") + "/";
+		registry.addResourceHandler("/css/**").addResourceLocations(location + "css/");
+		registry.addResourceHandler("/js/**").addResourceLocations(location + "js/");
+		registry.addResourceHandler("/img/**").addResourceLocations(location + "img/");
+		registry.addResourceHandler("/fonts/**").addResourceLocations(location + "fonts/");
+	}
 
 	@Override
 	public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
