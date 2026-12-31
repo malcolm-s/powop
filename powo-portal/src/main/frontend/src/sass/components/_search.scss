@@ -43,54 +43,6 @@
     z-index: 3;
   }
 
-  .advanced-search {
-    position: relative;
-    margin-top: 8px;
-    summary {
-      cursor: pointer;
-      font-size: 14px;
-    }
-    &__fields {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 100%;
-      z-index: 1000;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 8px;
-      padding: 16px;
-      max-height: 70vh;
-      overflow-y: auto;
-      color: $kew-black;
-      background-color: $White;
-      border: 1px solid $kew-dark-grey;
-      border-radius: 4px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-      text-align: left;
-      @media (min-width: $screen-md-min) {
-        grid-template-columns: 1fr 1fr;
-      }
-      label {
-        display: block;
-        font-size: 14px;
-        font-weight: 500;
-        margin-bottom: 4px;
-      }
-      .form-control {
-        height: 38px;
-        padding: 6px 12px;
-        border-radius: 4px;
-      }
-      .btn {
-        justify-self: start;
-        background-color: $kew-teal;
-        color: #fff;
-      }
-    }
-  }
-
   .search-suggestions {
     position: absolute;
     left: 0;
@@ -133,6 +85,46 @@
   .glyphicon-search {
     padding: 10px 0px;
     right: 2px;
+  }
+}
+
+.advanced-search {
+  position: relative;
+  margin-top: 8px;
+  summary {
+    cursor: pointer;
+    font-size: 14px;
+  }
+  &__fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 16px;
+    color: $kew-black;
+    background-color: $White;
+    border: 1px solid $kew-dark-grey;
+    border-radius: 4px;
+    text-align: left;
+    @media (min-width: $screen-md-min) {
+      grid-template-columns: 1fr 1fr;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .form-control {
+      height: 38px;
+      padding: 6px 12px;
+      border-radius: 4px;
+    }
+    .btn {
+      justify-self: start;
+      background-color: $kew-teal;
+      color: #fff;
+    }
   }
 }
 

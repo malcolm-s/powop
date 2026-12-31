@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.annotation.PropertySources;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
@@ -31,6 +32,7 @@ public class HarvestConfiguration {
 	}
 
 	@Bean
+	@Primary
 	public org.springframework.validation.beanvalidation.LocalValidatorFactoryBean globalValidator() {
 		return new org.springframework.validation.beanvalidation.LocalValidatorFactoryBean();
 	}

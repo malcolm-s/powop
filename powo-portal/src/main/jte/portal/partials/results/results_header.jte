@@ -1,6 +1,8 @@
+@import org.powo.portal.search.SearchForm
 @import org.powo.portal.view.ResultsPage
 
 @param ResultsPage results
+@param SearchForm search
 
 <div class="container">
 	@template.portal.partials.results.results_filters(results = results)
@@ -44,4 +46,9 @@
 			<p class="sr-only js-view-mode" aria-live="polite">Viewing in ${results.isLayout("list") ? "list" : "grid"} mode</p>
 		</div>
 	</div>
+
+	<form class="results__advanced-search form-inline--advanced-search" role="search" method="get" action="/results">
+		<input type="hidden" name="q" value="${search.q()}">
+		@template.portal.partials.advanced_search(search = search)
+	</form>
 </div>

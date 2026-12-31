@@ -73,7 +73,7 @@ public class ResultsController extends LayoutController {
 		var results = new ResultsPage(response, params.get("f"), sort(params),
 				layoutMode(params.getOrDefault("layout", view)), params);
 		model.addAttribute("title", title);
-		model.addAttribute("layout", layout.resultsPage(title).withSearch(form));
+		model.addAttribute("layout", layout.resultsPage(title).withoutHeaderAdvancedSearch().withSearch(form));
 		model.addAttribute("results", results);
 		model.addAttribute("names", nameHelper);
 		return "portal/results";

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.powo.api.ResourceService;
@@ -16,8 +17,10 @@ import org.powo.model.constants.TaxonMode;
 import org.powo.model.registry.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Runs harvest jobs one at a time.
@@ -41,6 +44,8 @@ public class HarvestRunService {
 
 	private final JobLauncher jobLauncher;
 
+	private final TransactionTemplate transactions;
+
 	private final Deque<JobLaunchRequest> queue = new ArrayDeque<>();
 
 	private boolean running;
@@ -48,27 +53,37 @@ public class HarvestRunService {
 	public HarvestRunService(final ResourceService resourceService, final JobLauncher jobLauncher) {
 		this.resourceService = resourceService;
 		this.jobLauncher = jobLauncher;
+		this.transactions = null;
+	}
+
+	@Autowired
+	public HarvestRunService(
+			final ResourceService resourceService,
+			final JobLauncher jobLauncher,
+			final PlatformTransactionManager transactionManager) {
+		this.resourceService = resourceService;
+		this.jobLauncher = jobLauncher;
+		this.transactions = new TransactionTemplate(transactionManager);
 	}
 
 	public synchronized boolean isRunning() {
 		return running;
 	}
 
-	@Transactional(readOnly = true)
 	public synchronized void runAll() {
 		ensureNotRunning();
-		var requests = resourceService.list().stream()
+		var requests = inTransaction(() -> resourceService.list().stream()
 				.sorted(RUN_ORDER)
 				.map(JobRequestFactory::harvest)
-				.collect(Collectors.toList());
+				.collect(Collectors.toList()));
 		requests.add(JobRequestFactory.reindex());
 		start(requests);
 	}
 
-	@Transactional(readOnly = true)
 	public synchronized void runResource(final String identifier) {
 		ensureNotRunning();
-		start(Collections.singletonList(JobRequestFactory.harvest(resourceService.load(identifier))));
+		var request = inTransaction(() -> JobRequestFactory.harvest(resourceService.load(identifier)));
+		start(Collections.singletonList(request));
 	}
 
 	public synchronized void runReindex() {
@@ -80,6 +95,16 @@ public class HarvestRunService {
 		if (running) {
 			launchNext();
 		}
+	}
+
+	/**
+	 * Loads resources in a transaction, so the job starts after the transaction ends.
+	 */
+	private <T> T inTransaction(Supplier<T> work) {
+		if (transactions == null) {
+			return work.get();
+		}
+		return transactions.execute(status -> work.get());
 	}
 
 	private void ensureNotRunning() {

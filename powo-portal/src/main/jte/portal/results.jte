@@ -11,6 +11,6 @@
 	<div class="results__cross-site-help container">
 		@template.portal.partials.site.site_cross_help(siteId = layout.siteId())
 	</div>
-	@template.portal.partials.results.results_container(results = results, names = names)
+	@template.portal.partials.results.results_container(results = results, search = layout.search(), names = names)
 </div>
 `)

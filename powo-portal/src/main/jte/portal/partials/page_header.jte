@@ -27,7 +27,7 @@
 			</ul>
 		</nav>
 		@if(page.withSearchBox())
-			@template.portal.partials.search_box(search = page.search())
+			@template.portal.partials.search_box(search = page.search(), showAdvanced = page.showAdvancedSearch())
 		@endif
 	</div>
 </header>

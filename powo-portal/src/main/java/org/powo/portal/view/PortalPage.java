@@ -18,16 +18,22 @@ public record PortalPage(
 		String ogUrl,
 		String wrapperId,
 		boolean withSearchBox,
+		boolean showAdvancedSearch,
 		String initialize,
 		SearchForm search) {
 
 	public PortalPage(String title, String siteId, String siteTitle, String favicon, PortalAssets assets) {
 		this(title, siteId, siteTitle, favicon, assets,
-				"s-page--home s-theme-home", "", null, null, null, "", true, "static", SearchForm.empty());
+				"s-page--home s-theme-home", "", null, null, null, "", true, true, "static", SearchForm.empty());
 	}
 
 	public PortalPage withSearch(SearchForm form) {
 		return new PortalPage(title, siteId, siteTitle, favicon, assets, pageClass, bodyClass, description,
-				ogImage, ogUrl, wrapperId, withSearchBox, initialize, form);
+				ogImage, ogUrl, wrapperId, withSearchBox, showAdvancedSearch, initialize, form);
+	}
+
+	public PortalPage withoutHeaderAdvancedSearch() {
+		return new PortalPage(title, siteId, siteTitle, favicon, assets, pageClass, bodyClass, description,
+				ogImage, ogUrl, wrapperId, withSearchBox, false, initialize, search);
 	}
 }

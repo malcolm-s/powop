@@ -1,14 +1,12 @@
 package org.powo.portal.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.response.SuggesterResponse;
-import org.apache.solr.common.params.ModifiableSolrParams;
 import org.powo.api.SearchableObjectService;
 import org.powo.api.TaxonService;
 import org.powo.model.constants.TaxonField;
@@ -20,6 +18,8 @@ import org.powo.portal.json.TaxonResponse;
 import org.powo.portal.json.ResponseBuilder;
 import org.powo.site.Site;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -34,9 +34,17 @@ import com.google.common.collect.ImmutableMap;
 @RequestMapping("/api")
 public class ApiController {
 
+	private static final Logger log = LoggerFactory.getLogger(ApiController.class);
+
+	private static final long SUGGESTER_CHECK_INTERVAL_MS = 60_000;
+
 	private final Site site;
 	private final SearchableObjectService searchableObjectService;
 	private final TaxonService taxonService;
+
+	private volatile List<String> workingSuggesters;
+
+	private volatile long suggesterCheckTime;
 
 	public ApiController(@Qualifier("currentSite") Site site,
 			SearchableObjectService searchableObjectService,
@@ -88,8 +96,12 @@ public class ApiController {
 	}
 
 	private SuggesterResponse autocomplete(String queryString, Integer pageSize) throws SolrServerException, IOException {
+		var suggesters = workingSuggesters();
+		if (suggesters.isEmpty()) {
+			return null;
+		}
 		var query = new AutoCompleteBuilder()
-				.setSuggesters(checkSuggesters(site.getSuggesters()))
+				.setSuggesters(suggesters)
 				.pageSize(pageSize)
 				.setQuery(queryString)
 				.setFilterQuery(site.suggesterFilter())
@@ -100,30 +112,36 @@ public class ApiController {
 		return searchableObjectService.autocomplete(query);
 	}
 
-	/* Check which suggesters are currently built and working in solr. 
-	 * Returns a list of working ones to query. This is needed because
-	 * Solr will fail the whole request if you ask for a list of suggesters
-	 * and one throws an exception.
+	/*
+	 * Check which suggesters are currently built and working in solr.
+	 * Each suggester is queried alone, so one broken suggester does not fail the request.
 	 */
-	private List<String> checkSuggesters(List<String> suggesters){
-		var params = new ModifiableSolrParams()
-				.add("key", "suggest")
-				.add("stats", "true");
-		var query = new SolrQuery().setRequestHandler("/admin/mbeans");
-		query.add(params);
-
-		var response = searchableObjectService.search(query);
-		var stats = response.getResponse().findRecursive("solr-mbeans","OTHER","suggest","stats");
-		if (!(stats instanceof Map<?, ?> responseStats)) {
-			return List.of();
+	private List<String> workingSuggesters() {
+		var now = System.currentTimeMillis();
+		if (workingSuggesters == null || now - suggesterCheckTime > SUGGESTER_CHECK_INTERVAL_MS) {
+			workingSuggesters = checkSuggesters(site.getSuggesters());
+			suggesterCheckTime = now;
 		}
+		return workingSuggesters;
+	}
 
-		return responseStats.entrySet().stream()
-				.filter(entry -> entry.getKey().toString().contains("suggesters"))
-				.filter(entry -> entry.getValue().toString().matches(".*sizeInBytes=[1-9]+.*"))
-				.map(entry -> entry.getKey().toString().replaceFirst(".*\\.", ""))
-				.filter(suggester -> suggesters.contains(suggester))
-				.collect(Collectors.toList());
+	private List<String> checkSuggesters(List<String> suggesters) {
+		var working = new ArrayList<String>();
+		for (var suggester : suggesters) {
+			try {
+				var query = new AutoCompleteBuilder()
+						.setSuggesters(List.of(suggester))
+						.pageSize(1)
+						.setQuery("a")
+						.build();
+				if (query != null && searchableObjectService.autocomplete(query) != null) {
+					working.add(suggester);
+				}
+			} catch (Exception e) {
+				log.warn("Suggester {} is not ready: {}", suggester, e.getMessage());
+			}
+		}
+		return List.copyOf(working);
 	}
 
 	@RequestMapping(value = "/1/taxon/{identifier}", method = RequestMethod.GET, produces = {"application/json"})

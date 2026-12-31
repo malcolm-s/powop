@@ -22,7 +22,7 @@
 					@template.portal.partials.site.site_intro(siteId = layout.siteId(), counts = counts)
 				</div>
 				<div class="home__search-container" tabindex="-1">
-					@template.portal.partials.search_box(search = layout.search())
+					@template.portal.partials.search_box(search = layout.search(), showAdvanced = true)
 				</div>
 				<div class="form-inline--search">
 					@template.portal.partials.site.site_cross_help(siteId = layout.siteId())

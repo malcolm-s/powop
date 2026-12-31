@@ -223,3 +223,13 @@ override */
 .results__cross-site-help {
   margin-bottom: 16px;
 }
+
+.results__advanced-search {
+  margin: 8px 0 16px;
+  .advanced-search {
+    margin-top: 0;
+    summary {
+      color: #fff;
+    }
+  }
+}

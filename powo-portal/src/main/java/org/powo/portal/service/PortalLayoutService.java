@@ -92,7 +92,7 @@ public class PortalLayoutService {
 		var siteTitle = messages.getMessage("site.title", null, site.defaultLocale());
 		return new PortalPage(title, site.siteId(), siteTitle, site.favicon(), pageAssets,
 				layout.pageClass(), layout.bodyClass(), layout.description(), layout.ogImage(), layout.ogUrl(),
-				layout.wrapperId(), layout.withSearchBox(), layout.initialize(), SearchForm.empty());
+				layout.wrapperId(), layout.withSearchBox(), true, layout.initialize(), SearchForm.empty());
 	}
 
 	private String logo() {
