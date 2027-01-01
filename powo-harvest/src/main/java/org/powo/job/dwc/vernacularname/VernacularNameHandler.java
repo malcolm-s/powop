@@ -53,8 +53,12 @@ public final class VernacularNameHandler implements OwnedRecordHandler<Vernacula
 		vernacularName.setLocation(record.getLocation());
 		vernacularName.setLocality(record.getLocality());
 		vernacularName.setOrganismPart(record.getOrganismPart());
-		vernacularName.setPlural(record.getPlural());
-		vernacularName.setPreferredName(record.getPreferredName());
+		if (record.getPlural() != null) {
+			vernacularName.setPlural(record.getPlural());
+		}
+		if (record.getPreferredName() != null) {
+			vernacularName.setPreferredName(record.getPreferredName());
+		}
 		vernacularName.setSex(record.getSex());
 		vernacularName.setSource(record.getSource());
 		vernacularName.setTaxonRemarks(record.getTaxonRemarks());

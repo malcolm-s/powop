@@ -231,6 +231,32 @@ public class RecordHandlerMappingTest {
 	}
 
 	@Test
+	public void testVernacularNameHandlerKeepsDefaultsWhenFlagsMissing() {
+		var fixture = new ImportContextTestFixture();
+		fixture.replay();
+		var handler = new VernacularNameHandler(fixture.context, null);
+		var record = new VernacularNameRecord();
+		record.setIdentifier("name:2");
+		record.setVernacularName("Common name");
+		var name = handler.create(record);
+		handler.validate(record);
+		fixture.context.validate(name);
+		assertTrue(name.getPlural());
+		assertEquals(false, name.getPreferredName());
+		record.setPlural(false);
+		record.setPreferredName(true);
+		handler.update(name, record);
+		assertEquals(false, name.getPlural());
+		assertEquals(true, name.getPreferredName());
+		record.setPlural(null);
+		record.setPreferredName(null);
+		handler.update(name, record);
+		assertEquals(false, name.getPlural());
+		assertEquals(true, name.getPreferredName());
+		fixture.verify();
+	}
+
+	@Test
 	public void testTypeAndSpecimenHandlerCreateAndUpdate() {
 		var fixture = new ImportContextTestFixture();
 		fixture.replay();
